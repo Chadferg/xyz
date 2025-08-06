@@ -298,7 +298,7 @@ const ContractsPostAwardPageComponent = () => {
           <ChatbotBase 
             pageId="0435-contracts-post-award"
             disciplineCode="00435"
-            userId={window.currentUser?.id || 'guest'}
+            userId={(window.currentUser?.id ? String(window.currentUser.id) : 'guest')}
             chatType={currentState === 'agents' ? 'agent' : 
                      currentState === 'upserts' ? 'upsert' : 'workspace'}
             title={`Contracts Post-Award ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
