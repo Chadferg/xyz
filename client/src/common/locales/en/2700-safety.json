@@ -1,0 +1,328 @@
+{
+  "title": "Safety",
+  "navigation": {
+    "specialists": "Specialists",
+    "upsert": "Upsert",
+    "workspace": "Workspace"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "Upsert Files",
+      "text": "Upsert Plain Text"
+    },
+    "specialists": {
+      "minutes": "Minutes of meeting",
+      "method": "Method statements",
+      "risk": "Risk assessments"
+    },
+    "workspace": {
+      "custom": "To be customized"
+    }
+  },
+  "section_home": "Home",
+  "link_home": "Home",
+  "section_administration": "Administration",
+  "link_administration": "Administration",
+  "section_commercial": "Commercial",
+  "link_commercial": "Commercial",
+  "section_construction_main": "Construction",
+  "link_construction": "Construction",
+  "section_contracts_main": "Contracts",
+  "link_contracts": "Contracts",
+  "section_pre_award": "Pre-Award",
+  "link_contracts_pre_award": "Pre-Award",
+  "section_post_award": "Post-Award",
+  "link_contracts_post_award": "Post-Award",
+  "section_design": "Design",
+  "link_design": "Design",
+  "section_architectural": "Architectural",
+  "link_design_architectural": "Architectural",
+  "section_civil": "Civil",
+  "link_design_civil": "Civil",
+  "section_electrical": "Electrical",
+  "link_design_electrical": "Electrical",
+  "section_mechanical": "Mechanical",
+  "link_design_mechanical": "Mechanical",
+  "section_directors": "Directors",
+  "link_directors": "Directors",
+  "section_board": "Board",
+  "link_directors_board": "Board",
+  "section_construction_dir": "Construction",
+  "link_directors_construction": "Construction",
+  "section_contracts_dir": "Contracts",
+  "link_directors_contracts": "Contracts",
+  "section_engineering": "Engineering",
+  "link_directors_engineering": "Engineering",
+  "section_finance_dir": "Finance",
+  "link_directors_finance": "Finance",
+  "section_hse": "HSE",
+  "link_directors_hse": "HSE",
+  "section_logistics_dir": "Logistics",
+  "link_directors_logistics": "Logistics",
+  "section_procurement_dir": "Procurement",
+  "link_directors_procurement": "Procurement",
+  "section_project": "Project",
+  "link_directors_project": "Project",
+  "section_document_control": "Document Control",
+  "link_document_control": "Document Control",
+  "section_environmental": "Environmental",
+  "link_environmental": "Environmental",
+  "section_ethics": "Ethics",
+  "link_ethics": "Ethics",
+  "section_finance_main": "Finance",
+  "link_finance": "Finance",
+  "section_governance": "Governance",
+  "link_governance": "Governance",
+  "section_health": "Health",
+  "link_health": "Health",
+  "section_hr": "HR",
+  "link_hr": "HR",
+  "section_it": "IT",
+  "link_it": "IT",
+  "link_user_management": "User Management",
+  "section_landscaping": "Landscaping",
+  "link_landscaping": "Landscaping",
+  "section_local": "Local",
+  "link_local": "Local",
+  "section_logistics_main": "Logistics",
+  "link_logistics": "Logistics",
+  "section_operations": "Operations",
+  "link_operations": "Operations",
+  "section_other_parties": "Other Parties",
+  "link_other_parties": "Other Parties",
+  "section_procurement_main": "Procurement",
+  "link_procurement": "Procurement",
+  "section_project_controls": "Project Controls",
+  "link_project_controls": "Project Controls",
+  "section_public_relations": "Public Relations",
+  "link_public_relations": "Public Relations",
+  "section_qa": "QA",
+  "link_qa": "QA",
+  "section_qc": "QC",
+  "link_qc": "QC",
+  "section_safety": "Safety",
+  "link_safety": "Safety",
+  "section_security": "Security",
+  "link_security": "Security",
+  "link_documents": "Documents",
+  "link_team_chat": "Team Chat",
+  "modals": {
+    "common": {
+      "close": "Close",
+      "submit": "Submit",
+      "select": "Select a {{item}}",
+      "save": "Save changes",
+      "cancel": "Cancel"
+    },
+    "minutes": {
+      "title": "Minutes - compile",
+      "form": {
+        "category": {
+          "label": "Category",
+          "options": {
+            "safety": "Safety"
+          }
+        },
+        "company": {
+          "label": "Company name",
+          "placeholder": "Select a company"
+        },
+        "project": {
+          "label": "Projects",
+          "placeholder": "Select a project"
+        },
+        "contractor": {
+          "label": "Contractor/Client/Sub-contractor/Consultant name",
+          "placeholder": "Select a contractor"
+        },
+        "contract": {
+          "label": "Contract",
+          "placeholder": "Select a contract"
+        },
+        "contractType": {
+          "label": "Type contract",
+          "placeholder": "Select a contract type",
+          "options": {
+            "client": "Client",
+            "consultant": "Consultant",
+            "contractor": "Contractor",
+            "subcontractor": "Sub-contractor"
+          }
+        },
+        "meetingTitle": {
+          "label": "Meeting title"
+        },
+        "meetingNumber": {
+          "label": "Meeting number"
+        },
+        "meetingNotes": {
+          "label": "Meeting transcript"
+        },
+        "minutesType": {
+          "label": "Type of minutes",
+          "options": {
+            "adhoc": "Adhoc",
+            "progress": "Progress"
+          }
+        }
+      }
+    },
+    "method": {
+      "title": "Method Statements",
+      "description": "Create and manage method statements",
+      "form": {
+        "category": {
+          "label": "Category",
+          "options": {
+            "safety": "Safety"
+          }
+        },
+        "company": {
+          "label": "Company name",
+          "placeholder": "Select a company"
+        },
+        "project": {
+          "label": "Projects",
+          "placeholder": "Select a project"
+        },
+        "contractor": {
+          "label": "Contractor/Client/Sub-contractor/Consultant name",
+          "placeholder": "Select a contractor"
+        },
+        "contract": {
+          "label": "Contract",
+          "placeholder": "Select a contract"
+        },
+        "contractType": {
+          "label": "Type contract",
+          "placeholder": "Select a contract type"
+        },
+        "methodStatement": {
+          "label": "Type of Method Statement",
+          "placeholder": "Select a method statement type"
+        },
+        "identifier": {
+          "label": "Method Statement Identifier",
+          "placeholder": "Select an identifier"
+        }
+      }
+    },
+    "risk": {
+      "title": "Risk Assessments",
+      "description": "Conduct and document risk assessments",
+      "form": {
+        "category": {
+          "label": "Category",
+          "options": {
+            "safety": "Safety"
+          }
+        },
+        "company": {
+          "label": "Company name",
+          "placeholder": "Select a company"
+        },
+        "project": {
+          "label": "Projects",
+          "placeholder": "Select a project"
+        },
+        "contractor": {
+          "label": "Contractor/Client/Sub-contractor/Consultant name",
+          "placeholder": "Select a contractor"
+        },
+        "contract": {
+          "label": "Contract",
+          "placeholder": "Select a contract"
+        },
+        "contractType": {
+          "label": "Type contract",
+          "placeholder": "Select a contract type"
+        },
+        "riskAssessment": {
+          "label": "Hazard Identification",
+          "placeholder": "Select a hazard type",
+          "options": {
+            "construction": "Construction Site",
+            "equipment": "Equipment",
+            "plant": "Plant",
+            "tasks": "Tasks"
+          }
+        },
+        "identifier": {
+          "label": "Risk Assessment Identifier",
+          "placeholder": "Select an identifier"
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "Upsert Files",
+        "form": {
+          "file": {
+            "label": "Select File",
+            "placeholder": "Choose a file to upload"
+          },
+          "type": {
+            "label": "File Type",
+            "placeholder": "Select file type"
+          }
+        }
+      },
+      "text": {
+        "title": "Upsert Text",
+        "form": {
+          "text": {
+            "label": "Enter Text",
+            "placeholder": "Type or paste your text here"
+          },
+          "type": {
+            "label": "Text Type",
+            "placeholder": "Select text type"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "Successfully saved",
+      "upload": "Successfully uploaded",
+      "delete": "Successfully deleted"
+    },
+    "errors": {
+      "save": "Failed to save",
+      "upload": "Failed to upload",
+      "delete": "Failed to delete",
+      "generic": "An error occurred. Please try again."
+    }
+  },
+  "tooltips": {
+    "upload": "Upload new files",
+    "edit": "Edit document",
+    "delete": "Delete document",
+    "download": "Download document"
+  },
+  "placeholders": {
+    "search": "Search documents...",
+    "select": "Select an option..."
+  },
+  "status": {
+    "loading": "Loading...",
+    "processing": "Processing...",
+    "completed": "Completed",
+    "failed": "Failed"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "Welcome to the Specialists chatbot! How can I assist you with safety specialists?",
+      "placeholder": "Ask about safety specialists, method statements, risk assessments..."
+    },
+    "upsert": {
+      "welcome": "Welcome to the Upsert chatbot! How can I help with data management?",
+      "placeholder": "Ask about uploading files, managing documents..."
+    },
+    "workspace": {
+      "welcome": "Welcome to your Safety workspace! What would you like to do?",
+      "placeholder": "Ask about your workspace, tasks, or documents..."
+    }
+  }
+}

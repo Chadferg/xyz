@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contributor Hub Launcher</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        button { padding: 10px 15px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Contributor Hub Launcher</h1>
+    <p>Click below to open the Contributor Hub in VS Code:</p>
+    <button onclick="launchHub()">Open Contributor Hub</button>
+    
+    <script>
+        function launchHub() {
+            // Try to open via vscode:// URL scheme
+            window.location.href = 'vscode://file/' + 
+                encodeURIComponent('/Users/_PropAI/simandou-ai-bundle/client/src/pages/00180-contributor-hub/00180-contributor-hub-page.js');
+            
+            // Fallback instructions
+            setTimeout(() => {
+                alert('If VS Code didn\'t open automatically:\n\n1. Open VS Code manually\n2. Press Ctrl+P (Cmd+P on Mac)\n3. Paste this path:\nclient/src/pages/00180-contributor-hub/00180-contributor-hub-page.js');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

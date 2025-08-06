@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Document Modal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        .test-button:hover {
+            background-color: #1565c0;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #e8f5e8;
+            border-color: #4caf50;
+        }
+        .info {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Document View Functionality Test</h1>
+        
+        <div class="test-section info">
+            <h3>Test Setup</h3>
+            <p>This page tests the document viewing functionality by simulating the modal behavior.</p>
+            <p><strong>Test Document ID:</strong> test-document-123</p>
+            <p><strong>Test Server:</strong> http://localhost:3062</p>
+        </div>
+
+        <div class="test-section">
+            <h3>Direct Backend Tests</h3>
+            <button class="test-button" onclick="testViewDocument()">
+                📄 Test View Document
+            </button>
+            <button class="test-button" onclick="testDownloadDocument()">
+                📥 Test Download Document
+            </button>
+            <button class="test-button" onclick="testDocumentMetadata()">
+                📋 Test Document Metadata
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>Modal Simulation</h3>
+            <p>This simulates what happens when a user clicks "View Document" in the modal:</p>
+            <button class="test-button" onclick="simulateModalViewClick()">
+                🖱️ Simulate Modal "View Document" Click
+            </button>
+        </div>
+
+        <div class="test-section success">
+            <h3>Expected Behavior</h3>
+            <ul>
+                <li>✅ "Test View Document" should open a PDF in a new tab</li>
+                <li>✅ "Test Download Document" should download a PDF file</li>
+                <li>✅ "Test Document Metadata" should show JSON metadata</li>
+                <li>✅ "Simulate Modal Click" should open the PDF viewer</li>
+            </ul>
+        </div>
+
+        <div id="results" class="test-section" style="display: none;">
+            <h3>Test Results</h3>
+            <div id="results-content"></div>
+        </div>
+    </div>
+
+    <script>
+        function testViewDocument() {
+            console.log('Testing view document...');
+            window.open('http://localhost:3062/test-document/view', '_blank');
+        }
+
+        function testDownloadDocument() {
+            console.log('Testing download document...');
+            window.open('http://localhost:3062/test-document/download', '_blank');
+        }
+
+        function testDocumentMetadata() {
+            console.log('Testing document metadata...');
+            showResults('Loading...', 'Fetching document metadata...');
+            
+            fetch('http://localhost:3062/test-document/metadata')
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    console.log('Response headers:', response.headers);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Metadata received:', data);
+                    showResults('Document Metadata', JSON.stringify(data, null, 2));
+                })
+                .catch(error => {
+                    console.error('Fetch error:', error);
+                    showResults('Error', `Failed to fetch metadata: ${error.message}`);
+                });
+        }
+
+        function simulateModalViewClick() {
+            console.log('Simulating modal view click...');
+            
+            // This simulates the exact logic from DocumentDetailModal
+            const document = {
+                id: 'test-document-123',
+                title: 'Test Document for Viewing'
+            };
+
+            try {
+                if (!document || !document.id) {
+                    alert('No document selected for viewing.');
+                    return;
+                }
+                
+                // For testing purposes, use our test endpoint
+                const viewUrl = document.id === 'test-document-123' 
+                    ? `http://localhost:3062/test-document/view`
+                    : `/api/documents/${document.id}/view`;
+                
+                console.log('Opening URL:', viewUrl);
+                
+                // Open the document in a new tab/window
+                window.open(viewUrl, '_blank');
+                
+                showResults('Modal Simulation', `Successfully opened document with ID: ${document.id}`);
+                
+            } catch (error) {
+                console.error('Error opening document for viewing:', error);
+                showResults('Modal Simulation Error', error.message);
+            }
+        }
+
+        function showResults(title, content) {
+            const resultsDiv = document.getElementById('results');
+            const resultsContent = document.getElementById('results-content');
+            
+            resultsContent.innerHTML = `
+                <h4>${title}</h4>
+                <pre style="background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto;">${content}</pre>
+            `;
+            
+            resultsDiv.style.display = 'block';
+        }
+
+        // Test server connectivity on page load
+        window.addEventListener('load', () => {
+            fetch('http://localhost:3062/test-document/metadata')
+                .then(response => {
+                    if (response.ok) {
+                        console.log('✅ Test server is running and accessible');
+                    } else {
+                        console.warn('⚠️ Test server responded with error:', response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error('❌ Test server is not accessible:', error.message);
+                    alert('⚠️ Test server is not running. Please start it with: node test-view-endpoint.js');
+                });
+        });
+    </script>
+</body>
+</html>

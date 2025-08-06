@@ -1,0 +1,17 @@
+{
+    "rules": {
+        "no-console": "error", // Disallow the use of console.log() and similar console methods
+        "no-unused-vars": "error", // Disallow unused variables
+        "no-undef": "error", // Disallow the use of undeclared variables
+        "no-extra-semi": "error", // Disallow unnecessary semicolons
+        "no-empty": "error", // Disallow empty blocks
+        "no-dupe-keys": "error", // Disallow duplicate keys in object literals
+        "no-dupe-args": "error", // Disallow duplicate function arguments
+        "no-empty-function": "error", // Disallow empty function declarations
+        "no-var": "error", // Disallow the use of var (encourages using let or const instead)
+        "prefer-const": "error", // Require using const for variables that are not reassigned
+        "quotes": ["error", "single"], // Enforce the use of single quotes
+        "indent": ["error", 4], // Enforce 4 spaces for indentation
+        "comma-dangle": ["error", "always-multiline"] // Require trailing commas in multiline object and array literals
+    }
+}

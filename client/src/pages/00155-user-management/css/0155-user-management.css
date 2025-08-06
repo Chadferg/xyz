@@ -1,0 +1,62 @@
+/* User Management Styles */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Styles for message display (can be combined with Bootstrap alerts if preferred) */
+.message {
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+}
+
+.success-message {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.error-message {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Style for displaying error details */
+#errorDetails {
+    /* display: none; /* Controlled by React state now */
+    padding: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    margin-top: 10px;
+    white-space: pre-wrap; /* Keep pre formatting */
+}
+
+/* Status indicators */
+.status-active {
+    color: #28a745; /* Bootstrap success color */
+}
+
+.status-inactive {
+    color: #dc3545; /* Bootstrap danger color */
+}
+
+/* Specific component styling */
+.company-select {
+    min-width: 200px;
+}
+
+/* Ensure tab buttons have appropriate styling when active/inactive */
+.tab-button {
+    /* Add default styles if needed */
+}
+
+.tab-button.active {
+    /* Add active styles if needed, e.g., different background or border */
+    /* Bootstrap's default active state might be sufficient */
+}

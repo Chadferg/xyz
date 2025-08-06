@@ -1,0 +1,466 @@
+/* Accordion Menu Styles */
+
+:root {
+  /* Original Orange */
+  --orange-main: #ffa500;
+  --orange-light: #ffe4cc;
+  --orange-medium: #ffd4a3;
+  --orange-hover: #ffb84d;
+}
+
+
+/* Menu Container */
+.menu-container {
+  /* Fixed Width */
+  position: fixed;
+  top: 60px;
+  right: 0;
+  width: 250px; /* Changed width */
+  height: calc(100vh - 60px);
+  background-color: #fff;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+  z-index: 10000; /* Increased z-index to ensure it's on top */
+  overflow: hidden;
+  opacity: 0;
+  right: -250px; /* Adjust initial hidden position */
+  transition:
+    right 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    /* Transition right property */ opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: auto !important; /* Ensure pointer events are enabled */
+}
+
+.menu-container.visible {
+  /* Show by moving into view */
+  right: 0;
+  pointer-events: auto !important; /* Ensure pointer events are enabled when visible */
+  opacity: 1;
+}
+
+/* Toggle Button */
+#toggle-accordion {
+  /* Original Styles */
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2147483647 !important; /* Maximum 32-bit integer - ensures it's above all overlays including Webpack Dev Server */
+  background: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 30px !important; /* Reduced by 25% */
+  height: 30px !important; /* Reduced by 25% */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0; /* Prevent shrinking in flex containers */
+  box-sizing: content-box; /* Ensure padding/border don't affect dimensions */
+  pointer-events: auto !important; /* Ensure pointer events are enabled */
+}
+
+#toggle-accordion:hover,
+#toggle-accordion.active {
+  /* Original Styles */
+  background-color: var(--orange-light);
+  transform: scale(1.05);
+}
+
+#toggle-accordion.active {
+  /* Original Styles */
+  background-color: var(--orange-medium);
+}
+
+#toggle-accordion.active .icon {
+  /* Original Styles */
+  color: var(--orange-hover);
+}
+
+#toggle-accordion .icon {
+  /* Original Styles - Modified to use width/height for SVG */
+  width: 18px; /* Reduced by 25% */
+  height: 18px; /* Reduced by 25% */
+  color: #000000; /* Changed to black */
+  transition: color 0.3s ease;
+}
+
+/* Accordion Container */
+.accordion-container {
+  /* Original Scrollbar */
+  width: 100%;
+  pointer-events: auto !important; /* Ensure pointer events are enabled */
+  height: 100%; /* Changed from 100vh */
+  padding: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  /* Hide scrollbar for Chrome/Safari/Opera */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: var(--orange-main);
+    border-radius: 3px;
+    transition: background-color 0.3s ease;
+  }
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--orange-hover);
+  }
+  /* Firefox scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--orange-main) #f1f1f1;
+}
+
+/* Accordion Wrapper (Added) */
+.accordion-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative; /* Added for potential absolute positioning inside */
+}
+
+/* Accordion Menu */
+.accordion-menu {
+  width: 100%;
+}
+
+/* Accordion Sections */
+.accordion-section {
+  margin-bottom: 5px;
+  border-radius: 4px;
+  overflow: hidden; /* Restored */
+}
+
+/* Accordion Subsections */
+.accordion-subsection {
+  /* padding-left: 15px; */ /* Removed to allow link alignment */
+  margin-top: 5px;
+}
+
+/* Accordion Buttons */
+.accordion-button {
+  /* Original Styles */
+  width: 225px; /* Changed width */
+  margin: 0 auto; /* Center button */
+  min-height: 44px;
+  padding: 10px 15px;
+  background: var(--orange-main) !important;
+  background-color: var(--orange-main) !important;
+  border: none !important;
+  border-color: var(--orange-main) !important;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  border-radius: 4px;
+}
+
+.accordion-button:hover {
+  /* Original Styles */
+  background-color: var(--orange-light) !important;
+  background: var(--orange-light) !important;
+  border-color: var(--orange-light) !important;
+}
+
+.accordion-button[aria-expanded="true"] {
+  /* Original Styles */
+  background-color: var(--orange-medium) !important;
+  background: var(--orange-medium) !important;
+  border-color: var(--orange-medium) !important;
+}
+
+.accordion-button .title {
+  /* Original Styles */
+  flex-grow: 1;
+  margin-right: 30px;
+  font-size: 14px;
+  color: #000000 !important; /* Changed to black */
+  font-weight: normal; /* Changed to normal weight */
+}
+
+.accordion-button .icon {
+  /* CSS Arrow Styles */
+  width: 0;
+  height: 0;
+  min-width: 20px;
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.accordion-button .icon.collapsed {
+  /* Right-pointing arrow when closed */
+  border-left: 6px solid var(--orange-main);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.accordion-button .icon.expanded {
+  /* Down-pointing arrow when open */
+  border-top: 6px solid var(--orange-main);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+.accordion-button[aria-expanded="true"] .icon.expanded {
+  /* Expanded state styling */
+  transform: translateY(-50%);
+  border-top-color: var(--orange-hover);
+}
+
+.accordion-button:hover .icon.collapsed {
+  border-left-color: var(--orange-hover);
+}
+
+.accordion-button:hover .icon.expanded {
+  border-top-color: var(--orange-hover);
+}
+
+/* Accordion Content */
+.accordion-content {
+  /* Original Styles */
+  max-height: 0; /* Restored */
+  overflow: hidden; /* Restored */
+  background: #fff;
+  transition: /* Restored max-height transition */
+    max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease;
+  padding: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.accordion-content[aria-hidden="false"] {
+  max-height: 1000px; /* Removed !important */
+  padding: 10px 0;
+  visibility: visible;
+  opacity: 1;
+  /* Keep default overflow: hidden */
+}
+
+/* Subsections Container */
+.subsections-container {
+  margin: 0;
+  padding: 0;
+}
+
+/* Subsection Content */
+.accordion-subsection .accordion-content {
+  padding-left: 15px;
+  /* Inherit initial state: max-height 0, overflow hidden, opacity 0, visibility hidden */
+  transition: /* Restored max-height transition */
+    max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease;
+}
+
+/* Use aria-hidden for subsection expansion, similar to main sections */
+.accordion-subsection .accordion-content[aria-hidden="false"] {
+  padding: 5px 0 5px 15px; /* Keep specific padding */
+  max-height: 1000px; /* Removed !important */
+  opacity: 1;
+  visibility: visible;
+  /* Keep default overflow: hidden */
+}
+
+/* Links Container */
+.links-container {
+  margin: 0;
+  padding: 0;
+  /* Rely on parent .accordion-content's max-height/overflow to hide */
+  /* opacity: 0; */
+  /* visibility: hidden; */
+  /* transition: opacity 0.3s ease; */ /* Transition handled by parent */
+}
+
+/* General rule for visible links container (using aria-hidden for main sections) */
+.accordion-content[aria-hidden="false"] .links-container {
+  opacity: 1;
+  visibility: visible;
+  display: block; /* Ensure it takes up space */
+}
+
+/* Specific rule for links container within expanded subsections (now using aria-hidden) */
+.accordion-subsection .accordion-content[aria-hidden="false"] .links-container {
+  opacity: 1;
+  visibility: visible;
+  display: block; /* Ensure it takes up space */
+}
+
+/* Accordion Links */
+.accordion-link-container {
+  padding: 4px 15px;
+  /* Rely on parent .accordion-content's max-height/overflow to hide */
+  /* opacity: 0; */
+  /* transition: opacity 0.3s ease; */ /* Transition handled by parent */
+}
+
+/* Rule to make links opaque when parent container is visible (using aria-hidden for main sections) */
+.accordion-content[aria-hidden="false"]
+  .links-container
+  .accordion-link-container {
+  opacity: 1;
+}
+
+/* Specific rule for subsection link containers (now using aria-hidden) */
+.accordion-subsection
+  .accordion-content[aria-hidden="false"]
+  .links-container
+  .accordion-link-container {
+  opacity: 1;
+}
+
+.accordion-link {
+  /* Original Styles */
+  color: #333;
+  text-decoration: none;
+  display: block;
+  width: 200px; /* Set specific width */
+  padding: 8px 15px;
+  margin: 2px 13px 2px auto; /* Align right edge with button above */
+  border-radius: 4px;
+  background-color: #fff;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 14px;
+}
+
+.accordion-link:hover {
+  /* Original Styles */
+  background-color: var(--orange-light);
+  text-decoration: none;
+  transform: translateX(5px);
+}
+
+.accordion-link:active {
+  /* Original Styles */
+  background-color: var(--orange-medium);
+}
+
+/* Subsection Styles */
+.accordion-subsection {
+  margin: 5px 0;
+}
+
+.accordion-subsection .accordion-button {
+  /* Original Styles */
+  font-size: 13px;
+  min-height: 36px;
+  background: var(--orange-light) !important;
+  background-color: var(--orange-light) !important;
+  border-color: var(--orange-light) !important;
+  padding: 8px 15px;
+}
+
+.accordion-subsection .accordion-button:hover {
+  /* Original Styles */
+  background-color: var(--orange-light) !important;
+  background: var(--orange-light) !important;
+  border-color: var(--orange-light) !important;
+}
+
+.accordion-subsection .accordion-button[aria-expanded="true"] {
+  /* Original Styles */
+  background-color: var(--orange-medium) !important;
+  background: var(--orange-medium) !important;
+  border-color: var(--orange-medium) !important;
+}
+
+.accordion-subsection .accordion-link {
+  /* Original Styles */
+  padding: 6px 15px; /* Removed specific left padding */
+  font-size: 13px;
+  /* Width and margin are inherited from .accordion-link */
+}
+
+.accordion-subsection .links-container {
+  /* padding-left: 15px; */ /* Removed to allow proper right alignment */
+}
+
+/* Selected State */ /* Original Styles */
+.accordion-button.selected,
+.accordion-link.selected {
+  background-color: var(--orange-main) !important;
+  background: var(--orange-main) !important;
+  border-color: var(--orange-main) !important;
+  color: white !important;
+}
+
+.accordion-button.selected .icon {
+  color: white !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .accordion-link {
+    padding: 6px 12px;
+  }
+
+  .accordion-subsection {
+    padding-left: 10px;
+  }
+}
+
+/* Accessibility */
+.accordion-button:focus,
+.accordion-link:focus {
+  /* Original Styles */
+  outline: 2px solid var(--orange-main);
+  outline-offset: -2px;
+}
+
+/* Link icons */
+.link-icon {
+  /* Original Styles */
+  margin-right: 8px;
+  opacity: 0.7;
+  color: var(--orange-main);
+  transition: color 0.3s ease;
+}
+
+.accordion-link:hover .link-icon {
+  /* Original Styles */
+  color: var(--orange-hover);
+}
+
+/* Ensure chatbot remains visible */
+/* #chatbot-container {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  z-index: 5000 !important;
+  pointer-events: auto !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+} */
+
+/* #chatbot-container > div,
+#chatbot-container iframe { */
+/*  z-index: 5000 !important;
+} */
+
+/* Ensure proper stacking context */
+/* .menu-container, */ /* Removed menu-container from this rule */
+.toast-container,
+.loading-indicator {
+  z-index: 2100;
+}
+/* #toggle-accordion uses its specific z-index: 2101 defined earlier */
+
+.d-none {
+  display: none !important;
+}

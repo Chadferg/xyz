@@ -1,0 +1,27 @@
+/* Light orange theme for Image Theme Settings */
+
+/* Style radio buttons */
+.form-check-input:checked {
+  background-color: #FFDAB9; /* Light orange background when checked */
+  border-color: #FFA500;     /* Slightly darker orange border */
+}
+
+/* Style the primary button */
+.btn-primary {
+  background-color: #FFDAB9; /* Light orange background */
+  border-color: #FFA500;     /* Slightly darker orange border */
+  color: #333;               /* Darker text color for contrast */
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: #FFA500; /* Darker orange on hover/focus */
+  border-color: #E69500;     /* Even darker border */
+  color: #fff;               /* White text for contrast */
+}
+
+/* Ensure radio button focus outline is visible */
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.25rem rgba(255, 165, 0, 0.25); /* Light orange focus ring */
+}

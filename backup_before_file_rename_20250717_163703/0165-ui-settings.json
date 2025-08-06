@@ -1,0 +1,19 @@
+{
+  "title": "UI Settings",
+  "accordion": {
+    "title": "Accordion Menu Settings",
+    "visibility": {
+      "visible": "Visible",
+      "hidden": "Hidden"
+    }
+  },
+  "debug": {
+    "title": "Debug Panel",
+    "description": "Developer tools and debugging information"
+  },
+  "loading": "Loading...",
+  "error": {
+    "init": "Failed to initialize settings. Please refresh and try again.",
+    "update": "Failed to update settings. Please try again."
+  }
+}

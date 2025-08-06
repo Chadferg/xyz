@@ -1,0 +1,124 @@
+/* Construction AI Chat Styles */
+.construction-chat {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 350px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  z-index: 5000;
+}
+
+/* Chat header */
+.chat-header {
+  padding: 12px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #ddd;
+  border-radius: 8px 8px 0 0;
+}
+
+.chat-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.project-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  background: #ffa500;
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* Chat messages area */
+.chat-messages {
+  padding: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  background: white;
+}
+
+.system-message {
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Chat input area */
+.chat-input {
+  padding: 12px;
+  border-top: 1px solid #ddd;
+  background: #f8f9fa;
+  border-radius: 0 0 8px 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.hardhat-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.safety-button {
+  padding: 8px 16px;
+  background: #ffa500;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.3s;
+}
+
+.safety-button:hover {
+  background: #ff8c00;
+}
+
+.hardhat-icon {
+  font-size: 16px;
+}
+
+/* Loading state */
+.chat-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.chat-loading .spinner {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #ffa500;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Ensure proper stacking context */
+#A-0200-chatbot-container {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  z-index: 5000 !important;
+  pointer-events: auto !important;
+}

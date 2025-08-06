@@ -1,0 +1,36 @@
+{
+  "title": "Construct.AI - تسجيل الدخول",
+  "header": {
+    "title": "مرحباً بعودتك",
+    "subtitle": "تسجيل الدخول إلى حسابك"
+  },
+  "form": {
+    "email": {
+      "label": "البريد الإلكتروني",
+      "placeholder": "أدخل بريدك الإلكتروني"
+    },
+    "password": {
+      "label": "كلمة المرور",
+      "placeholder": "أدخل كلمة المرور"
+    },
+    "submit": "تسجيل الدخول",
+    "or": "أو",
+    "googleSignIn": "تسجيل الدخول باستخدام Google",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "noAccount": "ليس لديك حساب؟",
+    "signUp": "إنشاء حساب"
+  },
+  "errors": {
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "emailRequired": "البريد الإلكتروني مطلوب",
+    "passwordRequired": "كلمة المرور مطلوبة",
+    "googleSignInFailed": "فشل تسجيل الدخول باستخدام Google",
+    "networkError": "حدث خطأ في الشبكة",
+    "unknownError": "حدث خطأ غير معروف"
+  },
+  "messages": {
+    "loggingIn": "جاري تسجيل الدخول...",
+    "redirecting": "جاري إعادة التوجيه...",
+    "sessionExpired": "انتهت صلاحية جلستك. الرجاء تسجيل الدخول مرة أخرى."
+  }
+}

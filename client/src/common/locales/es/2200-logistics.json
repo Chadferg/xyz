@@ -1,0 +1,218 @@
+{
+  "title": "Logística",
+  "navigation": {
+    "specialists": "Especialistas",
+    "upsert": "Insertar/Actualizar",
+    "workspace": "Espacio de Trabajo"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "Insertar/Actualizar Archivos",
+      "text": "Insertar/Actualizar Texto"
+    },
+    "specialists": {
+      "tracking": "Seguimiento de Contenedores",
+      "data": "Datos de Contenedores",
+      "analysis": "Análisis de Contenedores"
+    },
+    "workspace": {
+      "custom": "Por personalizar"
+    }
+  },
+  "section_section_home": "Inicio",
+  "link_home": "Inicio",
+  "section_section_administration": "Administración",
+  "link_administration": "Administración",
+  "section_section_commercial": "Comercial",
+  "link_commercial": "Comercial",
+  "section_section_logistics": "Logística",
+  "link_logistics": "Logística",
+  "modals": {
+    "common": {
+      "close": "Cerrar",
+      "submit": "Enviar",
+      "select": "Seleccione un {{item}}",
+      "save": "Guardar cambios",
+      "cancel": "Cancelar"
+    },
+    "containerTracking": {
+      "title": "Seguimiento de Contenedores",
+      "form": {
+        "category": {
+          "label": "Categoría",
+          "options": {
+            "logistics": "Logística"
+          }
+        },
+        "company": {
+          "label": "Nombre de la empresa",
+          "placeholder": "Seleccione una empresa"
+        },
+        "project": {
+          "label": "Proyectos",
+          "placeholder": "Seleccione un proyecto"
+        },
+        "containerId": {
+          "label": "ID del Contenedor",
+          "placeholder": "Ingrese ID del contenedor"
+        },
+        "status": {
+          "label": "Estado",
+          "options": {
+            "inTransit": "En Tránsito",
+            "arrived": "Llegado",
+            "delayed": "Retrasado"
+          }
+        },
+        "destination": {
+          "label": "Destino",
+          "placeholder": "Ingrese destino"
+        },
+        "eta": {
+          "label": "ETA",
+          "placeholder": "Hora estimada de llegada"
+        }
+      }
+    },
+    "containerData": {
+      "title": "Datos del Contenedor",
+      "description": "Gestionar información del contenedor",
+      "form": {
+        "category": {
+          "label": "Categoría",
+          "options": {
+            "logistics": "Logística"
+          }
+        },
+        "company": {
+          "label": "Nombre de la empresa",
+          "placeholder": "Seleccione una empresa"
+        },
+        "project": {
+          "label": "Proyectos",
+          "placeholder": "Seleccione un proyecto"
+        },
+        "containerType": {
+          "label": "Tipo de Contenedor",
+          "placeholder": "Seleccione tipo de contenedor",
+          "options": {
+            "standard": "Estándar",
+            "refrigerated": "Refrigerado",
+            "oversized": "Sobredimensionado"
+          }
+        },
+        "contents": {
+          "label": "Descripción del Contenido",
+          "placeholder": "Describa el contenido del contenedor"
+        }
+      }
+    },
+    "containerAnalysis": {
+      "title": "Análisis de Contenedores",
+      "description": "Analizar datos de seguimiento de contenedores",
+      "form": {
+        "category": {
+          "label": "Categoría",
+          "options": {
+            "logistics": "Logística"
+          }
+        },
+        "dateRange": {
+          "label": "Rango de Fechas",
+          "options": {
+            "24h": "Últimas 24 Horas",
+            "7d": "Últimos 7 Días",
+            "30d": "Últimos 30 Días",
+            "custom": "Rango Personalizado"
+          }
+        },
+        "analysisType": {
+          "label": "Tipo de Análisis",
+          "options": {
+            "route": "Análisis de Ruta",
+            "delay": "Análisis de Retrasos",
+            "efficiency": "Análisis de Eficiencia"
+          }
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "Insertar/Actualizar Archivos",
+        "form": {
+          "file": {
+            "label": "Seleccionar Archivo",
+            "placeholder": "Elija un archivo para subir"
+          },
+          "type": {
+            "label": "Tipo de Archivo",
+            "placeholder": "Seleccione tipo de archivo"
+          }
+        }
+      },
+      "text": {
+        "title": "Insertar/Actualizar Texto",
+        "form": {
+          "text": {
+            "label": "Ingresar Texto",
+            "placeholder": "Escriba o pegue su texto aquí"
+          },
+          "type": {
+            "label": "Tipo de Texto",
+            "placeholder": "Seleccione tipo de texto"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "Guardado exitosamente",
+      "upload": "Subido exitosamente",
+      "delete": "Eliminado exitosamente",
+      "track": "Seguimiento de contenedor iniciado",
+      "stopTrack": "Seguimiento de contenedor detenido"
+    },
+    "errors": {
+      "save": "Error al guardar",
+      "upload": "Error al subir",
+      "delete": "Error al eliminar",
+      "track": "Error al rastrear contenedor",
+      "generic": "Ocurrió un error. Por favor, intente nuevamente."
+    }
+  },
+  "tooltips": {
+    "upload": "Subir nuevos archivos",
+    "edit": "Editar documento",
+    "delete": "Eliminar documento",
+    "download": "Descargar documento",
+    "track": "Rastrear contenedor",
+    "stopTrack": "Detener seguimiento"
+  },
+  "placeholders": {
+    "search": "Buscar contenedores...",
+    "select": "Seleccione una opción..."
+  },
+  "status": {
+    "loading": "Cargando...",
+    "processing": "Procesando...",
+    "completed": "Completado",
+    "failed": "Fallido",
+    "tracking": "Rastreando",
+    "stopped": "Detenido"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "¡Bienvenido al chatbot de Especialistas! ¿Cómo puedo ayudarte con operaciones logísticas?",
+      "placeholder": "Pregunte sobre seguimiento de contenedores, análisis o gestión de datos..."
+    },
+    "upsert": {
+      "welcome": "¡Bienvenido al chatbot de Inserción/Actualización! ¿Cómo puedo ayudar con la gestión de datos?",
+      "placeholder": "Pregunte sobre subida de archivos, gestión de documentos..."
+    },
+    "workspace": {
+      "welcome": "¡Bienvenido a tu espacio de trabajo de Logística! ¿Qué te gustaría hacer?",
+      "placeholder": "Pregunte sobre su espacio de trabajo, tareas o documentos..."
+    }
+  }
+}

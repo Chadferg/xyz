@@ -1,0 +1,15 @@
+{
+  "title": "UI Settings",
+  "pages": {
+    "title": "Page Visibility",
+    "description": "Manage which pages are visible in the application"
+  },
+  "llm": {
+    "title": "LLM Settings",
+    "description": "Configure Large Language Model settings"
+  },
+  "langchain": {
+    "title": "LangChain",
+    "description": "Configure LangChain integration"
+  }
+}

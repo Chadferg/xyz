@@ -1,0 +1,7 @@
+From: chad.ferguson@constructai.biz
+To: alistair.tennant@constructai.biz
+Subject: Test Email Subject
+Date: Wed, Jul 31, 2025 at 10:00 AM
+
+This is a test email content for processing.
+This is a test email content for processing.

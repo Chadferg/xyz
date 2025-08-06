@@ -1,0 +1,37 @@
+/* Home Page Specific Styles */
+
+.home-page-title {
+  /* Add any specific styles for the home page title here if needed */
+}
+
+/* Ensure the main page container takes full viewport height and width */
+.page-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Removed centering properties that might interfere with fixed elements */
+}
+
+/* Override any base layout media queries to ensure full width on home page */
+@media (min-width: 1200px) {
+  .page-container {
+    max-width: none !important;
+    margin: 0 !important;
+    width: 100vw !important;
+  }
+}
+
+/* Wrapper for Centered Title */
+.title-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 100%;
+  text-align: center;
+  color: white; /* Example: make text visible on dark background */
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); /* Example: add shadow for readability */
+}

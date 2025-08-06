@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Preview Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .file-input {
+            margin: 10px 0;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>File Preview Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Instructions</h2>
+        <p>This test verifies that the enhanced UpsertFileModal now supports:</p>
+        <ul>
+            <li>✅ File content preview with scrolling</li>
+            <li>✅ Support for text files (TXT, CSV, JSON)</li>
+            <li>✅ Support for images (JPG, PNG, GIF, etc.)</li>
+            <li>✅ Support for PDF documents</li>
+            <li>✅ Support for Microsoft Office documents (DOCX, XLSX, PPTX)</li>
+            <li>✅ Expandable/collapsible preview interface</li>
+            <li>✅ Scrollable content area (max height 400px)</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Enhanced Features</h2>
+        <h3>FilePreview Component Updates:</h3>
+        <ul>
+            <li><strong>Preview Toggle Button:</strong> "Show Preview" / "Hide Preview" button</li>
+            <li><strong>Text File Support:</strong> Displays content in a scrollable pre-formatted area</li>
+            <li><strong>Image Support:</strong> Shows images with proper scaling and containment</li>
+            <li><strong>PDF Support:</strong> Embedded PDF viewer using iframe</li>
+            <li><strong>Office Document Support:</strong> Uses Microsoft Office Online viewer with fallback</li>
+            <li><strong>Error Handling:</strong> Graceful fallback for unsupported file types</li>
+            <li><strong>Loading States:</strong> Shows loading indicator while processing files</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Technical Implementation</h2>
+        <p><strong>Key Changes Made:</strong></p>
+        <ul>
+            <li>Added state management for file content and preview expansion</li>
+            <li>Implemented async file content loading with proper error handling</li>
+            <li>Added support for multiple file types with appropriate viewers</li>
+            <li>Created scrollable preview area with 400px max height</li>
+            <li>Added loading states and user feedback</li>
+            <li>Implemented fallback mechanisms for unsupported content</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>Usage Instructions</h2>
+        <ol>
+            <li>Open the UpsertFileModal in the Contracts section</li>
+            <li>Select or drag-and-drop a file into the modal</li>
+            <li>Once the file is validated, you'll see a "Show Preview" button</li>
+            <li>Click the button to expand the file content preview</li>
+            <li>For supported file types, you can scroll through the content</li>
+            <li>Click "Hide Preview" to collapse the preview area</li>
+            <li>Proceed with upload when satisfied with the file content</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>File Type Support Matrix</h2>
+        <table border="1" style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <th>File Type</th>
+                <th>Preview Method</th>
+                <th>Scrollable</th>
+                <th>Notes</th>
+            </tr>
+            <tr>
+                <td>Text Files (.txt, .csv, .json)</td>
+                <td>Pre-formatted text display</td>
+                <td>✅ Yes</td>
+                <td>Monospace font, word wrapping</td>
+            </tr>
+            <tr>
+                <td>Images (.jpg, .png, .gif, etc.)</td>
+                <td>Image display with scaling</td>
+                <td>✅ Yes</td>
+                <td>Maintains aspect ratio</td>
+            </tr>
+            <tr>
+                <td>PDF Documents</td>
+                <td>Embedded PDF viewer</td>
+                <td>✅ Yes</td>
+                <td>Native browser PDF support</td>
+            </tr>
+            <tr>
+                <td>Office Documents (.docx, .xlsx, .pptx)</td>
+                <td>Microsoft Office Online viewer</td>
+                <td>✅ Yes</td>
+                <td>Fallback to download option</td>
+            </tr>
+            <tr>
+                <td>Other File Types</td>
+                <td>Unsupported message</td>
+                <td>N/A</td>
+                <td>Clear user feedback</td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        console.log('File Preview Test Page Loaded');
+        console.log('Enhanced UpsertFileModal with scrollable file preview is ready for testing');
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+/* Process Engineering Page Styles - Based on 0435-contracts-post-award */
+
+.process-engineering-page {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f5f5f5;
+}
+
+.process-engineering-page .content-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.process-engineering-page .main-content {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* Navigation Container */
+.A-0871-navigation-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  color: white;
+}
+
+.A-0871-nav-row {
+  display: flex;
+  gap: 10px;
+}
+
+.A-0871-navigation-container .state-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.A-0871-navigation-container .state-button:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.A-0871-navigation-container .state-button.active {
+  background-color: rgba(255, 255, 255, 0.4);
+  font-weight: bold;
+}
+
+.A-0871-navigation-container .nav-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: #4a5568;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Button Container */
+.A-0871-button-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.A-0871-button-container.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.A-0871-modal-trigger-button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.A-0871-modal-trigger-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Logout Button */
+.A-0871-logout-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  background-color: #e53e3e;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 1000;
+  transition: background-color 0.3s;
+}
+
+.A-0871-logout-button:hover {
+  background-color: #c53030;
+}
+
+.A-0871-logout-button .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Chatbot Container */
+.chatbot-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .A-0871-navigation-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .A-0871-nav-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .A-0871-button-container {
+    flex-direction: column;
+  }
+  
+  .A-0871-modal-trigger-button {
+    width: 100%;
+  }
+  
+  .chatbot-container {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    margin-top: 20px;
+  }
+}

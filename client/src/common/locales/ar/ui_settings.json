@@ -1,0 +1,272 @@
+{
+  "title": "إعدادات الواجهة",
+  "navigation": {
+    "specialists": "المتخصصون",
+    "upsert": "تحديث",
+    "workspace": "مساحة العمل"
+  },
+  "sections": {
+    "display": {
+      "title": "إعدادات العرض",
+      "theme": "المظهر",
+      "layout": "التخطيط",
+      "fontSize": "حجم الخط",
+      "language": "اللغة"
+    },
+    "navigation": {
+      "title": "إعدادات التنقل",
+      "menuPosition": "موضع القائمة",
+      "sidebarWidth": "عرض الشريط الجانبي",
+      "showIcons": "عرض الأيقونات"
+    },
+    "accessibility": {
+      "title": "إمكانية الوصول",
+      "highContrast": "تباين عالي",
+      "textToSpeech": "تحويل النص إلى كلام",
+      "keyboardNavigation": "التنقل بلوحة المفاتيح"
+    }
+  },
+  "accordion": {
+    "main_menu": "القائمة الرئيسية",
+    "sections": {
+      "home": "الرئيسية",
+      "administration": "الإدارة",
+      "commercial": "التجاري",
+      "construction": "إدارة البناء",
+      "contracts": {
+        "title": "العقود",
+        "pre_award": "ما قبل الترسية",
+        "post_award": "ما بعد الترسية"
+      },
+      "design": {
+        "title": "التصميم",
+        "architectural": "المعماري",
+        "civil": "المدني",
+        "electrical": "الكهربائي",
+        "mechanical": "الميكانيكي"
+      },
+      "directors": {
+        "title": "المديرون",
+        "board": "مجلس الإدارة",
+        "construction": "مدير: البناء",
+        "contracts": "مدير: العقود",
+        "engineering": "مدير: الهندسة",
+        "finance": "مدير: المالية",
+        "hse": "مدير: الصحة والسلامة والبيئة",
+        "logistics": "مدير: الخدمات اللوجستية",
+        "procurement": "مدير: المشتريات",
+        "project": "مدير: المشروع"
+      },
+      "document_control": "مراقبة الوثائق",
+      "environmental": "البيئة",
+      "ethics": "الأخلاقيات",
+      "finance": "المالية",
+      "governance": "الحوكمة",
+      "health": "الصحة",
+      "hr": "الموارد البشرية",
+      "it": "تكنولوجيا المعلومات",
+      "landscaping": "تنسيق المواقع",
+      "local": "المحتوى المحلي",
+      "logistics": "الخدمات اللوجستية",
+      "operations": "العمليات",
+      "other_parties": "الأطراف الأخرى",
+      "procurement": "المشتريات",
+      "project_controls": "ضوابط المشروع",
+      "public_relations": "العلاقات العامة",
+      "qa": "ضمان الجودة",
+      "qc": "مراقبة الجودة",
+      "safety": "السلامة",
+      "security": "الأمن",
+      "settings": {
+        "title": "الإعدادات",
+        "accordion": "القائمة المنسدلة",
+        "language": "اللغة",
+        "theme": "المظهر",
+        "modal_templates": "قوالب النوافذ",
+        "vector_store": "مخزن المتجهات"
+      },
+      "specialists": "المتخصصون",
+      "upsert": "تحديث",
+      "workspace": "مساحة العمل"
+    },
+    "buttons": {
+      "upsert": {
+        "files": "تحديث الملفات",
+        "text": "تحديث النص العادي"
+      },
+      "specialists": {
+        "minutes": "محضر الاجتماع",
+        "method": "بيانات الطريقة",
+        "risk": "تقييمات المخاطر"
+      },
+      "workspace": {
+        "custom": "للتخصيص"
+      }
+    },
+    "links": {
+      "documents": "الوثائق",
+      "team_chat": "دردشة الفريق",
+      "user_management": "إدارة المستخدمين",
+      "vector_store": "مخزن المتجهات",
+      "modal_templates": "قوالب النوافذ",
+      "language": "إعدادات اللغة",
+      "theme": "إعدادات المظهر",
+      "accordion": "إعدادات القائمة",
+      "landscaping": "تنسيق المواقع",
+      "home": "الرئيسية",
+      "administration": "الإدارة",
+      "commercial": "التجاري",
+      "construction": "البناء",
+      "contracts": "العقود",
+      "design": "التصميم",
+      "directors": "المديرون",
+      "document_control": "مراقبة الوثائق",
+      "environmental": "البيئة",
+      "ethics": "الأخلاقيات",
+      "finance": "المالية",
+      "governance": "الحوكمة",
+      "health": "الصحة",
+      "hr": "الموارد البشرية",
+      "it": "تكنولوجيا المعلومات",
+      "local": "المحتوى المحلي",
+      "logistics": "الخدمات اللوجستية",
+      "operations": "العمليات",
+      "other_parties": "الأطراف الأخرى",
+      "procurement": "المشتريات",
+      "project_controls": "ضوابط المشروع",
+      "public_relations": "العلاقات العامة",
+      "qa": "ضمان الجودة",
+      "qc": "مراقبة الجودة",
+      "safety": "السلامة",
+      "security": "الأمن"
+    }
+  },
+  "modals": {
+    "minutes": {
+      "title": "محضر الاجتماع",
+      "form": {
+        "category": {
+          "label": "الفئة",
+          "options": {
+            "safety": "السلامة"
+          }
+        },
+        "company": {
+          "label": "الشركة",
+          "placeholder": "اختر الشركة"
+        },
+        "project": {
+          "label": "المشروع",
+          "placeholder": "اختر المشروع"
+        },
+        "contractor": {
+          "label": "المقاول",
+          "placeholder": "اختر المقاول"
+        },
+        "contract": {
+          "label": "العقد",
+          "placeholder": "اختر العقد"
+        },
+        "contractType": {
+          "label": "نوع العقد",
+          "placeholder": "اختر نوع العقد",
+          "options": {
+            "client": "العميل",
+            "consultant": "المستشار",
+            "contractor": "المقاول",
+            "subcontractor": "المقاول الفرعي"
+          }
+        },
+        "meetingTitle": {
+          "label": "عنوان الاجتماع"
+        },
+        "meetingNumber": {
+          "label": "رقم الاجتماع"
+        },
+        "meetingNotes": {
+          "label": "ملاحظات الاجتماع"
+        },
+        "minutesType": {
+          "label": "نوع المحضر",
+          "options": {
+            "adhoc": "اجتماع مخصص",
+            "progress": "اجتماع تقدم العمل"
+          }
+        }
+      }
+    },
+    "common": {
+      "close": "إغلاق",
+      "submit": "إرسال"
+    }
+  },
+  "language_settings": {
+    "title": "إعدادات اللغة",
+    "select_language": "اختر اللغة",
+    "languages": {
+      "ar": "العربية",
+      "de": "الألمانية (Deutsch)",
+      "en": "الإنجليزية (English)",
+      "es": "الإسبانية (Español)",
+      "fr": "الفرنسية (Français)",
+      "pt": "البرتغالية (Português)",
+      "sw": "السواحيلية (Kiswahili)",
+      "xh": "الخوسا (isiXhosa)",
+      "zu": "الزولو (isiZulu)"
+    },
+    "save": "حفظ التغييرات",
+    "reset": "إعادة تعيين"
+  },
+  "actions": {
+    "save": "حفظ التغييرات",
+    "reset": "إعادة تعيين للافتراضي",
+    "apply": "تطبيق التغييرات",
+    "cancel": "إلغاء"
+  },
+  "messages": {
+    "success": {
+      "saved": "تم حفظ الإعدادات بنجاح",
+      "reset": "تمت إعادة تعيين الإعدادات للافتراضي",
+      "applied": "تم تطبيق التغييرات بنجاح",
+      "language_changed": "تم تغيير اللغة بنجاح"
+    },
+    "errors": {
+      "save": "فشل حفظ الإعدادات",
+      "reset": "فشل إعادة تعيين الإعدادات",
+      "apply": "فشل تطبيق التغييرات",
+      "load": "فشل تحميل الإعدادات",
+      "language_change": "فشل تغيير اللغة"
+    }
+  },
+  "options": {
+    "theme": {
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "افتراضي النظام",
+      "custom": "مخصص"
+    },
+    "layout": {
+      "compact": "مضغوط",
+      "comfortable": "مريح",
+      "spacious": "واسع"
+    },
+    "fontSize": {
+      "small": "صغير",
+      "medium": "متوسط",
+      "large": "كبير",
+      "custom": "مخصص"
+    },
+    "menuPosition": {
+      "left": "يسار",
+      "right": "يمين",
+      "top": "أعلى"
+    }
+  },
+  "tooltips": {
+    "highContrast": "زيادة التباين لتحسين الرؤية",
+    "textToSpeech": "تمكين دعم قارئ الشاشة",
+    "keyboardNavigation": "تمكين اختصارات لوحة المفاتيح",
+    "sidebarWidth": "تعديل عرض الشريط الجانبي للتنقل",
+    "showIcons": "إظهار أو إخفاء أيقونات التنقل"
+  }
+}

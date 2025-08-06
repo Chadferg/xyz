@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Inspection PDF Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .state-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .state-button {
+            padding: 10px 20px;
+            border: 2px solid #007bff;
+            background: white;
+            color: #007bff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .state-button.active {
+            background: #007bff;
+            color: white;
+        }
+        .state-button:hover {
+            background: #0056b3;
+            color: white;
+        }
+        .action-buttons {
+            display: none;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .action-buttons.visible {
+            display: flex;
+        }
+        .modal-trigger-button {
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .modal-trigger-button:hover {
+            background: #218838;
+        }
+        .file-upload-area {
+            border: 2px dashed #007bff;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .file-upload-area:hover {
+            border-color: #0056b3;
+            background: #e9ecef;
+        }
+        .file-upload-area.dragover {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        .file-input {
+            display: none;
+        }
+        .upload-status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .upload-status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .upload-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .upload-status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+            display: none;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #007bff;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Inspection Page - PDF Upload Flow</h1>
+        <p>This page simulates the inspection page functionality to test PDF upload to the vector store.</p>
+        
+        <!-- State Navigation -->
+        <div class="state-buttons">
+            <button class="state-button" onclick="handleStateChange('agents')">Agents</button>
+            <button class="state-button" onclick="handleStateChange('upsert')">Upsert</button>
+            <button class="state-button" onclick="handleStateChange('workspace')">Workspace</button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="upsert-buttons" class="action-buttons">
+            <button class="modal-trigger-button" onclick="showUrlUpload()">Upsert URL</button>
+            <button class="modal-trigger-button" onclick="showPdfUpload()">Upsert PDF</button>
+        </div>
+
+        <div id="agents-buttons" class="action-buttons">
+            <button class="modal-trigger-button" onclick="showCompileMinutes()">Compile Minutes</button>
+            <button class="modal-trigger-button" onclick="showMethodStatement()">Method Statement</button>
+            <button class="modal-trigger-button" onclick="showRiskAssessment()">Risk Assessment</button>
+        </div>
+
+        <div id="workspace-buttons" class="action-buttons">
+            <button class="modal-trigger-button" onclick="showWorkspace()">Open Development Modal</button>
+        </div>
+
+        <!-- PDF Upload Section -->
+        <div id="pdf-upload-section" style="display: none;">
+            <h2>PDF Upload to Vector Store</h2>
+            <p>Upload the document: <strong>/Users/_PropAI/simandou-ai-bundle/docs/1374_DEPARTMENT_AWARE_EMBEDDINGS_FINAL_SOLUTION.md</strong></p>
+            
+            <div class="file-upload-area" onclick="document.getElementById('fileInput').click()">
+                <div id="upload-text">
+                    <h3>📄 Drop PDF file here or click to browse</h3>
+                    <p>Supports PDF files up to 10MB</p>
+                </div>
+            </div>
+            
+            <input type="file" id="fileInput" class="file-input" accept=".pdf,.md" onchange="handleFileSelect(event)">
+            
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="upload-status" id="uploadStatus"></div>
+            
+            <div class="file-info" id="fileInfo" style="display: none;"></div>
+            
+            <button class="modal-trigger-button" id="uploadButton" onclick="uploadFile()" style="display: none; margin-top: 20px;">
+                Upload to Vector Store
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentState = null;
+        let selectedFile = null;
+
+        function handleStateChange(newState) {
+            // Hide all action button containers
+            document.querySelectorAll('.action-buttons').forEach(container => {
+                container.classList.remove('visible');
+            });
+            
+            // Remove active class from all state buttons
+            document.querySelectorAll('.state-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Hide PDF upload section
+            document.getElementById('pdf-upload-section').style.display = 'none';
+            
+            // Toggle logic: if clicking the same button, deactivate; otherwise, activate new state
+            if (currentState === newState) {
+                currentState = null;
+            } else {
+                currentState = newState;
+                // Add active class to clicked button
+                event.target.classList.add('active');
+                // Show corresponding action buttons
+                const container = document.getElementById(newState + '-buttons');
+                if (container) {
+                    container.classList.add('visible');
+                }
+            }
+        }
+
+        function showPdfUpload() {
+            document.getElementById('pdf-upload-section').style.display = 'block';
+            showStatus('Ready to upload PDF to inspection vector store', 'info');
+        }
+
+        function showUrlUpload() {
+            alert('URL Upload functionality would open here');
+        }
+
+        function showCompileMinutes() {
+            alert('Compile Minutes functionality would open here');
+        }
+
+        function showMethodStatement() {
+            alert('Method Statement functionality would open here');
+        }
+
+        function showRiskAssessment() {
+            alert('Risk Assessment functionality would open here');
+        }
+
+        function showWorkspace() {
+            alert('Workspace functionality would open here');
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                displayFileInfo(file);
+                document.getElementById('uploadButton').style.display = 'block';
+                showStatus(`File selected: ${file.name}`, 'success');
+            }
+        }
+
+        function displayFileInfo(file) {
+            const fileInfo = document.getElementById('fileInfo');
+            fileInfo.innerHTML = `
+                <strong>File Details:</strong><br>
+                Name: ${file.name}<br>
+                Size: ${(file.size / 1024 / 1024).toFixed(2)} MB<br>
+                Type: ${file.type}<br>
+                Last Modified: ${new Date(file.lastModified).toLocaleString()}
+            `;
+            fileInfo.style.display = 'block';
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('uploadStatus');
+            status.textContent = message;
+            status.className = `upload-status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function updateProgress(percent) {
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            progressBar.style.display = 'block';
+            progressFill.style.width = percent + '%';
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) {
+                showStatus('No file selected', 'error');
+                return;
+            }
+
+            showStatus('Starting upload...', 'info');
+            updateProgress(0);
+
+            try {
+                // Simulate upload progress
+                for (let i = 0; i <= 100; i += 10) {
+                    updateProgress(i);
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                }
+
+                // Simulate API call to upload to vector store
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('source', 'inspection-page');
+                formData.append('department', 'inspection');
+
+                showStatus('Processing file and creating embeddings...', 'info');
+                
+                // Here you would make the actual API call to your vector store endpoint
+                // For now, we'll simulate success
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                showStatus(`✅ Successfully uploaded ${selectedFile.name} to inspection vector store!`, 'success');
+                
+                // Log the simulated upload details
+                console.log('Simulated upload details:', {
+                    filename: selectedFile.name,
+                    size: selectedFile.size,
+                    type: selectedFile.type,
+                    department: 'inspection',
+                    vectorStore: 'inspection-embeddings',
+                    timestamp: new Date().toISOString()
+                });
+
+            } catch (error) {
+                showStatus(`Upload failed: ${error.message}`, 'error');
+                console.error('Upload error:', error);
+            }
+        }
+
+        // Drag and drop functionality
+        const uploadArea = document.querySelector('.file-upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'application/pdf' || file.name.endsWith('.md')) {
+                    selectedFile = file;
+                    displayFileInfo(file);
+                    document.getElementById('uploadButton').style.display = 'block';
+                    showStatus(`File dropped: ${file.name}`, 'success');
+                } else {
+                    showStatus('Please select a PDF or Markdown file', 'error');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

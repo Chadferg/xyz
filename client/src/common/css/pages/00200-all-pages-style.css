@@ -1,0 +1,43 @@
+/**
+ * Page-specific Styles (0200-all-pages-style.css)
+ * 
+ * This file now only contains page-specific styles that don't fit into
+ * other component categories. Most styles have been moved to:
+ * - 0200-layout.css (layout-related styles)
+ * - navigation.css (navigation components)
+ * - 0200-buttons.css (button styles)
+ * - modals.css (modal-related styles)
+ * 
+ * Dependencies:
+ * - Extends 000200-all-base.css
+ * - Extends 0200-all-style.css
+ * - Uses components from 00200-all-components.css
+ */
+
+/* Page-specific Background */
+.bg-container {
+  background-color: var(--color-background);
+}
+
+/* General Page Container Layout */
+.page-container {
+  position: relative; /* Needed for absolute positioning of children */
+  height: 100%; /* Ensure it takes full height */
+  width: 100%; /* Ensure it takes full width */
+  /* display: flex; */ /* Removed flexbox */
+  /* flex-direction: column; */ /* Removed flexbox */
+  /* overflow: auto; Removed as #root handles overflow */
+  /* border: 5px solid blue !important; */ /* Removed diagnostic border */
+}
+
+
+/* #bg-image { */
+  /* opacity: 0.9; /* Removed conflicting opacity rule */
+/* } */
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+  .main-content {
+    padding-bottom: 150px;
+  }
+}

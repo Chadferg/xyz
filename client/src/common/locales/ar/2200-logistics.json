@@ -1,0 +1,218 @@
+{
+  "title": "الخدمات اللوجستية",
+  "navigation": {
+    "specialists": "المتخصصون",
+    "upsert": "إدراج/تحديث",
+    "workspace": "مساحة العمل"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "إدراج/تحديث الملفات",
+      "text": "إدراج/تحديث النص"
+    },
+    "specialists": {
+      "tracking": "تتبع الحاويات",
+      "data": "بيانات الحاويات",
+      "analysis": "تحليل الحاويات"
+    },
+    "workspace": {
+      "custom": "للتخصيص"
+    }
+  },
+  "section_section_home": "الرئيسية",
+  "link_home": "الرئيسية",
+  "section_section_administration": "الإدارة",
+  "link_administration": "الإدارة",
+  "section_section_commercial": "التجاري",
+  "link_commercial": "التجاري",
+  "section_section_logistics": "الخدمات اللوجستية",
+  "link_logistics": "الخدمات اللوجستية",
+  "modals": {
+    "common": {
+      "close": "إغلاق",
+      "submit": "إرسال",
+      "select": "اختر {{item}}",
+      "save": "حفظ التغييرات",
+      "cancel": "إلغاء"
+    },
+    "containerTracking": {
+      "title": "تتبع الحاويات",
+      "form": {
+        "category": {
+          "label": "الفئة",
+          "options": {
+            "logistics": "الخدمات اللوجستية"
+          }
+        },
+        "company": {
+          "label": "اسم الشركة",
+          "placeholder": "اختر شركة"
+        },
+        "project": {
+          "label": "المشاريع",
+          "placeholder": "اختر مشروعاً"
+        },
+        "containerId": {
+          "label": "معرف الحاوية",
+          "placeholder": "أدخل معرف الحاوية"
+        },
+        "status": {
+          "label": "الحالة",
+          "options": {
+            "inTransit": "قيد النقل",
+            "arrived": "وصلت",
+            "delayed": "متأخرة"
+          }
+        },
+        "destination": {
+          "label": "الوجهة",
+          "placeholder": "أدخل الوجهة"
+        },
+        "eta": {
+          "label": "وقت الوصول المتوقع",
+          "placeholder": "وقت الوصول المتوقع"
+        }
+      }
+    },
+    "containerData": {
+      "title": "بيانات الحاوية",
+      "description": "إدارة معلومات الحاوية",
+      "form": {
+        "category": {
+          "label": "الفئة",
+          "options": {
+            "logistics": "الخدمات اللوجستية"
+          }
+        },
+        "company": {
+          "label": "اسم الشركة",
+          "placeholder": "اختر شركة"
+        },
+        "project": {
+          "label": "المشاريع",
+          "placeholder": "اختر مشروعاً"
+        },
+        "containerType": {
+          "label": "نوع الحاوية",
+          "placeholder": "اختر نوع الحاوية",
+          "options": {
+            "standard": "قياسية",
+            "refrigerated": "مبردة",
+            "oversized": "كبيرة الحجم"
+          }
+        },
+        "contents": {
+          "label": "وصف المحتويات",
+          "placeholder": "وصف محتويات الحاوية"
+        }
+      }
+    },
+    "containerAnalysis": {
+      "title": "تحليل الحاويات",
+      "description": "تحليل بيانات تتبع الحاويات",
+      "form": {
+        "category": {
+          "label": "الفئة",
+          "options": {
+            "logistics": "الخدمات اللوجستية"
+          }
+        },
+        "dateRange": {
+          "label": "النطاق الزمني",
+          "options": {
+            "24h": "آخر 24 ساعة",
+            "7d": "آخر 7 أيام",
+            "30d": "آخر 30 يوماً",
+            "custom": "نطاق مخصص"
+          }
+        },
+        "analysisType": {
+          "label": "نوع التحليل",
+          "options": {
+            "route": "تحليل المسار",
+            "delay": "تحليل التأخير",
+            "efficiency": "تحليل الكفاءة"
+          }
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "إدراج/تحديث الملفات",
+        "form": {
+          "file": {
+            "label": "اختر ملفاً",
+            "placeholder": "اختر ملفاً للتحميل"
+          },
+          "type": {
+            "label": "نوع الملف",
+            "placeholder": "اختر نوع الملف"
+          }
+        }
+      },
+      "text": {
+        "title": "إدراج/تحديث النص",
+        "form": {
+          "text": {
+            "label": "أدخل النص",
+            "placeholder": "اكتب أو الصق النص هنا"
+          },
+          "type": {
+            "label": "نوع النص",
+            "placeholder": "اختر نوع النص"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "تم الحفظ بنجاح",
+      "upload": "تم التحميل بنجاح",
+      "delete": "تم الحذف بنجاح",
+      "track": "بدأ تتبع الحاوية",
+      "stopTrack": "توقف تتبع الحاوية"
+    },
+    "errors": {
+      "save": "فشل الحفظ",
+      "upload": "فشل التحميل",
+      "delete": "فشل الحذف",
+      "track": "فشل تتبع الحاوية",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "tooltips": {
+    "upload": "تحميل ملفات جديدة",
+    "edit": "تعديل المستند",
+    "delete": "حذف المستند",
+    "download": "تنزيل المستند",
+    "track": "تتبع الحاوية",
+    "stopTrack": "إيقاف التتبع"
+  },
+  "placeholders": {
+    "search": "البحث عن الحاويات...",
+    "select": "اختر خياراً..."
+  },
+  "status": {
+    "loading": "جارٍ التحميل...",
+    "processing": "جارٍ المعالجة...",
+    "completed": "مكتمل",
+    "failed": "فشل",
+    "tracking": "قيد التتبع",
+    "stopped": "متوقف"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "مرحباً بك في روبوت المتخصصين! كيف يمكنني مساعدتك في العمليات اللوجستية؟",
+      "placeholder": "اسأل عن تتبع الحاويات، التحليل، أو إدارة البيانات..."
+    },
+    "upsert": {
+      "welcome": "مرحباً بك في روبوت الإدراج/التحديث! كيف يمكنني المساعدة في إدارة البيانات؟",
+      "placeholder": "اسأل عن تحميل الملفات، إدارة المستندات..."
+    },
+    "workspace": {
+      "welcome": "مرحباً بك في مساحة عمل الخدمات اللوجستية! ماذا تريد أن تفعل؟",
+      "placeholder": "اسأل عن مساحة العمل، المهام، أو المستندات..."
+    }
+  }
+}

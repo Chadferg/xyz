@@ -1,0 +1,18 @@
+/* Layout Component Styles */
+
+.layout-container {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  background-color: transparent;
+  z-index: 1;
+  overflow: auto;
+}
+
+/* Ensure layout container doesn't interfere with page content */
+.layout-container > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Prevent layout from blocking interactions */

@@ -1,0 +1,36 @@
+{
+  "default": true,
+
+  // MD013: Line length
+  "MD013": {
+    "line_length": 120, // Increased line length
+    "code_blocks": false, // Don't apply to code blocks
+    "tables": false // Don't apply to tables
+  },
+
+  // MD007: Unordered list indentation
+  // MD007: Unordered list indentation - Temporarily disabling due to inconsistency
+  "MD007": false,
+
+  // MD004: Unordered list style
+  // Let's enforce dashes (-) for unordered lists.
+  "MD004": {
+    "style": "dash"
+  },
+
+  // MD033: Inline HTML
+  // Allow <br> tags, as they appear in your docs. Add other elements if needed.
+  "MD033": { // Inline HTML
+    "allowed_elements": ["br", "div"] // Allow <br> and <div>
+  },
+
+  "MD029": { // Ordered list item prefix
+    "style": "ordered" // Expect 1. 2. 3. etc.
+  },
+
+  "MD046": { // Code block style
+    "style": "fenced" // Enforce fenced code blocks (```)
+  }
+
+  // We can add more rule customizations later based on the output after these changes.
+}

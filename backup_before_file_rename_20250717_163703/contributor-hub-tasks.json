@@ -1,0 +1,62 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "🎯 Open Contributor Hub",
+            "type": "shell",
+            "command": "code",
+            "args": [
+                "${workspaceFolder}/client/src/pages/00000-contributor-hub/00000-contributor-hub-page.js"
+            ],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "never",
+                "focus": false,
+                "panel": "shared"
+            },
+            "icon": {
+                "id": "rocket",
+                "color": "terminal.ansiGreen"
+            }
+        },
+        {
+            "label": "🌐 Preview Contributor Hub",
+            "type": "shell",
+            "command": "open",
+            "args": [
+                "http://localhost:3000/00000-contributor-hub"
+            ],
+            "group": "test",
+            "presentation": {
+                "echo": true,
+                "reveal": "never",
+                "focus": false,
+                "panel": "shared"
+            },
+            "icon": {
+                "id": "browser",
+                "color": "terminal.ansiBlue"
+            }
+        },
+        {
+            "label": "📁 Open Contributor Hub Folder",
+            "type": "shell",
+            "command": "code",
+            "args": [
+                "${workspaceFolder}/client/src/pages/00000-contributor-hub"
+            ],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "never",
+                "focus": false,
+                "panel": "shared"
+            },
+            "icon": {
+                "id": "folder",
+                "color": "terminal.ansiYellow"
+            }
+        }
+    ]
+}

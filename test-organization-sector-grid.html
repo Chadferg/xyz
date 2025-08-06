@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization and Sector Management - Grid Layout Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header Section */
+        .header {
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+        }
+        
+        .header h1 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 0;
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        /* Main Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* Card Styles */
+        .card {
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+        
+        .sector-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .organization-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+        
+        .card-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            background-color: rgba(255,255,255,0.95);
+            color: #333;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        .status-display {
+            padding: 12px 15px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .no-data {
+            padding: 15px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        /* Information Panel */
+        .info-panel {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            padding: 15px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        /* Document Configuration */
+        .doc-config {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .doc-config-header {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .doc-config-content {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>Organization and Sector Management</h1>
+            <p>Manage and configure organizations and sectors for the application</p>
+        </div>
+        
+        <!-- Main Grid Layout -->
+        <div class="main-grid">
+            <!-- Sector Management Card -->
+            <div class="card sector-card">
+                <div class="card-header">
+                    <div class="card-icon">🏢</div>
+                    <h2 class="card-title">Sector Management</h2>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="sector-select">Select Active Sector:</label>
+                    <select id="sector-select" class="form-select">
+                        <option value="construction">Construction</option>
+                        <option value="mining">Mining</option>
+                        <option value="infrastructure">Infrastructure</option>
+                        <option value="energy">Energy</option>
+                    </select>
+                </div>
+                
+                <div class="status-display">
+                    <strong>Current Active:</strong> Construction
+                </div>
+            </div>
+
+            <!-- Organization Management Card -->
+            <div class="card organization-card">
+                <div class="card-header">
+                    <div class="card-icon">🏛️</div>
+                    <h2 class="card-title">Organization Management</h2>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="organization-select">Select Active Organization:</label>
+                    <select id="organization-select" class="form-select">
+                        <option value="simandou">Simandou Iron Ore Project</option>
+                        <option value="epcm">EPCM Contractor</option>
+                        <option value="client">Client Organization</option>
+                        <option value="subcontractor">Subcontractor</option>
+                    </select>
+                </div>
+                
+                <div class="status-display">
+                    <strong>Current Active:</strong> Simandou Iron Ore Project
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="info-panel">
+            <div class="card-header">
+                <div class="card-icon">ℹ️</div>
+                <h3 style="margin: 0; font-size: 1.3rem;">Important Information</h3>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>🔗 Filtering:</strong> Organizations are filtered based on the currently selected sector
+                </div>
+                <div class="info-item">
+                    <strong>🌐 Global Impact:</strong> Changes affect the active organization and sector throughout the application
+                </div>
+                <div class="info-item">
+                    <strong>🎯 Centralized:</strong> This is the only page where sector selection is available
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Numbering Configuration -->
+        <div class="doc-config">
+            <div class="doc-config-header">
+                <div class="card-header">
+                    <div class="card-icon">📋</div>
+                    <h2 style="margin: 0; color: #2c3e50; font-size: 1.5rem;">
+                        Document Numbering Configuration
+                    </h2>
+                </div>
+            </div>
+            
+            <div class="doc-config-content">
+                <p style="color: #666; margin-bottom: 20px;">
+                    Configure document types and numbering patterns for the selected organization.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div style="padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+                        <h4 style="margin-top: 0; color: #2c3e50;">Existing Document Types</h4>
+                        <div style="background-color: #f8f9fa; padding: 15px; border-radius: 6px;">
+                            <p style="margin: 0; color: #666; text-align: center;">
+                                Document types will be displayed here based on the selected organization
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; background-color: #f9f9f9;">
+                        <h4 style="margin-top: 0; color: #2c3e50;">Add New Document Type</h4>
+                        <div style="display: grid; gap: 15px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Document Type</label>
+                                <input type="text" placeholder="e.g., Contract" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Document Code</label>
+                                <input type="text" placeholder="e.g., CON" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                            </div>
+                            <button style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                Create Document Type
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactivity
+        document.getElementById('sector-select').addEventListener('change', function(e) {
+            const statusDisplay = document.querySelector('.sector-card .status-display');
+            statusDisplay.innerHTML = `<strong>Current Active:</strong> ${e.target.options[e.target.selectedIndex].text}`;
+        });
+
+        document.getElementById('organization-select').addEventListener('change', function(e) {
+            const statusDisplay = document.querySelector('.organization-card .status-display');
+            statusDisplay.innerHTML = `<strong>Current Active:</strong> ${e.target.options[e.target.selectedIndex].text}`;
+        });
+
+        // Add hover effects
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+                this.style.boxShadow = '0 12px 35px rgba(0,0,0,0.2)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+            });
+        });
+    </script>
+</body>
+</html>

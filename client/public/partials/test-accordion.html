@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accordion Test</title>
+    <link rel="stylesheet" href="../css/0200-all-accordion.css">
+</head>
+<body>
+    <button id="toggle-accordion">☰</button>
+    <div id="accordion-container" class="accordion-container">
+        <nav class="accordion-menu" role="navigation" aria-label="Main navigation">
+            <!-- Home -->
+            <div class="accordion-item">
+                <button
+                    id="accordion-button-0100"
+                    class="accordion-button"
+                    aria-expanded="false"
+                    aria-controls="accordion-content-0100"
+                >
+                    <span class="accordion-title">Home</span>
+                    <span class="icon" aria-hidden="true">+</span>
+                </button>
+                <div
+                    id="accordion-content-0100"
+                    class="accordion-content"
+                    role="region"
+                    aria-labelledby="accordion-button-0100"
+                >
+                    <a href="0100-home.html" role="menuitem">Home - start</a> <!-- Updated href -->
+                </div>
+            </div>
+
+            <!-- Add more menu items here -->
+        </nav>
+    </div>
+
+    <script type="module" src="../js/0200-all-accordion.js"></script>
+</body>
+</html>

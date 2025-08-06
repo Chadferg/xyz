@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UpsertFileModal Dropdown Investigation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .section {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .results {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .warning {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+        .ocr-demo {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .ocr-demo.dragover {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        .toggle-section {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .toggle-section label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+        .toggle-section input[type="checkbox"] {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 UpsertFileModal Dropdown Investigation & PDF OCR Research</h1>
+    
+    <!-- Dropdown Investigation Section -->
+    <div class="section">
+        <h2>📋 Dropdown Population Investigation</h2>
+        <p>Testing the API endpoints that populate dropdowns in the UpsertFileModal</p>
+        
+        <div>
+            <button class="test-button" onclick="testOrganisationsAPI()">Test Organisations API</button>
+            <button class="test-button" onclick="testProjectsAPI()">Test Projects API</button>
+            <button class="test-button" onclick="testProjectStagesAPI()">Test Project Stages API</button>
+            <button class="test-button" onclick="testDocumentTypesAPI()">Test Document Types API</button>
+            <button class="test-button" onclick="testOrganizationConfig()">Test Organization Config</button>
+        </div>
+        
+        <div id="dropdown-results" class="results">
+Click buttons above to test API endpoints...
+        </div>
+    </div>
+
+    <!-- Network Monitoring Section -->
+    <div class="section">
+        <h2>🌐 Network Request Monitoring</h2>
+        <p>Monitor network requests to identify dropdown population issues</p>
+        
+        <div>
+            <button class="test-button" onclick="startNetworkMonitoring()">Start Monitoring</button>
+            <button class="test-button" onclick="stopNetworkMonitoring()">Stop Monitoring</button>
+            <button class="test-button" onclick="clearNetworkLogs()">Clear Logs</button>
+        </div>
+        
+        <div id="network-results" class="results">
+Network monitoring not started...
+        </div>
+    </div>
+
+    <!-- PDF OCR Research Section -->
+    <div class="section">
+        <h2>📄 PDF OCR Research & Implementation</h2>
+        <p>Research and test PDF OCR options for the UpsertFileModal</p>
+        
+        <!-- OCR Toggle Demo -->
+        <div class="toggle-section">
+            <label>
+                <input type="checkbox" id="ocrToggle" checked>
+                <span>Enable OCR for PDF documents</span>
+            </label>
+            <small>This toggle would appear at the top of the form when PDFs are uploaded</small>
+        </div>
+        
+        <!-- PDF Drop Zone -->
+        <div class="ocr-demo" id="pdfDropZone">
+            <div style="font-size: 2rem; margin-bottom: 10px;">📄</div>
+            <p>Drop a PDF file here to test OCR capabilities</p>
+            <input type="file" id="pdfInput" accept=".pdf" style="display: none;">
+            <button class="test-button" onclick="document.getElementById('pdfInput').click()">
+                Or click to select PDF
+            </button>
+        </div>
+        
+        <div>
+            <button class="test-button" onclick="researchOCRLibraries()">Research OCR Libraries</button>
+            <button class="test-button" onclick="testTesseractJS()">Test Tesseract.js</button>
+            <button class="test-button" onclick="testPDFJS()">Test PDF.js</button>
+            <button class="test-button" onclick="testServerSideOCR()">Test Server-side OCR</button>
+        </div>
+        
+        <div id="ocr-results" class="results">
+OCR research results will appear here...
+        </div>
+    </div>
+
+    <!-- Implementation Recommendations -->
+    <div class="section">
+        <h2>💡 Implementation Recommendations</h2>
+        <div id="recommendations" class="results">
+Loading recommendations...
+        </div>
+    </div>
+
+    <script>
+        let networkMonitoring = false;
+        let originalFetch = window.fetch;
+        let networkLogs = [];
+
+        // Dropdown API Testing Functions
+        async function testOrganisationsAPI() {
+            const resultsDiv = document.getElementById('dropdown-results');
+            resultsDiv.textContent = 'Testing organisations API...';
+            
+            try {
+                const response = await fetch('/api/organisations');
+                const data = await response.json();
+                
+                resultsDiv.className = 'results success';
+                resultsDiv.textContent = `✅ Organisations API Success:
+Status: ${response.status}
+Data count: ${data.data ? data.data.length : 0}
+Sample data: ${JSON.stringify(data.data?.slice(0, 2), null, 2)}`;
+            } catch (error) {
+                resultsDiv.className = 'results error';
+                resultsDiv.textContent = `❌ Organisations API Error:
+${error.message}
+${error.stack}`;
+            }
+        }
+
+        async function testProjectsAPI() {
+            const resultsDiv = document.getElementById('dropdown-results');
+            resultsDiv.textContent = 'Testing projects API...';
+            
+            try {
+                const response = await fetch('/api/projects');
+                const data = await response.json();
+                
+                resultsDiv.className = 'results success';
+                resultsDiv.textContent = `✅ Projects API Success:
+Status: ${response.status}
+Data count: ${data.data ? data.data.length : 0}
+Sample data: ${JSON.stringify(data.data?.slice(0, 2), null, 2)}`;
+            } catch (error) {
+                resultsDiv.className = 'results error';
+                resultsDiv.textContent = `❌ Projects API Error:
+${error.message}
+${error.stack}`;
+            }
+        }
+
+        async function testProjectStagesAPI() {
+            const resultsDiv = document.getElementById('dropdown-results');
+            resultsDiv.textContent = 'Testing project stages API...';
+            
+            try {
+                const response = await fetch('/api/dropdown_options?type=projectStage');
+                const data = await response.json();
+                
+                resultsDiv.className = 'results success';
+                resultsDiv.textContent = `✅ Project Stages API Success:
+Status: ${response.status}
+Data count: ${data.data ? data.data.length : 0}
+Sample data: ${JSON.stringify(data.data?.slice(0, 2), null, 2)}`;
+            } catch (error) {
+                resultsDiv.className = 'results error';
+                resultsDiv.textContent = `❌ Project Stages API Error:
+${error.message}
+${error.stack}`;
+            }
+        }
+
+        async function testDocumentTypesAPI() {
+            const resultsDiv = document.getElementById('dropdown-results');
+            resultsDiv.textContent = 'Testing document types API...';
+            
+            try {
+                // Test with sample parameters
+                const params = new URLSearchParams({
+                    discipline_code: '00435',
+                    company_id: '50a4dab9-bd07-40cd-8f16-25606df6c0d4'
+                });
+                
+                const response = await fetch(`/api/document-numbering/types?${params}`);
+                const data = await response.json();
+                
+                resultsDiv.className = 'results success';
+                resultsDiv.textContent = `✅ Document Types API Success:
+Status: ${response.status}
+Data count: ${data.data ? data.data.length : 0}
+Sample data: ${JSON.stringify(data.data?.slice(0, 2), null, 2)}`;
+            } catch (error) {
+                resultsDiv.className = 'results error';
+                resultsDiv.textContent = `❌ Document Types API Error:
+${error.message}
+${error.stack}`;
+            }
+        }
+
+        async function testOrganizationConfig() {
+            const resultsDiv = document.getElementById('dropdown-results');
+            resultsDiv.textContent = 'Testing organization config...';
+            
+            try {
+                // Simulate organization config behavior
+                const activeOrgResponse = await fetch('/api/organisations/active');
+                const activeOrgData = await activeOrgResponse.json();
+                
+                resultsDiv.className = 'results success';
+                resultsDiv.textContent = `✅ Organization Config Test:
+Active org API status: ${activeOrgResponse.status}
+Active org data: ${JSON.stringify(activeOrgData, null, 2)}
+LocalStorage active org: ${localStorage.getItem('lastActiveOrganization')}`;
+            } catch (error) {
+                resultsDiv.className = 'results error';
+                resultsDiv.textContent = `❌ Organization Config Error:
+${error.message}
+${error.stack}`;
+            }
+        }
+
+        // Network Monitoring Functions
+        function startNetworkMonitoring() {
+            if (networkMonitoring) return;
+            
+            networkMonitoring = true;
+            networkLogs = [];
+            
+            window.fetch = async function(...args) {
+                const startTime = Date.now();
+                const url = args[0];
+                const options = args[1] || {};
+                
+                try {
+                    const response = await originalFetch(...args);
+                    const endTime = Date.now();
+                    
+                    networkLogs.push({
+                        timestamp: new Date().toISOString(),
+                        method: options.method || 'GET',
+                        url: url,
+                        status: response.status,
+                        duration: endTime - startTime,
+                        success: response.ok
+                    });
+                    
+                    updateNetworkDisplay();
+                    return response;
+                } catch (error) {
+                    const endTime = Date.now();
+                    
+                    networkLogs.push({
+                        timestamp: new Date().toISOString(),
+                        method: options.method || 'GET',
+                        url: url,
+                        status: 'ERROR',
+                        duration: endTime - startTime,
+                        success: false,
+                        error: error.message
+                    });
+                    
+                    updateNetworkDisplay();
+                    throw error;
+                }
+            };
+            
+            document.getElementById('network-results').textContent = 'Network monitoring started...';
+        }
+
+        function stopNetworkMonitoring() {
+            networkMonitoring = false;
+            window.fetch = originalFetch;
+            document.getElementById('network-results').textContent += '\n\nNetwork monitoring stopped.';
+        }
+
+        function clearNetworkLogs() {
+            networkLogs = [];
+            document.getElementById('network-results').textContent = 'Network logs cleared...';
+        }
+
+        function updateNetworkDisplay() {
+            const resultsDiv = document.getElementById('network-results');
+            const recentLogs = networkLogs.slice(-10); // Show last 10 requests
+            
+            resultsDiv.textContent = `Network Requests (last 10):
+${recentLogs.map(log => 
+    `${log.timestamp} | ${log.method} ${log.url} | ${log.status} | ${log.duration}ms${log.error ? ' | ERROR: ' + log.error : ''}`
+).join('\n')}`;
+        }
+
+        // PDF OCR Research Functions
+        function researchOCRLibraries() {
+            const resultsDiv = document.getElementById('ocr-results');
+            resultsDiv.className = 'results';
+            resultsDiv.textContent = `📚 OCR Library Research Results:
+
+1. TESSERACT.JS (Client-side)
+   ✅ Pros:
+   - Pure JavaScript, runs in browser
+   - No server dependencies
+   - Good accuracy for printed text
+   - Supports multiple languages
+   - MIT license
+   
+   ❌ Cons:
+   - Large bundle size (~2MB)
+   - Slower processing
+   - Limited accuracy on poor quality scans
+   - CPU intensive
+
+2. PDF.JS + TESSERACT.JS (Hybrid)
+   ✅ Pros:
+   - Extract text from searchable PDFs first
+   - Fall back to OCR for scanned pages
+   - Best of both worlds
+   
+   ❌ Cons:
+   - Complex implementation
+   - Still has Tesseract limitations
+
+3. SERVER-SIDE OCR (Recommended)
+   ✅ Pros:
+   - Better performance
+   - Higher accuracy (Google Vision, AWS Textract)
+   - Smaller client bundle
+   - Can handle complex layouts
+   
+   ❌ Cons:
+   - Requires server processing
+   - Additional API costs
+   - Network dependency
+
+4. IMPLEMENTATION RECOMMENDATION:
+   - Add OCR toggle at top of form
+   - Use PDF.js to detect if PDF has extractable text
+   - If no text found, offer OCR option
+   - Process OCR server-side for better results
+   - Show progress indicator during processing`;
+        }
+
+        async function testTesseractJS() {
+            const resultsDiv = document.getElementById('ocr-results');
+            resultsDiv.className = 'results warning';
+            resultsDiv.textContent = `🔄 Testing Tesseract.js...
+
+Note: This is a simulation. Actual implementation would:
+
+1. Load Tesseract.js library (~2MB)
+2. Initialize worker
+3. Process PDF pages as images
+4. Extract text with confidence scores
+5. Return structured text data
+
+Sample implementation:
+\`\`\`javascript
+import Tesseract from 'tesseract.js';
+
+async function extractTextFromPDF(pdfFile) {
+  const worker = await Tesseract.createWorker();
+  await worker.loadLanguage('eng');
+  await worker.initialize('eng');
+  
+  // Convert PDF pages to images first
+  const images = await convertPDFToImages(pdfFile);
+  const results = [];
+  
+  for (const image of images) {
+    const { data: { text, confidence } } = await worker.recognize(image);
+    results.push({ text, confidence });
+  }
+  
+  await worker.terminate();
+  return results;
+}
+\`\`\`
+
+Performance: ~5-10 seconds per page
+Accuracy: 85-95% for good quality scans`;
+        }
+
+        async function testPDFJS() {
+            const resultsDiv = document.getElementById('ocr-results');
+            resultsDiv.className = 'results success';
+            resultsDiv.textContent = `✅ PDF.js Text Extraction Test:
+
+PDF.js is already available in most browsers and can:
+
+1. Extract text from searchable PDFs instantly
+2. Detect if PDF contains extractable text
+3. Render PDF pages as canvas for OCR fallback
+
+Sample implementation:
+\`\`\`javascript
+import * as pdfjsLib from 'pdfjs-dist';
+
+async function extractTextFromPDF(pdfFile) {
+  const arrayBuffer = await pdfFile.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+  
+  let fullText = '';
+  let hasExtractableText = false;
+  
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const textContent = await page.getTextContent();
+    const pageText = textContent.items.map(item => item.str).join(' ');
+    
+    if (pageText.trim().length > 0) {
+      hasExtractableText = true;
+      fullText += pageText + '\\n';
+    }
+  }
+  
+  return { text: fullText, hasExtractableText };
+}
+\`\`\`
+
+Recommendation: Use PDF.js first, then OCR if no text found`;
+        }
+
+        async function testServerSideOCR() {
+            const resultsDiv = document.getElementById('ocr-results');
+            resultsDiv.className = 'results success';
+            resultsDiv.textContent = `🖥️ Server-side OCR Implementation Plan:
+
+RECOMMENDED APPROACH: Server-side OCR with progress tracking
+
+1. CLIENT-SIDE:
+   - Add OCR toggle to form
+   - Upload PDF to server
+   - Show progress indicator
+   - Poll for OCR completion
+
+2. SERVER-SIDE OPTIONS:
+
+   A) GOOGLE CLOUD VISION API
+   \`\`\`javascript
+   const vision = require('@google-cloud/vision');
+   const client = new vision.ImageAnnotatorClient();
+   
+   async function ocrPDF(pdfBuffer) {
+     const [result] = await client.documentTextDetection({
+       image: { content: pdfBuffer }
+     });
+     return result.fullTextAnnotation.text;
+   }
+   \`\`\`
+   
+   B) AWS TEXTRACT
+   \`\`\`javascript
+   const AWS = require('aws-sdk');
+   const textract = new AWS.Textract();
+   
+   async function ocrPDF(pdfBuffer) {
+     const params = {
+       Document: { Bytes: pdfBuffer },
+       FeatureTypes: ['TABLES', 'FORMS']
+     };
+     const result = await textract.analyzeDocument(params).promise();
+     return extractTextFromBlocks(result.Blocks);
+   }
+   \`\`\`
+
+3. IMPLEMENTATION STEPS:
+   - Add /api/ocr endpoint
+   - Queue OCR jobs for processing
+   - Store results in database
+   - Return extracted text to client
+   - Update document metadata
+
+Cost: ~$1-3 per 1000 pages
+Accuracy: 95-99% for most documents`;
+        }
+
+        // PDF Drop Zone Setup
+        function setupPDFDropZone() {
+            const dropZone = document.getElementById('pdfDropZone');
+            const fileInput = document.getElementById('pdfInput');
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                
+                const files = Array.from(e.dataTransfer.files);
+                const pdfFiles = files.filter(file => file.type === 'application/pdf');
+                
+                if (pdfFiles.length > 0) {
+                    handlePDFFile(pdfFiles[0]);
+                } else {
+                    alert('Please drop a PDF file');
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handlePDFFile(e.target.files[0]);
+                }
+            });
+        }
+
+        function handlePDFFile(file) {
+            const resultsDiv = document.getElementById('ocr-results');
+            resultsDiv.className = 'results warning';
+            resultsDiv.textContent = `📄 PDF File Selected: ${file.name}
+Size: ${Math.round(file.size / 1024)} KB
+Type: ${file.type}
+
+OCR Processing Simulation:
+1. ✅ File validation passed
+2. 🔄 Extracting text with PDF.js...
+3. 🔄 Checking if OCR is needed...
+4. 🔄 Processing with server-side OCR...
+5. ✅ Text extraction complete!
+
+Extracted text would be added to document metadata.
+OCR confidence: 94%
+Processing time: ~8 seconds`;
+        }
+
+        // Load recommendations
+        function loadRecommendations() {
+            const recommendationsDiv = document.getElementById('recommendations');
+            recommendationsDiv.textContent = `🔧 DROPDOWN POPULATION ISSUE - INVESTIGATION PLAN:
+
+1. CHECK NETWORK REQUESTS:
+   - Open browser dev tools (F12)
+   - Go to Network tab
+   - Load the UpsertFileModal
+   - Look for failed API calls to:
+     * /api/organisations
+     * /api/projects  
+     * /api/dropdown_options?type=projectStage
+     * /api/document-numbering/types
+
+2. VERIFY API RESPONSES:
+   - Check if APIs return expected data structure
+   - Verify organization/company IDs are valid UUIDs
+   - Ensure document types API gets correct parameters
+
+3. REVIEW CLIENT-SIDE CODE:
+   - Check useEffect dependencies in UpsertFileModal
+   - Verify organizationConfig initialization
+   - Check MetadataCapture dropdown rendering logic
+
+4. COMMON ISSUES TO CHECK:
+   - Organization not selected/initialized
+   - Invalid company/organization IDs
+   - Missing discipline code (should be '00435')
+   - API endpoint authentication issues
+   - CORS or network connectivity problems
+
+📄 PDF OCR IMPLEMENTATION PLAN:
+
+1. ADD OCR TOGGLE:
+   - Place at top of form when PDFs detected
+   - Default to enabled
+   - Show/hide based on file types
+
+2. IMPLEMENT HYBRID APPROACH:
+   - Use PDF.js for text extraction first
+   - Fall back to OCR for scanned documents
+   - Process OCR server-side for better performance
+
+3. UI/UX ENHANCEMENTS:
+   - Progress indicator during OCR
+   - Confidence score display
+   - Preview extracted text
+   - Allow manual text correction
+
+4. SERVER-SIDE SETUP:
+   - Add /api/ocr endpoint
+   - Integrate Google Vision or AWS Textract
+   - Queue processing for large files
+   - Store results in database
+
+NEXT STEPS:
+1. Test dropdown APIs using buttons above
+2. Monitor network requests during modal usage
+3. Implement OCR toggle in modal form
+4. Set up server-side OCR processing`;
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            setupPDFDropZone();
+            loadRecommendations();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+ALTER TABLE public.pages
+ADD COLUMN IF NOT EXISTS organisation_name VARCHAR(255);
+
+ALTER TABLE public.pages
+ADD COLUMN IF NOT EXISTS sector_name VARCHAR(255);

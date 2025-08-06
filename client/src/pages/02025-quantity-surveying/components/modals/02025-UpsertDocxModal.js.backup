@@ -1,0 +1,764 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import Modal from '@components/modal/components/00170-Modal';
+import { useModal } from '@components/modal/hooks/00170-useModal';
+import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
+
+// --- Style Definitions (Copied) ---
+const formStyle = {
+  // Basic form styling if needed
+};
+
+const labelStyle = {
+  display: "block",
+  marginBottom: "5px",
+  fontWeight: "bold",
+  color: "#000000", // Black text
+  fontSize: "0.8rem", // Further reduced font size
+};
+
+const inputBaseStyle = {
+  width: "100%",
+  padding: "8px",
+  marginBottom: "15px", // Replaces mb-3
+  border: "1px solid #ccc",
+  borderRadius: "4px",
+  boxSizing: "border-box", // Important for width calculation
+  backgroundColor: "#ffffff", // White background
+  color: "#000000", // Black text
+  fontSize: "0.8rem", // Further reduced font size
+};
+
+const selectStyle = { ...inputBaseStyle };
+const textareaStyle = { ...inputBaseStyle, resize: "vertical" };
+const fileInputStyle = { ...inputBaseStyle }; // Can be further customized
+const readOnlyInputStyle = { ...inputBaseStyle, backgroundColor: "#e9ecef", cursor: "not-allowed" }; // Style for read-only
+const checkboxRadioContainerStyle = { marginBottom: '15px' }; // Container for checkboxes/radios
+const checkRadioLabelStyle = { marginRight: '10px', fontSize: '0.8rem', color: '#000000', fontWeight: 'normal' }; // Style for individual labels
+const checkRadioInputStyle = { marginRight: '5px' }; // Style for the input itself
+
+const buttonBaseStyle = {
+  padding: "10px 15px",
+  border: "none",
+  borderRadius: "4px",
+  cursor: "pointer",
+  fontWeight: "bold",
+  fontSize: "0.8rem", // Match input font size
+};
+
+const primaryButtonStyle = {
+  ...buttonBaseStyle,
+  backgroundColor: "#FFDAB9", // Light Orange (PeachPuff)
+  color: "#000000", // Black text
+};
+
+const secondaryButtonStyle = {
+  ...buttonBaseStyle,
+  backgroundColor: "#cccccc", // Light gray
+  color: "#000000", // Black text
+  marginRight: "10px",
+};
+
+const smallButtonStyle = { // For Add/Edit/Delete
+    ...buttonBaseStyle,
+    padding: '5px 10px',
+    fontSize: '0.7rem',
+    marginRight: '5px',
+    backgroundColor: '#f0f0f0', // Lighter gray
+    color: '#333',
+    border: '1px solid #ccc',
+};
+
+const smallDangerButtonStyle = {
+    ...smallButtonStyle,
+    backgroundColor: '#f8d7da', // Light red
+    color: '#721c24',
+    borderColor: '#f5c6cb',
+};
+const footerStyle = {
+  marginTop: "20px",
+  textAlign: "right",
+};
+
+const dropdownEditContainerStyle = {
+    marginTop: '5px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '5px',
+};
+
+const smallInputStyle = { // For Add/Edit text input
+    ...inputBaseStyle,
+    fontSize: '0.7rem',
+    padding: '5px 8px',
+    width: 'auto', // Adjust width as needed or make it flexible
+    flexGrow: 1, // Allow input to take available space
+    marginBottom: 0, // Remove bottom margin within the container
+};
+// --- End Style Definitions ---
+
+// Base URL for Flowise - TODO: Move to config/env variable
+
+// Renamed component
+const QuantitySurveyingUpsertDocxModal = ({ modalProps }) => {
+  const { closeModal } = useModal();
+  // Destructure props passed from the page component
+  const { triggerPage, modalConfig, onFlowSuccess } = modalProps || {};
+
+  // --- State for Supabase-driven fields ---
+  const [company, setCompany] = useState("");
+  const [project, setProject] = useState("");
+  const [contractType, setContractType] = useState(""); // Keep for consistency? Or rename to disciplineType?
+  const [contractor, setContractor] = useState(""); // Keep for consistency? Or rename to disciplineLead?
+  const [contract, setContract] = useState(""); // Keep for consistency? Or rename to disciplineRef?
+  const [identifier, setIdentifier] = useState("");
+  const [supabaseClient, setSupabaseClient] = useState(null);
+
+  // Placeholder state for Supabase dropdown options
+  const [companyOptions, setCompanyOptions] = useState([]);
+  const [projectOptions, setProjectOptions] = useState([]);
+  const [contractTypeOptions, setContractTypeOptions] = useState([]);
+  const [contractorOptions, setContractorOptions] = useState([]);
+  const [contractOptions, setContractOptions] = useState([]);
+  const [identifierOptions, setIdentifierOptions] = useState([]);
+
+  // --- State for existing fields ---
+  const category = "Discipline"; // Changed category
+  const [allocationValues, setAllocationValues] = useState({});
+  const [docTypeValue, setDocTypeValue] = useState('Contract agreement'); // Default from legacy HTML - Review if needed
+  const [selectedStorageId, setSelectedStorageId] = useState('Working'); // Default from legacy HTML
+  const [dataStorageUpdateMode, setDataStorageUpdateMode] = useState('Incremental'); // Default from legacy HTML
+  const [textInput, setTextInput] = useState('');
+  const [isTextExpanded, setIsTextExpanded] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+
+  // State for *editable* dropdown options - Initialized from legacy HTML defaults
+  const [allocationOptions, setAllocationOptions] = useState([
+    { id: 'alloc-option1', value: 'Corporate information', label: 'Corporate information' },
+    { id: 'alloc-option2', value: 'Company information', label: 'Company information' },
+    { id: 'alloc-option3', value: 'Project information', label: 'Project information' },
+    // TODO: Review/Update allocation options for Quantity Surveying
+  ]);
+  const [docTypeOptions, setDocTypeOptions] = useState([
+     { id: 'docType-option1', value: 'Contract agreement', label: 'Contract agreement' },
+     { id: 'docType-option2', value: 'Correspondence', label: 'Correspondence' },
+     { id: 'docType-option3', value: 'Minutes of meeting', label: 'Minutes of meeting' },
+     { id: 'docType-option4', value: 'Request for Quotation', label: 'Request for Quotation' },
+     { id: 'docType-option5', value: 'Site Instruction', label: 'Site Instruction' },
+     { id: 'docType-option6', value: 'Variation', label: 'Variation' },
+     // TODO: Review/Update doc type options for Quantity Surveying
+  ]);
+  const [storageIdOptions, setStorageIdOptions] = useState([
+     { value: 'Working', text: 'Working' },
+     { value: 'Topic 1', text: 'Topic 1' },
+     // TODO: Review/Update storage ID options if needed
+  ]);
+
+  // State for the input fields for adding/editing dropdown options
+  const [newAllocationOption, setNewAllocationOption] = useState('');
+  const [newDocTypeOption, setNewDocTypeOption] = useState('');
+  const [newStorageIdOption, setNewStorageIdOption] = useState('');
+  console.log("QuantitySurveyingUpsertDocxModal Props:", modalProps); // Updated log
+
+  // --- Supabase Initialization and Data Fetching ---
+   useEffect(() => {
+     let isMounted = true;
+     const initializeClient = async () => {
+       try {
+         console.log("[QuantitySurveyingUpsertDocxModal] Attempting to get Supabase client..."); // Updated log
+         const client = await supabaseClientModule.getSupabase();
+         console.log("[QuantitySurveyingUpsertDocxModal] Supabase client obtained:", client ? 'Yes' : 'No', typeof client); // Updated log
+         if (client && typeof client.from === 'function' && isMounted) {
+            console.log("[QuantitySurveyingUpsertDocxModal] Setting Supabase client state."); // Updated log
+            setSupabaseClient(client);
+         } else if (isMounted) {
+            console.error("[QuantitySurveyingUpsertDocxModal] Failed to get valid Supabase client instance or component unmounted."); // Updated log
+         }
+       } catch (error) {
+          console.error("[QuantitySurveyingUpsertDocxModal] Error initializing Supabase client:", error); // Updated log
+       }
+     };
+     initializeClient();
+     return () => { isMounted = false; };
+   }, []);
+
+   useEffect(() => {
+     if (!supabaseClient || typeof supabaseClient.from !== 'function') {
+        console.log("[QuantitySurveyingUpsertDocxModal] Supabase client not ready or invalid for fetching options."); // Updated log
+        return;
+     }
+     console.log("[QuantitySurveyingUpsertDocxModal] Supabase client is ready, fetching dropdown options..."); // Updated log
+
+     const fetchTableOptions = async (tableName, idCol, nameCol, setter) => {
+       let isEffectMounted = true;
+       try {
+         console.log(`Fetching options for ${tableName}...`);
+         const { data, error } = await supabaseClient
+           .from(tableName)
+           .select(`${idCol}, ${nameCol}`);
+         if (error) throw error;
+         console.log(`Fetched ${tableName} data:`, data);
+         if (isEffectMounted) {
+             setter(data ? data.map(item => ({ id: item[idCol], name: item[nameCol] })) : []);
+         }
+       } catch (error) {
+         console.error(`Error fetching ${tableName} options:`, error.message);
+         if (isEffectMounted) setter([]);
+       }
+     };
+
+      const fetchDistinctOptions = async (tableName, columnName, setter) => {
+         let isEffectMounted = true;
+         try {
+           console.log(`Fetching distinct ${columnName} from ${tableName}...`);
+           const { data, error } = await supabaseClient
+             .from(tableName)
+             .select(columnName);
+           if (error) throw error;
+           console.log(`Fetched distinct ${columnName} data:`, data);
+           if (isEffectMounted) {
+               const distinctValues = [...new Set(data.map(item => item[columnName]).filter(Boolean))];
+               setter(distinctValues.map(value => ({ id: value, name: value })));
+           }
+         } catch (error) {
+           console.error(`Error fetching distinct ${columnName} options:`, error.message);
+           if (isEffectMounted) setter([]);
+         }
+       };
+
+     // Fetch data for standard dropdowns (Keep or adjust as needed for QS context)
+     fetchTableOptions('companies', 'id', 'name', setCompanyOptions);
+     fetchTableOptions('projects', 'id', 'name', setProjectOptions);
+     fetchTableOptions('contractors', 'id', 'name', setContractorOptions); // Maybe rename state/options later
+     fetchTableOptions('contracts', 'id', 'contract_number', setContractOptions); // Maybe rename state/options later
+     fetchDistinctOptions('contracts', 'contract_type', setContractTypeOptions); // Maybe rename state/options later
+
+     // TODO: Fetch Identifiers if needed (Need table/column info)
+     console.log("TODO: Fetch Identifier options from Supabase if required for this modal");
+     setIdentifierOptions([{ id: 'id1', name: 'Identifier Alpha (Placeholder)' }]); // Placeholder
+
+   }, [supabaseClient]);
+   // --- End Supabase ---
+   const handleFileChange = (event) => {
+     setSelectedFile(event.target.files[0]);
+   };
+
+  // --- Handlers for Editable Elements (Copied, review if changes needed for QS) ---
+  const handleStorageIdChange = (newValue) => setSelectedStorageId(newValue);
+  const handleAddStorageIdOption = () => {
+    const newOptionText = newStorageIdOption.trim();
+    if (newOptionText && !storageIdOptions.some(opt => opt.value === newOptionText)) {
+      setStorageIdOptions([...storageIdOptions, { value: newOptionText, text: newOptionText }]);
+      setNewStorageIdOption(''); // Clear input
+    } else if (!newOptionText) {
+       alert("Please enter a value for the new option.");
+    } else {
+       alert("Option already exists.");
+    }
+  };
+  const handleEditStorageIdOption = () => {
+      const newOptionText = newStorageIdOption.trim();
+      if (!selectedStorageId) {
+          alert("Please select an option to edit.");
+          return;
+      }
+       if (!newOptionText) {
+           alert("Please enter the new text for the selected option.");
+           return;
+       }
+      if (storageIdOptions.some(opt => opt.value === newOptionText && opt.value !== selectedStorageId)) {
+           alert("An option with this text already exists.");
+           return;
+       }
+      setStorageIdOptions(storageIdOptions.map(opt => opt.value === selectedStorageId ? { ...opt, text: newOptionText, value: newOptionText } : opt));
+      setSelectedStorageId(newOptionText); // Update selection
+      setNewStorageIdOption(''); // Clear input
+   };
+  const handleDeleteStorageIdOption = () => {
+     if (!selectedStorageId) {
+         alert("Please select an option to delete.");
+         return;
+     }
+     setStorageIdOptions(storageIdOptions.filter(opt => opt.value !== selectedStorageId));
+     setSelectedStorageId(storageIdOptions.length > 1 ? storageIdOptions.find(opt => opt.value !== selectedStorageId)?.value || '' : '');
+     setNewStorageIdOption(''); // Clear input
+   };
+  // Allocation Checkbox Handlers
+  const handleAllocationChange = (value, isChecked) => {
+      setAllocationValues(prev => ({ ...prev, [value]: isChecked }));
+  };
+  const handleAddAllocationOption = () => {
+      const newOptionLabel = newAllocationOption.trim();
+      if (newOptionLabel && !allocationOptions.some(opt => opt.value === newOptionLabel)) {
+          const newId = `alloc-${Date.now()}`; // Simple unique ID
+          setAllocationOptions([...allocationOptions, { id: newId, value: newOptionLabel, label: newOptionLabel }]);
+          setNewAllocationOption(''); // Clear input
+      } else if (!newOptionLabel) {
+          alert("Please enter a value for the new option.");
+      } else {
+          alert("Option already exists.");
+      }
+  };
+  const handleDeleteAllocationOption = () => {
+      const checkedValues = Object.keys(allocationValues).filter(key => allocationValues[key]);
+      if (checkedValues.length === 0) {
+          alert("Please check the allocation option(s) you want to delete.");
+          return;
+      }
+      const valuesToDelete = new Set(checkedValues);
+      setAllocationOptions(allocationOptions.filter(opt => !valuesToDelete.has(opt.value)));
+      const remainingValues = { ...allocationValues };
+      valuesToDelete.forEach(val => delete remainingValues[val]);
+      setAllocationValues(remainingValues);
+      alert(`Deleted options: ${checkedValues.join(', ')}`);
+  };
+  // Document Type Radio Handlers
+  const handleDocTypeChange = (newValue) => setDocTypeValue(newValue);
+  const handleAddDocTypeOption = () => {
+      const newOptionLabel = newDocTypeOption.trim();
+      if (newOptionLabel && !docTypeOptions.some(opt => opt.value === newOptionLabel)) {
+          const newId = `docType-${Date.now()}`;
+          setDocTypeOptions([...docTypeOptions, { id: newId, value: newOptionLabel, label: newOptionLabel }]);
+          setNewDocTypeOption(''); // Clear input
+      } else if (!newOptionLabel) {
+          alert("Please enter a value for the new option.");
+      } else {
+          alert("Option already exists.");
+      }
+  };
+  const handleDeleteDocTypeOption = () => {
+      if (!docTypeValue) {
+          alert("Please select the document type option you want to delete.");
+          return;
+      }
+      if (docTypeOptions.length <= 1) {
+          alert("Cannot delete the last option.");
+          return;
+      }
+      const valueToDelete = docTypeValue;
+      setDocTypeOptions(docTypeOptions.filter(opt => opt.value !== valueToDelete));
+      setDocTypeValue(docTypeOptions.find(opt => opt.value !== valueToDelete)?.value || '');
+      alert(`Deleted option: ${valueToDelete}`);
+  };
+  // --- End Handlers ---
+
+  const handleSubmit = useCallback(async () => {
+    console.log("Submitting Quantity Surveying Upsert DOCX Modal...");
+
+    // --- Validation ---
+    if (!modalConfig) {
+      console.error("Error: Modal configuration is missing.");
+      alert("Configuration error: Cannot submit the form.");
+      return;
+    }
+    if (!modalConfig.chatbot_id) {
+      console.error("Error: chatbot_id is missing in modal configuration.");
+      console.warn("Proceeding without a valid Flowise endpoint ID. The flow will likely fail.");
+      // alert("Configuration error: Flow endpoint ID is missing.");
+      // return;
+    }
+     if (typeof onFlowSuccess !== 'function') {
+       console.error("Error: onFlowSuccess callback is not provided or not a function.");
+       alert("Configuration error: Cannot update page state after submission.");
+       // return;
+     }
+
+    // --- Log Form Data ---
+    console.log("Form Data Snapshot:", {
+      category, company, project, contractType, contractor, contract, identifier,
+      allocationValues, docTypeValue, selectedStorageId, dataStorageUpdateMode,
+      textInput, selectedFile: selectedFile ? selectedFile.name : null,
+      triggerPage: triggerPage || "Unknown Page", // Use destructured triggerPage
+    });
+
+    // --- Construct Request Data ---
+    // NOTE: This requestData structure is based on the previous implementation.
+    // It sends metadata but doesn't seem to handle the actual file upload here.
+    // The Flowise endpoint might handle the file based on metadata, or a separate upload mechanism is needed.
+    const requestData = {
+       overrideConfig: {
+         pinecone_1: {
+           pineconeApiKey: "64d25d05-709c-4d61-b0f2-acf06df6c091", // TODO: Use env var
+           pineconeNamespace: category, // Use "Discipline" state variable
+         },
+         // NOTE: fileInput_0 might be needed here if Flowise expects it,
+         // but the previous code used plainText_0. Adjust if necessary.
+         // fileInput_0: {
+         //   file: selectedFile, // This won't work directly in JSON
+         //   type: "file",
+         // },
+         plainText_0: {
+           text: textInput, // Sending text input as before
+         },
+         postgresRecordManager_0: {
+           host: "aws-0-eu-central-1.pooler.supabase.com", // TODO: Use env var
+           database: "postgres", // TODO: Use env var
+           port: 5432, // TODO: Use env var
+           tableName: "", // TODO: Determine correct table name if needed
+           namespace: "three", // TODO: Determine if this is correct/configurable
+           cleanup: dataStorageUpdateMode,
+           sourceIdKey: selectedStorageId,
+         },
+         metadata: {
+           allocationValues: Object.keys(allocationValues).filter(key => allocationValues[key]).join(","),
+           mediumValues: docTypeValue,
+           modalText: textInput,
+           // Add base fields if needed for metadata filtering
+           companyId: company,
+           projectId: project,
+           contractTypeId: contractType,
+           contractorId: contractor,
+           contractId: contract,
+           identifierId: identifier,
+           // Add filename if available and needed by Flowise
+           // fileName: selectedFile ? selectedFile.name : undefined,
+         },
+       },
+     };
+
+    if (selectedFile) {
+      console.warn("File selected. Ensure the Flowise endpoint or a separate process handles the actual file upload based on this metadata trigger.");
+    } else {
+       // Handle case where file is required but not selected?
+       // alert("Please select a DOCX file to upload.");
+       // return;
+    }
+
+    console.log("Request Data for QS DOCX modal:", JSON.stringify(requestData, null, 2));
+
+    // --- Construct Flowise Endpoint ---
+      : null;
+
+        console.warn("Flowise endpoint cannot be constructed because chatbot_id is missing. Skipping API call.");
+        closeModal();
+        return;
+    }
+    // --- API Call ---
+    try {
+      console.log("Sending request to Flowise...");
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json", // Sending metadata as JSON
+        },
+        body: JSON.stringify(requestData),
+      });
+
+      const data = await response.json(); // Attempt to parse JSON
+
+      if (!response.ok) {
+        console.error("Flowise API Error Response:", data);
+        throw new Error(`HTTP error! status: ${response.status}, message: ${data?.message || response.statusText}`);
+      }
+
+      console.log("Flowise API Success:", data);
+      alert("Operation completed successfully!"); // Or use a more specific success message from `data`
+
+      // --- Trigger Page State Update ---
+      if (typeof onFlowSuccess === 'function') {
+        console.log(`Calling onFlowSuccess with target state: ${modalConfig.target_state}`);
+        onFlowSuccess(modalConfig.target_state); // Pass the target state
+      } else {
+         console.warn("onFlowSuccess callback is missing, cannot update page state.");
+      }
+
+    } catch (error) {
+      console.error("Error submitting to Flowise API:", error);
+      alert(`An error occurred during submission: ${error.message}`);
+      // Do not call onFlowSuccess on error
+    } finally {
+      console.log("Closing modal.");
+      closeModal();
+    }
+
+  }, [
+      closeModal, category, company, project, contractType, contractor, contract, identifier,
+      allocationValues, docTypeValue, selectedStorageId, dataStorageUpdateMode, textInput, selectedFile,
+      triggerPage, modalConfig, onFlowSuccess // Add new dependencies
+  ]);
+
+  return (
+    <Modal>
+      <h2 style={{ color: "#000000", marginBottom: "20px" }}>
+        Upsert DOCX Data (Quantity Surveying) {/* Updated Title */}
+      </h2>
+      <form id="upsertDocxFormQS" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} style={formStyle}> {/* Updated ID */}
+
+        {/* Category (Read-only) - Changed value */}
+        <div>
+          <label htmlFor="upsert-docx-qs-category" style={labelStyle}>Discipline</label> {/* Changed Label */}
+          <input
+            type="text"
+            style={readOnlyInputStyle}
+            id="upsert-docx-qs-category"
+            value="Quantity Surveying" // Changed Value
+            readOnly
+          />
+        </div>
+
+        {/* --- Standard Supabase Dropdowns (Review/Adjust for QS context) --- */}
+        {/* Company Dropdown */}
+        <div>
+          <label htmlFor="upsert-docx-qs-company" style={labelStyle}>Company</label>
+          <select
+            style={selectStyle}
+            id="upsert-docx-qs-company"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            required
+          >
+            <option value="" disabled>Select Company...</option>
+            {companyOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Project Dropdown */}
+        <div>
+          <label htmlFor="upsert-docx-qs-project" style={labelStyle}>Project</label>
+          <select
+            style={selectStyle}
+            id="upsert-docx-qs-project"
+            value={project}
+            onChange={(e) => setProject(e.target.value)}
+            required
+          >
+            <option value="" disabled>Select Project...</option>
+            {projectOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Contract Type Dropdown (Consider renaming/repurposing) */}
+        <div>
+          <label htmlFor="upsert-docx-qs-contractType" style={labelStyle}>Contract Type</label>
+          <select
+            style={selectStyle}
+            id="upsert-docx-qs-contractType"
+            value={contractType}
+            onChange={(e) => setContractType(e.target.value)}
+            required
+          >
+            <option value="" disabled>Select Contract Type...</option>
+            {contractTypeOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Contractor Dropdown (Consider renaming/repurposing) */}
+        <div>
+          <label htmlFor="upsert-docx-qs-contractor" style={labelStyle}>Contractor</label>
+          <select
+            style={selectStyle}
+            id="upsert-docx-qs-contractor"
+            value={contractor}
+            onChange={(e) => setContractor(e.target.value)}
+            required
+          >
+            <option value="" disabled>Select Contractor...</option>
+            {contractorOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Contract Dropdown (Consider renaming/repurposing) */}
+        <div>
+          <label htmlFor="upsert-docx-qs-contract" style={labelStyle}>Contract</label>
+          <select
+            style={selectStyle}
+            id="upsert-docx-qs-contract"
+            value={contract}
+            onChange={(e) => setContract(e.target.value)}
+            required
+          >
+            <option value="" disabled>Select Contract...</option>
+            {contractOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Identifier Dropdown */}
+        <div>
+          <label htmlFor="upsert-docx-qs-identifier" style={labelStyle}>Identifier</label>
+          <select
+            style={selectStyle}
+            id="upsert-docx-qs-identifier"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+          >
+            <option value="" disabled>Select Identifier...</option>
+            {identifierOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.name}</option>
+            ))}
+          </select>
+        </div>
+        {/* --- End Standard Dropdowns --- */}
+        {/* --- Editable Elements (Review/Adjust for QS context) --- */}
+        {/* Allocation Checkbox Group */}
+        <div style={checkboxRadioContainerStyle}>
+            <label style={labelStyle}>Allocation</label>
+            <div id="upsert-docx-qs-allocation">
+                {allocationOptions.map(opt => (
+                    <span key={opt.id} style={{ display: 'inline-block', marginRight: '15px' }}>
+                        <input
+                            style={checkRadioInputStyle}
+                            type="checkbox"
+                            name="allocationQS" // Changed name
+                            id={`${opt.id}-qs`} // Changed id
+                            value={opt.value}
+                            checked={!!allocationValues[opt.value]}
+                            onChange={(e) => handleAllocationChange(opt.value, e.target.checked)}
+                        />
+                        <label style={checkRadioLabelStyle} htmlFor={`${opt.id}-qs`}>{opt.label}</label>
+                    </span>
+                ))}
+            </div>
+            <div style={dropdownEditContainerStyle}>
+                <input
+                    type="text"
+                    placeholder="New option label"
+                    style={smallInputStyle}
+                    value={newAllocationOption}
+                    onChange={(e) => setNewAllocationOption(e.target.value)}
+                />
+                <button type="button" style={smallButtonStyle} onClick={handleAddAllocationOption}>Add</button>
+                <button type="button" style={smallDangerButtonStyle} onClick={handleDeleteAllocationOption}>Delete Checked</button>
+            </div>
+        </div>
+        {/* Document Type Radio Group */}
+        <div style={checkboxRadioContainerStyle}>
+            <label style={labelStyle}>Document type</label>
+            <div id="upsert-docx-qs-docType">
+                {docTypeOptions.map(opt => (
+                    <span key={opt.id} style={{ display: 'inline-block', marginRight: '15px' }}>
+                        <input
+                            style={checkRadioInputStyle}
+                            type="radio"
+                            name="docTypeQS" // Changed name
+                            id={`${opt.id}-qs`} // Changed id
+                            value={opt.value}
+                            checked={docTypeValue === opt.value}
+                            onChange={(e) => handleDocTypeChange(e.target.value)}
+                        />
+                        <label style={checkRadioLabelStyle} htmlFor={`${opt.id}-qs`}>{opt.label}</label>
+                    </span>
+                ))}
+            </div>
+            <div style={dropdownEditContainerStyle}>
+                <input
+                    type="text"
+                    placeholder="New option label"
+                    style={smallInputStyle}
+                    value={newDocTypeOption}
+                    onChange={(e) => setNewDocTypeOption(e.target.value)}
+                />
+                <button type="button" style={smallButtonStyle} onClick={handleAddDocTypeOption}>Add</button>
+                <button type="button" style={smallDangerButtonStyle} onClick={handleDeleteDocTypeOption}>Delete Selected</button>
+            </div>
+        </div>
+        {/* Storage Identifier Dropdown (Editable) */}
+        <div>
+            <label htmlFor="upsert-docx-qs-storageId" style={labelStyle}>Unique storage identifier</label>
+            <select
+                id="upsert-docx-qs-storageId"
+                style={selectStyle}
+                value={selectedStorageId}
+                onChange={(e) => handleStorageIdChange(e.target.value)}
+            >
+                 <option value="" disabled>Select Identifier...</option>
+                {storageIdOptions.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.text}</option>
+                ))}
+            </select>
+            <div style={dropdownEditContainerStyle}>
+                <input
+                    type="text"
+                    placeholder="New/Edit option text"
+                    style={smallInputStyle}
+                    value={newStorageIdOption}
+                    onChange={(e) => setNewStorageIdOption(e.target.value)}
+                />
+                <button type="button" style={smallButtonStyle} onClick={handleAddStorageIdOption}>Add</button>
+                <button type="button" style={smallButtonStyle} onClick={handleEditStorageIdOption}>Edit Selected</button>
+                <button type="button" style={smallDangerButtonStyle} onClick={handleDeleteStorageIdOption}>Delete Selected</button>
+            </div>
+        </div>
+        {/* --- End Editable Elements --- */}
+        {/* Data Storage Update Mode Radios */}
+        <div style={checkboxRadioContainerStyle}>
+          <label style={labelStyle}>Data storage update mode</label>
+          <div>
+            <span style={{ display: 'inline-block', marginRight: '15px' }}>
+              <input style={checkRadioInputStyle} type="radio" name="upsertDocxQSDataStorageUpdateMode" id="upsert-docx-qs-storage-full"
+                     value="Full" checked={dataStorageUpdateMode === 'Full'} onChange={(e) => setDataStorageUpdateMode(e.target.value)} required />
+              <label style={checkRadioLabelStyle} htmlFor="upsert-docx-qs-storage-full">Full</label>
+            </span>
+            <span style={{ display: 'inline-block', marginRight: '15px' }}>
+              <input style={checkRadioInputStyle} type="radio" name="upsertDocxQSDataStorageUpdateMode" id="upsert-docx-qs-storage-incremental"
+                     value="Incremental" checked={dataStorageUpdateMode === 'Incremental'} onChange={(e) => setDataStorageUpdateMode(e.target.value)} required />
+              <label style={checkRadioLabelStyle} htmlFor="upsert-docx-qs-storage-incremental">Incremental</label>
+            </span>
+            <span style={{ display: 'inline-block', marginRight: '15px' }}>
+              <input style={checkRadioInputStyle} type="radio" name="upsertDocxQSDataStorageUpdateMode" id="upsert-docx-qs-storage-none"
+                     value="None" checked={dataStorageUpdateMode === 'None'} onChange={(e) => setDataStorageUpdateMode(e.target.value)} required />
+              <label style={checkRadioLabelStyle} htmlFor="upsert-docx-qs-storage-none">None</label>
+            </span>
+          </div>
+        </div>
+
+        {/* Text Input Textarea */}
+        <div>
+          <label htmlFor="upsert-docx-qs-textInput" style={labelStyle}>Text</label>
+           <button
+             id="expandCollapseBtnQS" // Changed ID
+             className={`btn btn-secondary btn-sm expand-collapse-btn ${isTextExpanded ? 'expanded' : ''}`}
+             type="button"
+             onClick={() => setIsTextExpanded(!isTextExpanded)}
+             style={{ marginLeft: '10px', float: 'right', fontSize: '0.7rem', padding: '3px 8px' }}
+           >
+             {isTextExpanded ? 'Collapse ➖' : 'Expand ➕'}
+           </button>
+          <textarea
+            id="upsert-docx-qs-textInput"
+            style={{...textareaStyle, height: isTextExpanded ? '150px' : '60px' }}
+            rows={isTextExpanded ? "10" : "4"}
+            placeholder="Enter your text here"
+            value={textInput}
+            onChange={(e) => setTextInput(e.target.value)}
+          ></textarea>
+        </div>
+
+        {/* File Input */}
+        <div>
+          <label htmlFor="upsert-docx-qs-fileInput" style={labelStyle}>Files</label>
+          <input
+            type="file"
+            style={fileInputStyle}
+            id="upsert-docx-qs-fileInput"
+            onChange={handleFileChange}
+            accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          />
+        </div>
+
+        {/* Footer Buttons */}
+        <div style={footerStyle}>
+          <button
+            type="button"
+            style={secondaryButtonStyle}
+            onClick={closeModal}
+          >
+            Close
+          </button>
+          <button type="submit" style={primaryButtonStyle}>
+            Submit
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+};
+
+export default QuantitySurveyingUpsertDocxModal; // Updated export

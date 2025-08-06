@@ -1,0 +1,56 @@
+{
+  "title": "Construct.AI - Sign Up",
+  "header": {
+    "title": "Construct.AI Sign Up"
+  },
+  "form": {
+    "email": {
+      "label": "Email",
+      "placeholder": "Enter your email"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter your password"
+    },
+    "confirmPassword": {
+      "label": "Confirm Password",
+      "placeholder": "Confirm your password"
+    },
+    "role": {
+      "label": "Role",
+      "placeholder": "Select Role",
+      "options": {
+        "safetyUser": "Safety User",
+        "safetyAdmin": "Safety Admin"
+      }
+    },
+    "submit": "Sign Up"
+  },
+  "passwordStrength": {
+    "prefix": "Password strength: ",
+    "weak": "weak",
+    "medium": "medium",
+    "strong": "strong"
+  },
+  "errors": {
+    "passwordMismatch": "Passwords do not match",
+    "weakPassword": "Password is too weak. Please choose a stronger password.",
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required",
+    "roleRequired": "Role selection is required",
+    "emailInUse": "Email is already in use",
+    "invalidEmail": "Invalid email format",
+    "networkError": "Network error occurred",
+    "unknownError": "An unknown error occurred"
+  },
+  "success": {
+    "accountCreated": "Account created successfully! Your account needs to be approved by an administrator before you can log in. Please check your email for further instructions."
+  },
+  "links": {
+    "login": "Already have an account? Log in"
+  },
+  "messages": {
+    "creatingAccount": "Creating account...",
+    "redirecting": "Redirecting to login page..."
+  }
+}

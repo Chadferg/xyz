@@ -1,0 +1,214 @@
+/**
+ * Organization Configuration Manager
+ * Manages active organizations for page allocation and accordion display.
+ */
+
+import { getSupabase } from '../auth/00175-supabase-client.js';
+
+class OrganizationConfig {
+    constructor() {
+        this.activeOrganization = null;
+        this.organizations = [];
+        this.isInitialized = false;
+    }
+
+    /**
+     * Initialize the organization configuration
+     * @returns {Promise<void>}
+     */
+    async initialize() {
+        if (this.isInitialized) {
+            console.log("OrganizationConfig already initialized");
+            return;
+        }
+
+        try {
+            console.log("Fetching organizations from API...");
+            const response = await fetch('/api/organizations');
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch organizations: ${response.status} ${response.statusText}`);
+            }
+
+            const apiData = await response.json();
+            const organizationsData = apiData.data || [];
+
+            // Map API organizations to organization structure
+            this.organizations = organizationsData.map(org => ({
+                organization_id: org.id,
+                organization_name: org.name,
+                is_active: org.is_active !== false,
+                sector_id: org.sector_id,
+                is_template: org.is_template || false,
+                created_at: org.created_at,
+                updated_at: org.updated_at
+            }));
+
+            // Remove duplicates
+            this.organizations = this.organizations.filter((org, index, self) =>
+                index === self.findIndex(t => t.organization_name === org.organization_name)
+            );
+
+            // Load last active organization from localStorage or default to EPCM
+            const lastActiveOrgName = this.getLastActiveOrganizationFromStorage();
+            let tempActiveOrg = null;
+            if (lastActiveOrgName) {
+                tempActiveOrg = this.organizations.find(org => org.organization_name === lastActiveOrgName);
+            }
+
+            // Ensure activeOrganization is always an array, explicitly default to EPCM
+            const epcmOrg = this.organizations.find(org => org.organization_name === 'Organizations - EPCM');
+            this.activeOrganization = epcmOrg ? [epcmOrg] : [this.organizations[0]].filter(Boolean);
+            this.saveActiveOrganizationToStorage('Organizations - EPCM'); // Force save EPCM as default
+
+            this.isInitialized = true;
+            console.log("OrganizationConfig initialized from API:", this.organizations);
+            console.log("Active organization set to:", this.activeOrganization[0]?.organization_name);
+
+        } catch (error) {
+            console.error("Error initializing OrganizationConfig from API:", error);
+
+            // Fallback to dummy data if API fails
+            this.organizations = [
+                {
+                    organization_id: '1',
+                    organization_name: 'Organizations - Shared',
+                    is_active: true,
+                    sector_id: '02477804-5d5b-416f-9068-33db504807b9',
+                    is_template: false,
+                    created_at: '2025-06-29 03:32:59.265969',
+                    updated_at: '2025-06-29 04:22:22.281012'
+                },
+                {
+                    organization_id: '2',
+                    organization_name: 'Organizations - EPCM',
+                    is_active: true,
+                    sector_id: 'd823e44c-844b-4a2e-9b10-9356d497dc2b',
+                    is_template: false,
+                    created_at: '2025-06-29 03:32:59.265969',
+                    updated_at: '2025-06-29 04:22:22.281012'
+                },
+                {
+                    organization_id: '3',
+                    organization_name: 'Organizations - Contractors',
+                    is_active: true,
+                    sector_id: '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+                    is_template: false,
+                    created_at: '2025-06-29 03:32:59.265969',
+                    updated_at: '2025-06-29 04:22:22.281012'
+                },
+                {
+                    organization_id: '4',
+                    organization_name: 'Organizations - Judicial',
+                    is_active: true,
+                    sector_id: '02477804-5d5b-416f-9068-33db504807b8',
+                    is_template: false,
+                    created_at: '2025-06-29 03:32:59.265969',
+                    updated_at: '2025-06-29 04:22:22.281012'
+                },
+                {
+                    organization_id: '5',
+                    organization_name: 'Organizations - All',
+                    is_active: true,
+                    sector_id: 'd823e44c-844b-4a2e-9b10-9356d497dc2b',
+                    is_template: false,
+                    created_at: '2025-06-29 03:32:59.265969',
+                    updated_at: '2025-06-29 04:22:22.281012'
+                }
+            ];
+
+            // Load last active organization from localStorage or default to 'Organizations - EPCM'
+            const lastActiveOrgName = this.getLastActiveOrganizationFromStorage();
+            let tempActiveOrg = null;
+            if (lastActiveOrgName) {
+                tempActiveOrg = this.organizations.find(org => org.organization_name === lastActiveOrgName);
+            }
+            // Ensure activeOrganization is always an array, explicitly default to EPCM
+            const epcmOrg = this.organizations.find(org => org.organization_name === 'Organizations - EPCM');
+            this.activeOrganization = epcmOrg ? [epcmOrg] : [this.organizations[0]].filter(Boolean);
+            this.saveActiveOrganizationToStorage('Organizations - EPCM'); // Force save EPCM as default
+
+            this.isInitialized = true;
+            console.log("OrganizationConfig initialized with fallback data");
+            console.log("Active organization set to:", this.activeOrganization[0]?.organization_name);
+        }
+    }
+
+    /**
+     * Get the currently active organization
+     * @returns {Array} Array of active organization objects
+     */
+    getActiveOrganization() {
+        return this.activeOrganization;
+    }
+
+    /**
+     * Set the active organization
+     * @param {string|Array<string>} organizationNames The name(s) of the organization(s) to set as active
+     * @returns {boolean} True if at least one organization was found and set, false otherwise
+     */
+    setActiveOrganization(organizationNames) {
+        const namesToActivate = Array.isArray(organizationNames) ? organizationNames : [organizationNames];
+
+        const newActiveOrganizations = this.organizations.filter(org =>
+            namesToActivate.includes(org.organization_name)
+        );
+
+        if (newActiveOrganizations.length > 0) {
+            this.activeOrganization = newActiveOrganizations;
+            this.saveActiveOrganizationToStorage(namesToActivate[0]);
+            console.log(`Active organization(s) set to: ${namesToActivate.join(', ')}`);
+
+            // Trigger event for components to react to organization change
+            window.dispatchEvent(new CustomEvent('organizationChanged', {
+                detail: { activeOrganizations: newActiveOrganizations }
+            }));
+
+            return true;
+        }
+
+        console.warn(`No organizations found for names: ${namesToActivate.join(', ')}.`);
+        this.activeOrganization = [];
+        return false;
+    }
+
+    /**
+     * Get all available organizations
+     * @returns {Array<object>} An array of organization objects
+     */
+    getAllOrganizations() {
+        return this.organizations;
+    }
+
+    /**
+     * Save active organization name to localStorage
+     * @param {string} organizationName Organization name to save
+     * @private
+     */
+    saveActiveOrganizationToStorage(organizationName) {
+        try {
+            localStorage.setItem('lastActiveOrganization', organizationName);
+        } catch (error) {
+            console.warn('Failed to save active organization to localStorage:', error);
+        }
+    }
+
+    /**
+     * Get last active organization name from localStorage
+     * @returns {string|null} Organization name or null if not found
+     * @private
+     */
+    getLastActiveOrganizationFromStorage() {
+        try {
+            return localStorage.getItem('lastActiveOrganization');
+        } catch (error) {
+            console.warn('Failed to load active organization from localStorage:', error);
+            return null;
+        }
+    }
+}
+
+// Create and export singleton instance
+const organizationConfig = new OrganizationConfig();
+
+export default organizationConfig;

@@ -1,0 +1,25 @@
+{
+  "modals": {
+    "contractor-list": {
+      "title": "Contractor List",
+      "buttons": {
+        "save": "Save changes",
+        "close": "Close"
+      }
+    },
+    "pdf-image": {
+      "title": "PDF Image Viewer",
+      "buttons": {
+        "save": "Save changes",
+        "close": "Close"
+      }
+    },
+    "2050-user-management": {
+      "title": "User Management",
+      "buttons": {
+        "save": "Save changes",
+        "close": "Close"
+      }
+    }
+  }
+}

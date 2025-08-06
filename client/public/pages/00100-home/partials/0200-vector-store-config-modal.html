@@ -1,0 +1,59 @@
+<!-- Vector Store Configuration Modal -->
+<div class="modal fade" id="A-0200-vector-store-config-modal" tabindex="-1" aria-labelledby="vectorStoreConfigModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="vectorStoreConfigModalLabel">Vector Store Configuration</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="vectorStoreConfigForm">
+          <div class="mb-3">
+            <label for="vectorStoreType" class="form-label">Vector Store Type</label>
+            <select class="form-select" id="vectorStoreType">
+              <option value="supabase">Supabase</option>
+              <option value="pinecone">Pinecone</option>
+            </select>
+          </div>
+
+          <!-- Supabase Configuration -->
+          <div id="supabaseConfig">
+            <div class="mb-3">
+              <label for="supabaseUrl" class="form-label">Supabase URL</label>
+              <input type="text" class="form-control" id="supabaseUrl" placeholder="https://your-project.supabase.co">
+            </div>
+            <div class="mb-3">
+              <label for="supabaseKey" class="form-label">Supabase Key</label>
+              <input type="password" class="form-control" id="supabaseKey" placeholder="Enter your Supabase key">
+            </div>
+          </div>
+
+          <!-- Pinecone Configuration -->
+          <div id="pineconeConfig" style="display: none;">
+            <div class="mb-3">
+              <label for="pineconeApiKey" class="form-label">Pinecone API Key</label>
+              <input type="password" class="form-control" id="pineconeApiKey" placeholder="Enter your Pinecone API key">
+            </div>
+            <div class="mb-3">
+              <label for="pineconeIndex" class="form-label">Pinecone Index</label>
+              <input type="text" class="form-control" id="pineconeIndex" placeholder="Enter your Pinecone index">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="vectorStoreEndpoint" class="form-label">Vector Store API Endpoint</label>
+            <input type="text" class="form-control" id="vectorStoreEndpoint" placeholder="https://your-api-endpoint/vector/upsert">
+            <small class="form-text text-muted">The endpoint that handles vector store operations</small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="nav-button" data-dismiss="modal">Close</button>
+        <button type="button" class="nav-button" id="testConfigBtn">Test Configuration</button>
+        <button type="button" class="nav-button" id="saveConfigBtn">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+</div>

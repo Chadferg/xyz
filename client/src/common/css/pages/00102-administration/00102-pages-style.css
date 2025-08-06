@@ -1,0 +1,128 @@
+/**
+ * Administration Page Styles - Adapted from 2075-inspection structure
+ */
+
+/* Base styles and common component styles */
+@import "../../base/00200-all-base.css";
+@import "../../components/00200-all-components.css";
+
+.administration-page { /* Match the component's class */
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Page Background */
+.page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  z-index: -1; /* Ensure it's behind content */
+  position: fixed; /* Ensure it covers the whole viewport */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+}
+
+/* Navigation Container */
+.A-0102-navigation-container { /* Updated class */
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+.A-0102-nav-row { /* Updated class */
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + 1.5em + 10px); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+/* Button container */
+.A-0102-button-container { /* Updated class */
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  opacity: 0; /* Start hidden for transition */
+  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+}
+
+.A-0102-button-container.visible {
+    opacity: 1; /* Make visible */
+}
+
+/* Modal trigger button */
+.A-0102-modal-trigger-button { /* Updated class */
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+.A-0102-modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Chatbot container styling - Added based on 2400 structure */
+.chatbot-container {
+  position: fixed;
+  bottom: 80px; /* Position above bottom nav */
+  right: 20px;
+  z-index: 900; /* Below modals, above background */
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Space between multiple chatbots if ever needed */
+}
+
+/* Ensure accordion menu appears above other elements (likely global, but good to include) */
+.menu-container {
+  z-index: 2100;
+}
+
+#toggle-accordion {
+  z-index: 2101;
+}
+
+/* Logout Button */
+.A-0102-logout-button { /* Updated class */
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.A-0102-logout-button .icon { /* Style for the SVG icon */
+  width: 24px;
+  height: 24px;
+  color: #ffa500; /* Orange color for the icon */
+}

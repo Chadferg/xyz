@@ -1,0 +1,315 @@
+/* Basic layout to accommodate the main accordion */
+.chatbots-page {
+  display: flex;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+.content-wrapper {
+  flex-grow: 1;
+  padding: 20px;
+  margin-left: 60px; /* Adjust as needed */
+  transition: margin-left 0.3s ease;
+  position: relative;
+}
+
+.menu-container.visible + .content-wrapper {
+  margin-left: 300px; /* Adjust as needed */
+}
+
+/* Styles FOR THE CONTENT ACCORDION INSIDE THE PAGE */
+.chatbots-page .content-wrapper .main-content .accordion {
+  margin-top: 20px;
+}
+
+.chatbots-page .content-wrapper .main-content .accordion .accordion-item {
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+}
+
+.chatbots-page .content-wrapper .main-content .accordion .accordion-title {
+  background: #eee;
+  padding: 10px;
+  cursor: pointer;
+}
+
+/* Explicit VISIBLE state for the content accordion */
+.chatbots-page .content-wrapper .main-content .accordion .accordion-content {
+  display: block !important; /* Force display */
+  padding: 10px !important;
+  border-top: 1px solid #ddd !important;
+  height: auto !important; /* Reset height */
+  max-height: 1000px !important; /* Allow ample height */
+  overflow: visible !important; /* Ensure visibility */
+  visibility: visible !important;
+  opacity: 1 !important;
+  transition: none !important; /* Disable transitions */
+}
+
+/* Explicit HIDDEN state for the content accordion */
+.chatbots-page .content-wrapper .main-content .accordion .accordion-content.hidden {
+  display: none !important; /* Force hide */
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-top-width: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+.chatbots-page .content-wrapper .main-content .accordion .accordion-content table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.chatbots-page .content-wrapper .main-content .accordion .accordion-content th,
+.chatbots-page .content-wrapper .main-content .accordion .accordion-content td {
+  text-align: left;
+  padding: 8px;
+  border: 1px solid #ccc;
+}
+
+/* Logout button styling (Keep as is, was removed from component) */
+.A-logout-button {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  background-color: #f44336;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  z-index: 1001;
+}
+
+.A-logout-button .icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+/* Styles for the page header and refresh button */
+.chatbots-page .content-wrapper .main-content .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px; /* Add some space below the header */
+}
+
+.chatbots-page .content-wrapper .main-content .page-header h1 {
+  margin: 0; /* Remove default margin from h1 */
+}
+
+.chatbots-page .content-wrapper .main-content .refresh-button {
+  padding: 8px 15px;
+  background-color: #007bff; /* Example blue */
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: background-color 0.2s ease;
+}
+
+.chatbots-page .content-wrapper .main-content .refresh-button:hover {
+  background-color: #0056b3; /* Darker blue on hover */
+}
+
+.chatbots-page .content-wrapper .main-content .refresh-button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+/* Error message styling */
+.chatbots-page .content-wrapper .main-content .error-message {
+  color: #dc3545; /* Bootstrap danger color */
+  background-color: #f8d7da; /* Light red background */
+  border: 1px solid #f5c6cb; /* Red border */
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+/* --- Styles for Header Actions --- */
+.chatbots-page .content-wrapper .main-content .page-header-actions {
+  display: flex; /* Use flexbox for alignment */
+  gap: 10px; /* Add space between buttons */
+}
+
+/* --- Styles for Table Action Buttons --- */
+.chatbots-page .content-wrapper .main-content .accordion .accordion-content .action-cell {
+  /* Optional: Adjust vertical alignment if needed */
+  /* vertical-align: middle; */
+}
+
+.chatbots-page .content-wrapper .main-content .accordion .accordion-content .button-group-inline {
+  display: flex; /* Align buttons inline */
+  gap: 5px; /* Space between edit/delete */
+  margin-left: 10px; /* Space between ID and buttons */
+  float: right; /* Align buttons to the right of the ID */
+}
+
+/* --- Basic Button Styles (assuming no global framework like Bootstrap) --- */
+/* Adapt colors based on docs/0700_UI_SETTINGS.md */
+.btn {
+  display: inline-block;
+  font-weight: 400;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  padding: 0.375rem 0.75rem; /* Medium size default */
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* --- Orange Theme Button Styles --- */
+.btn-primary {
+  color: #ffffff; /* White text */
+  background-color: #F08C00; /* Medium Orange */
+  border-color: #F08C00;
+}
+.btn-primary:hover {
+  background-color: #d97d00; /* Darker Orange */
+  border-color: #cc7600;
+}
+.btn-primary:disabled {
+  background-color: #F08C00;
+  border-color: #F08C00;
+}
+
+/* Secondary remains grey as per theme doc */
+.btn-secondary {
+  color: #ffffff; /* White text */
+  background-color: #6c757d; /* Standard Grey */
+  border-color: #6c757d;
+}
+.btn-secondary:hover {
+  background-color: #5a6268;
+  border-color: #545b62;
+}
+.btn-secondary:disabled {
+   background-color: #6c757d;
+   border-color: #6c757d;
+}
+
+/* Success remains green as per theme doc */
+.btn-success {
+  color: #ffffff; /* White text */
+  background-color: #28a745; /* Standard Green */
+  border-color: #28a745;
+}
+.btn-success:hover {
+  background-color: #218838;
+  border-color: #1e7e34;
+}
+.btn-success:disabled {
+   background-color: #28a745;
+   border-color: #28a745;
+}
+
+/* Danger remains red as per theme doc */
+.btn-danger {
+  color: #ffffff; /* White text */
+  background-color: #dc3545; /* Standard Red */
+  border-color: #dc3545;
+}
+.btn-danger:hover {
+  background-color: #c82333;
+  border-color: #bd2130;
+}
+.btn-danger:disabled {
+   background-color: #dc3545;
+   border-color: #dc3545;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.5rem; /* Small size from docs */
+  font-size: 0.875rem;
+  line-height: 1.5;
+  border-radius: 0.2rem;
+}
+
+
+/* --- Modal Styles --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 20px 30px; /* More padding */
+  border-radius: 5px;
+  min-width: 400px; /* Wider modal */
+  max-width: 600px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.modal-input-group {
+  margin-bottom: 15px;
+}
+
+.modal-input-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #555;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 10px; /* Larger padding */
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px; /* Slightly more rounded */
+  font-size: 1rem;
+}
+
+.modal-input-readonly {
+  background-color: #e9ecef; /* Standard readonly background */
+  cursor: not-allowed;
+}
+
+.modal-button-group {
+  margin-top: 25px;
+  text-align: right;
+  display: flex; /* Use flex for spacing */
+  justify-content: flex-end; /* Align buttons right */
+  gap: 10px; /* Space between buttons */
+}
+
+.modal-error {
+  color: #dc3545; /* Danger color */
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  text-align: center;
+}

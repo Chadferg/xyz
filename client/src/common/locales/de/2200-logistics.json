@@ -1,0 +1,218 @@
+{
+  "title": "Logistik",
+  "navigation": {
+    "specialists": "Spezialisten",
+    "upsert": "Einfügen/Aktualisieren",
+    "workspace": "Arbeitsbereich"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "Dateien Einfügen/Aktualisieren",
+      "text": "Text Einfügen/Aktualisieren"
+    },
+    "specialists": {
+      "tracking": "Container-Verfolgung",
+      "data": "Container-Daten",
+      "analysis": "Container-Analyse"
+    },
+    "workspace": {
+      "custom": "Wird angepasst"
+    }
+  },
+  "section_section_home": "Startseite",
+  "link_home": "Startseite",
+  "section_section_administration": "Verwaltung",
+  "link_administration": "Verwaltung",
+  "section_section_commercial": "Handel",
+  "link_commercial": "Handel",
+  "section_section_logistics": "Logistik",
+  "link_logistics": "Logistik",
+  "modals": {
+    "common": {
+      "close": "Schließen",
+      "submit": "Absenden",
+      "select": "{{item}} auswählen",
+      "save": "Änderungen speichern",
+      "cancel": "Abbrechen"
+    },
+    "containerTracking": {
+      "title": "Container-Verfolgung",
+      "form": {
+        "category": {
+          "label": "Kategorie",
+          "options": {
+            "logistics": "Logistik"
+          }
+        },
+        "company": {
+          "label": "Firmenname",
+          "placeholder": "Firma auswählen"
+        },
+        "project": {
+          "label": "Projekte",
+          "placeholder": "Projekt auswählen"
+        },
+        "containerId": {
+          "label": "Container-ID",
+          "placeholder": "Container-ID eingeben"
+        },
+        "status": {
+          "label": "Status",
+          "options": {
+            "inTransit": "In Transit",
+            "arrived": "Angekommen",
+            "delayed": "Verspätet"
+          }
+        },
+        "destination": {
+          "label": "Zielort",
+          "placeholder": "Zielort eingeben"
+        },
+        "eta": {
+          "label": "ETA",
+          "placeholder": "Voraussichtliche Ankunftszeit"
+        }
+      }
+    },
+    "containerData": {
+      "title": "Container-Daten",
+      "description": "Container-Informationen verwalten",
+      "form": {
+        "category": {
+          "label": "Kategorie",
+          "options": {
+            "logistics": "Logistik"
+          }
+        },
+        "company": {
+          "label": "Firmenname",
+          "placeholder": "Firma auswählen"
+        },
+        "project": {
+          "label": "Projekte",
+          "placeholder": "Projekt auswählen"
+        },
+        "containerType": {
+          "label": "Container-Typ",
+          "placeholder": "Container-Typ auswählen",
+          "options": {
+            "standard": "Standard",
+            "refrigerated": "Gekühlt",
+            "oversized": "Übergröße"
+          }
+        },
+        "contents": {
+          "label": "Inhaltsbeschreibung",
+          "placeholder": "Container-Inhalt beschreiben"
+        }
+      }
+    },
+    "containerAnalysis": {
+      "title": "Container-Analyse",
+      "description": "Container-Tracking-Daten analysieren",
+      "form": {
+        "category": {
+          "label": "Kategorie",
+          "options": {
+            "logistics": "Logistik"
+          }
+        },
+        "dateRange": {
+          "label": "Zeitraum",
+          "options": {
+            "24h": "Letzte 24 Stunden",
+            "7d": "Letzte 7 Tage",
+            "30d": "Letzte 30 Tage",
+            "custom": "Benutzerdefiniert"
+          }
+        },
+        "analysisType": {
+          "label": "Analysetyp",
+          "options": {
+            "route": "Routenanalyse",
+            "delay": "Verzögerungsanalyse",
+            "efficiency": "Effizienzanalyse"
+          }
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "Dateien Einfügen/Aktualisieren",
+        "form": {
+          "file": {
+            "label": "Datei auswählen",
+            "placeholder": "Datei zum Hochladen auswählen"
+          },
+          "type": {
+            "label": "Dateityp",
+            "placeholder": "Dateityp auswählen"
+          }
+        }
+      },
+      "text": {
+        "title": "Text Einfügen/Aktualisieren",
+        "form": {
+          "text": {
+            "label": "Text eingeben",
+            "placeholder": "Text hier eingeben oder einfügen"
+          },
+          "type": {
+            "label": "Texttyp",
+            "placeholder": "Texttyp auswählen"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "Erfolgreich gespeichert",
+      "upload": "Erfolgreich hochgeladen",
+      "delete": "Erfolgreich gelöscht",
+      "track": "Container-Verfolgung gestartet",
+      "stopTrack": "Container-Verfolgung gestoppt"
+    },
+    "errors": {
+      "save": "Speichern fehlgeschlagen",
+      "upload": "Hochladen fehlgeschlagen",
+      "delete": "Löschen fehlgeschlagen",
+      "track": "Container-Verfolgung fehlgeschlagen",
+      "generic": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+    }
+  },
+  "tooltips": {
+    "upload": "Neue Dateien hochladen",
+    "edit": "Dokument bearbeiten",
+    "delete": "Dokument löschen",
+    "download": "Dokument herunterladen",
+    "track": "Container verfolgen",
+    "stopTrack": "Verfolgung stoppen"
+  },
+  "placeholders": {
+    "search": "Container suchen...",
+    "select": "Option auswählen..."
+  },
+  "status": {
+    "loading": "Lädt...",
+    "processing": "Verarbeitet...",
+    "completed": "Abgeschlossen",
+    "failed": "Fehlgeschlagen",
+    "tracking": "Verfolgt",
+    "stopped": "Gestoppt"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "Willkommen beim Spezialisten-Chatbot! Wie kann ich Ihnen bei Logistikoperationen helfen?",
+      "placeholder": "Fragen Sie nach Container-Verfolgung, Analyse oder Datenverwaltung..."
+    },
+    "upsert": {
+      "welcome": "Willkommen beim Einfügen/Aktualisieren-Chatbot! Wie kann ich Ihnen bei der Datenverwaltung helfen?",
+      "placeholder": "Fragen Sie nach Datei-Upload, Dokumentenverwaltung..."
+    },
+    "workspace": {
+      "welcome": "Willkommen in Ihrem Logistik-Arbeitsbereich! Was möchten Sie tun?",
+      "placeholder": "Fragen Sie nach Ihrem Arbeitsbereich, Aufgaben oder Dokumenten..."
+    }
+  }
+}

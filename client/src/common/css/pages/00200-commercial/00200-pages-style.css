@@ -1,0 +1,235 @@
+/* Commercial page styles - Refactored to use shared layout system */
+
+/* Base styles and common component styles */
+@import "../../base/00200-all-base.css";
+@import "../../components/00200-all-components.css";
+
+/* Page wrapper class for commercial-specific overrides */
+.page-0200 {
+  /* Page-specific overrides go here */
+}
+
+.commercial-page {
+  /* Remove duplicated layout - now handled by .page-container */
+}
+
+/* Navigation specific to commercial page */
+.page-0200 .navigation-container {
+  /* Commercial page uses bottom navigation */
+  top: auto;
+  bottom: 10px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: auto;
+  background: transparent;
+  border: none;
+}
+
+.page-0200 .nav-row {
+  position: relative;
+  bottom: calc(1.5em + 10px); /* Account for title height */
+  width: auto;
+  background: transparent;
+  justify-content: center;
+}
+
+/* Button container specific to commercial page */
+.page-0200 .button-container {
+  /* Center the button container for commercial page */
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+
+/* Commercial page specific button styles */
+.commercial-state-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  color: black;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.commercial-state-button.active {
+  background: #ffa500;
+  color: white;
+}
+
+.commercial-nav-button.primary {
+  color: #ffa500;
+  background: none;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+.commercial-modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+.commercial-modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Commercial page specific logout button */
+.page-0200 .commercial-logout-button {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 200;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-0200 .commercial-logout-button .icon {
+  width: 24px;
+  height: 24px;
+  color: #ffa500;
+}
+
+/* Commercial page specific chatbot positioning */
+.page-0200 .chatbot-container {
+  bottom: 80px; /* Position above bottom nav */
+  right: 20px;
+  z-index: 900;
+}
+
+/* Legacy class mappings for backward compatibility */
+.A-0200-navigation-container {
+  /* Use .navigation-container with .page-0200 modifier instead */
+}
+
+.A-0200-nav-row {
+  /* Use .nav-row with .page-0200 modifier instead */
+}
+
+.page-button-container {
+  /* Use .button-container with .page-0200 modifier instead */
+}
+
+.A-0200-modal-trigger-button,
+.modal-trigger-button {
+  /* Use .commercial-modal-trigger-button instead */
+}
+
+.A-2400-logout-button {
+  /* Use .commercial-logout-button instead */
+}
+
+/* Commercial page specific background overrides */
+.page-0200 .bg-container {
+  /* Any commercial-specific background adjustments */
+}
+
+.page-0200 .page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  z-index: -1;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+}
+
+/* Commercial page specific responsive adjustments */
+@media (max-width: 768px) {
+  .page-0200 .navigation-container {
+    bottom: 15px;
+  }
+  
+  .page-0200 .button-container {
+    padding: 15px;
+  }
+  
+  .commercial-modal-trigger-button {
+    min-width: 180px;
+    font-size: 0.8rem;
+  }
+  
+  .page-0200 .commercial-logout-button {
+    left: 5px;
+    bottom: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-0200 .navigation-container {
+    bottom: 10px;
+  }
+  
+  .page-0200 .nav-row {
+    gap: 5px;
+  }
+  
+  .commercial-state-button {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+  
+  .commercial-modal-trigger-button {
+    min-width: 160px;
+    padding: 10px 20px;
+  }
+}
+
+/* Z-index management for commercial page */
+.page-0200 .navigation-container,
+.page-0200 .nav-row,
+.page-0200 .button-container {
+  z-index: 200; /* Commercial page navigation level */
+}
+
+.page-0200 .menu-container {
+  z-index: 10000; /* Menu above navigation - high priority for commercial */
+}
+
+.page-0200 #toggle-accordion {
+  z-index: 2147483647; /* Toggle above everything - high priority for commercial */
+}
+
+/* Ensure commercial page doesn't interfere with accordion */
+.page-0200 .menu-container,
+.page-0200 #toggle-accordion {
+  position: fixed !important;
+}
+
+/* Ensure navigation elements maintain their fixed positioning */
+.page-0200 .navigation-container,
+.page-0200 .nav-row {
+  position: fixed !important;
+}
+
+/* Commercial page uses shared button styles via state-button and nav-button classes */
+.page-0200 .state-button {
+  /* Inherits from commercial-state-button */
+}
+
+.page-0200 .nav-button.primary {
+  /* Inherits from commercial-nav-button.primary */
+}

@@ -1,0 +1,61 @@
+/* Styles for the Modal component */
+
+.modalOverlay {
+  /* Basic overlay styles - customize as needed */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* Ensure it's above other content */
+}
+
+.modalContent {
+  /* Basic content container styles - customize as needed */
+  background-color: white;
+  padding: 20px;
+  border-radius: 5px;
+  min-width: 300px;
+  max-width: min(90vw, 1200px); /* Use viewport units with a max cap */
+  max-height: 80vh; /* Use viewport units */
+  overflow-y: auto;
+  position: relative;
+  margin: 20px; /* Ensure spacing from viewport edges */
+  box-sizing: border-box; /* Include padding in width calculations */
+}
+
+/* Ensure modal stays centered and within viewport */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: safe center; /* Use safe center for better edge handling */
+  align-items: safe center;
+  z-index: 1000;
+  padding: 20px; /* Add safe area padding */
+  overflow: auto; /* Allow scrolling if modal is too tall */
+}
+
+.closeButton {
+    /* Basic close button styles - customize as needed */
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #333;
+}
+
+.closeButton:hover {
+    color: #000;
+}

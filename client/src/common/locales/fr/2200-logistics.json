@@ -1,0 +1,218 @@
+{
+  "title": "Logistique",
+  "navigation": {
+    "specialists": "Spécialistes",
+    "upsert": "Insérer/Mettre à jour",
+    "workspace": "Espace de travail"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "Insérer/Mettre à jour les fichiers",
+      "text": "Insérer/Mettre à jour le texte"
+    },
+    "specialists": {
+      "tracking": "Suivi des conteneurs",
+      "data": "Données des conteneurs",
+      "analysis": "Analyse des conteneurs"
+    },
+    "workspace": {
+      "custom": "À personnaliser"
+    }
+  },
+  "section_section_home": "Accueil",
+  "link_home": "Accueil",
+  "section_section_administration": "Administration",
+  "link_administration": "Administration",
+  "section_section_commercial": "Commercial",
+  "link_commercial": "Commercial",
+  "section_section_logistics": "Logistique",
+  "link_logistics": "Logistique",
+  "modals": {
+    "common": {
+      "close": "Fermer",
+      "submit": "Soumettre",
+      "select": "Sélectionner un {{item}}",
+      "save": "Enregistrer les modifications",
+      "cancel": "Annuler"
+    },
+    "containerTracking": {
+      "title": "Suivi des conteneurs",
+      "form": {
+        "category": {
+          "label": "Catégorie",
+          "options": {
+            "logistics": "Logistique"
+          }
+        },
+        "company": {
+          "label": "Nom de l'entreprise",
+          "placeholder": "Sélectionner une entreprise"
+        },
+        "project": {
+          "label": "Projets",
+          "placeholder": "Sélectionner un projet"
+        },
+        "containerId": {
+          "label": "ID du conteneur",
+          "placeholder": "Entrer l'ID du conteneur"
+        },
+        "status": {
+          "label": "Statut",
+          "options": {
+            "inTransit": "En transit",
+            "arrived": "Arrivé",
+            "delayed": "Retardé"
+          }
+        },
+        "destination": {
+          "label": "Destination",
+          "placeholder": "Entrer la destination"
+        },
+        "eta": {
+          "label": "ETA",
+          "placeholder": "Heure d'arrivée estimée"
+        }
+      }
+    },
+    "containerData": {
+      "title": "Données du conteneur",
+      "description": "Gérer les informations du conteneur",
+      "form": {
+        "category": {
+          "label": "Catégorie",
+          "options": {
+            "logistics": "Logistique"
+          }
+        },
+        "company": {
+          "label": "Nom de l'entreprise",
+          "placeholder": "Sélectionner une entreprise"
+        },
+        "project": {
+          "label": "Projets",
+          "placeholder": "Sélectionner un projet"
+        },
+        "containerType": {
+          "label": "Type de conteneur",
+          "placeholder": "Sélectionner le type de conteneur",
+          "options": {
+            "standard": "Standard",
+            "refrigerated": "Réfrigéré",
+            "oversized": "Surdimensionné"
+          }
+        },
+        "contents": {
+          "label": "Description du contenu",
+          "placeholder": "Décrire le contenu du conteneur"
+        }
+      }
+    },
+    "containerAnalysis": {
+      "title": "Analyse des conteneurs",
+      "description": "Analyser les données de suivi des conteneurs",
+      "form": {
+        "category": {
+          "label": "Catégorie",
+          "options": {
+            "logistics": "Logistique"
+          }
+        },
+        "dateRange": {
+          "label": "Plage de dates",
+          "options": {
+            "24h": "Dernières 24 heures",
+            "7d": "7 derniers jours",
+            "30d": "30 derniers jours",
+            "custom": "Plage personnalisée"
+          }
+        },
+        "analysisType": {
+          "label": "Type d'analyse",
+          "options": {
+            "route": "Analyse d'itinéraire",
+            "delay": "Analyse des retards",
+            "efficiency": "Analyse d'efficacité"
+          }
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "Insérer/Mettre à jour les fichiers",
+        "form": {
+          "file": {
+            "label": "Sélectionner un fichier",
+            "placeholder": "Choisir un fichier à télécharger"
+          },
+          "type": {
+            "label": "Type de fichier",
+            "placeholder": "Sélectionner le type de fichier"
+          }
+        }
+      },
+      "text": {
+        "title": "Insérer/Mettre à jour le texte",
+        "form": {
+          "text": {
+            "label": "Entrer le texte",
+            "placeholder": "Tapez ou collez votre texte ici"
+          },
+          "type": {
+            "label": "Type de texte",
+            "placeholder": "Sélectionner le type de texte"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "Enregistré avec succès",
+      "upload": "Téléchargé avec succès",
+      "delete": "Supprimé avec succès",
+      "track": "Suivi du conteneur démarré",
+      "stopTrack": "Suivi du conteneur arrêté"
+    },
+    "errors": {
+      "save": "Échec de l'enregistrement",
+      "upload": "Échec du téléchargement",
+      "delete": "Échec de la suppression",
+      "track": "Échec du suivi du conteneur",
+      "generic": "Une erreur s'est produite. Veuillez réessayer."
+    }
+  },
+  "tooltips": {
+    "upload": "Télécharger de nouveaux fichiers",
+    "edit": "Modifier le document",
+    "delete": "Supprimer le document",
+    "download": "Télécharger le document",
+    "track": "Suivre le conteneur",
+    "stopTrack": "Arrêter le suivi"
+  },
+  "placeholders": {
+    "search": "Rechercher des conteneurs...",
+    "select": "Sélectionner une option..."
+  },
+  "status": {
+    "loading": "Chargement...",
+    "processing": "Traitement...",
+    "completed": "Terminé",
+    "failed": "Échoué",
+    "tracking": "Suivi en cours",
+    "stopped": "Arrêté"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "Bienvenue sur le chatbot Spécialistes ! Comment puis-je vous aider avec les opérations logistiques ?",
+      "placeholder": "Posez des questions sur le suivi des conteneurs, l'analyse ou la gestion des données..."
+    },
+    "upsert": {
+      "welcome": "Bienvenue sur le chatbot Insertion/Mise à jour ! Comment puis-je vous aider avec la gestion des données ?",
+      "placeholder": "Posez des questions sur le téléchargement de fichiers, la gestion des documents..."
+    },
+    "workspace": {
+      "welcome": "Bienvenue dans votre espace de travail Logistique ! Que souhaitez-vous faire ?",
+      "placeholder": "Posez des questions sur votre espace de travail, vos tâches ou vos documents..."
+    }
+  }
+}

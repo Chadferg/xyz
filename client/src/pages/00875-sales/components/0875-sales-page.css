@@ -1,0 +1,31 @@
+/* Basic styling for the Sales Page */
+
+.sales-page-container {
+  padding: 20px;
+  font-family: sans-serif;
+}
+
+.sales-page-container h1 {
+  color: #ffa500 !important; /* Orange color for sales page title */
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.chatbot-container {
+  /*
+   * Positioning of the chatbot buttons is handled internally by flowise-embed.
+   * This container is primarily for logical grouping in the React component structure.
+   * Avoid adding positioning styles here that might conflict with the embed's theme.
+   */
+  position: relative; /* Needed if you ever wanted to absolutely position elements *within* this container, but not for the chatbots themselves */
+  min-height: 200px; /* Ensure container has some height, might be adjusted based on content */
+}
+
+.page-content {
+  margin-top: 30px;
+  padding: 15px;
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}

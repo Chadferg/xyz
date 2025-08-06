@@ -1,0 +1,56 @@
+{
+  "title": "User Management",
+  "tabs": {
+    "users": "Users",
+    "roles": "Roles",
+    "audit": "Audit Log"
+  },
+  "users": {
+    "create": {
+      "email": "Email",
+      "role": "Select Role",
+      "companies": "Select Companies",
+      "button": "Create User"
+    },
+    "table": {
+      "email": "Email",
+      "role": "Role",
+      "companies": "Companies",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "actions": {
+      "toggle": "Toggle Status",
+      "reset": "Reset Password",
+      "remove": "Remove"
+    }
+  },
+  "messages": {
+    "success": {
+      "created": "User created successfully",
+      "updated": "User updated successfully",
+      "deleted": "User removed successfully",
+      "statusChanged": "User status updated successfully",
+      "passwordReset": "Password reset email sent"
+    },
+    "errors": {
+      "creation": "Failed to create user",
+      "update": "Failed to update user",
+      "deletion": "Failed to remove user",
+      "statusChange": "Failed to update user status",
+      "passwordReset": "Failed to send password reset email",
+      "initialization": "Failed to initialize user management. Please refresh and try again."
+    }
+  },
+  "debug": {
+    "toggle": "Toggle Debug",
+    "clear": "Clear Logs",
+    "waiting": "Waiting for Supabase to load...",
+    "loaded": "Supabase loaded successfully",
+    "failed": "Failed to load Supabase"
+  }
+}

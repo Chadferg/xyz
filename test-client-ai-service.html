@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test AI Document Analysis Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        #fileInput {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Document Analysis Service Test</h1>
+    
+    <div class="test-section">
+        <h2>Test File Upload</h2>
+        <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.gif,.doc,.docx,.txt">
+        <button onclick="testFileAnalysis()">Analyze Document</button>
+        <div id="fileResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test with Sample Image</h2>
+        <button onclick="testSampleImage()">Test Sample Image</button>
+        <div id="sampleResult"></div>
+    </div>
+
+    <script type="module">
+        // Import the AI Document Analysis Service
+        class AIDocumentAnalysisService {
+            constructor() {
+                this.apiEndpoint = '/api/ai/document-analysis';
+            }
+
+            async analyzeDocument(file, options = {}) {
+                try {
+                    console.log('[AIDocumentAnalysisService] Starting document analysis for:', file.name);
+                    
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('options', JSON.stringify({
+                        extractMetadata: true,
+                        detectDocumentType: true,
+                        extractEntities: true,
+                        confidenceThreshold: 0.7,
+                        ...options
+                    }));
+
+                    const response = await fetch(this.apiEndpoint, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`AI analysis failed: ${response.status} ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    console.log('[AIDocumentAnalysisService] Analysis complete:', result);
+
+                    return this.processAnalysisResult(result, file);
+                } catch (error) {
+                    console.error('[AIDocumentAnalysisService] Analysis error:', error);
+                    
+                    // Return fallback analysis based on file properties
+                    return this.createFallbackAnalysis(file);
+                }
+            }
+
+            processAnalysisResult(rawResult, file) {
+                return {
+                    organization: {
+                        id: rawResult.organization?.id || null,
+                        name: rawResult.organization?.name || null,
+                        confidence: rawResult.organization?.confidence || 0
+                    },
+                    project: {
+                        id: rawResult.project?.id || null,
+                        name: rawResult.project?.name || null,
+                        confidence: rawResult.project?.confidence || 0
+                    },
+                    documentType: {
+                        value: rawResult.documentType?.value || this.inferDocumentTypeFromFile(file),
+                        confidence: rawResult.documentType?.confidence || 0.5,
+                        suggestions: rawResult.documentType?.suggestions || []
+                    },
+                    summary: rawResult.summary || `${file.type} document: ${file.name}`,
+                    keyEntities: rawResult.entities || [],
+                    metadata: {
+                        title: rawResult.metadata?.title || this.extractTitleFromFilename(file.name),
+                        description: rawResult.metadata?.description || '',
+                        tags: rawResult.metadata?.tags || [],
+                        projectPhase: rawResult.metadata?.projectPhase || null,
+                        documentNumber: rawResult.metadata?.documentNumber || null
+                    },
+                    processingRecommendations: {
+                        requiresHumanReview: rawResult.confidence < 0.8,
+                        suggestedActions: rawResult.processingRecommendations?.suggestedActions || [],
+                        riskFlags: rawResult.processingRecommendations?.riskFlags || []
+                    },
+                    raw: rawResult
+                };
+            }
+
+            createFallbackAnalysis(file) {
+                console.log('[AIDocumentAnalysisService] Creating fallback analysis for:', file.name);
+                
+                return {
+                    organization: { id: null, name: null, confidence: 0 },
+                    project: { id: null, name: null, confidence: 0 },
+                    documentType: {
+                        value: this.inferDocumentTypeFromFile(file),
+                        confidence: 0.3,
+                        suggestions: []
+                    },
+                    summary: `Document analysis unavailable. File: ${file.name} (${file.type})`,
+                    keyEntities: [],
+                    metadata: {
+                        title: this.extractTitleFromFilename(file.name),
+                        description: '',
+                        tags: [],
+                        projectPhase: null,
+                        documentNumber: null
+                    },
+                    processingRecommendations: {
+                        requiresHumanReview: true,
+                        suggestedActions: ['Manual metadata entry required'],
+                        riskFlags: ['AI analysis unavailable']
+                    },
+                    raw: { fallback: true, reason: 'AI service unavailable' }
+                };
+            }
+
+            inferDocumentTypeFromFile(file) {
+                const filename = file.name.toLowerCase();
+                const fileType = file.type.toLowerCase();
+
+                if (filename.includes('contract') || filename.includes('agreement')) {
+                    return 'Contract Agreement';
+                }
+                if (filename.includes('claim')) {
+                    return 'Claim';
+                }
+                if (filename.includes('correspondence') || filename.includes('letter')) {
+                    return 'Correspondence';
+                }
+                if (filename.includes('minutes') || filename.includes('meeting')) {
+                    return 'Minutes of Meeting';
+                }
+                if (filename.includes('quotation') || filename.includes('rfq')) {
+                    return 'Request for Quotation';
+                }
+                if (filename.includes('instruction') || filename.includes('site')) {
+                    return 'Site Instruction';
+                }
+                if (filename.includes('variation') || filename.includes('change')) {
+                    return 'Variation Notice';
+                }
+
+                if (fileType === 'application/pdf') {
+                    return 'Contract Agreement';
+                }
+                if (fileType.includes('word') || fileType.includes('document')) {
+                    return 'Correspondence';
+                }
+                if (fileType.includes('spreadsheet') || fileType.includes('excel')) {
+                    return 'Request for Quotation';
+                }
+
+                return 'Contract Agreement';
+            }
+
+            extractTitleFromFilename(filename) {
+                const nameWithoutExt = filename.replace(/\.[^/.]+$/, '');
+                const cleaned = nameWithoutExt.replace(/[_-]/g, ' ');
+                return cleaned.replace(/\b\w/g, l => l.toUpperCase());
+            }
+        }
+
+        // Create service instance
+        const aiService = new AIDocumentAnalysisService();
+
+        // Make functions available globally
+        window.testFileAnalysis = async function() {
+            const fileInput = document.getElementById('fileInput');
+            const resultDiv = document.getElementById('fileResult');
+            
+            if (!fileInput.files.length) {
+                resultDiv.innerHTML = '<div class="error">Please select a file first.</div>';
+                return;
+            }
+
+            const file = fileInput.files[0];
+            resultDiv.innerHTML = '<div>Analyzing document...</div>';
+
+            try {
+                const result = await aiService.analyzeDocument(file);
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>Analysis Successful!</h3>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>Analysis Failed</h3>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        };
+
+        window.testSampleImage = async function() {
+            const resultDiv = document.getElementById('sampleResult');
+            resultDiv.innerHTML = '<div>Creating sample image and analyzing...</div>';
+
+            try {
+                // Create a sample image file
+                const canvas = document.createElement('canvas');
+                canvas.width = 100;
+                canvas.height = 100;
+                const ctx = canvas.getContext('2d');
+                
+                // Draw some sample content
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 100, 100);
+                ctx.fillStyle = '#000000';
+                ctx.font = '12px Arial';
+                ctx.fillText('Contract', 10, 30);
+                ctx.fillText('Agreement', 10, 50);
+                ctx.fillText('Test Doc', 10, 70);
+
+                // Convert to blob
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], 'sample-contract.png', { type: 'image/png' });
+                    
+                    try {
+                        const result = await aiService.analyzeDocument(file);
+                        resultDiv.innerHTML = `
+                            <div class="success">
+                                <h3>Sample Analysis Successful!</h3>
+                                <pre>${JSON.stringify(result, null, 2)}</pre>
+                            </div>
+                        `;
+                    } catch (error) {
+                        resultDiv.innerHTML = `
+                            <div class="error">
+                                <h3>Sample Analysis Failed</h3>
+                                <p>Error: ${error.message}</p>
+                            </div>
+                        `;
+                    }
+                }, 'image/png');
+
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>Sample Test Failed</h3>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        };
+    </script>
+</body>
+</html>

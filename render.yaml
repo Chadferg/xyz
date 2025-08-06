@@ -1,0 +1,111 @@
+services:
+  - type: web
+    name: construct-ai-prod
+    env: node
+    branch: main
+    buildCommand: |
+      npm ci
+      npm --prefix client ci
+      npm --prefix client run build
+    startCommand: npm start
+    autoDeploy: true
+    plan: free
+    region: oregon
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: FLOWISE_API_ENDPOINT
+        sync: false
+      - key: FLOWISE_API_KEY
+        sync: false
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_PORT
+        sync: false
+      - key: POSTGRES_SSL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_ORG_ID
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: HUGGINGFACE_API_KEY
+        sync: false
+
+  - type: web
+    name: construct-ai-staging
+    env: node
+    branch: main
+    buildCommand: |
+      npm ci
+      npm --prefix client ci
+      npm --prefix client run build
+    startCommand: npm start
+    autoDeploy: true
+    plan: free
+    region: oregon
+    envVars:
+      - key: NODE_ENV
+        value: staging
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: FLOWISE_API_ENDPOINT
+        sync: false
+      - key: FLOWISE_API_KEY
+        sync: false
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_PORT
+        sync: false
+      - key: POSTGRES_SSL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_ORG_ID
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: HUGGINGFACE_API_KEY
+        sync: false
+
+# Notes:
+# 1) After Render creates services from this blueprint, go to each service's "Environment" tab and replace
+#    the "SET_IN_RENDER_DASHBOARD" placeholders with the real secret values.
+# 2) You generally do NOT need to set PORT; Render injects it, and the server reads process.env.PORT.
+# 3) To add a customer-specific instance, copy a service block, change "name" and optionally "branch",
+#    and set customer-specific env vars or namespaced SUPABASE_* keys as required.

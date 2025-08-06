@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page Debug Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .page-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        }
+        
+        .title-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            width: 100%;
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .home-page-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        #toggle-accordion {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2147483647;
+            background: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            font-size: 20px;
+        }
+        
+        #logout-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #fff;
+            border: 1px solid #ffa500;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            z-index: 100;
+        }
+        
+        .debug-info {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-info">
+        Debug Test - If you can see this, basic HTML/CSS is working
+    </div>
+    
+    <div class="page-container">
+        <div class="title-wrapper">
+            <h1 class="home-page-title">CONSTRUCT.AI</h1>
+        </div>
+        
+        <button id="toggle-accordion">☰</button>
+        
+        <button id="logout-button">
+            Logout
+        </button>
+    </div>
+    
+    <script>
+        console.log('Debug test loaded successfully');
+        document.getElementById('toggle-accordion').addEventListener('click', function() {
+            alert('Menu button clicked!');
+        });
+        document.getElementById('logout-button').addEventListener('click', function() {
+            alert('Logout button clicked!');
+        });
+    </script>
+</body>
+</html>

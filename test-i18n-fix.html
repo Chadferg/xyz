@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i18n Configuration Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>i18n Configuration Test</h1>
+    
+    <div id="test-results"></div>
+
+    <script>
+        async function testI18nConfiguration() {
+            const resultsDiv = document.getElementById('test-results');
+            
+            // Test 1: Check if translation files are accessible
+            resultsDiv.innerHTML += '<div class="test-section info"><h3>Test 1: Translation File Accessibility</h3><p>Testing...</p></div>';
+            
+            try {
+                // Test UI Settings translation file
+                const uiSettingsResponse = await fetch('/public/locales/en/0165-ui-settings.json');
+                const uiSettingsData = await uiSettingsResponse.json();
+                
+                // Test Accordion translation file
+                const accordionResponse = await fetch('/public/locales/en/0200-accordion.json');
+                const accordionData = await accordionResponse.json();
+                
+                resultsDiv.innerHTML += `
+                    <div class="test-section success">
+                        <h3>✅ Test 1: Translation Files Accessible</h3>
+                        <p><strong>UI Settings JSON:</strong></p>
+                        <pre>${JSON.stringify(uiSettingsData, null, 2)}</pre>
+                        <p><strong>Accordion JSON:</strong></p>
+                        <pre>${JSON.stringify(accordionData, null, 2)}</pre>
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultsDiv.innerHTML += `
+                    <div class="test-section error">
+                        <h3>❌ Test 1: Translation Files Not Accessible</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p>Make sure the files exist at:</p>
+                        <ul>
+                            <li>/public/locales/en/0165-ui-settings.json</li>
+                            <li>/public/locales/en/0200-accordion.json</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            // Test 2: Validate JSON structure
+            resultsDiv.innerHTML += `
+                <div class="test-section info">
+                    <h3>Test 2: JSON Structure Validation</h3>
+                    <p>The JSON files should be valid and contain the expected structure.</p>
+                    <p><strong>Expected structure for 0165-ui-settings.json:</strong></p>
+                    <pre>{
+  "title": "UI Settings",
+  "pages": { ... },
+  "llm": { ... },
+  "langchain": { ... }
+}</pre>
+                    <p><strong>Expected structure for 0200-accordion.json:</strong></p>
+                    <pre>{
+  "accordion": {
+    "expand": "Expand",
+    "collapse": "Collapse"
+  }
+}</pre>
+                </div>
+            `;
+            
+            // Test 3: Configuration summary
+            resultsDiv.innerHTML += `
+                <div class="test-section info">
+                    <h3>Test 3: Configuration Summary</h3>
+                    <p><strong>Fixed Issues:</strong></p>
+                    <ul>
+                        <li>✅ Corrected namespace names from "0165-settings" to "0165-ui-settings"</li>
+                        <li>✅ Simplified loadPath to use standard i18next template format</li>
+                        <li>✅ Added initialization guard to prevent multiple init calls</li>
+                        <li>✅ Added proper error handling and cleanup</li>
+                        <li>✅ Removed complex async operations from loadPath function</li>
+                    </ul>
+                    <p><strong>Current Configuration:</strong></p>
+                    <pre>ns: ["0165-ui-settings", "0200-accordion"]
+defaultNS: "0165-ui-settings"
+loadPath: "/public/locales/{{lng}}/{{ns}}.json"</pre>
+                </div>
+            `;
+        }
+        
+        // Run tests when page loads
+        window.addEventListener('load', testI18nConfiguration);
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!-- Bootstrap CSS -->
+<link
+  href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/css/bootstrap.min.css"
+  rel="stylesheet"
+/>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" />
+
+<!-- Custom CSS files -->
+<link href="../../../css/0200-all-common/0200-all-accordion.css" rel="stylesheet" />
+<!-- Links to custom CSS for accordion styles -->
+<link href="../../../css/0200-all-common/0200-all-style.css" rel="stylesheet" />
+<!-- Links to other custom CSS for general styles -->
+<link href="../../../css/0200-all-common/0200-all-switch-flows.css" rel="stylesheet" />
+<!-- Links to custom CSS for switch flow styles -->
+<link
+  href="../../../css/1950-pr-modal-upsert-styles.css"
+  rel="stylesheet"
+/>
+<!-- Links to custom CSS for modal upsert styles -->
+
+<!-- Include jQuery from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+<!-- Includes jQuery library for DOM manipulation and AJAX -->
+<!-- Then include Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.min.js"></script>
+<!-- Includes Bootstrap JavaScript for component interaction -->
+
+<!-- Custom JS files -->
+<script src="../../../js/0200-all-common/0200-all-accordion.js" defer></script>
+<!-- Links to custom JavaScript for accordion functionality, deferred execution -->
+<!-- <script src="../../../js/1900-pr-main.js" defer></script> -->
+<!-- Links to main custom JavaScript file, deferred execution 
+<script src="../../../js/1950-pr-modal-docx-flowise.js" defer></script>
+<script src="../../../js/1950-pr-modal-docx-edit.js" defer></script> -->
+<!-- Links to custom JavaScript for modal functionality, deferred execution -->
+<!-- <script src="../../../js/pr-modal-specialists-flowise.js" defer></script> Links to main custom JavaScript file, deferred execution -->
+
+<!-- Add Accordion Level Modal -->
+<div class="modal fade" id="addAccordionModal" tabindex="-1" aria-labelledby="addAccordionModalLabel" aria-hidden="true"> 
+  
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addAccordionModalLabel">Add New Accordion Level</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="addAccordionForm">
+          <div class="form-group">
+            <label for="accordionTitle">Title</label>
+            <input type="text" class="form-control" id="accordionTitle" required>
+          </div>
+          <div class="form-group">
+            <label for="accordionContent">Content</label>
+            <textarea class="form-control" id="accordionContent" rows="3" required></textarea>
+          </div>
+          <!-- Add more fields as needed -->
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="saveAccordionLevel">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .modal-trigger-button {
+    background-color: white;
+    border: 2px solid orange;
+    color: black;
+  }
+
+  .button-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+  }
+
+  .custom-button {
+    background-color: whitesmoke;
+    border: 2px solid orange;
+    color: black;
+    width: 150px; /* Set a fixed width for all buttons */
+    margin: 5px; /* Add some margin between buttons */
+  }
+
+  .custom-button:hover,
+  .custom-button:focus,
+  .custom-button:active {
+    background-color: rgba(
+      255,
+      165,
+      0,
+      0.1
+    ); /* Light orange background on hover/focus/active */
+    border-color: orange;
+    color: black;
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* Loading Spinner within Modal */
+  #loadingSpinner {
+    display: none;
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    color: orange;
+    width: 3rem;
+    height: 3rem;
+    z-index: 1060;
+  }
+
+  .modal-content {
+    position: relative;
+    min-height: 200px;
+    z-index: 1050;
+  }
+
+  .modal-body {
+    padding-bottom: 5px;
+    padding-left: 5px;
+  }
+  .modal-dialog {
+    margin: 30px auto; /* Center the modal vertically and horizontally */
+    width: auto; /* Adjust width based on the content or screen size */
+    max-width: 90%; /* Ensure it doesn't exceed the screen width */
+  }
+
+  @media (min-width: 576px) {
+    /* Adjustments for larger screens */
+    .modal-dialog {
+      max-width: 500px; /* Set a max-width for larger screens */
+    }
+  }
+
+  @media (min-width: 992px) {
+    /* Further adjustments for even larger screens */
+    .modal-dialog {
+      max-width: 800px; /* Increase max-width on large screens */
+    }
+  }
+
+  .modal-backdrop {
+    opacity: 0.5;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+  }
+</style>

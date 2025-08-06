@@ -1,0 +1,208 @@
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Layout from "./components/Layout/Layout.js";
+import HomePage from "./pages/00100-home/components/00100-HomePage.js";
+import { NotificationProvider } from "./common/js/hooks/useNotification.js";
+import { ModalProvider as AppModalProvider } from "./components/modal/context/00170-ModalProvider.js";
+
+// Import existing page components
+import ConstructionPage from "./pages/00300-construction/components/00300-construction-page.js";
+import DocumentControlPage from "./pages/00900-document-control/components/00900-document-control-page.js";
+import PublicRelationsPageComponent from "./pages/02100-public-relations/components/02100-public-relations-page.js";
+import SafetyPage from "./pages/02400-safety/components/02400-safety-page.js";
+import EthicsPage from "./pages/01100-ethics/components/01100-ethics-page.js";
+import FinancePage from "./pages/01200-finance/components/01200-finance-page.js";
+import ProcurementPage from "./pages/01900-procurement/components/01900-procurement-page.js";
+
+// Import more existing page components
+import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
+import GovernancePage from "./pages/01300-governance/components/01300-governance-page.js";
+import HealthPage from "./pages/01400-health/components/01400-health-page.js";
+import HumanResourcesPage from "./pages/01500-human-resources/components/01500-human-resources-page.js";
+import LocalContentPage from "./pages/01600-local-content/components/01600-local-content-page.js";
+import LogisticsPage from "./pages/01700-logistics/components/01700-logistics-page.js";
+import OperationsPage from "./pages/01800-operations/components/01800-operations-page.js";
+import OtherPartiesPage from "./pages/01850-other-parties/components/01850-other-parties-page.js";
+import InformationTechnologyPage from "./pages/02050-information-technology/components/02050-information-technology-page.js";
+import InspectionPage from "./pages/02075-inspection/components/02075-inspection-page.js";
+import QualityAssurancePage from "./pages/02200-quality-assurance/components/02200-quality-assurance-page.js";
+import QualityControlPage from "./pages/02250-quality-control/components/02250-quality-control-page.js";
+import SecurityPage from "./pages/02500-security/components/02500-security-page.js";
+import LandscapingPage from "./pages/03000-landscaping/components/03000-landscaping-page.js";
+import QuantitySurveyingPage from "./pages/02025-quantity-surveying/components/02025-quantity-surveying-page.js";
+import SchedulingPage from "./pages/02035-scheduling/components/02035-scheduling-page.js";
+
+// Import engineering discipline pages
+import MechanicalEngineeringPage from "./pages/00870-mechanical-engineering/components/00870-mechanical-engineering-page.js";
+import ElectricalEngineeringPage from "./pages/00860-electrical-engineering/components/00860-electrical-engineering-page.js";
+import CivilEngineeringPage from "./pages/00850-civil-engineering/components/00850-civil-engineering-page.js";
+import ChemicalEngineeringPage from "./pages/00835-chemical-engineering/components/00835-chemical-engineering-page.js";
+import ArchitecturalPage from "./pages/00825-architectural/components/00825-architectural-page.js";
+
+// Import director pages
+import BoardOfDirectorsPage from "./pages/00880-board-of-directors/components/00880-board-of-directors-page.js";
+import DirectorConstructionPage from "./pages/00882-director-construction/components/00882-director-construction-page.js";
+import DirectorContractsPage from "./pages/00883-director-contracts/components/00883-director-contracts-page.js";
+import DirectorEngineeringPage from "./pages/00884-director-engineering/components/00884-director-engineering-page.js";
+import DirectorHSEPage from "./pages/00885-director-hse/components/00885-director-hse-page.js";
+import DirectorLogisticsPage from "./pages/00886-director-logistics/components/00886-director-logistics-page.js";
+import DirectorProcurementPage from "./pages/00888-director-procurement/components/00888-director-procurement-page.js";
+import DirectorFinancePage from "./pages/00889-director-finance/components/00889-director-finance-page.js";
+import DirectorProjectsPage from "./pages/00890-director-projects/components/00890-director-projects-page.js";
+
+// Import other pages
+import DeveloperPage from "./pages/00872-developer/components/00872-developer-page.js";
+import SalesPage from "./pages/00875-sales/components/00875-sales-page.js";
+import SundryPage from "./pages/00877-sundry/components/00877-sundry-page.js";
+
+// Import All Documents and Email Management pages
+import { ModernAllDocumentsPage } from "./pages/0200-all-documents/0200-index.js";
+import EmailManagementPage from "./pages/03010-email-management/03010-index.js";
+
+// Import Contracts pages
+import { ContractsPreAwardPage } from "./pages/00425-contracts-pre-award/00425-index.js";
+import { ContractsPostAwardPage } from "./pages/00435-contracts-post-award/00435-index.js";
+
+// Import Project Controls page
+import ProjectControlsPage from "./pages/02000-project-controls/02000-index.js";
+import ContractsPage from "./pages/00400-contracts/00400-index.js";
+import DesignPage from "./pages/00800-design/00800-index.js";
+import DirectorsPage from "./pages/00880-board-of-directors/components/00880-board-of-directors-page.js";
+
+// Import Director Project page
+import DirectorProjectPage from "./pages/00895-director-project/components/00895-director-project-page.js";
+
+// Import Administration page
+import AdministrationPage from "./pages/00102-administration/components/00102-administration-page.js";
+
+// Import Legal page
+import { LegalPage } from "./pages/01750-legal/01750-index.js";
+
+// Import User Signup and User Management pages
+import { UserSignup } from "./pages/00150-user-signup/components/00150-UserSignup.js";
+import ModernUserManagementPage from "./pages/00155-user-management/components/00155-modern-user-management-page.js";
+
+// Import UI Settings, Modal Management, and Contributor Hub pages
+import { UISettingsPage } from "./pages/00165-ui-settings/components/00165-UISettingsPage.js";
+import ModalManagementPage from "./pages/00170-modal-management/components/00170-ModalManagementPage.js";
+import EnhancedContributorHubPage from "./pages/00180-contributor-hub/00180-enhanced-contributor-hub-page.js";
+
+// Import Accordion Management page
+import AccordionManagementPage from "./pages/02050-information-technology/components/02050-accordion-management-page.js";
+
+// Fallback component for pages that don't exist yet
+const PlaceholderPage = ({ pageName }) => (
+  <div style={{ 
+    padding: '2rem', 
+    textAlign: 'center',
+    minHeight: '100vh',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center'
+  }}>
+    <h1>{pageName}</h1>
+    <p>This page is under development.</p>
+    <p>The navigation is working correctly, but the page component needs to be created.</p>
+    <button onClick={() => window.history.back()} style={{
+      padding: '10px 20px',
+      marginTop: '20px',
+      backgroundColor: '#007bff',
+      color: 'white',
+      border: 'none',
+      borderRadius: '5px',
+      cursor: 'pointer'
+    }}>
+      Go Back
+    </button>
+  </div>
+);
+
+function App() {
+  return (
+    <NotificationProvider>
+      <AppModalProvider>
+        <Router
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true
+          }}
+        >
+          <Layout>
+            <Routes>
+            {/* Main routes */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/home" element={<HomePage />} />
+            
+            {/* Main section routes */}
+            <Route path="/administration" element={<AdministrationPage />} />
+            <Route path="/construction" element={<ConstructionPage />} />
+            <Route path="/contracts" element={<ContractsPage />} />
+            <Route path="/design" element={<DesignPage />} />
+            <Route path="/developer" element={<DeveloperPage />} />
+            <Route path="/directors" element={<DirectorsPage />} />
+            <Route path="/document-control" element={<DocumentControlPage />} />
+            <Route path="/environmental" element={<EnvironmentalPage />} />
+            <Route path="/ethics" element={<EthicsPage />} />
+            <Route path="/finance" element={<FinancePage />} />
+            <Route path="/governance" element={<GovernancePage />} />
+            <Route path="/health" element={<HealthPage />} />
+            <Route path="/human-resources" element={<HumanResourcesPage />} />
+            <Route path="/local-content" element={<LocalContentPage />} />
+            <Route path="/logistics" element={<LogisticsPage />} />
+            <Route path="/legal" element={<LegalPage />} />
+            <Route path="/operations" element={<OperationsPage />} />
+            <Route path="/other-parties" element={<OtherPartiesPage />} />
+            <Route path="/procurement" element={<ProcurementPage />} />
+            <Route path="/project-controls" element={<ProjectControlsPage />} />
+            <Route path="/information-technology" element={<InformationTechnologyPage />} />
+            <Route path="/inspection" element={<InspectionPage />} />
+            <Route path="/public-relations" element={<PublicRelationsPageComponent />} />
+            <Route path="/quality-assurance" element={<QualityAssurancePage />} />
+            <Route path="/quality-control" element={<QualityControlPage />} />
+            <Route path="/safety" element={<SafetyPage />} />
+            <Route path="/security" element={<SecurityPage />} />
+            <Route path="/landscaping" element={<LandscapingPage />} />
+            
+            {/* Sub-section routes */}
+            <Route path="/contracts-pre-award" element={<ContractsPreAwardPage />} />
+            <Route path="/contracts-post-award" element={<ContractsPostAwardPage />} />
+            <Route path="/architectural" element={<ArchitecturalPage />} />
+            <Route path="/chemical-engineering" element={<ChemicalEngineeringPage />} />
+            <Route path="/civil-engineering" element={<CivilEngineeringPage />} />
+            <Route path="/electrical-engineering" element={<ElectricalEngineeringPage />} />
+            <Route path="/mechanical-engineering" element={<MechanicalEngineeringPage />} />
+            <Route path="/sales" element={<SalesPage />} />
+            <Route path="/sundry" element={<SundryPage />} />
+            <Route path="/board-of-directors" element={<BoardOfDirectorsPage />} />
+            <Route path="/director-construction" element={<DirectorConstructionPage />} />
+            <Route path="/director-contracts" element={<DirectorContractsPage />} />
+            <Route path="/director-engineering" element={<DirectorEngineeringPage />} />
+            <Route path="/director-hse" element={<DirectorHSEPage />} />
+            <Route path="/director-logistics" element={<DirectorLogisticsPage />} />
+            <Route path="/director-procurement" element={<DirectorProcurementPage />} />
+            <Route path="/director-finance" element={<DirectorFinancePage />} />
+            <Route path="/director-projects" element={<DirectorProjectsPage />} />
+            <Route path="/director-project" element={<DirectorProjectPage />} />
+            <Route path="/quantity-surveying" element={<QuantitySurveyingPage />} />
+            <Route path="/scheduling" element={<SchedulingPage />} />
+            
+            {/* Utility routes */}
+            <Route path="/user-signup" element={<UserSignup />} />
+            <Route path="/user-management" element={<ModernUserManagementPage />} />
+            <Route path="/ui-settings" element={<UISettingsPage />} />
+            <Route path="/modal-management" element={<ModalManagementPage />} />
+            <Route path="/auth-callback" element={<PlaceholderPage pageName="Auth Callback" />} />
+            <Route path="/contributor-hub" element={<EnhancedContributorHubPage />} />
+            <Route path="/all-documents" element={<ModernAllDocumentsPage />} />
+            <Route path="/email-management" element={<EmailManagementPage />} />
+            <Route path="/accordion-management" element={<AccordionManagementPage />} />
+          </Routes>
+        </Layout>
+      </Router>
+    </AppModalProvider>
+    </NotificationProvider>
+  );
+}
+
+export default App;

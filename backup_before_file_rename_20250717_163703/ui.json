@@ -1,0 +1,11 @@
+{
+  "header": {
+    "title": "Construct.AI"
+  },
+  "title": "Construct.AI - Login",
+  "subtitle": "Sign in to continue",
+  "buttons": {
+    "logout": "Logout",
+    "chatbot": "Open Chat"
+  }
+}

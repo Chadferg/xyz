@@ -1,0 +1,79 @@
+{
+  "accordion": {
+    "sections": {
+      "home": "الرئيسية",
+      "administration": "الإدارة",
+      "commercial": "التجاري",
+      "construction": "البناء",
+      "contracts": {
+        "title": "العقود",
+        "pre_award": "ما قبل الترسية",
+        "post_award": "ما بعد الترسية"
+      },
+      "design": {
+        "title": "التصميم",
+        "architectural": "المعماري",
+        "civil": "المدني",
+        "electrical": "الكهربائي",
+        "mechanical": "الميكانيكي"
+      },
+      "directors": {
+        "title": "المديرون",
+        "board": "مجلس الإدارة",
+        "construction": "البناء",
+        "contracts": "العقود",
+        "engineering": "الهندسة",
+        "finance": "المالية",
+        "hse": "الصحة والسلامة والبيئة",
+        "logistics": "الخدمات اللوجستية",
+        "procurement": "المشتريات",
+        "project": "المشروع"
+      },
+      "document_control": "مراقبة الوثائق",
+      "environmental": "البيئة",
+      "ethics": "الأخلاقيات",
+      "finance": "المالية",
+      "governance": "الحوكمة",
+      "health": "الصحة",
+      "hr": "الموارد البشرية",
+      "it": "تكنولوجيا المعلومات",
+      "landscaping": "تنسيق المواقع",
+      "local": "المحتوى المحلي",
+      "logistics": "الخدمات اللوجستية",
+      "operations": "العمليات",
+      "other_parties": "الأطراف الأخرى",
+      "procurement": "المشتريات",
+      "project_controls": "ضوابط المشروع",
+      "public_relations": "العلاقات العامة",
+      "qa": "ضمان الجودة",
+      "qc": "مراقبة الجودة",
+      "safety": "السلامة",
+      "security": "الأمن",
+      "settings": {
+        "title": "الإعدادات",
+        "accordion": "القائمة المنسدلة",
+        "language": "اللغة",
+        "theme": "المظهر",
+        "modal_templates": "قوالب النوافذ",
+        "vector_store": "مخزن المتجهات"
+      }
+    },
+    "links": {
+      "home": "الرئيسية",
+      "administration": "الإدارة",
+      "commercial": "التجاري",
+      "construction": "البناء",
+      "contracts": "العقود",
+      "design": "التصميم",
+      "directors": "المديرون",
+      "documents": "الوثائق",
+      "team_chat": "دردشة الفريق",
+      "user_management": "إدارة المستخدمين",
+      "accordion": "إعدادات القائمة",
+      "language": "إعدادات اللغة",
+      "theme": "إعدادات المظهر",
+      "modal_templates": "قوالب النوافذ",
+      "vector_store": "مخزن المتجهات"
+    }
+  }
+}

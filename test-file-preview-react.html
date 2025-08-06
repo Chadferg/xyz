@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FilePreview Component Test</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        .error {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .info {
+            color: #0c5460;
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FilePreview Component Test</h1>
+        <div class="info">
+            <strong>Test Purpose:</strong> This test verifies that the FilePreview component correctly handles PDF files and displays them with proper error handling and fallback mechanisms.
+        </div>
+        
+        <div class="test-section">
+            <h3>Test 1: File Selection</h3>
+            <label for="fileInput">Select a PDF file to test:</label>
+            <input type="file" id="fileInput" accept=".pdf" style="margin: 10px 0;">
+            <div id="fileStatus"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Test 2: FilePreview Component</h3>
+            <div id="filePreviewContainer"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Test 3: Debug Information</h3>
+            <pre id="debugInfo" style="background: #f8f9fa; padding: 10px; border-radius: 4px; font-size: 0.8rem;"></pre>
+        </div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // FilePreview Component (copied from the actual component with fixes)
+        const FilePreview = ({ file, analysis }) => {
+            const [previewData, setPreviewData] = useState(null);
+            const [fileContent, setFileContent] = useState(null);
+            const [isExpanded, setIsExpanded] = useState(false);
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                console.log('[FilePreview] Component mounted/updated with:', { 
+                    fileName: file?.name, 
+                    fileType: file?.type, 
+                    hasAnalysis: !!analysis 
+                });
+                if (file && analysis) {
+                    setPreviewData(analysis);
+                }
+            }, [file, analysis]);
+
+            const loadFileContent = async () => {
+                if (fileContent || loading) return;
+                
+                console.log('[FilePreview] Loading file content for:', file.name, 'Type:', file.type);
+                setLoading(true);
+                try {
+                    if (file.type === 'application/pdf') {
+                        console.log('[FilePreview] Loading as PDF file');
+                        const url = URL.createObjectURL(file);
+                        console.log('[FilePreview] Created blob URL for PDF:', url);
+                        
+                        // Test if the blob URL is accessible
+                        try {
+                            const response = await fetch(url);
+                            if (response.ok) {
+                                console.log('[FilePreview] Blob URL is accessible, size:', response.headers.get('content-length') || 'unknown');
+                                setFileContent({ type: 'pdf', content: url, size: file.size });
+                            } else {
+                                throw new Error(`Blob URL not accessible: ${response.status}`);
+                            }
+                        } catch (blobError) {
+                            console.error('[FilePreview] Blob URL test failed:', blobError);
+                            // Fallback to base64 data URL for PDF
+                            const arrayBuffer = await file.arrayBuffer();
+                            const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+                            const dataUrl = `data:application/pdf;base64,${base64}`;
+                            console.log('[FilePreview] Using base64 data URL as fallback');
+                            setFileContent({ type: 'pdf', content: dataUrl, size: file.size, fallback: true });
+                        }
+                    } else {
+                        console.log('[FilePreview] Unsupported file type:', file.type);
+                        setFileContent({ type: 'unsupported', content: 'Only PDF files are supported in this test.' });
+                    }
+                    console.log('[FilePreview] File content loaded successfully');
+                } catch (error) {
+                    console.error('[FilePreview] Error loading file content:', error);
+                    setFileContent({ type: 'error', content: 'Error loading file content: ' + error.message });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const togglePreview = () => {
+                console.log('[FilePreview] Toggle preview clicked. Current state:', { isExpanded, loading, fileContent: !!fileContent });
+                if (!isExpanded) {
+                    console.log('[FilePreview] Expanding preview, loading file content...');
+                    loadFileContent();
+                } else {
+                    console.log('[FilePreview] Collapsing preview...');
+                }
+                setIsExpanded(!isExpanded);
+                console.log('[FilePreview] New expanded state will be:', !isExpanded);
+            };
+
+            const formatFileSize = (bytes) => {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            };
+
+            const getFileIcon = (type) => {
+                if (type?.includes('pdf')) return '📄';
+                return '📁';
+            };
+
+            if (!file) return null;
+
+            const previewStyle = {
+                border: '1px solid #ddd',
+                borderRadius: '8px',
+                padding: '16px',
+                marginTop: '10px',
+                backgroundColor: '#f8f9fa',
+                fontSize: '0.8rem'
+            };
+
+            const headerStyle = {
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '12px',
+                fontWeight: 'bold',
+                color: '#4169E1'
+            };
+
+            const detailRowStyle = {
+                display: 'flex',
+                justifyContent: 'space-between',
+                marginBottom: '6px',
+                padding: '4px 0'
+            };
+
+            const labelStyle = {
+                fontWeight: '500',
+                color: '#666'
+            };
+
+            const valueStyle = {
+                color: '#333'
+            };
+
+            return React.createElement('div', { className: 'file-preview', style: previewStyle },
+                React.createElement('div', { style: headerStyle },
+                    React.createElement('span', { className: 'file-icon' }, getFileIcon(file.type)),
+                    React.createElement('span', { className: 'file-name' }, file.name)
+                ),
+                
+                React.createElement('div', { className: 'file-details' },
+                    React.createElement('div', { style: detailRowStyle },
+                        React.createElement('span', { style: labelStyle }, 'Type:'),
+                        React.createElement('span', { style: valueStyle }, previewData?.type || file.type || 'Unknown')
+                    ),
+                    React.createElement('div', { style: detailRowStyle },
+                        React.createElement('span', { style: labelStyle }, 'Size:'),
+                        React.createElement('span', { style: valueStyle }, formatFileSize(file.size))
+                    ),
+                    React.createElement('div', { style: detailRowStyle },
+                        React.createElement('span', { style: labelStyle }, 'Department:'),
+                        React.createElement('span', { style: valueStyle }, 'Contracts (auto-detected)')
+                    )
+                ),
+
+                // Preview Toggle Button
+                React.createElement('div', { style: { marginTop: '12px', borderTop: '1px solid #ddd', paddingTop: '12px' } },
+                    React.createElement('button', {
+                        type: 'button',
+                        onClick: togglePreview,
+                        style: {
+                            background: 'none',
+                            border: '1px solid #4169E1',
+                            borderRadius: '4px',
+                            padding: '6px 12px',
+                            color: '#4169E1',
+                            cursor: 'pointer',
+                            fontSize: '0.8rem',
+                            fontWeight: '500',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            width: '100%',
+                            justifyContent: 'center',
+                            transition: 'all 0.2s ease'
+                        }
+                    }, loading ? '⏳ Loading...' : isExpanded ? '👁️‍🗨️ Hide Preview' : '👁️ Show Preview')
+                ),
+
+                // File Content Preview
+                isExpanded && fileContent && React.createElement('div', {
+                    style: {
+                        marginTop: '12px',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        backgroundColor: '#fff',
+                        maxHeight: '400px',
+                        overflow: 'auto'
+                    }
+                },
+                    fileContent.type === 'pdf' && React.createElement('div', { style: { padding: '12px' } },
+                        React.createElement('div', {
+                            id: `pdf-loading-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`,
+                            style: {
+                                padding: '10px',
+                                backgroundColor: '#f8f9fa',
+                                borderRadius: '4px',
+                                marginBottom: '10px',
+                                fontSize: '0.8rem',
+                                color: '#666',
+                                textAlign: 'center'
+                            }
+                        }, '📄 PDF Document Preview', React.createElement('br'), React.createElement('small', null, 'Loading PDF content...')),
+                        
+                        // Primary iframe approach
+                        React.createElement('iframe', {
+                            src: fileContent.content,
+                            style: {
+                                width: '100%',
+                                height: '350px',
+                                border: 'none',
+                                borderRadius: '4px',
+                                backgroundColor: '#fff'
+                            },
+                            title: 'PDF Preview',
+                            onLoad: (e) => {
+                                console.log('[FilePreview] PDF iframe loaded successfully');
+                                const loadingDiv = document.getElementById(`pdf-loading-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`);
+                                if (loadingDiv) {
+                                    loadingDiv.style.display = 'none';
+                                }
+                                const fallbackDiv = document.getElementById(`pdf-fallback-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`);
+                                if (fallbackDiv) {
+                                    fallbackDiv.style.display = 'none';
+                                }
+                            },
+                            onError: (e) => {
+                                console.error('[FilePreview] PDF iframe failed to load');
+                                const loadingDiv = document.getElementById(`pdf-loading-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`);
+                                if (loadingDiv) {
+                                    loadingDiv.innerHTML = '⚠️ Direct preview failed, trying alternative method...<br><small>Please wait...</small>';
+                                    loadingDiv.style.backgroundColor = '#fff3cd';
+                                    loadingDiv.style.color = '#856404';
+                                }
+                                const fallbackDiv = document.getElementById(`pdf-fallback-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`);
+                                if (fallbackDiv) {
+                                    fallbackDiv.style.display = 'block';
+                                }
+                                e.target.style.display = 'none';
+                            }
+                        }),
+                        
+                        // Fallback display
+                        React.createElement('div', {
+                            id: `pdf-fallback-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`,
+                            style: { display: 'none' }
+                        },
+                            React.createElement('div', {
+                                style: {
+                                    padding: '20px',
+                                    textAlign: 'center',
+                                    backgroundColor: '#f8f9fa',
+                                    borderRadius: '4px',
+                                    border: '2px dashed #dee2e6'
+                                }
+                            },
+                                React.createElement('div', { style: { fontSize: '2rem', marginBottom: '10px' } }, '📄'),
+                                React.createElement('div', { style: { fontWeight: 'bold', marginBottom: '8px', color: '#495057' } }, 'PDF Preview Not Available'),
+                                React.createElement('div', { style: { fontSize: '0.9rem', color: '#6c757d', marginBottom: '15px' } },
+                                    `${file.name} (${formatFileSize(fileContent.size || file.size)})`,
+                                    React.createElement('br'),
+                                    React.createElement('small', null, 'Browser security settings may prevent direct PDF preview')
+                                ),
+                                React.createElement('div', { style: { display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' } },
+                                    React.createElement('button', {
+                                        type: 'button',
+                                        onClick: () => {
+                                            const link = document.createElement('a');
+                                            link.href = fileContent.content;
+                                            link.download = file.name;
+                                            link.click();
+                                        },
+                                        style: {
+                                            padding: '8px 16px',
+                                            backgroundColor: '#4169E1',
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '4px',
+                                            cursor: 'pointer',
+                                            fontSize: '0.9rem',
+                                            fontWeight: '500'
+                                        }
+                                    }, '📥 Download PDF'),
+                                    React.createElement('button', {
+                                        type: 'button',
+                                        onClick: () => {
+                                            window.open(fileContent.content, '_blank');
+                                        },
+                                        style: {
+                                            padding: '8px 16px',
+                                            backgroundColor: '#28a745',
+                                            color: 'white',
+                                            border: 'none',
+                                            borderRadius: '4px',
+                                            cursor: 'pointer',
+                                            fontSize: '0.9rem',
+                                            fontWeight: '500'
+                                        }
+                                    }, '🔗 Open in New Tab')
+                                ),
+                                fileContent.fallback && React.createElement('div', {
+                                    style: {
+                                        marginTop: '15px',
+                                        padding: '10px',
+                                        backgroundColor: '#e7f3ff',
+                                        borderRadius: '4px',
+                                        fontSize: '0.8rem',
+                                        color: '#0066cc'
+                                    }
+                                }, React.createElement('strong', null, 'Note:'), ' Using base64 encoding fallback. Large files may take longer to process.')
+                            )
+                        )
+                    ),
+                    
+                    (fileContent.type === 'unsupported' || fileContent.type === 'error') && React.createElement('div', {
+                        style: {
+                            padding: '20px',
+                            textAlign: 'center',
+                            color: '#666',
+                            fontStyle: 'italic'
+                        }
+                    }, fileContent.content)
+                )
+            );
+        };
+
+        // Test App Component
+        const TestApp = () => {
+            const [selectedFile, setSelectedFile] = useState(null);
+            const [testStatus, setTestStatus] = useState('');
+            const [debugInfo, setDebugInfo] = useState({});
+
+            const updateDebugInfo = () => {
+                const info = {
+                    selectedFile: selectedFile ? {
+                        name: selectedFile.name,
+                        type: selectedFile.type,
+                        size: selectedFile.size
+                    } : null,
+                    timestamp: new Date().toISOString(),
+                    testStatus: testStatus
+                };
+                setDebugInfo(info);
+            };
+
+            useEffect(() => {
+                updateDebugInfo();
+            }, [selectedFile, testStatus]);
+
+            const handleFileChange = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                if (file.type !== 'application/pdf') {
+                    setTestStatus('❌ Error: Please select a PDF file');
+                    setSelectedFile(null);
+                    return;
+                }
+
+                setSelectedFile(file);
+                setTestStatus('✅ Success: PDF file selected successfully');
+            };
+
+            return React.createElement('div', null,
+                React.createElement('div', { id: 'fileStatus' },
+                    testStatus && React.createElement('div', {
+                        className: testStatus.includes('❌') ? 'error' : 'success'
+                    }, testStatus)
+                ),
+                
+                selectedFile && React.createElement(FilePreview, {
+                    file: selectedFile,
+                    analysis: {
+                        type: selectedFile.type,
+                        pages: Math.floor(Math.random() * 20) + 1,
+                        textExtractable: Math.random() > 0.2,
+                        lastModified: selectedFile.lastModified
+                    }
+                }),
+                
+                React.createElement('div', { id: 'debugInfo' },
+                    JSON.stringify(debugInfo, null, 2)
+                )
+            );
+        };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileInput = document.getElementById('fileInput');
+            const container = document.getElementById('filePreviewContainer');
+            const debugContainer = document.getElementById('debugInfo');
+            
+            ReactDOM.render(React.createElement(TestApp), container);
+            
+            fileInput.addEventListener('change', (event) => {
+                // This will be handled by the React component
+                const file = event.target.files[0];
+                if (file) {
+                    console.log('[Test] File selected:', file.name, file.type, file.size);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

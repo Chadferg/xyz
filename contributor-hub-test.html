@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Contributor Hub - Test Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .access-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .method-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 5px solid #4CAF50;
+            transition: transform 0.3s ease;
+        }
+
+        .method-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .method-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .method-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .shortcut {
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            color: #1976d2;
+            display: inline-block;
+        }
+
+        .features {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .features h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .demo-button {
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: block;
+            margin: 30px auto;
+        }
+
+        .demo-button:hover {
+            transform: scale(1.05);
+        }
+
+        .file-path {
+            background: #263238;
+            color: #4CAF50;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Contributor Hub</h1>
+            <p>Easy VS Code Access - No More Long File Paths!</p>
+        </div>
+
+        <div class="content">
+            <div class="file-path">
+                <strong>Target File:</strong> /Users/_PropAI/simandou-ai-bundle/client/src/pages/00180-contributor-hub/00180-contributor-hub-page.js
+            </div>
+
+            <div class="access-methods">
+                <div class="method-card">
+                    <h3>⌨️ Keyboard Shortcut</h3>
+                    <p>The fastest way to access the contributor hub:</p>
+                    <div class="shortcut">Cmd + Shift + H</div>
+                    <p style="margin-top: 10px;">Works from anywhere in VS Code!</p>
+                </div>
+
+                <div class="method-card">
+                    <h3>📋 Command Palette</h3>
+                    <p>Use VS Code's command palette:</p>
+                    <div class="shortcut">Cmd + Shift + P</div>
+                    <p style="margin-top: 10px;">Then type: "Open Contributor Hub"</p>
+                </div>
+
+                <div class="method-card">
+                    <h3>🎯 Status Bar</h3>
+                    <p>Click the hub icon in the status bar:</p>
+                    <div class="shortcut">🎯 Hub</div>
+                    <p style="margin-top: 10px;">Always visible at the bottom right</p>
+                </div>
+
+                <div class="method-card">
+                    <h3>📁 Explorer Panel</h3>
+                    <p>Find the "Contributor Hub" section in the Explorer:</p>
+                    <div class="shortcut">🎯 Contributor Hub</div>
+                    <p style="margin-top: 10px;">Multiple quick actions available</p>
+                </div>
+
+                <div class="method-card">
+                    <h3>🖱️ Right-Click Menu</h3>
+                    <p>Right-click anywhere in VS Code:</p>
+                    <div class="shortcut">🎯 Open Contributor Hub Page</div>
+                    <p style="margin-top: 10px;">Context menu integration</p>
+                </div>
+
+                <div class="method-card">
+                    <h3>🌐 Browser Access</h3>
+                    <p>Open directly in browser with dev server:</p>
+                    <div class="shortcut">🌐 Open Contributor Hub in Browser</div>
+                    <p style="margin-top: 10px;">Automatically starts development server</p>
+                </div>
+            </div>
+
+            <div class="features">
+                <h2>✨ Extension Features</h2>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">🎯</div>
+                        <div>
+                            <strong>Instant Access</strong><br>
+                            No more typing long file paths
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⌨️</div>
+                        <div>
+                            <strong>Keyboard Shortcuts</strong><br>
+                            Cmd+Shift+H for quick access
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📁</div>
+                        <div>
+                            <strong>Folder Navigation</strong><br>
+                            Quick folder reveal in explorer
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🌐</div>
+                        <div>
+                            <strong>Browser Integration</strong><br>
+                            Auto-start dev server and open
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📋</div>
+                        <div>
+                            <strong>Quick Actions</strong><br>
+                            Validate, switch tasks, build
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔧</div>
+                        <div>
+                            <strong>Status Bar</strong><br>
+                            Always visible hub access
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="demo-button" onclick="showDemo()">
+                🚀 Test Extension Features
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function showDemo() {
+            alert('🎯 VS Code Extension Features:\n\n' +
+                  '✅ Keyboard shortcut: Cmd+Shift+H\n' +
+                  '✅ Command palette integration\n' +
+                  '✅ Status bar quick access\n' +
+                  '✅ Explorer panel section\n' +
+                  '✅ Right-click context menu\n' +
+                  '✅ Browser integration\n\n' +
+                  'The extension is now active in your VS Code!');
+        }
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.method-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-5px)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

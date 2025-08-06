@@ -1,0 +1,26 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout/Layout';
+import HomePage from './pages/00100-home/components/00100-HomePage';
+import { NotificationProvider } from './common/js/hooks/useNotification';
+
+// Import other page components as needed
+// This is a basic App.js structure - you may need to add more routes
+
+function App() {
+  return (
+    <NotificationProvider>
+      <Router>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/home" element={<HomePage />} />
+            {/* Add more routes as needed */}
+          </Routes>
+        </Layout>
+      </Router>
+    </NotificationProvider>
+  );
+}
+
+export default App;

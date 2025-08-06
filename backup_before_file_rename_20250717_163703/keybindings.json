@@ -1,0 +1,17 @@
+[
+    {
+        "key": "ctrl+shift+h",
+        "command": "workbench.action.files.openFile",
+        "args": {
+            "file": "${workspaceFolder}/client/src/pages/00000-contributor-hub/00000-contributor-hub-page.js"
+        },
+        "when": "editorTextFocus"
+    },
+    {
+        "key": "ctrl+alt+h",
+        "command": "workbench.action.files.openFolder",
+        "args": {
+            "folder": "${workspaceFolder}/client/src/pages/00000-contributor-hub"
+        }
+    }
+]

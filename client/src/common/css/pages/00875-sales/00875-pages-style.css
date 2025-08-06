@@ -1,0 +1,256 @@
+/* Sales page styles - Refactored to use shared layout system */
+
+/* Base styles and common component styles */
+@import "../../base/00200-all-base.css";
+@import "../../components/00200-all-components.css";
+
+/* Page wrapper class for sales-specific overrides */
+.page-0875 {
+  /* Page-specific overrides go here */
+}
+
+
+/* Sales page title/name styling - Override all possible sources including switch flows */
+.page-0875 .page-title,
+.page-0875 h1,
+.page-0875 .nav-button.primary,
+.page-0875 .nav-button,
+.page-0875 .nav-button.active,
+.page-0875 .nav-button.safety,
+.page-0875 .page-name,
+.page-0875 .nav-brand,
+.page-0875 .navigation-container .nav-brand,
+.page-0875 .navigation-container h1,
+.page-0875 .navigation-container .page-title,
+.page-0875 .navigation-container .nav-button,
+.page-0875 .navigation-container .nav-button.primary,
+.page-0875 .navigation-container .nav-button.active,
+.page-0875 .nav-row .nav-button.primary,
+.page-0875 .nav-row .nav-button,
+.page-0875 .nav-row .nav-button.active,
+.page-0875 .nav-row h1,
+.page-0875 .nav-row .page-title,
+.page-0875 .bottom-navigation .nav-button,
+.page-0875 .bottom-navigation .nav-button.primary,
+.page-0875 .bottom-navigation .nav-button.active {
+  color: #ffa500 !important; /* Orange color for page name */
+  font-weight: bold !important;
+}
+
+/* Override base body text color for sales page */
+.page-0875 body,
+.page-0875 {
+  color: #ffa500 !important;
+}
+
+/* Specific override for switch flows CSS rules on sales page */
+.page-0875 .nav-button,
+.page-0875 .nav-button.active,
+.page-0875 .nav-button.safety {
+  color: #ffa500 !important;
+}
+
+.sales-page {
+  /* Remove duplicated layout - now handled by .page-container */
+}
+
+/* Navigation specific to sales page */
+.page-0875 .navigation-container {
+  /* Sales page uses bottom navigation */
+  top: auto;
+  bottom: 10px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: auto;
+  background: transparent;
+  border: none;
+}
+
+.page-0875 .nav-row {
+  position: relative;
+  bottom: calc(1.5em + 10px); /* Account for title height */
+  width: auto;
+  background: transparent;
+  justify-content: center;
+}
+
+/* Button container specific to sales page */
+.page-0875 .button-container {
+  /* Center the button container for sales page */
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+
+/* Sales page specific button styles */
+.sales-state-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  color: black;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.sales-state-button.active {
+  background: #ffa500;
+  color: white;
+}
+
+.sales-nav-button.primary {
+  color: #ffa500;
+  background: none;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+.sales-modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+.sales-modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Legacy class mappings for backward compatibility */
+.A-0875-navigation-container {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+.page-0875 .A-0875-navigation-container .nav-button.primary,
+.page-0875 .A-0875-nav-row .nav-button.primary {
+  color: #ffa500 !important;
+  font-weight: bold !important;
+}
+
+.A-0875-nav-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + 1.5em + 10px); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+.A-0875-button-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  opacity: 0; /* Start hidden for transition */
+  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+}
+
+.A-0875-button-container.visible {
+  opacity: 1; /* Make visible */
+}
+
+.A-0875-modal-trigger-button {
+  /* Use .sales-modal-trigger-button instead */
+}
+
+/* Sales page specific background overrides */
+.page-0875 .bg-container {
+  /* Any sales-specific background adjustments */
+}
+
+.page-0875 .page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+/* Sales page specific responsive adjustments */
+@media (max-width: 768px) {
+  .page-0875 .navigation-container {
+    bottom: 15px;
+  }
+  
+  .page-0875 .button-container {
+    padding: 15px;
+  }
+  
+  .sales-modal-trigger-button {
+    min-width: 180px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-0875 .navigation-container {
+    bottom: 10px;
+  }
+  
+  .page-0875 .nav-row {
+    gap: 5px;
+  }
+  
+  .sales-state-button {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+  
+  .sales-modal-trigger-button {
+    min-width: 160px;
+    padding: 10px 20px;
+  }
+}
+
+/* Z-index management for sales page */
+.page-0875 .navigation-container,
+.page-0875 .nav-row,
+.page-0875 .button-container {
+  z-index: 200; /* Sales page navigation level */
+}
+
+.page-0875 .menu-container {
+  z-index: 2100; /* Menu above navigation */
+}
+
+.page-0875 #toggle-accordion {
+  z-index: 2147483647 !important; /* Maximum z-index to ensure visibility above webpack dev server overlays */
+}
+
+/* Logout button specific to sales page */
+.page-0875 #logout-button {
+  background: rgba(255, 255, 255, 0.9) !important; /* White background with slight transparency */
+}
+
+/* Sales page uses same shared button styles via state-button and nav-button classes */
+.page-0875 .state-button {
+  /* Inherits from sales-state-button */
+}
+
+.page-0875 .nav-button.primary {
+  /* Inherits from sales-nav-button.primary */
+}

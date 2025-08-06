@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Construct.AI - SECTION_TITLE</title>
+
+    <!-- Environment Setup - Must be first -->
+    <script
+      type="module"
+      src="/js/0200-all-common/0200-environment.js"
+    ></script>
+
+    <!-- Core dependencies - Load jQuery before Bootstrap -->
+    <script src="/js/lib/jquery.min.js"></script>
+    <script src="/js/lib/popper.min.js"></script>
+    <script src="/js/lib/bootstrap.min.js"></script>
+
+    <!-- Core styles -->
+    <link rel="stylesheet" href="/css/lib/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/0200-all-common/0200-all-base.css" />
+    <link
+      rel="stylesheet"
+      href="/css/0200-all-common/0200-all-components.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/css/0200-all-common/0200-all-button-styles.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/css/0200-all-common/0200-all-modal-styles.css"
+    />
+    <link rel="stylesheet" href="/css/0200-all-modal-fixes.css" />
+    <link
+      rel="stylesheet"
+      href="/css/0200-all-common/0200-ui-display-settings.css"
+    />
+    <link rel="stylesheet" href="/css/0200-all-common/0200-all-style.css" />
+    <link
+      rel="stylesheet"
+      href="/css/0200-all-common/0200-all-pages-style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/css/0200-all-common/0200-loading-animation.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/css/pages/SECTION_NUMBER-SECTION_NAME/SECTION_NUMBER-pages-style.css"
+    />
+    <!-- Accordion styles must be loaded last to override other styles -->
+    <link rel="stylesheet" href="/css/0200-all-common/0200-all-accordion.css" />
+
+    <!-- Early initialization of bouncing balls -->
+    <script>
+      // Initialize bouncing balls as soon as DOM is ready
+      document.addEventListener("DOMContentLoaded", function () {
+        class Ball {
+          constructor(canvas, ctx, x) {
+            this.canvas = canvas;
+            this.ctx = ctx;
+            this.reset(x);
+          }
+
+          reset(x) {
+            this.x = x;
+            this.y = this.canvas.height * 0.75;
+            this.size = 3;
+            this.speedX = (Math.random() - 0.5) * 4;
+            this.speedY = (Math.random() - 0.5) * 2;
+            this.opacity = 0.8;
+          }
+
+          update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+
+            if (this.x < 0 || this.x > this.canvas.width) this.speedX *= -1;
+            if (Math.abs(this.y - this.canvas.height * 0.75) > 20) {
+              this.speedY *= -1;
+            }
+          }
+
+          draw() {
+            this.ctx.beginPath();
+            this.ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            this.ctx.fillStyle = `rgba(255, 165, 0, ${this.opacity})`;
+            this.ctx.fill();
+          }
+        }
+
+        // Setup canvas immediately
+        const canvas = document.createElement("canvas");
+        const container = document.querySelector(".bg-container");
+        if (container) {
+          canvas.style.position = "absolute";
+          canvas.style.top = "0";
+          canvas.style.left = "0";
+          canvas.style.zIndex = "1";
+          canvas.width = container.offsetWidth;
+          canvas.height = container.offsetHeight;
+          container.appendChild(canvas);
+
+          const ctx = canvas.getContext("2d");
+          const numBalls = 20;
+          const spacing = canvas.width / numBalls;
+          const balls = Array(numBalls)
+            .fill()
+            .map((_, i) => new Ball(canvas, ctx, i * spacing));
+
+          function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const ball of balls) {
+              ball.update();
+              ball.draw();
+            }
+            window.earlyAnimationFrame = requestAnimationFrame(animate);
+          }
+
+          // Start animation
+          animate();
+
+          // Handle window resize
+          window.addEventListener("resize", () => {
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+            const spacing = canvas.width / balls.length;
+            for (let i = 0; i < balls.length; i++) {
+              balls[i].reset(i * spacing);
+            }
+          });
+
+          // Store canvas reference for later cleanup
+          window.earlyCanvas = canvas;
+        }
+      });
+    </script>
+
+    <!-- Supabase Script -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+    <!-- Global functions -->
+    <script>
+      window.handleLogout = async function () {
+        try {
+          const { error } = await window.supabase.auth.signOut();
+          if (error) throw error;
+          window.location.href = "../0100-user-login/0100-user-login.html";
+        } catch (error) {
+          console.error("Error logging out:", error);
+        }
+      };
+    </script>
+  </head>
+
+  <body class="SECTION_NAME-page">
+    <!-- Background container -->
+    <div class="bg-container">
+      <img id="bg-image" alt="" aria-hidden="true" />
+    </div>
+
+    <!-- Modal container -->
+    <div
+      id="A-SECTION_NUMBER-modal-container"
+      class="modal-container-root"
+    ></div>
+
+    <!-- Chat container -->
+    <div id="A-SECTION_NUMBER-chatbot-container"></div>
+
+    <!-- Toast container -->
+    <div
+      id="toast-container"
+      class="toast-container position-fixed bottom-0 end-0 p-3"
+    ></div>
+
+    <!-- Main Layout -->
+    <div class="content-wrapper">
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Navigation Container -->
+        <div class="A-SECTION_NUMBER-navigation-container">
+          <!-- State Buttons -->
+          <div class="A-SECTION_NUMBER-nav-row">
+            <button type="button" class="state-button" data-state="settings">
+              Settings
+            </button>
+            <button type="button" class="state-button" data-state="tools">
+              Tools
+            </button>
+            <button type="button" class="state-button" data-state="workspace">
+              Workspace
+            </button>
+          </div>
+
+          <!-- Title -->
+          <button class="nav-button primary">SECTION_TITLE</button>
+        </div>
+
+        <!-- Button container -->
+        <div class="A-SECTION_NUMBER-button-container">
+          <!-- Settings buttons -->
+          <button
+            type="button"
+            class="A-SECTION_NUMBER-modal-trigger-button"
+            data-state="settings"
+            data-modal-target="A-SECTION_NUMBER-01-modal-ui-settings"
+          >
+            UI Settings
+          </button>
+          <button
+            type="button"
+            class="A-SECTION_NUMBER-modal-trigger-button"
+            data-state="settings"
+            data-modal-target="A-SECTION_NUMBER-01-modal-vector-store"
+          >
+            Vector Store
+          </button>
+
+          <!-- Tools buttons -->
+          <button
+            type="button"
+            class="A-SECTION_NUMBER-modal-trigger-button"
+            data-state="tools"
+            data-modal-target="A-SECTION_NUMBER-02-modal-code-generator"
+          >
+            Code Generator
+          </button>
+          <button
+            type="button"
+            class="A-SECTION_NUMBER-modal-trigger-button"
+            data-state="tools"
+            data-modal-target="A-SECTION_NUMBER-02-modal-debugger"
+          >
+            Debugger
+          </button>
+
+          <!-- Workspace buttons -->
+          <button
+            type="button"
+            class="A-SECTION_NUMBER-modal-trigger-button"
+            data-state="workspace"
+            data-modal-target="developmentModal"
+          >
+            To be customized
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toggle Button and Menu Container -->
+    <button id="toggle-accordion" type="button">
+      <svg
+        class="icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <div class="menu-container">
+      <div id="accordion-container" class="accordion-container">
+        <!-- Accordion menu will be dynamically loaded here -->
+      </div>
+    </div>
+
+    <!-- Logout Button with icon -->
+    <button id="logout-button" onclick="handleLogout()">
+      <svg
+        class="icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <polyline points="16 17 21 12 16 7" />
+        <line x1="21" y1="12" x2="9" y2="12" />
+      </svg>
+    </button>
+
+    <!-- Core Scripts -->
+    <script type="module">
+      import { getModulePath } from "/js/0200-all-common/0200-file-paths.js";
+
+      const commonPath = getModulePath(
+        "/js/0200-all-common/0200-all-common.js"
+      );
+      const mainPath = getModulePath(
+        "/js/pages/SECTION_NUMBER-SECTION_NAME/SECTION_NUMBER-common/SECTION_NUMBER-core/SECTION_NUMBER-SECTION_NAME-main.js"
+      );
+      const loadingAnimationPath = getModulePath(
+        "/js/0200-all-common/0200-loading-animation.js"
+      );
+      const backgroundPath = getModulePath(
+        "/js/pages/SECTION_NUMBER-SECTION_NAME/SECTION_NUMBER-common/SECTION_NUMBER-core/SECTION_NUMBER-SECTION_NAME-background.js"
+      );
+
+      const { log } = await import(commonPath);
+      const { initializeSECTION_TITLE } = await import(mainPath);
+      const { initLoadingAnimation, stopLoadingAnimation } = await import(
+        loadingAnimationPath
+      );
+      const { initSECTION_TITLEBackground } = await import(backgroundPath);
+
+      function waitForSupabase(maxAttempts = 20, interval = 250) {
+        return new Promise((resolve, reject) => {
+          let attempts = 0;
+          const check = () => {
+            attempts++;
+            if (window.supabase) {
+              resolve();
+            } else if (attempts >= maxAttempts) {
+              reject(new Error("Supabase failed to load"));
+            } else {
+              setTimeout(check, interval);
+            }
+          };
+          check();
+        });
+      }
+
+      async function initializeComponents() {
+        try {
+          // Clean up early animation
+          if (window.earlyAnimationFrame) {
+            cancelAnimationFrame(window.earlyAnimationFrame);
+          }
+          if (window.earlyCanvas) {
+            window.earlyCanvas.remove();
+          }
+
+          // Initialize background with new canvas
+          await initSECTION_TITLEBackground();
+
+          // Wait for Supabase and initialize other components
+          await waitForSupabase();
+          await initializeSECTION_TITLE();
+        } catch (error) {
+          console.error("Initialization error:", error);
+          modules.SECTION_NAMEBackground.stopAnimation();
+        }
+      }
+
+      // Run initialization
+      await initializeComponents();
+    </script>
+  </body>
+</html>

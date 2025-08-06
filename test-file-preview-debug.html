@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Preview Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .file-preview {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 10px;
+            background-color: #f8f9fa;
+            font-size: 0.8rem;
+        }
+        .preview-content {
+            margin-top: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #fff;
+            max-height: 400px;
+            overflow: auto;
+        }
+        .pdf-iframe {
+            width: 100%;
+            height: 350px;
+            border: none;
+            border-radius: 4px;
+        }
+        .toggle-btn {
+            background: none;
+            border: 1px solid #4169E1;
+            border-radius: 4px;
+            padding: 6px 12px;
+            color: #4169E1;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .toggle-btn:hover {
+            background-color: #4169E1;
+            color: white;
+        }
+        .error {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>File Preview Debug Test</h1>
+        
+        <div class="error" id="errorDiv" style="display: none;"></div>
+        <div class="success" id="successDiv" style="display: none;"></div>
+        
+        <div>
+            <label for="fileInput">Select a PDF file to test preview:</label>
+            <input type="file" id="fileInput" accept=".pdf" style="margin: 10px 0;">
+        </div>
+        
+        <div id="previewContainer" style="display: none;">
+            <div class="file-preview">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: bold; color: #4169E1;">
+                    <span>📄</span>
+                    <span id="fileName"></span>
+                </div>
+                
+                <div id="fileDetails"></div>
+                
+                <div style="margin-top: 12px; border-top: 1px solid #ddd; padding-top: 12px;">
+                    <button class="toggle-btn" id="toggleBtn">
+                        👁️ Show Preview
+                    </button>
+                </div>
+                
+                <div id="previewContent" class="preview-content" style="display: none;">
+                    <div style="padding: 12px;">
+                        <iframe id="pdfIframe" class="pdf-iframe" title="PDF Preview"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <h3>Debug Information:</h3>
+            <pre id="debugInfo" style="background: #f8f9fa; padding: 10px; border-radius: 4px; font-size: 0.8rem;"></pre>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let isExpanded = false;
+        let fileContent = null;
+
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const fileName = document.getElementById('fileName');
+        const fileDetails = document.getElementById('fileDetails');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const previewContent = document.getElementById('previewContent');
+        const pdfIframe = document.getElementById('pdfIframe');
+        const debugInfo = document.getElementById('debugInfo');
+        const errorDiv = document.getElementById('errorDiv');
+        const successDiv = document.getElementById('successDiv');
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+        }
+
+        function updateDebugInfo() {
+            const info = {
+                selectedFile: selectedFile ? {
+                    name: selectedFile.name,
+                    type: selectedFile.type,
+                    size: selectedFile.size
+                } : null,
+                isExpanded: isExpanded,
+                fileContent: fileContent ? {
+                    type: fileContent.type,
+                    hasContent: !!fileContent.content
+                } : null,
+                timestamp: new Date().toISOString()
+            };
+            debugInfo.textContent = JSON.stringify(info, null, 2);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function loadFileContent() {
+            if (fileContent || !selectedFile) return;
+            
+            console.log('[Debug] Loading file content for:', selectedFile.name, 'Type:', selectedFile.type);
+            
+            try {
+                if (selectedFile.type === 'application/pdf') {
+                    console.log('[Debug] Loading as PDF file');
+                    const url = URL.createObjectURL(selectedFile);
+                    fileContent = { type: 'pdf', content: url };
+                    console.log('[Debug] PDF URL created:', url);
+                    showSuccess('PDF file content loaded successfully');
+                } else {
+                    throw new Error('Only PDF files are supported in this test');
+                }
+                
+                console.log('[Debug] File content loaded successfully');
+                updateDebugInfo();
+            } catch (error) {
+                console.error('[Debug] Error loading file content:', error);
+                showError('Error loading file content: ' + error.message);
+                fileContent = { type: 'error', content: 'Error loading file content: ' + error.message };
+                updateDebugInfo();
+            }
+        }
+
+        function togglePreview() {
+            console.log('[Debug] Toggle preview clicked. Current state:', { isExpanded, fileContent: !!fileContent });
+            
+            if (!isExpanded) {
+                console.log('[Debug] Expanding preview, loading file content...');
+                loadFileContent().then(() => {
+                    if (fileContent && fileContent.type === 'pdf') {
+                        pdfIframe.src = fileContent.content;
+                        previewContent.style.display = 'block';
+                        toggleBtn.innerHTML = '👁️‍🗨️ Hide Preview';
+                        isExpanded = true;
+                        console.log('[Debug] Preview expanded, iframe src set to:', fileContent.content);
+                        showSuccess('Preview expanded successfully');
+                    } else {
+                        showError('Failed to load PDF content');
+                    }
+                    updateDebugInfo();
+                });
+            } else {
+                console.log('[Debug] Collapsing preview...');
+                previewContent.style.display = 'none';
+                toggleBtn.innerHTML = '👁️ Show Preview';
+                isExpanded = false;
+                showSuccess('Preview collapsed');
+                updateDebugInfo();
+            }
+        }
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.type !== 'application/pdf') {
+                showError('Please select a PDF file');
+                return;
+            }
+
+            selectedFile = file;
+            fileContent = null;
+            isExpanded = false;
+
+            // Update UI
+            fileName.textContent = file.name;
+            fileDetails.innerHTML = `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px; padding: 4px 0;">
+                    <span style="font-weight: 500; color: #666;">Type:</span>
+                    <span style="color: #333;">${file.type}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px; padding: 4px 0;">
+                    <span style="font-weight: 500; color: #666;">Size:</span>
+                    <span style="color: #333;">${formatFileSize(file.size)}</span>
+                </div>
+            `;
+            
+            previewContainer.style.display = 'block';
+            previewContent.style.display = 'none';
+            toggleBtn.innerHTML = '👁️ Show Preview';
+            
+            showSuccess('File selected successfully: ' + file.name);
+            updateDebugInfo();
+        });
+
+        toggleBtn.addEventListener('click', togglePreview);
+
+        // Initial debug info
+        updateDebugInfo();
+    </script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+{
+  "title": "Logística",
+  "navigation": {
+    "specialists": "Especialistas",
+    "upsert": "Inserir/Atualizar",
+    "workspace": "Área de Trabalho"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "Inserir/Atualizar Arquivos",
+      "text": "Inserir/Atualizar Texto"
+    },
+    "specialists": {
+      "tracking": "Rastreamento de Contêineres",
+      "data": "Dados de Contêineres",
+      "analysis": "Análise de Contêineres"
+    },
+    "workspace": {
+      "custom": "A ser personalizado"
+    }
+  },
+  "section_section_home": "Início",
+  "link_home": "Início",
+  "section_section_administration": "Administração",
+  "link_administration": "Administração",
+  "section_section_commercial": "Comercial",
+  "link_commercial": "Comercial",
+  "section_section_logistics": "Logística",
+  "link_logistics": "Logística",
+  "modals": {
+    "common": {
+      "close": "Fechar",
+      "submit": "Enviar",
+      "select": "Selecione um {{item}}",
+      "save": "Salvar alterações",
+      "cancel": "Cancelar"
+    },
+    "containerTracking": {
+      "title": "Rastreamento de Contêineres",
+      "form": {
+        "category": {
+          "label": "Categoria",
+          "options": {
+            "logistics": "Logística"
+          }
+        },
+        "company": {
+          "label": "Nome da empresa",
+          "placeholder": "Selecione uma empresa"
+        },
+        "project": {
+          "label": "Projetos",
+          "placeholder": "Selecione um projeto"
+        },
+        "containerId": {
+          "label": "ID do Contêiner",
+          "placeholder": "Digite o ID do contêiner"
+        },
+        "status": {
+          "label": "Status",
+          "options": {
+            "inTransit": "Em Trânsito",
+            "arrived": "Chegou",
+            "delayed": "Atrasado"
+          }
+        },
+        "destination": {
+          "label": "Destino",
+          "placeholder": "Digite o destino"
+        },
+        "eta": {
+          "label": "ETA",
+          "placeholder": "Hora prevista de chegada"
+        }
+      }
+    },
+    "containerData": {
+      "title": "Dados do Contêiner",
+      "description": "Gerenciar informações do contêiner",
+      "form": {
+        "category": {
+          "label": "Categoria",
+          "options": {
+            "logistics": "Logística"
+          }
+        },
+        "company": {
+          "label": "Nome da empresa",
+          "placeholder": "Selecione uma empresa"
+        },
+        "project": {
+          "label": "Projetos",
+          "placeholder": "Selecione um projeto"
+        },
+        "containerType": {
+          "label": "Tipo de Contêiner",
+          "placeholder": "Selecione o tipo de contêiner",
+          "options": {
+            "standard": "Padrão",
+            "refrigerated": "Refrigerado",
+            "oversized": "Superdimensionado"
+          }
+        },
+        "contents": {
+          "label": "Descrição do Conteúdo",
+          "placeholder": "Descreva o conteúdo do contêiner"
+        }
+      }
+    },
+    "containerAnalysis": {
+      "title": "Análise de Contêineres",
+      "description": "Analisar dados de rastreamento de contêineres",
+      "form": {
+        "category": {
+          "label": "Categoria",
+          "options": {
+            "logistics": "Logística"
+          }
+        },
+        "dateRange": {
+          "label": "Intervalo de Datas",
+          "options": {
+            "24h": "Últimas 24 Horas",
+            "7d": "Últimos 7 Dias",
+            "30d": "Últimos 30 Dias",
+            "custom": "Intervalo Personalizado"
+          }
+        },
+        "analysisType": {
+          "label": "Tipo de Análise",
+          "options": {
+            "route": "Análise de Rota",
+            "delay": "Análise de Atraso",
+            "efficiency": "Análise de Eficiência"
+          }
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "Inserir/Atualizar Arquivos",
+        "form": {
+          "file": {
+            "label": "Selecionar Arquivo",
+            "placeholder": "Escolha um arquivo para upload"
+          },
+          "type": {
+            "label": "Tipo de Arquivo",
+            "placeholder": "Selecione o tipo de arquivo"
+          }
+        }
+      },
+      "text": {
+        "title": "Inserir/Atualizar Texto",
+        "form": {
+          "text": {
+            "label": "Digite o Texto",
+            "placeholder": "Digite ou cole seu texto aqui"
+          },
+          "type": {
+            "label": "Tipo de Texto",
+            "placeholder": "Selecione o tipo de texto"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "Salvo com sucesso",
+      "upload": "Upload realizado com sucesso",
+      "delete": "Excluído com sucesso",
+      "track": "Rastreamento de contêiner iniciado",
+      "stopTrack": "Rastreamento de contêiner interrompido"
+    },
+    "errors": {
+      "save": "Falha ao salvar",
+      "upload": "Falha no upload",
+      "delete": "Falha ao excluir",
+      "track": "Falha ao rastrear contêiner",
+      "generic": "Ocorreu um erro. Por favor, tente novamente."
+    }
+  },
+  "tooltips": {
+    "upload": "Fazer upload de novos arquivos",
+    "edit": "Editar documento",
+    "delete": "Excluir documento",
+    "download": "Baixar documento",
+    "track": "Rastrear contêiner",
+    "stopTrack": "Parar rastreamento"
+  },
+  "placeholders": {
+    "search": "Pesquisar contêineres...",
+    "select": "Selecione uma opção..."
+  },
+  "status": {
+    "loading": "Carregando...",
+    "processing": "Processando...",
+    "completed": "Concluído",
+    "failed": "Falhou",
+    "tracking": "Rastreando",
+    "stopped": "Parado"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "Bem-vindo ao chatbot de Especialistas! Como posso ajudar com operações logísticas?",
+      "placeholder": "Pergunte sobre rastreamento de contêineres, análise ou gerenciamento de dados..."
+    },
+    "upsert": {
+      "welcome": "Bem-vindo ao chatbot de Inserção/Atualização! Como posso ajudar com o gerenciamento de dados?",
+      "placeholder": "Pergunte sobre upload de arquivos, gerenciamento de documentos..."
+    },
+    "workspace": {
+      "welcome": "Bem-vindo à sua área de trabalho de Logística! O que você gostaria de fazer?",
+      "placeholder": "Pergunte sobre sua área de trabalho, tarefas ou documentos..."
+    }
+  }
+}

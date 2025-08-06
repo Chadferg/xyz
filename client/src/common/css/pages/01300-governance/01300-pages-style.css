@@ -1,0 +1,52 @@
+@import "../../base/00200-all-base.css";
+@import "../../components/00200-all-components.css";
+
+/* Governance page specific styles */
+
+.governance-page { /* Match the component's class */
+  width: 100vw; /* or 100% */
+  height: 100vh;
+  position: fixed; /* Changed from relative to fixed */
+  display: flex;
+  flex-direction: column;
+  top: 0; /* Added for fixed positioning */
+  left: 0; /* Added for fixed positioning */
+}
+
+.page-background {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: fixed; /* Standardized as per documentation */
+  width: 100%;     /* Standardized as per documentation */
+  height: 100vh;   /* Standardized as per documentation */
+  z-index: -1;        /* Standardized as per documentation */
+}
+
+/* Background container - image handled by img tag in component */
+.bg-container {
+  /* Removed background-image rule */
+}
+
+
+/* Use the 1300 class names */
+.A-1300-navigation-container {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+.A-1300-nav-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(
+    10px + 1.5em + 10px
+  ); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}

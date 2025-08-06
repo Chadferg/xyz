@@ -1,0 +1,291 @@
+/* ===========================================
+   FIXED ELEMENTS LAYOUT
+   Standardized positioning for fixed UI elements
+   =========================================== */
+
+/* Button Containers */
+.button-container {
+  position: fixed;
+  z-index: 900;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.button-container.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Button Container Positions */
+.button-container--bottom-left {
+  bottom: 20px;
+  left: 20px;
+}
+
+.button-container--bottom-right {
+  bottom: 20px;
+  right: 20px;
+}
+
+.button-container--top-right {
+  top: 80px;
+  right: 20px;
+}
+
+.button-container--top-left {
+  top: 80px;
+  left: 20px;
+}
+
+.button-container--center-right {
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+}
+
+.button-container--center-left {
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+}
+
+/* Chatbot Container */
+.chatbot-container {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 800;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: scale(0.9);
+}
+
+.chatbot-container.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Toast Container */
+.toast-container {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 1100;
+  max-width: 400px;
+  width: 100%;
+}
+
+.toast-container--top-left {
+  top: 80px;
+  left: 20px;
+  right: auto;
+}
+
+.toast-container--bottom-right {
+  top: auto;
+  bottom: 20px;
+  right: 20px;
+}
+
+.toast-container--bottom-left {
+  top: auto;
+  bottom: 20px;
+  left: 20px;
+  right: auto;
+}
+
+/* Menu Container */
+.menu-container {
+  position: fixed;
+  z-index: 2100;
+}
+
+.menu-container--fullscreen {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+}
+
+.menu-container--dropdown {
+  top: 60px;
+  right: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  min-width: 250px;
+}
+
+/* Modal Container */
+.modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-container.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Loading/Spinner Container */
+.loading-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1500;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+  min-height: 100px;
+}
+
+/* Floating Action Button */
+.fab-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 950;
+}
+
+.fab-container--multi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+  .button-container--bottom-left,
+  .button-container--bottom-right {
+    bottom: 15px;
+  }
+  
+  .button-container--bottom-left {
+    left: 15px;
+  }
+  
+  .button-container--bottom-right {
+    right: 15px;
+  }
+  
+  .chatbot-container {
+    bottom: 120px;
+    right: 15px;
+  }
+  
+  .toast-container {
+    top: 70px;
+    left: 15px;
+    right: 15px;
+    max-width: none;
+  }
+  
+  .menu-container--dropdown {
+    top: 50px;
+    left: 15px;
+    right: 15px;
+    min-width: auto;
+  }
+  
+  .fab-container {
+    bottom: 15px;
+    right: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .button-container--bottom-left,
+  .button-container--bottom-right {
+    bottom: 10px;
+  }
+  
+  .button-container--bottom-left {
+    left: 10px;
+  }
+  
+  .button-container--bottom-right {
+    right: 10px;
+  }
+  
+  .chatbot-container {
+    bottom: 100px;
+    right: 10px;
+  }
+  
+  .toast-container {
+    top: 60px;
+    left: 10px;
+    right: 10px;
+  }
+  
+  .fab-container {
+    bottom: 10px;
+    right: 10px;
+  }
+}
+
+/* Z-index Management */
+.z-index-backdrop { z-index: 1000; }
+.z-index-dropdown { z-index: 1100; }
+.z-index-sticky { z-index: 1200; }
+.z-index-fixed { z-index: 1300; }
+.z-index-modal-backdrop { z-index: 1400; }
+.z-index-modal { z-index: 1500; }
+.z-index-popover { z-index: 1600; }
+.z-index-tooltip { z-index: 1700; }
+.z-index-toast { z-index: 1800; }
+.z-index-overlay { z-index: 2000; }
+.z-index-menu { z-index: 2100; }
+
+/* Animation Utilities */
+.fade-in {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+}
+
+.slide-up {
+  transform: translateY(20px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.slide-up.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.scale-in {
+  transform: scale(0.9);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.scale-in.visible {
+  transform: scale(1);
+  opacity: 1;
+}

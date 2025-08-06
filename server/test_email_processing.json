@@ -1,0 +1,13 @@
+{
+  "companyId": "test-company-123",
+  "organizationId": "test-org-123", 
+  "projectId": "test-project-123",
+  "metadata": {
+    "source": "email",
+    "subject": "Test Email Subject",
+    "sender_email": "chad.ferguson@constructai.biz",
+    "recipient_email": "alistair.tennant@constructai.biz",
+    "sent_date": "2025-07-31T10:00:00Z",
+    "received_date": "2025-07-31T10:00:00Z"
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "title": "Usafirishaji",
+  "navigation": {
+    "specialists": "Wataalamu",
+    "upsert": "Ingiza/Sasisha",
+    "workspace": "Eneo la Kazi"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "Ingiza/Sasisha Faili",
+      "text": "Ingiza/Sasisha Maandishi"
+    },
+    "specialists": {
+      "tracking": "Ufuatiliaji wa Makontena",
+      "data": "Data ya Makontena",
+      "analysis": "Uchambuzi wa Makontena"
+    },
+    "workspace": {
+      "custom": "Itarekebishwa"
+    }
+  },
+  "section_section_home": "Nyumbani",
+  "link_home": "Nyumbani",
+  "section_section_administration": "Utawala",
+  "link_administration": "Utawala",
+  "section_section_commercial": "Biashara",
+  "link_commercial": "Biashara",
+  "section_section_logistics": "Usafirishaji",
+  "link_logistics": "Usafirishaji",
+  "modals": {
+    "common": {
+      "close": "Funga",
+      "submit": "Wasilisha",
+      "select": "Chagua {{item}}",
+      "save": "Hifadhi mabadiliko",
+      "cancel": "Ghairi"
+    },
+    "containerTracking": {
+      "title": "Ufuatiliaji wa Makontena",
+      "form": {
+        "category": {
+          "label": "Kategoria",
+          "options": {
+            "logistics": "Usafirishaji"
+          }
+        },
+        "company": {
+          "label": "Jina la kampuni",
+          "placeholder": "Chagua kampuni"
+        },
+        "project": {
+          "label": "Miradi",
+          "placeholder": "Chagua mradi"
+        },
+        "containerId": {
+          "label": "Kitambulisho cha kontena",
+          "placeholder": "Ingiza kitambulisho cha kontena"
+        },
+        "status": {
+          "label": "Hali",
+          "options": {
+            "inTransit": "Inasafirishwa",
+            "arrived": "Imefika",
+            "delayed": "Imechelewa"
+          }
+        },
+        "destination": {
+          "label": "Kituo cha mwisho",
+          "placeholder": "Ingiza kituo cha mwisho"
+        },
+        "eta": {
+          "label": "Muda wa kufika",
+          "placeholder": "Muda unaotarajiwa wa kufika"
+        }
+      }
+    },
+    "containerData": {
+      "title": "Data ya Kontena",
+      "description": "Simamia taarifa za kontena",
+      "form": {
+        "category": {
+          "label": "Kategoria",
+          "options": {
+            "logistics": "Usafirishaji"
+          }
+        },
+        "company": {
+          "label": "Jina la kampuni",
+          "placeholder": "Chagua kampuni"
+        },
+        "project": {
+          "label": "Miradi",
+          "placeholder": "Chagua mradi"
+        },
+        "containerType": {
+          "label": "Aina ya Kontena",
+          "placeholder": "Chagua aina ya kontena",
+          "options": {
+            "standard": "Kawaida",
+            "refrigerated": "Yenye Baridi",
+            "oversized": "Kubwa Zaidi"
+          }
+        },
+        "contents": {
+          "label": "Maelezo ya Yaliyomo",
+          "placeholder": "Eleza yaliyomo kwenye kontena"
+        }
+      }
+    },
+    "containerAnalysis": {
+      "title": "Uchambuzi wa Makontena",
+      "description": "Chambua data ya ufuatiliaji wa makontena",
+      "form": {
+        "category": {
+          "label": "Kategoria",
+          "options": {
+            "logistics": "Usafirishaji"
+          }
+        },
+        "dateRange": {
+          "label": "Kipindi",
+          "options": {
+            "24h": "Masaa 24 yaliyopita",
+            "7d": "Siku 7 zilizopita",
+            "30d": "Siku 30 zilizopita",
+            "custom": "Kipindi maalum"
+          }
+        },
+        "analysisType": {
+          "label": "Aina ya Uchambuzi",
+          "options": {
+            "route": "Uchambuzi wa Njia",
+            "delay": "Uchambuzi wa Kuchelewa",
+            "efficiency": "Uchambuzi wa Ufanisi"
+          }
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "Ingiza/Sasisha Faili",
+        "form": {
+          "file": {
+            "label": "Chagua Faili",
+            "placeholder": "Chagua faili ya kupakia"
+          },
+          "type": {
+            "label": "Aina ya Faili",
+            "placeholder": "Chagua aina ya faili"
+          }
+        }
+      },
+      "text": {
+        "title": "Ingiza/Sasisha Maandishi",
+        "form": {
+          "text": {
+            "label": "Ingiza Maandishi",
+            "placeholder": "Andika au bandika maandishi yako hapa"
+          },
+          "type": {
+            "label": "Aina ya Maandishi",
+            "placeholder": "Chagua aina ya maandishi"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "Imehifadhiwa kwa mafanikio",
+      "upload": "Imepakiwa kwa mafanikio",
+      "delete": "Imefutwa kwa mafanikio",
+      "track": "Ufuatiliaji wa kontena umeanza",
+      "stopTrack": "Ufuatiliaji wa kontena umesimamishwa"
+    },
+    "errors": {
+      "save": "Imeshindwa kuhifadhi",
+      "upload": "Imeshindwa kupakia",
+      "delete": "Imeshindwa kufuta",
+      "track": "Imeshindwa kufuatilia kontena",
+      "generic": "Hitilafu imetokea. Tafadhali jaribu tena."
+    }
+  },
+  "tooltips": {
+    "upload": "Pakia faili mpya",
+    "edit": "Hariri hati",
+    "delete": "Futa hati",
+    "download": "Pakua hati",
+    "track": "Fuatilia kontena",
+    "stopTrack": "Simamisha ufuatiliaji"
+  },
+  "placeholders": {
+    "search": "Tafuta makontena...",
+    "select": "Chagua chaguo..."
+  },
+  "status": {
+    "loading": "Inapakia...",
+    "processing": "Inachakata...",
+    "completed": "Imekamilika",
+    "failed": "Imeshindwa",
+    "tracking": "Inafuatilia",
+    "stopped": "Imesimama"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "Karibu kwenye chatbot ya Wataalamu! Nawezaje kukusaidia na shughuli za usafirishaji?",
+      "placeholder": "Uliza kuhusu ufuatiliaji wa makontena, uchambuzi, au usimamizi wa data..."
+    },
+    "upsert": {
+      "welcome": "Karibu kwenye chatbot ya Kuingiza/Kusasisha! Nawezaje kukusaidia na usimamizi wa data?",
+      "placeholder": "Uliza kuhusu upakiaji wa faili, usimamizi wa hati..."
+    },
+    "workspace": {
+      "welcome": "Karibu kwenye eneo lako la kazi la Usafirishaji! Ungependa kufanya nini?",
+      "placeholder": "Uliza kuhusu eneo lako la kazi, kazi, au hati..."
+    }
+  }
+}

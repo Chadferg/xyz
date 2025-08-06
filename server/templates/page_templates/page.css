@@ -1,0 +1,39 @@
+.page-container.PAGE_PREFIX-PAGE_NAME-page {
+    /* Add page-specific styles here */
+    padding: 20px;
+    color: #333;
+}
+
+.page-container.PAGE_PREFIX-PAGE_NAME-page .page-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('/assets/default/PAGE_PREFIX.png'); /* Dynamic background image */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -1; /* Ensure it's behind content */
+    opacity: 0.7; /* Optional: for better readability of text */
+}
+
+.page-container.PAGE_PREFIX-PAGE_NAME-page .content-container {
+    position: relative;
+    z-index: 1;
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background for content */
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    max-width: 800px;
+    margin: 20px auto;
+}
+
+.page-container.PAGE_PREFIX-PAGE_NAME-page h1 {
+    color: #0056b3;
+    margin-bottom: 20px;
+}
+
+.page-container.PAGE_PREFIX-PAGE_NAME-page p {
+    line-height: 1.6;
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Construct.AI - Home</title>
+  </head>
+  <body>
+    <script>
+      console.log("HTML TEMPLATE LOADED: 0100-home.html");
+      // alert("JavaScript is running!"); // Temporary test - REMOVED
+    </script>
+
+    <!-- Background container -->
+    <div class="bg-container">
+      <img id="bg-image" src="/assets/mining/0100.png" alt="Background" />
+    </div>
+
+    <!-- Environment and Loading Indicator -->
+    <div id="env-indicator"></div>
+    <div id="loading-indicator" class="loading-indicator">
+      <div class="loading">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+    <div id="toastContainer" class="position-fixed bottom-0 end-0 p-3"></div>
+
+    <!-- Main Layout -->
+    <div class="content-wrapper">
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- <div class="header">
+          <h1>Construct.AI</h1>
+        </div> --> <!-- REMOVED Static Title -->
+      </div>
+    </div>
+
+    <!-- Toggle Button and Menu Container -->
+    <button id="toggle-accordion" type="button">
+      <svg
+        class="icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <div class="menu-container">
+      <div id="A-0200-accordion-container" class="A-0200-accordion-container">
+        <!-- Accordion menu will be dynamically loaded here -->
+      </div>
+    </div>
+
+    <!-- Logout Button with icon -->
+    <button id="logout-button" onclick="handleLogout()">
+      <svg
+        class="icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <polyline points="16 17 21 12 16 7" />
+        <line x1="21" y1="12" x2="9" y2="12" />
+      </svg>
+    </button>
+
+    <!-- Chat container with specific ID -->
+    <div id="A-0200-chatbot-container"></div>
+
+    <!-- React Mount Point -->
+    <div id="A-0200-root"></div>
+
+    <!-- Core Scripts (Bundles injected by HtmlWebpackPlugin) -->
+  </body>
+</html>

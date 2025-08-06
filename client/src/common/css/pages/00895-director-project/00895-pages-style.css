@@ -1,0 +1,186 @@
+/* Director Project page styles */
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      /* overflow: hidden; */ /* Temporarily commented out */
+    }
+
+    .director-project-page {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      /* overflow: hidden; */ /* Temporarily commented out */
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 200; /* Navigation elements should be z-index: 200 */
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .A-0895-navigation-container {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 200; /* Navigation elements should be z-index: 200 */
+    }
+
+    .A-0895-nav-row {
+      position: fixed;
+      left: 50%;
+      bottom: calc(
+        10px + 1.5em + 10px
+      ); /* 10px from bottom + title height + 10px spacing */
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 200; /* Navigation elements should be z-index: 200 */
+    }
+
+    .state-button {
+      background: white;
+      border: 1px solid #ffa500; /* Orange border */
+      border-radius: 20px;
+      color: black;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 0.9rem; /* Reduced font size */
+      transition: all 0.2s;
+    }
+
+    .state-button.active {
+      background: #ffa500; /* Orange background when active */
+      color: white;
+    }
+
+    .nav-button.primary {
+      color: #ffa500; /* Orange text */
+      background: none;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+
+    .A-0895-button-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 20px;
+      z-index: 200; /* Navigation elements should be z-index: 200 */
+    }
+
+    .A-0895-modal-trigger-button {
+      background: white;
+      border: 1px solid #ffa500;
+      border-radius: 20px;
+      padding: 12px 24px;
+      cursor: pointer;
+      font-size: 0.9rem; /* Reduced font size */
+      transition: all 0.2s;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .A-0895-modal-trigger-button:hover {
+      background: #ffa500;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Logout button */
+    .A-0895-logout-button {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      z-index: 200; /* Navigation elements should be z-index: 200 */
+    }
+
+    .A-0895-logout-button .icon { /* Added rule for icon size */
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Toast container */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    /* Chatbot container - Assuming a generic ID or class if used */
+    /* #A-0895-chatbot-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 900;
+    } */
+
+    /* Ensure accordion menu appears above other elements */
+    .menu-container {
+      z-index: 2100;
+    }
+
+    #toggle-accordion {
+      z-index: 2101;
+    }
+
+    .search-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    #search-input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px 0 0 4px;
+      font-size: 1rem;
+    }
+
+    #search-button {
+      padding: 10px 15px;
+      background-color: #ffa500;
+      color: white;
+      border: 1px solid #ffa500;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    #search-button:hover {
+      background-color: #cc8400;
+      border-color: #cc8400;
+    }

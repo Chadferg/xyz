@@ -1,0 +1,133 @@
+/**
+ * Component Styles Index (00200-all-components.css)
+ * 
+ * Core styles for the home page components.
+ */
+
+@import './00200-all-button-styles.css';
+@import './00200-all-accordion.css';
+@import './00200-chatbot.css';
+
+/* General Component Styles (Moved from 1300-pages-style.css) */
+
+.content-wrapper {
+  position: relative;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto; /* Allow scrolling for content if needed */
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto; /* Allow scrolling for content if needed */
+  background-color: transparent; /* Ensure background image of child pages is visible */
+}
+
+/* State button styles */
+.state-button {
+  background: white;
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px;
+  color: black;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s;
+}
+
+.state-button.active {
+  background: #ffa500; /* Orange background when active */
+  color: white;
+}
+
+/* Nav button primary style */
+.nav-button.primary {
+  color: #ffa500 !important; /* Orange text */
+  background: none !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  cursor: pointer !important;
+  font-weight: bold !important;
+  font-size: 1.2em !important;
+}
+
+/* Page button container */
+.page-button-container { /* Renamed from A-1300-button-container */
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  opacity: 0; /* Start hidden for transition */
+  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+}
+
+.page-button-container.visible {
+    opacity: 1; /* Make visible */
+}
+
+/* Modal trigger button */
+.modal-trigger-button { /* Renamed from A-1300-modal-trigger-button */
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+.modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Chatbot container styling */
+#chatbot-container { /* Target the ID used in the component */
+  position: fixed;
+  bottom: 80px; /* Position above bottom nav */
+  right: 20px;
+  z-index: 900; /* Below modals, above background */
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Space between multiple chatbots if ever needed */
+}
+
+/* Ensure accordion menu appears above other elements (likely global, but good to include) */
+.menu-container {
+  z-index: 2100;
+}
+
+#toggle-accordion {
+  z-index: 2101;
+}
+
+/* Logout button positioning */
+#logout-button {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2000;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+#logout-button .icon {
+  width: 24px;
+  height: 24px;
+  stroke: black;
+}

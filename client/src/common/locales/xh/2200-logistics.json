@@ -1,0 +1,218 @@
+{
+  "title": "Ezothutho",
+  "navigation": {
+    "specialists": "Iingcali",
+    "upsert": "Faka/Hlaziya",
+    "workspace": "Indawo Yokusebenza"
+  },
+  "buttons": {
+    "upsert": {
+      "files": "Faka/Hlaziya Iifayile",
+      "text": "Faka/Hlaziya Umbhalo"
+    },
+    "specialists": {
+      "tracking": "Ukulandela Iikhonteyina",
+      "data": "Iinkcukacha Zeekhonteyina",
+      "analysis": "Uhlalutyo Lweekhonteyina"
+    },
+    "workspace": {
+      "custom": "Iza Kulungiswa"
+    }
+  },
+  "section_section_home": "Ikhaya",
+  "link_home": "Ikhaya",
+  "section_section_administration": "Ulawulo",
+  "link_administration": "Ulawulo",
+  "section_section_commercial": "Ezorhwebo",
+  "link_commercial": "Ezorhwebo",
+  "section_section_logistics": "Ezothutho",
+  "link_logistics": "Ezothutho",
+  "modals": {
+    "common": {
+      "close": "Vala",
+      "submit": "Ngenisa",
+      "select": "Khetha i-{{item}}",
+      "save": "Gcina utshintsho",
+      "cancel": "Rhoxisa"
+    },
+    "containerTracking": {
+      "title": "Ukulandela Iikhonteyina",
+      "form": {
+        "category": {
+          "label": "Udidi",
+          "options": {
+            "logistics": "Ezothutho"
+          }
+        },
+        "company": {
+          "label": "Igama lenkampani",
+          "placeholder": "Khetha inkampani"
+        },
+        "project": {
+          "label": "Iiprojekthi",
+          "placeholder": "Khetha iprojekthi"
+        },
+        "containerId": {
+          "label": "I-ID yekhonteyina",
+          "placeholder": "Faka i-ID yekhonteyina"
+        },
+        "status": {
+          "label": "Imeko",
+          "options": {
+            "inTransit": "Iyathuthwa",
+            "arrived": "Ifike",
+            "delayed": "Ihlalile"
+          }
+        },
+        "destination": {
+          "label": "Indawo yokufika",
+          "placeholder": "Faka indawo yokufika"
+        },
+        "eta": {
+          "label": "Ixesha lokulindelwe",
+          "placeholder": "Ixesha lokulindelwe lokufika"
+        }
+      }
+    },
+    "containerData": {
+      "title": "Iinkcukacha Zekhonteyina",
+      "description": "Lawula iinkcukacha zekhonteyina",
+      "form": {
+        "category": {
+          "label": "Udidi",
+          "options": {
+            "logistics": "Ezothutho"
+          }
+        },
+        "company": {
+          "label": "Igama lenkampani",
+          "placeholder": "Khetha inkampani"
+        },
+        "project": {
+          "label": "Iiprojekthi",
+          "placeholder": "Khetha iprojekthi"
+        },
+        "containerType": {
+          "label": "Uhlobo Lwekhonteyina",
+          "placeholder": "Khetha uhlobo lwekhonteyina",
+          "options": {
+            "standard": "Eqhelekileyo",
+            "refrigerated": "Ebandayo",
+            "oversized": "Enkulu kakhulu"
+          }
+        },
+        "contents": {
+          "label": "Inkcazelo Yeziqulathwe",
+          "placeholder": "Chaza iziqulathwe yikhonteyina"
+        }
+      }
+    },
+    "containerAnalysis": {
+      "title": "Uhlalutyo Lweekhonteyina",
+      "description": "Hlalutya iinkcukacha zokuladelwa kweekhonteyina",
+      "form": {
+        "category": {
+          "label": "Udidi",
+          "options": {
+            "logistics": "Ezothutho"
+          }
+        },
+        "dateRange": {
+          "label": "Ubude Bexesha",
+          "options": {
+            "24h": "Iiyure ezingama-24 ezidlulileyo",
+            "7d": "Iintsuku ezisi-7 ezidlulileyo",
+            "30d": "Iintsuku ezingama-30 ezidlulileyo",
+            "custom": "Ubude obukhethiweyo"
+          }
+        },
+        "analysisType": {
+          "label": "Uhlobo Lohlalutyo",
+          "options": {
+            "route": "Uhlalutyo Lwendlela",
+            "delay": "Uhlalutyo Lokulibaziseka",
+            "efficiency": "Uhlalutyo Lokusebenza"
+          }
+        }
+      }
+    },
+    "upsert": {
+      "files": {
+        "title": "Faka/Hlaziya Iifayile",
+        "form": {
+          "file": {
+            "label": "Khetha Ifayile",
+            "placeholder": "Khetha ifayile oza kuyilayisha"
+          },
+          "type": {
+            "label": "Uhlobo Lwefayile",
+            "placeholder": "Khetha uhlobo lwefayile"
+          }
+        }
+      },
+      "text": {
+        "title": "Faka/Hlaziya Umbhalo",
+        "form": {
+          "text": {
+            "label": "Faka Umbhalo",
+            "placeholder": "Bhala okanye uncamathisele umbhalo wakho apha"
+          },
+          "type": {
+            "label": "Uhlobo Lombhalo",
+            "placeholder": "Khetha uhlobo lombhalo"
+          }
+        }
+      }
+    }
+  },
+  "messages": {
+    "success": {
+      "save": "Igcinwe ngempumelelo",
+      "upload": "Ilayishwe ngempumelelo",
+      "delete": "Icinywe ngempumelelo",
+      "track": "Ukulandela ikhonteyina kuqalile",
+      "stopTrack": "Ukulandela ikhonteyina kumisiwe"
+    },
+    "errors": {
+      "save": "Ukugcina kusilele",
+      "upload": "Ukulayisha kusilele",
+      "delete": "Ukucima kusilele",
+      "track": "Ukusilela ukulandela ikhonteyina",
+      "generic": "Kukho impazamo. Nceda uzame kwakhona."
+    }
+  },
+  "tooltips": {
+    "upload": "Layisha iifayile ezintsha",
+    "edit": "Hlela uxwebhu",
+    "delete": "Cima uxwebhu",
+    "download": "Khuphela uxwebhu",
+    "track": "Landela ikhonteyina",
+    "stopTrack": "Misa ukulandela"
+  },
+  "placeholders": {
+    "search": "Khangela iikhonteyina...",
+    "select": "Khetha ukhetho..."
+  },
+  "status": {
+    "loading": "Iyalayisha...",
+    "processing": "Iyaqhubeka...",
+    "completed": "Igqityiwe",
+    "failed": "Isilele",
+    "tracking": "Iyalandela",
+    "stopped": "Imile"
+  },
+  "chatbot": {
+    "specialists": {
+      "welcome": "Wamkelekile kwi-chatbot Yeengcali! Ndingakunceda njani ngezothutho?",
+      "placeholder": "Buza malunga nokuladelwa kweekhonteyina, uhlalutyo, okanye ulawulo lweenkcukacha..."
+    },
+    "upsert": {
+      "welcome": "Wamkelekile kwi-chatbot Yokufaka/Ukuhlaziya! Ndingakunceda njani ngolawulo lweenkcukacha?",
+      "placeholder": "Buza malunga nokulayisha iifayile, ulawulo loxwebhu..."
+    },
+    "workspace": {
+      "welcome": "Wamkelekile kwindawo yakho yokusebenza Yezothutho! Ufuna ukwenza ntoni?",
+      "placeholder": "Buza malunga nendawo yakho yokusebenza, imisebenzi, okanye amaxwebhu..."
+    }
+  }
+}

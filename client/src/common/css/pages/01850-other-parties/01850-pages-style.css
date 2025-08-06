@@ -1,0 +1,165 @@
+@import "../../base/00200-all-base.css";
+@import "../../components/00200-all-components.css";
+
+/* Other Parties page styles - Adapted from 0102-administration */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  /* overflow: hidden; */ /* Keep consistent with template */
+}
+
+.other-parties-page { /* Match the component's class */
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* overflow: hidden; */ /* Keep consistent with template */
+}
+
+.page-background {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.content-wrapper {
+  position: relative;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+/* Use the new 1850 class names */
+.A-1850-navigation-container {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+.A-1850-nav-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(
+    10px + 1.5em + 10px
+  ); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+/* State button styles (shared class, should be fine) */
+.state-button {
+  background: white;
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px;
+  color: black;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s;
+}
+
+.state-button.active {
+  background: #ffa500; /* Orange background when active */
+  color: white;
+}
+
+/* Nav button primary style (shared class, should be fine) */
+.nav-button.primary {
+  color: #ffa500; /* Orange text */
+  background: none;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+/* Use the new 1850 class names */
+.A-1850-button-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+}
+
+/* Use the new 1850 class names */
+.A-1850-modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+.A-1850-modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Chatbot container styling - Added based on template structure */
+.chatbot-container {
+  position: fixed;
+  bottom: 80px; /* Position above bottom nav */
+  right: 20px;
+  z-index: 900; /* Below modals, above background */
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Space between multiple chatbots if ever needed */
+}
+
+/* Logout Button */
+.A-1850-logout-button {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.A-1850-logout-button .icon {
+  width: 24px;
+  height: 24px;
+  color: #ffa500; /* Orange color for the icon */
+}
+
+/* Ensure accordion menu appears above other elements (likely global, but good to include) */
+.menu-container {
+  z-index: 2100;
+}
+
+#toggle-accordion {
+  z-index: 2101;
+}

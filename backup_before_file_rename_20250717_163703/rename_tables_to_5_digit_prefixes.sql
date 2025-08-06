@@ -1,0 +1,94 @@
+-- SQL script to rename Supabase tables and functions from 4-digit to 5-digit prefixes (0XXXX)
+
+-- SQL script to rename Supabase tables and functions from 4-digit to 5-digit prefixes (0XXXX)
+
+-- Tables
+ALTER TABLE IF EXISTS "a_0102_admin_vector_table" RENAME TO "a_00102_admin_vector_table";
+ALTER TABLE IF EXISTS "a_0200_commercial_vector_table" RENAME TO "a_00200_commercial_vector_table";
+ALTER TABLE IF EXISTS "a_0300_construction_vector_table" RENAME TO "a_00300_construction_vector_table";
+ALTER TABLE IF EXISTS "a_0435_contracts-post_vector_table" RENAME TO "a_00435_contracts-post_vector_table";
+ALTER TABLE IF EXISTS "a_0825_architectural_vector_table" RENAME TO "a_00825_architectural_vector_table";
+ALTER TABLE IF EXISTS "a_0835_chemeng_vector_table" RENAME TO "a_00835_chemeng_vector_table";
+ALTER TABLE IF EXISTS "a_0850_civileng_vector_table" RENAME TO "a_00850_civileng_vector_table";
+ALTER TABLE IF EXISTS "a_0860_eleceng_vector_table" RENAME TO "a_00860_eleceng_vector_table";
+ALTER TABLE IF EXISTS "a_0870_mecheng_vector_table" RENAME TO "a_00870_mecheng_vector_table";
+ALTER TABLE IF EXISTS "a_0872_developer_vector_table" RENAME TO "a_00872_developer_vector_table";
+ALTER TABLE IF EXISTS "a_0875_sales_vector_table" RENAME TO "a_00875_sales_vector_table";
+ALTER TABLE IF EXISTS "a_0877_sundry_vector_table" RENAME TO "a_00877_sundry_vector_table";
+ALTER TABLE IF EXISTS "a_0880_boarddir_vector_table" RENAME TO "a_00880_boarddir_vector_table";
+ALTER TABLE IF EXISTS "a_0882_dirconst_vector_table" RENAME TO "a_00882_dirconst_vector_table";
+ALTER TABLE IF EXISTS "a_0883_dircontracts_vector_table" RENAME TO "a_00883_dircontracts_vector_table";
+ALTER TABLE IF EXISTS "a_0884_direng_vector_table" RENAME TO "a_00884_direng_vector_table";
+ALTER TABLE IF EXISTS "a_0885_dirhse_vector_table" RENAME TO "a_00885_dirhse_vector_table";
+ALTER TABLE IF EXISTS "a_0886_dirlogistics_vector_table" RENAME TO "a_00886_dirlogistics_vector_table";
+ALTER TABLE IF EXISTS "a_0888_dirprocurement_vector_table" RENAME TO "a_00888_dirprocurement_vector_table";
+ALTER TABLE IF EXISTS "a_0890_dirprojects_vector_table" RENAME TO "a_00890_dirprojects_vector_table";
+ALTER TABLE IF EXISTS "a_0895_dirproject_vector_table" RENAME TO "a_00895_dirproject_vector_table";
+ALTER TABLE IF EXISTS "a_0900_doccontrol_vector_table" RENAME TO "a_00900_doccontrol_vector_table";
+ALTER TABLE IF EXISTS "a_1000_environmental_vector_table" RENAME TO "a_01000_environmental_vector_table";
+ALTER TABLE IF EXISTS "a_1100_ethics_vector_table" RENAME TO "a_01100_ethics_vector_table";
+ALTER TABLE IF EXISTS "a_1200_finance_vector_table" RENAME TO "a_01200_finance_vector_table";
+ALTER TABLE IF EXISTS "a_1300_governance_vector_table" RENAME TO "a_01300_governance_vector_table";
+ALTER TABLE IF EXISTS "a_1400_health_vector_table" RENAME TO "a_01400_health_vector_table";
+ALTER TABLE IF EXISTS "a_1500_hr_vector_table" RENAME TO "a_01500_hr_vector_table";
+ALTER TABLE IF EXISTS "a_1600_localcontent_vector_table" RENAME TO "a_01600_localcontent_vector_table";
+ALTER TABLE IF EXISTS "a_1700_logistics_vector_table" RENAME TO "a_01700_logistics_vector_table";
+ALTER TABLE IF EXISTS "a_1750_legal_vector_table" RENAME TO "a_01750_legal_vector_table";
+ALTER TABLE IF EXISTS "a_1800_operations_vector_table" RENAME TO "a_01800_operations_vector_table";
+ALTER TABLE IF EXISTS "a_1850_otherparties_vector_table" RENAME TO "a_01850_otherparties_vector_table";
+ALTER TABLE IF EXISTS "a_1900_procurement_vector_table" RENAME TO "a_01900_procurement_vector_table";
+ALTER TABLE IF EXISTS "a_2025_qs_vector_table" RENAME TO "a_02025_qs_vector_table";
+ALTER TABLE IF EXISTS "a_2035_scheduling_vector_table" RENAME TO "a_02035_scheduling_vector_table";
+ALTER TABLE IF EXISTS "a_2050_it_vector_table" RENAME TO "a_02050_it_vector_table";
+ALTER TABLE IF EXISTS "a_2100_publicrel_vector_table" RENAME TO "a_02100_publicrel_vector_table";
+ALTER TABLE IF EXISTS "a_2200_qa_vector_table" RENAME TO "a_02200_qa_vector_table";
+ALTER TABLE IF EXISTS "a_2250_qc_vector_table" RENAME TO "a_02250_qc_vector_table";
+ALTER TABLE IF EXISTS "a_2500_security_vector_table" RENAME TO "a_02500_security_vector_table";
+ALTER TABLE IF EXISTS "a_3000_landscaping_vector_table" RENAME TO "a_03000_landscaping_vector_table";
+
+-- Functions (assuming they follow a similar naming convention and need renaming)
+-- Note: ALTER FUNCTION does not support IF EXISTS. These commands will error if the function does not exist.
+ALTER FUNCTION "match_a_0102_admin_vector" RENAME TO "match_a_00102_admin_vector";
+ALTER FUNCTION "match_a_0200_commercial_vector" RENAME TO "match_a_00200_commercial_vector";
+ALTER FUNCTION "match_a_0300_construction_vector" RENAME TO "match_a_00300_construction_vector";
+ALTER FUNCTION "match_a_0825_architectural_vector" RENAME TO "match_a_00825_architectural_vector";
+ALTER FUNCTION "match_a_0835_chemeng_vector" RENAME TO "match_a_00835_chemeng_vector";
+ALTER FUNCTION "match_a_0850_civileng_vector" RENAME TO "match_a_00850_civileng_vector";
+ALTER FUNCTION "match_a_0860_eleceng_vector" RENAME TO "match_a_00860_eleceng_vector";
+ALTER FUNCTION "match_a_0870_mecheng_vector" RENAME TO "match_a_00870_mecheng_vector";
+ALTER FUNCTION "match_a_0872_developer_vector" RENAME TO "match_a_00872_developer_vector";
+ALTER FUNCTION "match_a_0875_sales_vector" RENAME TO "match_a_00875_sales_vector";
+ALTER FUNCTION "match_a_0877_sundry_vector" RENAME TO "match_a_00877_sundry_vector";
+ALTER FUNCTION "match_a_0880_boarddir_vector" RENAME TO "match_a_00880_boarddir_vector";
+ALTER FUNCTION "match_a_0882_dirconst_vector" RENAME TO "match_a_00882_dirconst_vector";
+ALTER FUNCTION "match_a_0883_dircontracts_vector" RENAME TO "match_a_00883_dircontracts_vector";
+ALTER FUNCTION "match_a_0884_1_dirfinance_vector" RENAME TO "match_a_00884_1_dirfinance_vector";
+ALTER FUNCTION "match_a_0884_direng_vector" RENAME TO "match_a_00884_direng_vector";
+ALTER FUNCTION "match_a_0885_dirhse_vector" RENAME TO "match_a_00885_dirhse_vector";
+ALTER FUNCTION "match_a_0886_dirlogistics_vector" RENAME TO "match_a_00886_dirlogistics_vector";
+ALTER FUNCTION "match_a_0888_dirprocurement_vector" RENAME TO "match_a_00888_dirprocurement_vector";
+ALTER FUNCTION "match_a_0890_dirprojects_vector" RENAME TO "match_a_00890_dirprojects_vector";
+ALTER FUNCTION "match_a_0895_dirproject_vector" RENAME TO "match_a_00895_dirproject_vector";
+ALTER FUNCTION "match_a_0900_doccontrol_vector" RENAME TO "match_a_00900_doccontrol_vector";
+ALTER FUNCTION "match_a_1000_environmental_vector" RENAME TO "match_a_01000_environmental_vector";
+ALTER FUNCTION "match_a_1100_ethics_vector" RENAME TO "match_a_01100_ethics_vector";
+ALTER FUNCTION "match_a_1200_finance_vector" RENAME TO "match_a_01200_finance_vector";
+ALTER FUNCTION "match_a_1300_governance_vector" RENAME TO "match_a_01300_governance_vector";
+ALTER FUNCTION "match_a_1400_health_vector" RENAME TO "match_a_01400_health_vector";
+ALTER FUNCTION "match_a_1500_hr_vector" RENAME TO "match_a_01500_hr_vector";
+ALTER FUNCTION "match_a_1600_localcontent_vector" RENAME TO "match_a_01600_localcontent_vector";
+ALTER FUNCTION "match_a_1700_logistics_vector" RENAME TO "match_a_01700_logistics_vector";
+ALTER FUNCTION "match_a_1750_legal_vector" RENAME TO "match_a_01750_legal_vector";
+ALTER FUNCTION "match_a_1800_operations_vector" RENAME TO "match_a_01800_operations_vector";
+ALTER FUNCTION "match_a_1850_otherparties_vector" RENAME TO "match_a_01850_otherparties_vector";
+ALTER FUNCTION "match_a_1900_procurement_vector" RENAME TO "match_a_01900_procurement_vector";
+ALTER FUNCTION "match_a_2025_quantsurvey_vector" RENAME TO "match_a_02025_quantsurvey_vector";
+ALTER FUNCTION "match_a_2035_scheduling_vector" RENAME TO "match_a_02035_scheduling_vector";
+ALTER FUNCTION "match_a_2050_it_vector" RENAME TO "match_a_02050_it_vector";
+ALTER FUNCTION "match_a_2075_inspection_vector" RENAME TO "match_a_02075_inspection_vector";
+ALTER FUNCTION "match_a_2100_publicrel_vector" RENAME TO "match_a_02100_publicrel_vector";
+ALTER FUNCTION "match_a_2200_qa_vector" RENAME TO "match_a_02200_qa_vector";
+ALTER FUNCTION "match_a_2250_qc_vector" RENAME TO "match_a_02250_qc_vector";
+ALTER FUNCTION "match_a_2400_safety_vector" RENAME TO "match_a_02400_safety_vector";
+ALTER FUNCTION "match_a_2500_security_vector" RENAME TO "match_a_02500_security_vector";
+ALTER FUNCTION "match_a_3000_landscaping_vector" RENAME TO "match_a_03000_landscaping_vector";

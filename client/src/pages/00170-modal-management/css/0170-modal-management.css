@@ -1,0 +1,188 @@
+.modalTable {
+  width: 100%; /* Make table take full width */
+  border-collapse: collapse; /* Optional: improves border appearance */
+  margin-top: 15px;
+  font-size: 0.9em; /* Reduce font size */
+  /* table-layout: auto; is the default, removed fixed layout */
+}
+
+.modalTable th,
+.modalTable td {
+  border: 1px solid #ddd; /* Optional: add borders */
+  padding: 8px;
+  text-align: left;
+  /* white-space: nowrap; /* Keep or remove based on desired wrapping behavior */
+  /* Removed overflow and text-overflow */
+}
+
+/* Target the Actions column (now the 9th) */
+.modalTable th:nth-child(9),
+.modalTable td:nth-child(9) {
+  text-align: center; /* Center the content (buttons) */
+  /* Let width be determined automatically for now */
+  white-space: nowrap; /* Prevent buttons themselves from wrapping if cell gets too narrow */
+}
+
+/* Style and space buttons in the Actions column (now the 9th) */
+.modalTable td:nth-child(9) button {
+  margin: 0 4px; /* Add 4px margin on left and right */
+  padding: 4px 8px; /* Adjust padding for smaller buttons */
+  font-size: 0.85em; /* Slightly smaller font */
+  border: 1px solid #ccc; /* Add a light border */
+  border-radius: 3px;
+  cursor: pointer;
+  background-color: #FFDAB9; /* Light Orange/Peach background */
+  color: #000000; /* Black text */
+  transition: background-color 0.2s ease; /* Smooth hover transition */
+}
+
+/* Hover effect for action buttons (now the 9th) */
+.modalTable td:nth-child(9) button:hover {
+  background-color: #FFA07A; /* Darker shade of orange/peach on hover (LightSalmon) */
+  border-color: #aaa;
+}
+
+
+/* Optional: If you WANT a specific column (e.g., Description) to wrap, add this: */
+/*
+.modalTable th:nth-child(X), .modalTable td:nth-child(X) {
+  white-space: normal;
+  min-width: 300px; /* Or desired width * /
+}
+*/
+/* Replace X with the correct column index (e.g., 5 for Component Path if that's the 5th column) */
+
+
+.modalTable th {
+  background-color: #FFF0E1; /* Light Peach/Orange background for header */
+  font-weight: bold;
+}
+
+/* --- Styles for Duplicate Modal Form --- */
+
+.modal-form-container {
+  background-color: #ffffff; /* White background */
+  color: #000000; /* Black text */
+  padding: 20px;
+  border-radius: 5px; /* Optional: slightly rounded corners */
+}
+
+.modal-form-container h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #000000; /* Ensure heading is black */
+  border-bottom: 1px solid #eee; /* Subtle separator */
+  padding-bottom: 10px;
+}
+
+.modal-form-container p {
+  margin-bottom: 15px;
+  line-height: 1.5;
+}
+
+.modal-form-container .form-group {
+  display: flex;
+  align-items: center; /* Vertically align label and input */
+  margin-bottom: 15px; /* Space between form groups */
+  flex-wrap: wrap; /* Allow wrapping on smaller screens */
+}
+
+.modal-form-container .form-group label {
+  flex: 0 0 200px; /* Fixed width for labels */
+  margin-right: 10px; /* Space between label and input */
+  font-weight: bold;
+  text-align: right; /* Align label text to the right */
+}
+
+.modal-form-container .form-group input[type="text"],
+.modal-form-container .form-group select {
+  flex: 1 1 auto; /* Allow input/select to grow */
+  padding: 10px; /* Larger padding */
+  font-size: 1em; /* Standard font size */
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  min-width: 250px; /* Minimum width */
+}
+
+.modal-form-container .form-group input[disabled] {
+  background-color: #f0f0f0; /* Grey background for disabled inputs */
+  cursor: not-allowed;
+}
+
+.modal-form-container .form-group small,
+.modal-form-container .form-note {
+  flex-basis: 100%; /* Make notes take full width */
+  margin-left: 210px; /* Align with inputs (label width + margin) */
+  font-size: 0.85em;
+  color: #555;
+  margin-top: 5px;
+}
+
+.modal-form-container .form-actions {
+  margin-top: 25px;
+  padding-top: 15px;
+  border-top: 1px solid #eee; /* Separator */
+  text-align: right; /* Align buttons to the right */
+}
+
+.modal-form-container .form-actions button {
+  padding: 10px 20px; /* Larger buttons */
+  font-size: 1em;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-left: 10px;
+  transition: background-color 0.2s ease;
+}
+
+.modal-form-container .form-actions button[type="submit"] {
+  background-color: #ffcc80; /* Light Orange */
+  color: #000000; /* Black text */
+}
+
+.modal-form-container .form-actions button[type="submit"]:hover {
+  background-color: #ffb74d; /* Slightly darker orange on hover */
+}
+
+.modal-form-container .form-actions button[type="button"] {
+  background-color: #e0e0e0; /* Light grey for cancel/close */
+  color: #000000;
+}
+
+.modal-form-container .form-actions button[type="button"]:hover {
+  background-color: #bdbdbd; /* Darker grey on hover */
+}
+
+.modal-form-container .form-actions button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.modal-form-container .error-message {
+  color: #d32f2f; /* Red for errors */
+  background-color: #ffebee;
+  border: 1px solid #d32f2f;
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+.modal-form-container .success-message {
+  color: #388e3c; /* Green for success */
+  background-color: #e8f5e9;
+  border: 1px solid #388e3c;
+  padding: 15px;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+.modal-form-container .success-message pre {
+  background-color: #f0f0f0;
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: #333; /* Darker text for code block */
+}

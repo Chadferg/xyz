@@ -1,0 +1,77 @@
+TOP ROW EXTRACTION FROM CSV FILES
+=====================================
+
+FILE 1: email_threads_rows (1).csv
+Header Row:
+id,user_id,thread_id,subject,participants,message_count,unread_count,has_attachments,priority,labels,last_activity_at,is_archived,is_deleted,ai_summary,ai_sentiment,ai_priority_score,ai_action_items,ai_processed_at,created_at,updated_at
+
+Columns (20 total):
+1. id
+2. user_id
+3. thread_id
+4. subject
+5. participants
+6. message_count
+7. unread_count
+8. has_attachments
+9. priority
+10. labels
+11. last_activity_at
+12. is_archived
+13. is_deleted
+14. ai_summary
+15. ai_sentiment
+16. ai_priority_score
+17. ai_action_items
+18. ai_processed_at
+19. created_at
+20. updated_at
+
+=====================================
+
+FILE 2: emails_rows (4).csv
+Header Row:
+id,user_id,account_id,thread_id,message_id,provider_thread_id,subject,sender_email,sender_name,recipient_email,recipient_name,cc_emails,bcc_emails,reply_to_email,body_text,body_html,snippet,sent_date,received_date,is_read,is_flagged,is_important,is_draft,is_sent,is_archived,is_deleted,is_spam,has_attachments,attachment_count,priority,labels,ai_summary,ai_sentiment,ai_priority_score,ai_action_items,ai_entities,ai_processed_at,provider_data,search_vector,created_at,updated_at
+
+Columns (41 total):
+1. id
+2. user_id
+3. account_id
+4. thread_id
+5. message_id
+6. provider_thread_id
+7. subject
+8. sender_email
+9. sender_name
+10. recipient_email
+11. recipient_name
+12. cc_emails
+13. bcc_emails
+14. reply_to_email
+15. body_text
+16. body_html
+17. snippet
+18. sent_date
+19. received_date
+20. is_read
+21. is_flagged
+22. is_important
+23. is_draft
+24. is_sent
+25. is_archived
+26. is_deleted
+27. is_spam
+28. has_attachments
+29. attachment_count
+30. priority
+31. labels
+32. ai_summary
+33. ai_sentiment
+34. ai_priority_score
+35. ai_action_items
+36. ai_entities
+37. ai_processed_at
+38. provider_data
+39. search_vector
+40. created_at
+41. updated_at

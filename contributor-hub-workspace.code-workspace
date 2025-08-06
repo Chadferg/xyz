@@ -1,0 +1,37 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "workbench.colorCustomizations": {
+            "activityBar.activeBackground": "#667eea",
+            "activityBar.activeBorder": "#764ba2",
+            "activityBar.background": "#667eea",
+            "activityBar.foreground": "#ffffff",
+            "activityBar.inactiveForeground": "#ffffff99",
+            "activityBarBadge.background": "#764ba2",
+            "activityBarBadge.foreground": "#ffffff"
+        },
+        "workbench.iconTheme": "vscode-icons",
+        "files.associations": {
+            "*.command": "shellscript",
+            "*.sh": "shellscript"
+        }
+    },
+    "launch": {
+        "configurations": [
+            {
+                "name": "🎯 Open Contributor Hub",
+                "type": "node",
+                "request": "launch",
+                "program": "${workspaceFolder}/client/src/pages/00000-contributor-hub/00000-contributor-hub-page.js",
+                "runtimeExecutable": "code",
+                "runtimeArgs": [
+                    "${workspaceFolder}/client/src/pages/00000-contributor-hub/00000-contributor-hub-page.js"
+                ]
+            }
+        ]
+    }
+}

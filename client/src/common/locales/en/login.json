@@ -1,0 +1,31 @@
+{
+  "title": "Construct.AI - Login",
+  "subtitle": "Sign in to your account",
+  "email": {
+    "label": "Email Address",
+    "placeholder": "Enter your email"
+  },
+  "password": {
+    "label": "Password",
+    "placeholder": "Enter your password"
+  },
+  "submit": "Sign In",
+  "or": "or",
+  "googleSignIn": "Sign in with Google",
+  "forgotPassword": "Forgot Password?",
+  "noAccount": "Don't have an account?",
+  "signUp": "Sign Up",
+  "errors": {
+    "invalidCredentials": "Invalid email or password",
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required",
+    "googleSignInFailed": "Google sign in failed",
+    "networkError": "Network error occurred",
+    "unknownError": "An unknown error occurred"
+  },
+  "messages": {
+    "loggingIn": "Signing in...",
+    "redirecting": "Redirecting...",
+    "sessionExpired": "Your session has expired. Please sign in again."
+  }
+}

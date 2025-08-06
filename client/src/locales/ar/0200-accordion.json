@@ -1,0 +1,61 @@
+{
+  "sections": {
+    "home": "الرئيسية",
+    "administration": "الإدارة",
+    "commercial": "التجاري",
+    "construction": "إدارة البناء",
+    "contracts": "العقود",
+    "design": "التصميم",
+    "directors": "المديرون",
+    "document_control": "مراقبة الوثائق",
+    "environmental": "البيئة",
+    "ethics": "الأخلاقيات",
+    "finance": "المالية",
+    "governance": "الحوكمة",
+    "health": "الصحة",
+    "hr": "الموارد البشرية",
+    "it": "تكنولوجيا المعلومات",
+    "landscaping": "تنسيق المواقع",
+    "local_content": "المحتوى المحلي",
+    "logistics": "الخدمات اللوجستية",
+    "operations": "العمليات",
+    "other_parties": "الأطراف الأخرى",
+    "procurement": "المشتريات",
+    "project_controls": "ضوابط المشروع",
+    "public_relations": "العلاقات العامة",
+    "quality_assurance": "ضمان الجودة",
+    "quality_control": "مراقبة الجودة",
+    "safety": "السلامة",
+    "security": "الأمن",
+    "settings": "الإعدادات"
+  },
+  "subsections": {
+    "contracts": {
+      "pre_award": "ما قبل الترسية",
+      "post_award": "ما بعد الترسية"
+    },
+    "design": {
+      "architectural": "المعماري",
+      "chemical": "الهندسة الكيميائية",
+      "civil": "الهندسة المدنية",
+      "electrical": "الهندسة الكهربائية",
+      "mechanical": "الهندسة الميكانيكية"
+    },
+    "directors": {
+      "board": "مجلس الإدارة",
+      "construction": "مدير: البناء",
+      "contracts": "مدير: العقود",
+      "engineering": "مدير: الهندسة",
+      "finance": "مدير: المالية",
+      "hse": "مدير: الصحة والسلامة والبيئة",
+      "logistics": "مدير: الخدمات اللوجستية",
+      "procurement": "مدير: المشتريات",
+      "project": "مدير: المشروع"
+    },
+    "settings": {
+      "ui": "إعدادات الواجهة",
+      "vector_store": "مخزن المتجهات",
+      "modal_templates": "قوالب النوافذ المنبثقة"
+    }
+  }
+}
