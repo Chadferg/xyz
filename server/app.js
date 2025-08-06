@@ -187,6 +187,9 @@ function getCustomerConfig(customerId, req) {
 // When running from server directory (blueprint), client files are at ../client/dist2
 app.use(express.static(path.join(__dirname, '../client/dist2')));
 
+// Serve static assets from client public directory (images, etc.)
+app.use(express.static(path.join(__dirname, '../client/public')));
+
 // Fallback for React Router - serve index.html for non-API routes
 app.get('*', (req, res, next) => {
   // Skip API routes
