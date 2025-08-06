@@ -16,6 +16,9 @@
   /* Raise above nav, accordion, and modal overlays */
   z-index: 5000;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  /* Force visibility during debugging */
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 /* Chat Toggle Button - Match logout button diameter (30px) */
@@ -36,6 +39,9 @@
   /* Temporary outline to visually locate the toggle; remove after validation */
   outline: 2px solid magenta;
   outline-offset: 2px;
+  /* Force visibility during debugging */
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 .document-chat-toggle-button:hover {
