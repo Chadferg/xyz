@@ -15,6 +15,8 @@ import ChatbotBase from "@components/chatbots/base/ChatbotBase";
 
 // Import page-specific CSS
 import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css"; // Added CSS import
+// Import chatbot base styles
+import "../../../components/chatbots/base/chatbot-base.css";
 const ContractsPostAwardPageComponent = () => {
   // Renamed component
   const [currentState, setCurrentState] = useState(null); // Default state to null
@@ -291,7 +293,7 @@ const ContractsPostAwardPageComponent = () => {
          </div>
        </div>
       {/* Chatbot Container - Using base ChatbotBase component */}
-      <div className="chatbot-container">
+      <div className="document-chatbot-container">
         {currentState && (
           <ChatbotBase 
             pageId="0435-contracts-post-award"
@@ -315,12 +317,11 @@ const ContractsPostAwardPageComponent = () => {
       )}
       {/* Logout Button */}
       <button
-        id="logout-button"
         onClick={handleLogout}
         className="A-0435-logout-button" // Updated class
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

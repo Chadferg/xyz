@@ -126,8 +126,39 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Logout button styles are expected to be in a common file (e.g., 0200-all-button-styles.css) */
-/* The class A-2400-logout-button applied in JS should pick up those styles. */
+/* Logout button styles */
+.A-0435-logout-button {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2000;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #ffa500;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.A-0435-logout-button:hover {
+  background: #ffa500;
+  transform: scale(1.1);
+}
+
+.A-0435-logout-button .logout-icon {
+  width: 20px;
+  height: 20px;
+  stroke: #ffa500;
+  transition: stroke 0.2s;
+}
+
+.A-0435-logout-button:hover .logout-icon {
+  stroke: white;
+}
 
 /* Toast container */
 .toast-container {
