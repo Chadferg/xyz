@@ -358,6 +358,7 @@ const ChatbotBase = ({
       pageId, chatType, hasWindow: typeof window !== 'undefined'
     });
   }
+  console.log('[ChatbotBase] Rendering component');
   return (
     <div className="document-chatbot-container" style={themeStyle}>
       {/* Chat Toggle Button */}

@@ -293,16 +293,22 @@ const ContractsPostAwardPageComponent = () => {
          </div>
        </div>
       {/* ChatbotBase renders its own fixed-position container; do not wrap it */}
-      {currentState && (
-        <ChatbotBase 
-          pageId="0435-contracts-post-award"
-          disciplineCode="00435"
-          userId={(window.currentUser?.id ? String(window.currentUser.id) : 'guest')}
-          chatType={currentState === 'agents' ? 'agent' : 
-                   currentState === 'upserts' ? 'upsert' : 'workspace'}
-          title={`Contracts Post-Award ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
-        />
-      )}
+      <ChatbotBase 
+        pageId="0435-contracts-post-award"
+        disciplineCode="00435"
+        userId={(window.currentUser?.id ? String(window.currentUser.id) : 'guest')}
+        chatType="document"
+        title="Contracts Post-Award Chat"
+        theme={{
+          primary: "#FF8C00",
+          secondary: "#FFA500",
+          accent: "#FF4500",
+          background: "#FFF8F0",
+          border: "#FFE8CC",
+          text: "#333",
+          welcome: "#8B4513"
+        }}
+      />
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>
