@@ -126,38 +126,40 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Logout button styles */
+/* Logout button styles - ensure prominent orange circular FAB and visible over content */
 .A-0435-logout-button {
   position: fixed;
   left: 20px;
   bottom: 20px;
-  z-index: 2000;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #ffa500;
+  z-index: 3000; /* above chatbot and other UI */
+  background: #ffa500; /* solid orange to match theme */
+  border: none;
   border-radius: 50%;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35);
 }
 
 .A-0435-logout-button:hover {
-  background: #ffa500;
-  transform: scale(1.1);
+  background: #ff8c00; /* deepen on hover */
+  transform: scale(1.06);
+  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45);
 }
 
 .A-0435-logout-button .logout-icon {
-  width: 20px;
-  height: 20px;
-  stroke: #ffa500;
+  width: 22px;
+  height: 22px;
+  stroke: #ffffff; /* white icon on orange */
   transition: stroke 0.2s;
 }
 
 .A-0435-logout-button:hover .logout-icon {
-  stroke: white;
+  stroke: #ffffff;
 }
 
 /* Toast container */
@@ -173,6 +175,44 @@ body {
 /* Ensure accordion menu appears above other elements */
 .menu-container {
   z-index: 2100;
+}
+
+/* Fix stacking/overflow so chatbot and tabbed content render correctly on Render */
+.contracts-post-award-page,
+.content-wrapper,
+.main-content {
+  min-height: 0; /* allow flex children to shrink for scrollable areas */
+}
+
+.contracts-post-award-page {
+  overflow: visible; /* do not clip floating elements like chatbot/logout */
+}
+
+.content-wrapper {
+  overflow: visible;
+}
+
+.main-content {
+  overflow: auto; /* scroll content instead of pushing overlays offscreen */
+}
+
+/* Ensure any tab panels within the page are not inadvertently hidden */
+.tab-panel,
+[role="tabpanel"] {
+  display: block;
+  overflow: auto;
+  min-height: 0;
+}
+
+/* Raise chatbot container above nav rows but below toasts */
+.document-chatbot-container {
+  z-index: 2200;
+}
+
+/* Ensure the fixed navigation rows don't overlay interactive panels excessively */
+.A-0435-nav-row,
+.A-0435-navigation-container {
+  pointer-events: auto;
 }
 
 #toggle-accordion {
