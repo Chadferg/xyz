@@ -15,18 +15,18 @@
  *   or extend generateApprovalsForVersion() to fetch rules from a_00900_doccontrol_approval_rules.
  */
 
-const { getSupabaseServerClient } = require('../utils/supabase-server-client');
+import { getSupabaseServerClient } from "../utils/supabase-server-client.js";
 
 function getUserId(req) {
   // Prefer auth middleware-injected user; fallback to header if used internally.
-  return (req.user && req.user.id) || req.headers['x-user-id'] || null;
+  return (req.user && req.user.id) || req.headers["x-user-id"] || null;
 }
 
 async function getVersion(client, versionId) {
   const { data, error } = await client
-    .from('a_00900_doccontrol_document_versions')
-    .select('*')
-    .eq('id', versionId)
+    .from("a_00900_doccontrol_document_versions")
+    .select("*")
+    .eq("id", versionId)
     .single();
   if (error) throw error;
   return data;
@@ -34,11 +34,11 @@ async function getVersion(client, versionId) {
 
 async function listApprovals(client, versionId) {
   const { data, error } = await client
-    .from('a_00900_doccontrol_approvals')
-    .select('*')
-    .eq('version_id', versionId)
-    .order('step_order', { ascending: true })
-    .order('id', { ascending: true });
+    .from("a_00900_doccontrol_approvals")
+    .select("*")
+    .eq("version_id", versionId)
+    .order("step_order", { ascending: true })
+    .order("id", { ascending: true });
   if (error) throw error;
   return data || [];
 }
@@ -61,13 +61,15 @@ async function generateApprovalsForVersion(client, versionId, payload) {
         role_slug: item.role_slug || null,
         approver_id: item.approver_id || null,
         required: item.required !== false,
-        status: 'pending',
+        status: "pending",
       });
     }
   }
 
   if (rows.length > 0) {
-    const { error } = await client.from('a_00900_doccontrol_approvals').insert(rows);
+    const { error } = await client
+      .from("a_00900_doccontrol_approvals")
+      .insert(rows);
     if (error) throw error;
   }
 }
@@ -75,7 +77,7 @@ async function generateApprovalsForVersion(client, versionId, payload) {
 async function submitVersion(req, res) {
   try {
     const versionId = req.params.versionId; // Keep as string for BIGINT safety
-    const supabase = await getSupabaseServerClient();
+    const supabase = getSupabaseServerClient(req);
 
     // Optional: ensure version exists
     await getVersion(supabase, versionId);
@@ -84,29 +86,36 @@ async function submitVersion(req, res) {
     await generateApprovalsForVersion(supabase, versionId, req.body);
 
     // Update version submitted_at/status (via SQL function)
-    const { error: funcErr } = await supabase.rpc('fn_approvals_submit_version', {
-      version_id_input: versionId,
-    });
+    const { error: funcErr } = await supabase.rpc(
+      "fn_approvals_submit_version",
+      {
+        version_id_input: versionId,
+      }
+    );
     if (funcErr) throw funcErr;
 
     const approvals = await listApprovals(supabase, versionId);
     return res.status(200).json({ ok: true, versionId, approvals });
   } catch (err) {
-    console.error('[approvalsController.submitVersion] Error:', err);
-    return res.status(500).json({ ok: false, error: err.message || String(err) });
+    console.error("[approvalsController.submitVersion] Error:", err);
+    return res
+      .status(500)
+      .json({ ok: false, error: err.message || String(err) });
   }
 }
 
 async function getApprovals(req, res) {
   try {
     const versionId = parseInt(req.params.versionId, 10);
-    const supabase = await getSupabaseServerClient();
+    const supabase = getSupabaseServerClient(req);
 
     const approvals = await listApprovals(supabase, versionId);
     return res.status(200).json({ ok: true, approvals });
   } catch (err) {
-    console.error('[approvalsController.getApprovals] Error:', err);
-    return res.status(500).json({ ok: false, error: err.message || String(err) });
+    console.error("[approvalsController.getApprovals] Error:", err);
+    return res
+      .status(500)
+      .json({ ok: false, error: err.message || String(err) });
   }
 }
 
@@ -117,21 +126,25 @@ async function approve(req, res) {
     const comment = (req.body && req.body.comment) || null;
 
     if (!actor) {
-      return res.status(401).json({ ok: false, error: 'Unauthorized: missing user id' });
+      return res
+        .status(401)
+        .json({ ok: false, error: "Unauthorized: missing user id" });
     }
 
-    const supabase = await getSupabaseServerClient();
-    const { error } = await supabase.rpc('fn_approvals_approve', {
+    const supabase = getSupabaseServerClient(req);
+    const { error } = await supabase.rpc("fn_approvals_approve", {
       approval_id_input: approvalId,
       actor,
       comment_input: comment,
     });
     if (error) throw error;
 
-    return res.status(200).json({ ok: true, approvalId, status: 'approved' });
+    return res.status(200).json({ ok: true, approvalId, status: "approved" });
   } catch (err) {
-    console.error('[approvalsController.approve] Error:', err);
-    return res.status(500).json({ ok: false, error: err.message || String(err) });
+    console.error("[approvalsController.approve] Error:", err);
+    return res
+      .status(500)
+      .json({ ok: false, error: err.message || String(err) });
   }
 }
 
@@ -142,24 +155,30 @@ async function reject(req, res) {
     const comment = (req.body && req.body.comment) || null;
 
     if (!actor) {
-      return res.status(401).json({ ok: false, error: 'Unauthorized: missing user id' });
+      return res
+        .status(401)
+        .json({ ok: false, error: "Unauthorized: missing user id" });
     }
     if (!comment || !comment.trim()) {
-      return res.status(400).json({ ok: false, error: 'Comment is required for rejection' });
+      return res
+        .status(400)
+        .json({ ok: false, error: "Comment is required for rejection" });
     }
 
-    const supabase = await getSupabaseServerClient();
-    const { error } = await supabase.rpc('fn_approvals_reject', {
+    const supabase = getSupabaseServerClient(req);
+    const { error } = await supabase.rpc("fn_approvals_reject", {
       approval_id_input: approvalId,
       actor,
       comment_input: comment,
     });
     if (error) throw error;
 
-    return res.status(200).json({ ok: true, approvalId, status: 'rejected' });
+    return res.status(200).json({ ok: true, approvalId, status: "rejected" });
   } catch (err) {
-    console.error('[approvalsController.reject] Error:', err);
-    return res.status(500).json({ ok: false, error: err.message || String(err) });
+    console.error("[approvalsController.reject] Error:", err);
+    return res
+      .status(500)
+      .json({ ok: false, error: err.message || String(err) });
   }
 }
 
@@ -168,29 +187,27 @@ async function reassign(req, res) {
     const approvalId = parseInt(req.params.approvalId, 10);
     const { approver_id } = req.body || {};
     if (!approver_id) {
-      return res.status(400).json({ ok: false, error: 'approver_id is required' });
+      return res
+        .status(400)
+        .json({ ok: false, error: "approver_id is required" });
     }
 
-    const supabase = await getSupabaseServerClient();
+    const supabase = getSupabaseServerClient(req);
     const { error } = await supabase
-      .from('a_00900_doccontrol_approvals')
+      .from("a_00900_doccontrol_approvals")
       .update({ approver_id })
-      .eq('id', approvalId)
-      .eq('status', 'pending');
+      .eq("id", approvalId)
+      .eq("status", "pending");
 
     if (error) throw error;
 
     return res.status(200).json({ ok: true, approvalId, approver_id });
   } catch (err) {
-    console.error('[approvalsController.reassign] Error:', err);
-    return res.status(500).json({ ok: false, error: err.message || String(err) });
+    console.error("[approvalsController.reassign] Error:", err);
+    return res
+      .status(500)
+      .json({ ok: false, error: err.message || String(err) });
   }
 }
 
-module.exports = {
-  submitVersion,
-  getApprovals,
-  approve,
-  reject,
-  reassign,
-};
+export { submitVersion, getApprovals, approve, reject, reassign };
