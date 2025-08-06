@@ -40,14 +40,23 @@ const ChatbotBase = ({
   // Children for custom content
   children
 }) => {
+  try {
+    if (typeof window !== 'undefined') {
+      window.__CHATBOT_VERBOSE__ = true; // enable verbose mode flag
+    }
+  } catch (_) {}
+  console.log('[ChatbotBase] Constructing component with props:', {
+    pageId, disciplineCode, userId, chatType, hasTitle: !!title
+  });
   // Validate required props
   if (!pageId || !disciplineCode || !userId) {
-    console.error('ChatbotBase: pageId, disciplineCode and userId are required');
+    console.error('❌ ChatbotBase: Missing required props', { pageId, disciplineCode, userId });
     return null;
   }
 
   // State management
   const [isOpen, setIsOpen] = useState(false);
+  console.log('[ChatbotBase] Initial state', { isOpenInitial: isOpen, chatType });
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -94,11 +103,17 @@ const ChatbotBase = ({
   };
 
   useEffect(() => {
+    if (window.__CHATBOT_VERBOSE__) {
+      console.log('[ChatbotBase] messages updated', { count: messages.length, last: messages[messages.length - 1] });
+    }
     scrollToBottom();
   }, [messages]);
 
   // Focus input when chat opens
   useEffect(() => {
+    if (window.__CHATBOT_VERBOSE__) {
+      console.log('[ChatbotBase] isOpen changed', { isOpen, autoFocus });
+    }
     if (isOpen && autoFocus && inputRef.current) {
       inputRef.current.focus();
     }
@@ -106,6 +121,9 @@ const ChatbotBase = ({
 
   // Load accessible documents count when component mounts
   useEffect(() => {
+    if (window.__CHATBOT_VERBOSE__) {
+      console.log('[ChatbotBase] mount/useEffect documentCount check', { enableDocumentCount, chatType });
+    }
     if (enableDocumentCount) {
       loadDocumentCount();
     }
@@ -131,6 +149,9 @@ const ChatbotBase = ({
         return;
       }
 
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] Fetching document count', { apiBaseUrl, disciplineCode, userId });
+      }
       const response = await fetch(
         `${apiBaseUrl}/api/chat/document/accessible/${disciplineCode}?userId=${userId}`,
         {
@@ -148,6 +169,9 @@ const ChatbotBase = ({
         console.info(`ChatbotBase: Document count API returned ${response.status}, disabling count`);
         setDocumentCount(0);
       }
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] Document count resolved', { documentCount });
+      }
     } catch (error) {
       console.info('ChatbotBase: Document count API not available, disabling count');
       setDocumentCount(0);
@@ -155,7 +179,12 @@ const ChatbotBase = ({
   };
 
   const sendMessage = async () => {
-    if (!inputMessage.trim() || isLoading) return;
+    if (!inputMessage.trim() || isLoading) {
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] sendMessage early return', { inputMessage, isLoading });
+      }
+      return;
+    }
 
     const userMessage = inputMessage.trim();
     setInputMessage('');
@@ -183,6 +212,9 @@ const ChatbotBase = ({
           : (process.env.REACT_APP_API_BASE_URL || '');
       const endpoint = apiEndpoint || `/api/chat/${chatType}/message`;
       
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] sending message', { endpoint, apiBaseUrl, chatType, userId, disciplineCode, pageId, conversationId });
+      }
       const response = await fetch(`${apiBaseUrl}${endpoint}`, {
         method: 'POST',
         headers: {
@@ -199,11 +231,15 @@ const ChatbotBase = ({
       });
 
       if (!response.ok) {
+        console.error('[ChatbotBase] HTTP error', { status: response.status });
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
       
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] response received', { success: data.success, hasCitations: !!data.data?.citations?.length });
+      }
       if (data.success) {
         const { response: aiResponse, citations, conversationId: newConversationId } = data.data;
         
@@ -292,7 +328,11 @@ const ChatbotBase = ({
   };
 
   const toggleChat = () => {
-    setIsOpen(!isOpen);
+    const next = !isOpen;
+    if (window.__CHATBOT_VERBOSE__) {
+      console.log('[ChatbotBase] toggleChat', { from: isOpen, to: next });
+    }
+    setIsOpen(next);
   };
 
   const formatTimestamp = (timestamp) => {
@@ -313,6 +353,11 @@ const ChatbotBase = ({
     '--chat-welcome-color': defaultTheme.welcome,
   };
 
+  if (window.__CHATBOT_VERBOSE__) {
+    console.log('[ChatbotBase] render() invoked', {
+      pageId, chatType, hasWindow: typeof window !== 'undefined'
+    });
+  }
   return (
     <div className="document-chatbot-container" style={themeStyle}>
       {/* Chat Toggle Button */}
