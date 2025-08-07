@@ -1,291 +1,64 @@
-/* Contracts Post-Award page styles - Adapted from 2400-safety */
+/* 00435 Contracts Post-Award - Page Specific Styles Only */
 
 /* Base styles and common component styles */
 @import "../../base/00200-all-base.css";
 @import "../../components/00200-all-components.css";
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  height: 100vh;
-  /* overflow: hidden; */ /* Keep commented out */
-}
-
-.contracts-post-award-page { /* Updated class name */
+/* Page-specific base structure */
+.contracts-post-award-page {
   width: 100vw;
   height: 100vh;
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Fix dev tools interaction issue */
   pointer-events: auto;
-  /* Ensure proper stacking */
   z-index: 1;
 }
 
-/* Background container - image handled by inline style in component */
-.bg-container {
-  /* Removed background-image rule */
-  /* Keep other background-related styles if needed, but they are mostly in all-base.css now */
+/* Page-specific theme colors (overrides for this page only) */
+:root {
+  --page-primary-color: #ffa500; /* Orange theme for contracts */
+  --page-secondary-color: #ff8c00;
+  --page-accent-color: #ff4500;
 }
 
-.content-wrapper {
-  position: relative;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+/* Page-specific content adjustments */
+.contracts-post-award-page .content-wrapper,
+.contracts-post-award-page .main-content {
+  min-height: 0; /* allow flex children to shrink for scrollable areas */
+  overflow: visible; /* do not clip floating elements */
 }
 
-.main-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.contracts-post-award-page .main-content {
+  overflow: auto; /* scroll content instead of pushing overlays offscreen */
   padding: 20px;
 }
 
-.A-0435-navigation-container { /* Updated class name */
-  position: fixed;
-  bottom: var(--space-4, 10px);
-  left: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
-  pointer-events: none; /* Allow clicks to pass through container */
+/* Page-specific accordion and overlay z-index management */
+.contracts-post-award-page .menu-container {
+  z-index: 2100;
 }
 
-.A-0435-navigation-container > * {
-  pointer-events: auto; /* Re-enable clicks on child elements */
+.contracts-post-award-page #toggle-accordion {
+  z-index: 2101;
 }
 
-.A-0435-nav-row { /* Updated class name */
-  position: fixed;
-  bottom: calc(var(--space-4, 10px) + 1.5em + var(--space-4, 10px));
-  left: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--space-2, 10px);
-  max-width: 600px;
-  margin: 0 auto;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
-  pointer-events: none; /* Allow clicks to pass through container */
+.contracts-post-award-page .document-chatbot-container {
+  z-index: 2200;
 }
 
-.A-0435-nav-row > * {
-  pointer-events: auto; /* Re-enable clicks on child elements */
-}
-
-.state-button {
-  background: white;
-  border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px;
-  color: black;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-}
-
-.state-button.active {
-  background: #ffa500; /* Orange background when active */
-  color: white;
-}
-
-.nav-button.primary {
-  color: #ffa500; /* Orange text */
-  background: none;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1.2em;
-}
-
-.A-0435-button-container { /* Updated class name */
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  /* Dynamic responsive layout - auto-fit with consistent min/max behavior */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-4, 15px);
-  padding: var(--space-5, 20px);
-  max-width: 800px;
-  max-height: 400px;
-  margin: auto;
-  z-index: 150; /* Lower than nav to avoid conflicts */
-  opacity: 0; /* Start hidden for transition */
-  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
-  pointer-events: none; /* Prevent interaction when hidden */
-  /* Ensure consistent behavior across environments */
-  justify-content: center;
-  align-content: center;
-  /* Fix for environment consistency while maintaining responsiveness */
-  grid-auto-flow: row;
-  grid-auto-rows: min-content;
-}
-
-/* Responsive behavior for different screen sizes */
-@media (min-width: 769px) {
-  .A-0435-button-container {
-    /* Large screens: allow natural auto-fit behavior */
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    max-width: 800px;
-  }
-}
-
-@media (max-width: 768px) {
-  .A-0435-button-container {
-    /* Medium screens: ensure reasonable column count */
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    max-width: 600px;
-    gap: var(--space-3, 12px);
-  }
-}
-
-@media (max-width: 480px) {
-  .A-0435-button-container {
-    /* Small screens: single column for better UX */
-    grid-template-columns: 1fr;
-    max-width: 320px;
-    padding: var(--space-3, 10px);
-    gap: var(--space-2, 8px);
-  }
-}
-
-.A-0435-button-container.visible {
-  opacity: 1; /* Make visible */
-  pointer-events: auto; /* Enable interaction when visible */
-}
-
-.A-0435-modal-trigger-button { /* Updated class name */
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
-}
-
-.A-0435-modal-trigger-button:hover { /* Updated class name */
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* Logout button styles - ensure prominent orange circular FAB and visible over content */
-.A-0435-logout-button {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 3000; /* above chatbot and other UI */
-  background: #ffa500; /* solid orange to match theme */
-  border: none;
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35);
-}
-
-.A-0435-logout-button:hover {
-  background: #ff8c00; /* deepen on hover */
-  transform: scale(1.06);
-  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45);
-}
-
-.A-0435-logout-button .logout-icon {
-  width: 22px;
-  height: 22px;
-  stroke: #ffffff; /* white icon on orange */
-  transition: stroke 0.2s;
-}
-
-.A-0435-logout-button:hover .logout-icon {
-  stroke: #ffffff;
-}
-
-/* Toast container */
-.toast-container {
+/* Page-specific toast positioning */
+.contracts-post-award-page .toast-container {
   position: fixed;
   bottom: 20px;
   right: 20px;
   z-index: 1000;
 }
 
-/* Chatbot container positioning is handled by flowise-embed config */
-
-/* Ensure accordion menu appears above other elements */
-.menu-container {
-  z-index: 2100;
-}
-
-/* Fix stacking/overflow so chatbot and tabbed content render correctly on Render */
-.contracts-post-award-page,
-.content-wrapper,
-.main-content {
-  min-height: 0; /* allow flex children to shrink for scrollable areas */
-}
-
-.contracts-post-award-page {
-  overflow: visible; /* do not clip floating elements like chatbot/logout */
-}
-
-.content-wrapper {
-  overflow: visible;
-}
-
-.main-content {
-  overflow: auto; /* scroll content instead of pushing overlays offscreen */
-}
-
-/* Ensure any tab panels within the page are not inadvertently hidden */
-.tab-panel,
-[role="tabpanel"] {
+/* Tab panels for this page */
+.contracts-post-award-page .tab-panel,
+.contracts-post-award-page [role="tabpanel"] {
   display: block;
   overflow: auto;
   min-height: 0;
-}
-
-/* Raise chatbot container above nav rows but below toasts */
-.document-chatbot-container {
-  z-index: 2200;
-}
-
-/* Ensure the fixed navigation rows don't overlay interactive panels excessively */
-.A-0435-nav-row,
-.A-0435-navigation-container {
-  pointer-events: auto;
-}
-
-#toggle-accordion {
-  z-index: 2101;
-}
-
-.page-background {
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  background-attachment: fixed; /* Fix viewport resize issue */
-  z-index: -1; /* Ensure it's behind content */
-  position: fixed; /* Ensure it covers the whole viewport */
-  top: 0;
-  left: 0;
-  width: 100vw; /* Use viewport width */
-  height: 100vh;
-  /* Force repaint on resize */
-  will-change: transform;
 }

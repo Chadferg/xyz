@@ -56,27 +56,102 @@
   font-size: 1.2em !important;
 }
 
-/* Page button container */
-.page-button-container { /* Renamed from A-1300-button-container */
+/* Common Navigation Container */
+.navigation-container {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  padding: 20px;
+  bottom: var(--space-4, 10px);
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
   z-index: 200; /* Navigation elements should be z-index: 200 */
-  opacity: 0; /* Start hidden for transition */
-  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+  pointer-events: none; /* Allow clicks to pass through container */
 }
 
-.page-button-container.visible {
-    opacity: 1; /* Make visible */
+.navigation-container > * {
+  pointer-events: auto; /* Re-enable clicks on child elements */
+}
+
+.nav-row {
+  position: fixed;
+  bottom: calc(var(--space-4, 10px) + 1.5em + var(--space-4, 10px));
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2, 10px);
+  max-width: 600px;
+  margin: 0 auto;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  pointer-events: none; /* Allow clicks to pass through container */
+}
+
+.nav-row > * {
+  pointer-events: auto; /* Re-enable clicks on child elements */
+}
+
+/* Common Modal Button Container - Responsive Grid Layout */
+.modal-button-container {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* Dynamic responsive layout - auto-fit with consistent min/max behavior */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4, 15px);
+  padding: var(--space-5, 20px);
+  max-width: 800px;
+  max-height: 400px;
+  margin: auto;
+  z-index: 150; /* Lower than nav to avoid conflicts */
+  opacity: 0; /* Start hidden for transition */
+  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+  pointer-events: none; /* Prevent interaction when hidden */
+  /* Ensure consistent behavior across environments */
+  justify-content: center;
+  align-content: center;
+  /* Fix for environment consistency while maintaining responsiveness */
+  grid-auto-flow: row;
+  grid-auto-rows: min-content;
+}
+
+/* Responsive behavior for different screen sizes */
+@media (min-width: 769px) {
+  .modal-button-container {
+    /* Large screens: allow natural auto-fit behavior */
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    max-width: 800px;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-button-container {
+    /* Medium screens: ensure reasonable column count */
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    max-width: 600px;
+    gap: var(--space-3, 12px);
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-button-container {
+    /* Small screens: single column for better UX */
+    grid-template-columns: 1fr;
+    max-width: 320px;
+    padding: var(--space-3, 10px);
+    gap: var(--space-2, 8px);
+  }
+}
+
+.modal-button-container.visible {
+  opacity: 1; /* Make visible */
+  pointer-events: auto; /* Enable interaction when visible */
 }
 
 /* Modal trigger button */
-.modal-trigger-button { /* Renamed from A-1300-modal-trigger-button */
+.modal-trigger-button {
   background: white;
   border: 1px solid #ffa500;
   border-radius: 20px;
@@ -93,6 +168,58 @@
   color: white;
   transform: translateY(-2px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Common Logout Button */
+.logout-button {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 3000; /* above chatbot and other UI */
+  background: #ffa500; /* solid orange to match theme */
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35);
+}
+
+.logout-button:hover {
+  background: #ff8c00; /* deepen on hover */
+  transform: scale(1.06);
+  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45);
+}
+
+.logout-button .logout-icon {
+  width: 22px;
+  height: 22px;
+  stroke: #ffffff; /* white icon on orange */
+  transition: stroke 0.2s;
+}
+
+.logout-button:hover .logout-icon {
+  stroke: #ffffff;
+}
+
+/* Common Page Background */
+.page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-attachment: fixed; /* Fix viewport resize issue */
+  z-index: -1; /* Ensure it's behind content */
+  position: fixed; /* Ensure it covers the whole viewport */
+  top: 0;
+  left: 0;
+  width: 100vw; /* Use viewport width */
+  height: 100vh;
+  /* Force repaint on resize */
+  will-change: transform;
 }
 
 /* Chatbot container styling */

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import PropTypes from "prop-types";
-import "./00435-02-document-chatbot.css"; // We'll create this CSS file
+import "../../../components/chatbots/base/chatbot-base.css"; // Use common chatbot CSS
 
 const DocumentChatbot = ({
   pageId,

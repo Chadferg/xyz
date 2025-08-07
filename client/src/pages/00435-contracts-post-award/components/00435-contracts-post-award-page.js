@@ -178,14 +178,10 @@ const ContractsPostAwardPageComponent = () => {
       {/* Main Layout Structure */}
       <div className="content-wrapper">
         <div className="main-content">
-          {/* Navigation Container */}
-          <div className="A-0435-navigation-container">
-            {" "}
-            {/* Updated class */}
-            <div className="A-0435-nav-row">
-              {" "}
-              {/* Updated class */}
-              {/* Updated State Buttons */}
+          {/* Navigation Container - Using Common CSS Classes */}
+          <div className="navigation-container">
+            <div className="nav-row">
+              {/* State Buttons */}
               <button
                 type="button"
                 className={`state-button ${currentState === "agents" ? "active" : ""}`}
@@ -193,12 +189,12 @@ const ContractsPostAwardPageComponent = () => {
                   console.log("[ContractsPostAwardPage] Agents button clicked - RENDER DEBUG");
                   handleStateChange("agents");
                 }}
-                >
-                  Agents
-                </button>
-                <button
-                  type="button"
-                  className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+              >
+                Agents
+              </button>
+              <button
+                type="button"
+                className={`state-button ${currentState === "upserts" ? "active" : ""}`}
                 onClick={() => {
                   console.log("[ContractsPostAwardPage] Upserts button clicked - RENDER DEBUG");
                   handleStateChange("upserts");
@@ -217,13 +213,12 @@ const ContractsPostAwardPageComponent = () => {
                 Workspace
               </button>
             </div>
-            <button className="nav-button primary">Contracts Post-Award</button>{" "}
-            {/* Updated text */}
+            <button className="nav-button primary">Contracts Post-Award</button>
           </div>
 
-          {/* Button container */}
+          {/* Modal Button Container - Using Common CSS Classes */}
           <div
-            className={`A-0435-button-container ${isButtonContainerVisible ? "visible" : ""}`} // Updated class
+            className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
           >
             {/* Action Buttons based on state */}
             {currentState === "agents" && (
@@ -231,24 +226,22 @@ const ContractsPostAwardPageComponent = () => {
                 {/* --- Minutes Compile Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('MinutesCompileModal', { 
                     modalTitle: "Minutes Compilation",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📋 Minutes Compilation
                 </button>
                 {/* --- Correspondence Reply Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('CorrespondenceReplyModal', { 
                     modalTitle: "Correspondence Reply",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ✉️ Correspondence Reply
                 </button>
@@ -259,48 +252,44 @@ const ContractsPostAwardPageComponent = () => {
                 {/* --- Upload Files Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertFileModal', {
                     modalTitle: "Upload Files",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📄 Upload Files
                 </button>
                 {/* --- Import from URL Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertUrlModal', { 
                     modalTitle: "Import from URL",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   🌐 Import from URL
                 </button>
                 {/* --- Cloud Import Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertCloudModal', { 
                     modalTitle: "Cloud Import",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ☁️ Cloud Import
                 </button>
                 {/* --- Advanced/Bulk Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
                     modalTitle: "Advanced/Bulk Processing",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ⚙️ Advanced/Bulk
                 </button>
@@ -311,24 +300,22 @@ const ContractsPostAwardPageComponent = () => {
                  {/* --- Contractor Setup Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('ContractSetupModal', { 
                     modalTitle: "Contractor Setup",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📝 Contractor Setup
                 </button>
                 {/* --- Working Contractor Details Button --- */}
                 <button
                   type="button"
-                  className="A-0435-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('WorkingContractorDetailsModal', { 
                     modalTitle: "Working Contractor Details",
                     triggerPage: "0435-contracts-post-award"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   👷 Working Contractor
                 </button>
@@ -385,10 +372,10 @@ const ContractsPostAwardPageComponent = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
-      {/* Logout Button */}
+      {/* Logout Button - Using Common CSS Class */}
       <button
         onClick={handleLogout}
-        className="A-0435-logout-button" // Updated class
+        className="logout-button"
       >
         <svg
           className="logout-icon"
