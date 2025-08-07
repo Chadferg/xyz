@@ -11,11 +11,9 @@ import { useModal } from '@components/modal/hooks/00170-useModal.js';
 // Import the default background image directly using a relative path for contracts post-award page
 // Background image is now referenced directly via public path, no import needed
 
-import ChatbotBase from "@components/chatbots/base/ChatbotBase";
+import SimpleChatbot from "./SimpleChatbot";
 
-// Import chatbot base styles FIRST to avoid conflicts
-import "../../../components/chatbots/base/chatbot-base.css";
-// Import page-specific CSS AFTER chatbot styles
+// Import page-specific CSS only (no conflicting chatbot CSS)
 import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css"; // Added CSS import
 const ContractsPostAwardPageComponent = () => {
   // Add comprehensive logging for Render debugging
@@ -341,28 +339,15 @@ const ContractsPostAwardPageComponent = () => {
            </div>
          </div>
        </div>
-      {/* Chatbot Container - Using base ChatbotBase component (FIXED: Match 00425 pattern) */}
-      <div id="chatbot-container">
-        {currentState && (
-          <ChatbotBase
-            pageId="0435-contracts-post-award"
-            disciplineCode="00435"
-            userId={window.currentUser?.id || 'guest'}
-            chatType={currentState === 'agents' ? 'agent' :
-                     currentState === 'upserts' ? 'upsert' : 'workspace'}
-            title={`Contracts Post-Award ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
-            theme={{
-              primary: "#FF8C00",
-              secondary: "#FFA500",
-              accent: "#FF4500",
-              background: "#FFF8F0",
-              border: "#FFE8CC",
-              text: "#333",
-              welcome: "#8B4513"
-            }}
-          />
-        )}
-      </div>
+      {/* Simple Chatbot - Direct implementation without conflicts */}
+      {currentState && (
+        <SimpleChatbot
+          pageId="0435-contracts-post-award"
+          disciplineCode="00435"
+          chatType={currentState === 'agents' ? 'agent' :
+                   currentState === 'upserts' ? 'upsert' : 'workspace'}
+        />
+      )}
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>
