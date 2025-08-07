@@ -18,7 +18,10 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  /* overflow: hidden; */ /* Keep commented out */
+  /* Fix dev tools interaction issue */
+  pointer-events: auto;
+  /* Ensure proper stacking */
+  z-index: 1;
 }
 
 /* Background container - image handled by inline style in component */
@@ -51,6 +54,11 @@ body {
   place-items: center;
   text-align: center;
   z-index: 200; /* Navigation elements should be z-index: 200 */
+  pointer-events: none; /* Allow clicks to pass through container */
+}
+
+.A-0435-navigation-container > * {
+  pointer-events: auto; /* Re-enable clicks on child elements */
 }
 
 .A-0435-nav-row { /* Updated class name */
@@ -65,6 +73,11 @@ body {
   max-width: 600px;
   margin: 0 auto;
   z-index: 200; /* Navigation elements should be z-index: 200 */
+  pointer-events: none; /* Allow clicks to pass through container */
+}
+
+.A-0435-nav-row > * {
+  pointer-events: auto; /* Re-enable clicks on child elements */
 }
 
 .state-button {
@@ -104,7 +117,7 @@ body {
   max-width: 800px;
   max-height: 400px;
   margin: auto;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  z-index: 150; /* Lower than nav to avoid conflicts */
   opacity: 0; /* Start hidden for transition */
   transition: opacity 0.5s ease-in-out; /* Fade-in transition */
   pointer-events: none; /* Prevent interaction when hidden */
@@ -231,10 +244,13 @@ body {
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
+  background-attachment: fixed; /* Fix viewport resize issue */
   z-index: -1; /* Ensure it's behind content */
   position: fixed; /* Ensure it covers the whole viewport */
   top: 0;
   left: 0;
-  width: 100%;
+  width: 100vw; /* Use viewport width */
   height: 100vh;
+  /* Force repaint on resize */
+  will-change: transform;
 }

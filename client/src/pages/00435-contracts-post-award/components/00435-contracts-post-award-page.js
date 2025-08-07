@@ -18,12 +18,22 @@ import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.c
 // Import chatbot base styles
 import "../../../components/chatbots/base/chatbot-base.css";
 const ContractsPostAwardPageComponent = () => {
+  // Add comprehensive logging for Render debugging
+  console.log("[ContractsPostAwardPage] Component function called - RENDER DEBUG");
+  
   // Renamed component
   const [currentState, setCurrentState] = useState(null); // Default state to null
   const [isButtonContainerVisible, setIsButtonContainerVisible] =
     useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const { openModal } = useModal(); // Instantiate useModal hook
+
+  // Log initial state
+  console.log("[ContractsPostAwardPage] Initial state:", {
+    currentState,
+    isButtonContainerVisible,
+    isSettingsInitialized
+  });
 
   // Effect for initialization
   useEffect(() => {
@@ -79,7 +89,23 @@ const ContractsPostAwardPageComponent = () => {
     };
   }, []); // Empty dependency array ensures this runs only once on mount
 
-  // Removed the direct chatbot initialization useEffect hook
+  // Add viewport resize handler for background image
+  useEffect(() => {
+    const handleResize = () => {
+      // Force background image refresh on viewport changes
+      const pageElement = document.querySelector('.contracts-post-award-page');
+      if (pageElement) {
+        // Trigger repaint by temporarily changing a style
+        pageElement.style.transform = 'translateZ(0)';
+        setTimeout(() => {
+          pageElement.style.transform = '';
+        }, 10);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Effect for button visibility animation (remains the same)
   useEffect(() => {
@@ -91,7 +117,13 @@ const ContractsPostAwardPageComponent = () => {
   }, [currentState]);
 
   const handleStateChange = (newState) => {
+    console.log("[ContractsPostAwardPage] handleStateChange called:", {
+      from: currentState,
+      to: newState,
+      timestamp: new Date().toISOString()
+    });
     setCurrentState(newState);
+    console.log("[ContractsPostAwardPage] State change completed");
   };
 
   // --- Modal Trigger Handlers ---
@@ -131,11 +163,33 @@ const ContractsPostAwardPageComponent = () => {
     zIndex: -1, // Ensure it's behind content
   };
 
+  // Log render attempt
+  console.log("[ContractsPostAwardPage] About to render component:", {
+    currentState,
+    isButtonContainerVisible,
+    isSettingsInitialized,
+    backgroundImagePath
+  });
+
   return (
     <div
       className="contracts-post-award-page page-background"
       style={pageBackgroundStyle}
     >
+      {/* RENDER DEBUG - Visible status indicator */}
+      <div style={{
+        position: 'fixed',
+        top: '10px',
+        left: '10px',
+        background: 'red',
+        color: 'white',
+        padding: '10px',
+        zIndex: 9999,
+        fontSize: '12px',
+        borderRadius: '4px'
+      }}>
+        RENDER DEBUG: State={currentState || 'null'} | Settings={isSettingsInitialized ? 'OK' : 'LOADING'}
+      </div>
       {/* Main Layout Structure */}
       <div className="content-wrapper">
         <div className="main-content">
@@ -150,21 +204,30 @@ const ContractsPostAwardPageComponent = () => {
               <button
                 type="button"
                 className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
+                onClick={() => {
+                  console.log("[ContractsPostAwardPage] Agents button clicked - RENDER DEBUG");
+                  handleStateChange("agents");
+                }}
                 >
                   Agents
                 </button>
                 <button
                   type="button"
                   className={`state-button ${currentState === "upserts" ? "active" : ""}`}
-                onClick={() => handleStateChange("upserts")}
+                onClick={() => {
+                  console.log("[ContractsPostAwardPage] Upserts button clicked - RENDER DEBUG");
+                  handleStateChange("upserts");
+                }}
               >
                 Upserts
               </button>
               <button
                 type="button"
                 className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
+                onClick={() => {
+                  console.log("[ContractsPostAwardPage] Workspace button clicked - RENDER DEBUG");
+                  handleStateChange("workspace");
+                }}
               >
                 Workspace
               </button>
@@ -292,23 +355,76 @@ const ContractsPostAwardPageComponent = () => {
            </div>
          </div>
        </div>
+      {/* RENDER DEBUG - ChatbotBase status */}
+      <div style={{
+        position: 'fixed',
+        top: '50px',
+        left: '10px',
+        background: 'blue',
+        color: 'white',
+        padding: '10px',
+        zIndex: 9999,
+        fontSize: '12px',
+        borderRadius: '4px'
+      }}>
+        RENDER DEBUG: About to render ChatbotBase
+      </div>
+      
       {/* ChatbotBase renders its own fixed-position container; do not wrap it */}
-      <ChatbotBase 
-        pageId="0435-contracts-post-award"
-        disciplineCode="00435"
-        userId={(window.currentUser?.id ? String(window.currentUser.id) : 'guest')}
-        chatType="document"
-        title="Contracts Post-Award Chat"
-        theme={{
-          primary: "#FF8C00",
-          secondary: "#FFA500",
-          accent: "#FF4500",
-          background: "#FFF8F0",
-          border: "#FFE8CC",
-          text: "#333",
-          welcome: "#8B4513"
-        }}
-      />
+      {(() => {
+        const userId = window.currentUser?.id ? String(window.currentUser.id) : 'guest';
+        try {
+          return (
+            <ChatbotBase
+              pageId="0435-contracts-post-award"
+              disciplineCode="00435"
+              userId={userId}
+              chatType="document"
+              title="Contracts Post-Award Chat"
+              theme={{
+                primary: "#FF8C00",
+                secondary: "#FFA500",
+                accent: "#FF4500",
+                background: "#FFF8F0",
+                border: "#FFE8CC",
+                text: "#333",
+                welcome: "#8B4513"
+              }}
+            />
+          );
+        } catch (error) {
+          return (
+            <div style={{
+              position: 'fixed',
+              top: '90px',
+              left: '10px',
+              background: 'red',
+              color: 'white',
+              padding: '10px',
+              zIndex: 9999,
+              fontSize: '12px',
+              borderRadius: '4px'
+            }}>
+              RENDER DEBUG: ChatbotBase ERROR: {error.message}
+            </div>
+          );
+        }
+      })()}
+      
+      {/* RENDER DEBUG - Post ChatbotBase */}
+      <div style={{
+        position: 'fixed',
+        top: '130px',
+        left: '10px',
+        background: 'green',
+        color: 'white',
+        padding: '10px',
+        zIndex: 9999,
+        fontSize: '12px',
+        borderRadius: '4px'
+      }}>
+        RENDER DEBUG: ChatbotBase rendered successfully
+      </div>
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>

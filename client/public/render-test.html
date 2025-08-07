@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Render Test - Component Loading</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .pass { background: #d4edda; color: #155724; }
+        .fail { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .log-output {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Render Environment Test</h1>
+    
+    <div class="test-panel">
+        <h2>Environment Status</h2>
+        <div id="env-status"></div>
+    </div>
+
+    <div class="test-panel">
+        <h2>React App Status</h2>
+        <div id="react-status"></div>
+        <button onclick="testReactApp()">Test React App</button>
+        <button onclick="navigateToPage()">Navigate to 00435 Page</button>
+    </div>
+
+    <div class="test-panel">
+        <h2>Console Logs</h2>
+        <div id="console-logs" class="log-output"></div>
+        <button onclick="clearLogs()">Clear Logs</button>
+    </div>
+
+    <script>
+        let logs = [];
+        
+        // Capture console logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function captureLog(level, args) {
+            const timestamp = new Date().toISOString();
+            const message = Array.from(args).map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            logs.push(`[${timestamp}] ${level.toUpperCase()}: ${message}`);
+            updateLogDisplay();
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            captureLog('log', args);
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            captureLog('error', args);
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            captureLog('warn', args);
+        };
+        
+        function updateLogDisplay() {
+            document.getElementById('console-logs').textContent = logs.join('\n');
+        }
+        
+        function clearLogs() {
+            logs = [];
+            updateLogDisplay();
+        }
+        
+        function addStatus(containerId, className, message) {
+            const container = document.getElementById(containerId);
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status ${className}`;
+            statusDiv.textContent = message;
+            container.appendChild(statusDiv);
+        }
+        
+        function testEnvironment() {
+            console.log('RENDER TEST: Starting environment test');
+            
+            // Test basic JavaScript
+            addStatus('env-status', 'pass', '✅ JavaScript is working');
+            
+            // Test fetch API
+            if (typeof fetch !== 'undefined') {
+                addStatus('env-status', 'pass', '✅ Fetch API available');
+            } else {
+                addStatus('env-status', 'fail', '❌ Fetch API not available');
+            }
+            
+            // Test localStorage
+            try {
+                localStorage.setItem('test', 'value');
+                localStorage.removeItem('test');
+                addStatus('env-status', 'pass', '✅ LocalStorage working');
+            } catch (e) {
+                addStatus('env-status', 'fail', '❌ LocalStorage not working: ' + e.message);
+            }
+            
+            // Test current URL
+            addStatus('env-status', 'info', `📍 Current URL: ${window.location.href}`);
+            
+            // Test user agent
+            addStatus('env-status', 'info', `🌐 User Agent: ${navigator.userAgent}`);
+        }
+        
+        function testReactApp() {
+            console.log('RENDER TEST: Testing React app availability');
+            
+            // Check if React root exists
+            const reactRoots = document.querySelectorAll('#root, [data-reactroot], .app');
+            if (reactRoots.length > 0) {
+                addStatus('react-status', 'pass', `✅ React root found: ${reactRoots.length} elements`);
+                
+                // Check if React components are loaded
+                const pageElements = document.querySelectorAll('[class*="contracts-post-award"], [class*="0435"]');
+                if (pageElements.length > 0) {
+                    addStatus('react-status', 'pass', `✅ Page components found: ${pageElements.length} elements`);
+                } else {
+                    addStatus('react-status', 'fail', '❌ No page components found');
+                }
+                
+                // Check for chatbot elements
+                const chatbotElements = document.querySelectorAll('[class*="chatbot"], [class*="document-chat"]');
+                if (chatbotElements.length > 0) {
+                    addStatus('react-status', 'pass', `✅ Chatbot elements found: ${chatbotElements.length} elements`);
+                } else {
+                    addStatus('react-status', 'fail', '❌ No chatbot elements found');
+                }
+                
+            } else {
+                addStatus('react-status', 'fail', '❌ No React root found');
+            }
+            
+            // Test for React in global scope
+            if (typeof React !== 'undefined') {
+                addStatus('react-status', 'pass', `✅ React available globally: ${React.version || 'unknown version'}`);
+            } else {
+                addStatus('react-status', 'fail', '❌ React not available globally');
+            }
+            
+            // Check for bundle files
+            const scripts = Array.from(document.querySelectorAll('script[src]'));
+            const bundles = scripts.filter(script => 
+                script.src.includes('bundle') || 
+                script.src.includes('chunk') || 
+                script.src.includes('main')
+            );
+            
+            if (bundles.length > 0) {
+                addStatus('react-status', 'pass', `✅ Bundle files loaded: ${bundles.length} files`);
+                bundles.forEach(bundle => {
+                    console.log('RENDER TEST: Bundle found:', bundle.src);
+                });
+            } else {
+                addStatus('react-status', 'fail', '❌ No bundle files found');
+            }
+        }
+        
+        function navigateToPage() {
+            console.log('RENDER TEST: Navigating to 00435 page');
+            const baseUrl = window.location.origin;
+            const targetUrl = `${baseUrl}/contracts-post-award`;
+            
+            console.log('RENDER TEST: Target URL:', targetUrl);
+            
+            // Try to navigate
+            window.location.href = targetUrl;
+        }
+        
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            console.log('RENDER TEST: Page loaded, running tests');
+            testEnvironment();
+            
+            // Wait a bit for React to load, then test
+            setTimeout(() => {
+                testReactApp();
+            }, 2000);
+        });
+        
+        // Test for errors
+        window.addEventListener('error', (event) => {
+            console.error('RENDER TEST: JavaScript error:', event.error);
+            addStatus('react-status', 'fail', `❌ JavaScript Error: ${event.message}`);
+        });
+        
+        console.log('RENDER TEST: Test page initialized');
+    </script>
+</body>
+</html>

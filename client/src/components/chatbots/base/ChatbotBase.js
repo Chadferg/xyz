@@ -45,9 +45,19 @@ const ChatbotBase = ({
       window.__CHATBOT_VERBOSE__ = true; // enable verbose mode flag
     }
   } catch (_) {}
-  console.log('[ChatbotBase] Constructing component with props:', {
-    pageId, disciplineCode, userId, chatType, hasTitle: !!title
+  
+  // Enhanced logging for Render debugging
+  console.log('[ChatbotBase] RENDER DEBUG - Component instantiated');
+  console.log('[ChatbotBase] RENDER DEBUG - Props received:', {
+    pageId, disciplineCode, userId, chatType, hasTitle: !!title,
+    theme: !!theme,
+    apiEndpoint,
+    enableCitations,
+    enableDocumentCount,
+    enableConversationHistory
   });
+  console.log('[ChatbotBase] RENDER DEBUG - Window object available:', typeof window !== 'undefined');
+  console.log('[ChatbotBase] RENDER DEBUG - React hooks available:', typeof useState === 'function');
   // Validate required props
   if (!pageId || !disciplineCode || !userId) {
     console.error('❌ ChatbotBase: Missing required props', { pageId, disciplineCode, userId });
@@ -387,14 +397,43 @@ const ChatbotBase = ({
       pageId, chatType, hasWindow: typeof window !== 'undefined'
     });
   }
-  console.log('[ChatbotBase] Rendering component');
+  console.log('[ChatbotBase] RENDER DEBUG - About to render JSX');
+  console.log('[ChatbotBase] RENDER DEBUG - Theme style:', themeStyle);
+  console.log('[ChatbotBase] RENDER DEBUG - Document count:', documentCount);
+  console.log('[ChatbotBase] RENDER DEBUG - Is open:', isOpen);
+  
   return (
     <div className="document-chatbot-container" style={themeStyle}>
+      {/* RENDER DEBUG - Visible ChatbotBase indicator */}
+      <div style={{
+        position: 'fixed',
+        top: '170px',
+        left: '10px',
+        background: 'purple',
+        color: 'white',
+        padding: '5px',
+        zIndex: 9999,
+        fontSize: '10px',
+        borderRadius: '4px'
+      }}>
+        ChatbotBase LOADED: {pageId}
+      </div>
+      
       {/* Chat Toggle Button */}
-      <button 
+      <button
         className="document-chat-toggle-button"
-        onClick={toggleChat}
+        onClick={() => {
+          console.log('[ChatbotBase] RENDER DEBUG - Toggle button clicked');
+          toggleChat();
+        }}
         title={`${title || 'Chat'} ${enableDocumentCount ? `(${documentCount} documents available)` : ''}`}
+        style={{
+          // Force visibility for debugging
+          visibility: 'visible !important',
+          opacity: '1 !important',
+          display: 'flex !important',
+          zIndex: '9998'
+        }}
       >
         <div className="chat-icon">
           <svg viewBox="0 0 24 24" fill="currentColor">
