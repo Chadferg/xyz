@@ -238,35 +238,8 @@
   z-index: 2100 !important;
 }
 
-/* Accordion toggle button - ensure it's always visible */
-#toggle-accordion {
-  z-index: 2101 !important;
-  position: fixed !important;
-  bottom: 20px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  background: #ffa500 !important;
-  border: none !important;
-  border-radius: 50% !important;
-  width: 50px !important;
-  height: 50px !important;
-  color: white !important;
-  cursor: pointer !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3) !important;
-  transition: all 0.2s ease !important;
-  /* Force visibility across all environments */
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-}
-
-#toggle-accordion:hover {
-  background: #ff8c00 !important;
-  transform: translateX(-50%) scale(1.1) !important;
-}
+/* Note: Accordion toggle button styles are handled in 00200-all-accordion.css */
+/* Removed conflicting styles to prevent CSS conflicts */
 
 /* Legacy logout button styling (kept for compatibility but should use .logout-button class) */
 #logout-button {
