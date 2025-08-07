@@ -7,6 +7,7 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
+import sectorConfig from "@common/js/config/00200-sector-config.js";
 import { useModal } from '@components/modal/hooks/00170-useModal.js';
 // Import the default background image directly using a relative path for contracts post-award page
 // Background image is now referenced directly via public path, no import needed
@@ -33,6 +34,9 @@ const ContractsPostAwardPageComponent = () => {
     isButtonContainerVisible,
     isSettingsInitialized
   });
+
+  // State for page sector information
+  const [pageSectorId, setPageSectorId] = useState(null);
 
   // Effect for initialization
   useEffect(() => {
@@ -87,6 +91,51 @@ const ContractsPostAwardPageComponent = () => {
       /* ... */
     };
   }, []); // Empty dependency array ensures this runs only once on mount
+
+  // Effect to fetch page sector information
+  useEffect(() => {
+    const fetchPageSector = async () => {
+      try {
+        // Determine API base URL
+        const apiBaseUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL)
+          ? process.env.REACT_APP_API_BASE_URL
+          : (typeof window !== 'undefined' && window.location
+              ? `${window.location.protocol}//${window.location.host}`
+              : 'http://localhost:3060');
+
+        // Fetch page information from API
+        const response = await fetch(`${apiBaseUrl}/api/pages/hierarchy`, {
+          headers: {
+            'Accept': 'application/json',
+            'Cache-Control': 'no-cache',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch pages: ${response.status} ${response.statusText}`);
+        }
+
+        const { pages } = await response.json();
+
+        // Find the page with prefix 00435
+        const currentPage = pages.find(page => page.page_prefix === '00435');
+        if (currentPage && currentPage.sector_id) {
+          setPageSectorId(currentPage.sector_id);
+        } else {
+          // Fallback to default if page not found or no sector assigned
+          setPageSectorId('default');
+        }
+      } catch (error) {
+        console.error('Error fetching page sector information:', error);
+        // Fallback to default on error
+        setPageSectorId('default');
+      }
+    };
+
+    fetchPageSector();
+  }, []);
 
   // Add viewport resize handler for background image
   useEffect(() => {
@@ -143,7 +192,11 @@ const ContractsPostAwardPageComponent = () => {
   };
 
   // Get the themed background image path
-  const backgroundImagePath = getThemedImagePath('00435.png', 'mining');
+  // Use the fetched page sector ID, fallback to 'default' if not available
+  const sectorId = pageSectorId || 'default';
+  // Image file name is based on page prefix (00435.png)
+  const imageFileName = '00435.png';
+  const backgroundImagePath = getThemedImagePath(imageFileName, sectorId);
 
   // Inline style for background image
   const pageBackgroundStyle = {
@@ -166,6 +219,7 @@ const ContractsPostAwardPageComponent = () => {
     currentState,
     isButtonContainerVisible,
     isSettingsInitialized,
+    pageSectorId,
     backgroundImagePath
   });
 
