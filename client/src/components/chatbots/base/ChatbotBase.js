@@ -93,6 +93,14 @@ const ChatbotBase = ({
     ...theme
   };
 
+  // Force enable verbose logging in all environments for debugging
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.__CHATBOT_VERBOSE__ = true;
+      console.log('[ChatbotBase] FORCED VERBOSE LOGGING ENABLED');
+    }
+  }, []);
+
   // Calculate dynamic dimensions like Flowise
   const getChatbotDimensions = () => {
     if (typeof window === "undefined") {

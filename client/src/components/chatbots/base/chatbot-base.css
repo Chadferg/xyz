@@ -24,25 +24,28 @@
   pointer-events: auto !important;
 }
 
-/* Chat Toggle Button - Match logout button diameter (30px) */
+/* Chat Toggle Button - Match logout button size for consistency and better visibility */
 .document-chat-toggle-button {
   position: relative !important;
-  width: 30px !important;
-  height: 30px !important;
+  width: 44px !important;
+  height: 44px !important;
   border-radius: 50% !important;
   border: none !important;
   background: linear-gradient(135deg, var(--chat-primary-color), var(--chat-secondary-color)) !important;
   color: white !important;
   cursor: pointer !important;
-  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3) !important;
+  box-shadow: 0 8px 24px rgba(255, 140, 0, 0.35) !important;
   transition: all 0.3s ease !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  /* Force visibility to override any conflicting CSS */
+  /* Force visibility to override any conflicting CSS in all environments */
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
+  /* Ensure it renders properly on Render deployment */
+  transform: translateZ(0) !important;
+  will-change: transform !important;
 }
 
 .document-chat-toggle-button:hover {

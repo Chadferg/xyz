@@ -111,6 +111,7 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
+  /* Dynamic responsive layout - auto-fit with consistent min/max behavior */
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--space-4, 15px);
   padding: var(--space-5, 20px);
@@ -121,6 +122,40 @@ body {
   opacity: 0; /* Start hidden for transition */
   transition: opacity 0.5s ease-in-out; /* Fade-in transition */
   pointer-events: none; /* Prevent interaction when hidden */
+  /* Ensure consistent behavior across environments */
+  justify-content: center;
+  align-content: center;
+  /* Fix for environment consistency while maintaining responsiveness */
+  grid-auto-flow: row;
+  grid-auto-rows: min-content;
+}
+
+/* Responsive behavior for different screen sizes */
+@media (min-width: 769px) {
+  .A-0435-button-container {
+    /* Large screens: allow natural auto-fit behavior */
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    max-width: 800px;
+  }
+}
+
+@media (max-width: 768px) {
+  .A-0435-button-container {
+    /* Medium screens: ensure reasonable column count */
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    max-width: 600px;
+    gap: var(--space-3, 12px);
+  }
+}
+
+@media (max-width: 480px) {
+  .A-0435-button-container {
+    /* Small screens: single column for better UX */
+    grid-template-columns: 1fr;
+    max-width: 320px;
+    padding: var(--space-3, 10px);
+    gap: var(--space-2, 8px);
+  }
 }
 
 .A-0435-button-container.visible {

@@ -340,26 +340,37 @@ const ContractsPostAwardPageComponent = () => {
            </div>
          </div>
        </div>
-      {/* LangChain Chatbot - Full implementation - Production Safe */}
+      {/* LangChain Chatbot - Full implementation - Production Safe - Always render when state is selected */}
       {currentState && (
         <div className="chatbot-container-wrapper" style={{ 
           position: 'fixed', 
           bottom: 0, 
           right: 0, 
           zIndex: 6000,
-          pointerEvents: 'none' 
+          pointerEvents: 'none',
+          // Force visibility to override any conflicting styles
+          visibility: 'visible',
+          opacity: 1,
+          display: 'block'
         }}>
-          <div style={{ pointerEvents: 'auto' }}>
+          <div style={{ 
+            pointerEvents: 'auto',
+            // Ensure proper rendering on all environments
+            transform: 'translateZ(0)',
+            willChange: 'transform'
+          }}>
             <ChatbotBase
               pageId="0435-contracts-post-award"
               disciplineCode="00435"
               userId="demo-user-001"
               chatType={currentState === 'agents' ? 'agent' :
                        currentState === 'upserts' ? 'upsert' : 'workspace'}
-              title="Agent Chat"
+              title={`${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
               welcomeMessage="Ask me anything about your tasks. I'm here to help!"
               enableDocumentCount={currentState === 'agents'}
               enableCitations={true}
+              // Force enable for debugging across all environments
+              autoFocus={true}
             />
           </div>
         </div>
