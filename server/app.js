@@ -2,19 +2,19 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import deletePageRouter from './src/routes/delete-page.js'; // Import the new delete-page route
-import documentRouter from './src/routes/document-management-routes.js'; // Import the new document management routes
-import flowiseDocumentsRouter from './src/routes/flowise-documents-routes.js'; // Import the new flowise documents routes
-import chatbotRouter from './src/routes/chatbot-routes.js'; // Import the chatbot routes
-import documentNumberingRouter from './routes/document-numbering-routes.js'; // Import the document numbering routes
-import sectorsRouter from './src/routes/sectors.js'; // Import the sectors routes
-import organizationsRouter from './src/routes/organizations.js'; // Import the organizations routes
-import sectorManagementRouter from './src/routes/sector-management-routes.js'; // Import the sector management routes
-import pathConfigurationsRouter from './src/routes/path-configurations-routes.js'; // Import the path configurations routes
-import disciplineDocumentPathsRouter from './src/routes/discipline-document-paths-routes.js'; // Import the discipline-document paths routes
-import accordionSectionsRouter from './src/routes/accordion-sections-routes.js'; // Import the accordion sections routes
-import processRouter from './src/routes/process-routes.js'; // Import the process routes for file and email processing
-import approvalsRouter from './src/routes/approvals-routes.js'; // Import approvals workflow routes
+import deletePageRouter from './src/routes/delete-page.js';
+import documentRouter from './src/routes/document-management-routes.js';
+import flowiseDocumentsRouter from './src/routes/flowise-documents-routes.js';
+import chatbotRouter from './src/routes/chatbot-routes.js';
+import documentNumberingRouter from './src/routes/document-numbering-routes.js';
+import sectorsRouter from './src/routes/sectors.js';
+import organizationsRouter from './src/routes/organizations.js';
+import sectorManagementRouter from './src/routes/sector-management-routes.js';
+import pathConfigurationsRouter from './src/routes/path-configurations-routes.js';
+import disciplineDocumentPathsRouter from './src/routes/discipline-document-paths-routes.js';
+import accordionSectionsRouter from './src/routes/accordion-sections-routes.js';
+import processRouter from './src/routes/process-routes.js';
+import approvalsRouter from './src/routes/approvals-routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -70,10 +70,8 @@ app.use('/api', disciplineDocumentPathsRouter);
 // Use the accordion sections router
 app.use('/api/accordion-sections', accordionSectionsRouter);
 
-/**
- * Email send routes (POST /api/email/send)
- * Mounted to expose sending-side MVP endpoint.
- */
+// Email send routes (POST /api/email/send)
+// Mounted to expose sending-side MVP endpoint.
 import emailSendRoutes from './src/routes/email-send-routes.js';
 app.use('/api/email', emailSendRoutes);
 

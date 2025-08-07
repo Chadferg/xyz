@@ -242,11 +242,11 @@
 }
 
 .message.user .message-avatar {
-  background-image: url('/assets/chatbot/50s_enamel_sign_of_an_light_or.jpeg');
+  background: linear-gradient(135deg, #4CAF50, #66BB6A);
 }
 
 .message.assistant .message-avatar {
-  background-image: url('/assets/chatbot/orange-chatbot-3.png');
+  background: linear-gradient(135deg, var(--chat-primary-color), var(--chat-secondary-color));
 }
 
 .message-wrapper {

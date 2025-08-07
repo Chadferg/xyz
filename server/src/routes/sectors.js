@@ -1,5 +1,5 @@
 import express from 'express';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { getCustomerConfig, getCustomerId } from '../../app.js';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -9,14 +9,9 @@ const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Helper to get Supabase client
+// Helper to get Supabase client (with bypass support)
 const getSupabase = (req) => {
-    const customerId = getCustomerId(req.hostname || req.get('host') || 'localhost');
-    const config = getCustomerConfig(customerId, req);
-    if (!config.url || !config.anonKey) {
-        throw new Error('Supabase configuration missing.');
-    }
-    return createClient(config.url, config.anonKey);
+    return getSupabaseClient();
 };
 
 // Helper to generate a 5-digit prefix

@@ -11,10 +11,11 @@ import { useModal } from '@components/modal/hooks/00170-useModal.js';
 // Import the default background image directly using a relative path for contracts post-award page
 // Background image is now referenced directly via public path, no import needed
 
-import SimpleChatbot from "./SimpleChatbot";
+import ChatbotBase from "../../../components/chatbots/base/ChatbotBase.js";
 
 // Import page-specific CSS only (no conflicting chatbot CSS)
 import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css"; // Added CSS import
+import "../../../components/chatbots/base/chatbot-base.css"; // Import chatbot CSS
 const ContractsPostAwardPageComponent = () => {
   // Add comprehensive logging for Render debugging
   console.log("[ContractsPostAwardPage] Component function called - RENDER DEBUG");
@@ -339,13 +340,18 @@ const ContractsPostAwardPageComponent = () => {
            </div>
          </div>
        </div>
-      {/* Simple Chatbot - Direct implementation without conflicts */}
+      {/* LangChain Chatbot - Full implementation */}
       {currentState && (
-        <SimpleChatbot
+        <ChatbotBase
           pageId="0435-contracts-post-award"
           disciplineCode="00435"
+          userId="demo-user-001"
           chatType={currentState === 'agents' ? 'agent' :
                    currentState === 'upserts' ? 'upsert' : 'workspace'}
+          title="Agent Chat"
+          welcomeMessage="Ask me anything about your tasks. I'm here to help!"
+          enableDocumentCount={currentState === 'agents'}
+          enableCitations={true}
         />
       )}
       {/* Accordion Component */}

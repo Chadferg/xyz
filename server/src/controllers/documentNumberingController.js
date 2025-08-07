@@ -1,10 +1,8 @@
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { v4 as uuidv4 } from 'uuid';
 
-// Initialize Supabase client
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Get Supabase client (with bypass support)
+const supabase = getSupabaseClient();
 
 /**
  * Get document types for a discipline and organization

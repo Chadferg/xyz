@@ -37,7 +37,7 @@ module.exports = (env, argv) => {
         'stream': false,
         'util': false,
         'buffer': false,
-        'events': false,
+        'events': require.resolve('events'),
         'url': false,
         'querystring': false,
         'http': false,
@@ -92,7 +92,7 @@ module.exports = (env, argv) => {
         resourceRegExp: /^(pdf-parse|@langchain\/community|@langchain\/core|langchain)$/,
       }),
       new webpack.IgnorePlugin({
-        resourceRegExp: /^(fs|path|crypto|os|child_process|stream|util|buffer|events|url|querystring|http|https|zlib|net|tls|dns|dgram)$/,
+        resourceRegExp: /^(fs|path|crypto|os|child_process|stream|util|buffer|url|querystring|http|https|zlib|net|tls|dns|dgram)$/,
       }),
       new HtmlWebpackPlugin({
         template: './public/index.html',
