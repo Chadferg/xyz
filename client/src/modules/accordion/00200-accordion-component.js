@@ -287,47 +287,50 @@ const AccordionComponentInner = () => {
           throw new Error(`Server default fetch failed in error path: ${genericResp.status}`);
         }
       } catch(fallbackErr) {
-        console.warn('[ACCORDION_DEBUG] Server default fetch failed in error path, falling back to client defaults:', fallbackErr);
-        try {
-          const fullDefault = settingsManager.getAccordionSections();
-          console.log('[ACCORDION_DEBUG] Client defaults count (error path):', Array.isArray(fullDefault) ? fullDefault.length : 'n/a');
-          const mapped = fullDefault.map((s, i) => ({
-            id: s.id || `default-${i}`,
-            title: s.title,
-            display_order: (i + 1) * 100,
-            links: (s.links || []).map(l => ({
-              title: l.title,
-              url: l.url || '#',
-              id: l.id || `${s.id || 'default'}-link-${i}`
-            })),
-            subsections: s.subsections || {}
-          }));
-          setAccordionData({ sections: mapped });
-          console.log('[ACCORDION_DEBUG] ✅ Client defaults applied in error path:', mapped.length, 'sections');
-        } catch(clientFallbackErr) {
-          console.warn('[ACCORDION_DEBUG] Client default build failed, using minimal emergency menu:', clientFallbackErr);
-          const minimalFallback = [
-            {
-              id: 'accordion-button-00100',
-              title: 'Home',
-              display_order: 100,
-              links: [
-                { title: 'Home', url: '/' }
-              ],
-              subsections: {}
-            },
-            {
-              id: 'accordion-button-00900',
-              title: 'Document Control',
-              display_order: 900,
-              links: [
-                { title: 'Document Control', url: '/document-control' }
-              ],
-              subsections: {}
+        console.warn('[ACCORDION_DEBUG] Server default fetch failed in error path, using emergency fallback');
+        // Skip settingsManager completely and use hardcoded fallback since API is down
+        const emergencyFallback = [
+          {
+            id: 'accordion-button-00100',
+            title: 'Home',
+            display_order: 100,
+            links: [
+              { title: 'Home', url: '/', id: 'home-link' }
+            ],
+            subsections: {}
+          },
+          {
+            id: 'accordion-button-00102',
+            title: 'Administration',
+            display_order: 200,
+            links: [
+              { title: 'Administration', url: '/administration', id: 'admin-link' }
+            ],
+            subsections: {}
+          },
+          {
+            id: 'accordion-button-00400',
+            title: 'Contracts',
+            display_order: 400,
+            links: [
+              { title: 'Contracts', url: '/contracts', id: 'contracts-link' }
+            ],
+            subsections: {
+              'accordion-button-00435': {
+                id: 'accordion-button-00435',
+                title: 'Post-award',
+                visible: true,
+                optionId: 502,
+                links: [
+                  { title: 'Post-award', url: '/00435-contracts-post-award.html', id: 'post-award-link' }
+                ],
+                subsections: {}
+              }
             }
-          ];
-          setAccordionData({ sections: minimalFallback });
-        }
+          }
+        ];
+        setAccordionData({ sections: emergencyFallback });
+        console.log('[ACCORDION_DEBUG] ✅ Emergency fallback applied with', emergencyFallback.length, 'sections');
       }
       console.log('[ACCORDION_DEBUG] ⚠️ Completed error fallback path');
     } finally {

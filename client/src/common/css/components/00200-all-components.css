@@ -59,7 +59,7 @@
 /* Common Navigation Container */
 .navigation-container {
   position: fixed;
-  bottom: var(--space-4, 10px);
+  bottom: 20px; /* Fixed positioning at bottom */
   left: 0;
   right: 0;
   display: grid;
@@ -75,13 +75,14 @@
 
 .nav-row {
   position: fixed;
-  bottom: calc(var(--space-4, 10px) + 1.5em + var(--space-4, 10px));
+  bottom: 55px !important; /* 10px (page desc) + ~40px (page desc height) + 5px (gap) = 55px from bottom */
+  top: auto !important; /* Override any top positioning */
   left: 0;
   right: 0;
   display: grid;
   place-items: center;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--space-2, 10px);
+  gap: 10px;
   max-width: 600px;
   margin: 0 auto;
   z-index: 200; /* Navigation elements should be z-index: 200 */
@@ -92,17 +93,18 @@
   pointer-events: auto; /* Re-enable clicks on child elements */
 }
 
-/* Common Modal Button Container - Responsive Grid Layout */
+/* Common Modal Button Container - Fixed 2x2 Grid Layout */
 .modal-button-container {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
-  /* Dynamic responsive layout - auto-fit with consistent min/max behavior */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  /* Force consistent 2x2 grid layout across all environments */
+  grid-template-columns: repeat(2, minmax(200px, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(60px, auto)) !important;
   gap: var(--space-4, 15px);
   padding: var(--space-5, 20px);
-  max-width: 800px;
+  max-width: 600px !important;
   max-height: 400px;
   margin: auto;
   z-index: 1000 !important; /* Increased z-index and made important */
@@ -112,34 +114,37 @@
   /* Ensure consistent behavior across environments */
   justify-content: center;
   align-content: center;
-  /* Fix for environment consistency while maintaining responsiveness */
+  /* Force grid behavior to ignore viewport detection */
   grid-auto-flow: row;
   grid-auto-rows: min-content;
 }
 
-/* Responsive behavior for different screen sizes */
+/* Override all responsive behavior - force 2x2 grid everywhere */
 @media (min-width: 769px) {
   .modal-button-container {
-    /* Large screens: allow natural auto-fit behavior */
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    max-width: 800px;
+    /* Large screens: maintain 2x2 grid */
+    grid-template-columns: repeat(2, minmax(200px, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(60px, auto)) !important;
+    max-width: 600px !important;
   }
 }
 
 @media (max-width: 768px) {
   .modal-button-container {
-    /* Medium screens: ensure reasonable column count */
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    max-width: 600px;
+    /* Medium screens: maintain 2x2 grid */
+    grid-template-columns: repeat(2, minmax(180px, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(60px, auto)) !important;
+    max-width: 500px !important;
     gap: var(--space-3, 12px);
   }
 }
 
 @media (max-width: 480px) {
   .modal-button-container {
-    /* Small screens: single column for better UX */
-    grid-template-columns: 1fr;
-    max-width: 320px;
+    /* Small screens: STILL maintain 2x2 grid instead of single column */
+    grid-template-columns: repeat(2, minmax(140px, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(50px, auto)) !important;
+    max-width: 360px !important;
     padding: var(--space-3, 10px);
     gap: var(--space-2, 8px);
   }
@@ -177,7 +182,7 @@
 .logout-button {
   position: fixed;
   left: 20px;
-  bottom: 20px;
+  bottom: 10px;
   z-index: 3000; /* above chatbot and other UI */
   background: #ffa500; /* solid orange to match theme */
   border: none;
@@ -225,15 +230,148 @@
   will-change: transform;
 }
 
-/* Chatbot container styling */
-#chatbot-container { /* Target the ID used in the component */
-  position: fixed;
-  bottom: 80px; /* Position above bottom nav */
-  right: 20px;
-  z-index: 900; /* Below modals, above background */
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* Space between multiple chatbots if ever needed */
+/* Page Description/Title Positioning - Target the actual title element */
+.nav-button.primary {
+  position: fixed !important;
+  bottom: 10px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 100 !important;
+  text-align: center !important;
+  margin: 0 !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  padding: 8px 20px !important;
+  border-radius: 8px !important;
+  border: 1px solid #ffa500 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  width: auto !important;
+}
+
+/* Ensure accordion toggle button displays properly - override any conflicting styles */
+#toggle-accordion {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  z-index: 2147483647 !important;
+  background: #fff !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 30px !important;
+  height: 30px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+  pointer-events: auto !important;
+}
+
+/* Ensure accordion toggle icon displays */
+#toggle-accordion .icon {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: #000000 !important;
+}
+
+/* Remove any overlays that might cover the background */
+.contracts-post-award-page {
+  background: transparent !important;
+}
+
+.content-wrapper {
+  background: transparent !important;
+}
+
+.main-content {
+  background: transparent !important;
+}
+
+/* Chatbot container styling - Force visibility across all environments */
+#chatbot-container,
+.document-chatbot-container,
+.chatbot-container { /* Target multiple possible IDs and classes */
+  position: fixed !important;
+  bottom: 10px !important; /* Position 10px from bottom */
+  right: 20px !important;
+  z-index: 2200 !important; /* Above accordion, below high modals */
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important; /* Space between multiple chatbots if ever needed */
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Ensure chatbot base components are visible */
+.chatbot-base,
+.simple-chatbot,
+.document-chatbot {
+  position: relative !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: inherit !important;
+}
+
+/* Force chatbot toggle/trigger buttons to be visible */
+.chatbot-toggle,
+.chatbot-trigger,
+.document-chatbot-toggle {
+  position: relative !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #ffa500 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 50px !important;
+  height: 50px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3) !important;
+  transition: all 0.2s ease !important;
+}
+
+.chatbot-toggle:hover,
+.chatbot-trigger:hover,
+.document-chatbot-toggle:hover {
+  background: #ff8c00 !important;
+  transform: scale(1.05) !important;
+  box-shadow: 0 6px 16px rgba(255, 140, 0, 0.4) !important;
+}
+
+/* Ensure chatbot modal/popup is visible */
+.chatbot-modal,
+.chatbot-popup,
+.document-chatbot-modal {
+  position: fixed !important;
+  bottom: 140px !important; /* Above toggle button */
+  right: 20px !important;
+  width: 350px !important;
+  max-height: 500px !important;
+  background: white !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+  z-index: 2300 !important; /* Above container */
+  display: flex !important;
+  flex-direction: column !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  border: 1px solid #e0e0e0 !important;
+}
+
+/* Ensure chatbot is visible when expanded */
+.chatbot-expanded .chatbot-modal,
+.chatbot-expanded .chatbot-popup,
+.chatbot-expanded .document-chatbot-modal {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 /* Ensure accordion menu appears above other elements */
@@ -244,19 +382,38 @@
 /* Note: Accordion toggle button styles are handled in 00200-all-accordion.css */
 /* Removed conflicting styles to prevent CSS conflicts */
 
-/* Legacy logout button styling (kept for compatibility but should use .logout-button class) */
+/* Legacy logout button styling - Force orange circular background for consistency */
 #logout-button {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 2000;
-  background: none;
-  border: none;
-  cursor: pointer;
+  position: fixed !important;
+  left: 20px !important;
+  bottom: 20px !important;
+  z-index: 3000 !important; /* Above chatbot and other UI */
+  background: #ffa500 !important; /* Force orange background */
+  border: none !important;
+  border-radius: 50% !important;
+  width: 44px !important;
+  height: 44px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35) !important;
+}
+
+#logout-button:hover {
+  background: #ff8c00 !important; /* Deepen on hover */
+  transform: scale(1.06) !important;
+  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45) !important;
 }
 
 #logout-button .icon {
-  width: 24px;
-  height: 24px;
-  stroke: black;
+  width: 22px !important;
+  height: 22px !important;
+  stroke: #ffffff !important; /* White icon on orange background */
+  transition: stroke 0.2s !important;
+}
+
+#logout-button:hover .icon {
+  stroke: #ffffff !important;
 }

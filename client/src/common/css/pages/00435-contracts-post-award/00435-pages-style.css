@@ -62,3 +62,133 @@
   overflow: auto;
   min-height: 0;
 }
+
+/* FORCE 2x2 Grid Layout for Modal Buttons on 00435 Page */
+.contracts-post-award-page .modal-button-container,
+.contracts-post-award-page .button-container,
+.contracts-post-award-page .modal-buttons,
+.contracts-post-award-page .action-buttons,
+.contracts-post-award-page [class*="button"][class*="container"],
+.contracts-post-award-page [class*="modal"][class*="button"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-rows: repeat(2, 1fr) !important;
+  grid-auto-flow: row !important;
+  gap: 15px !important;
+  max-width: 600px !important;
+  margin: auto !important;
+  justify-items: center !important;
+  align-items: center !important;
+}
+
+/* Target any button elements inside modal containers */
+.contracts-post-award-page .modal-button-container > *,
+.contracts-post-award-page .button-container > *,
+.contracts-post-award-page .modal-buttons > *,
+.contracts-post-award-page .action-buttons > * {
+  min-width: 180px !important;
+  min-height: 50px !important;
+}
+
+/* Override flexbox layouts that might be causing vertical stacking */
+.contracts-post-award-page .modal-button-container,
+.contracts-post-award-page .button-container,
+.contracts-post-award-page .modal-buttons,
+.contracts-post-award-page .action-buttons {
+  flex-direction: unset !important;
+  flex-wrap: unset !important;
+}
+
+/* Force 2x2 on any container with 4 buttons */
+.contracts-post-award-page [class*="container"]:has(> button:nth-child(4)):not(:has(> button:nth-child(5))),
+.contracts-post-award-page [class*="buttons"]:has(> button:nth-child(4)):not(:has(> button:nth-child(5))) {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-rows: repeat(2, 1fr) !important;
+  gap: 15px !important;
+}
+
+/* EXTREME FORCE - Target the exact container and buttons */
+.contracts-post-award-page div.modal-button-container {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-template-rows: auto auto !important;
+  grid-gap: 20px !important;
+  gap: 20px !important;
+  place-items: center !important;
+  justify-content: center !important;
+  align-content: center !important;
+  width: 100% !important;
+  max-width: 600px !important;
+  margin: 0 auto !important;
+  padding: 20px !important;
+}
+
+/* Ensure buttons fill grid cells properly */
+.contracts-post-award-page div.modal-button-container .modal-trigger-button {
+  width: 100% !important;
+  max-width: 250px !important;
+  min-width: 200px !important;
+  min-height: 60px !important;
+  display: block !important;
+}
+
+/* Override any flex properties on the container */
+.contracts-post-award-page .modal-button-container.visible {
+  display: grid !important;
+  flex-direction: unset !important;
+  flex-wrap: unset !important;
+  flex: unset !important;
+}
+
+/* FORCE CONSISTENT BOTTOM ALIGNMENT FOR LOGOUT AND CHATBOT */
+/* Logout button alignment - 10px from bottom to match chatbot */
+.contracts-post-award-page .logout-button {
+  position: fixed !important;
+  bottom: 10px !important;
+  left: 20px !important;
+  z-index: 3000 !important;
+  background-color: #ffa500 !important; /* Orange background */
+  color: white !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+}
+
+.contracts-post-award-page .logout-button:hover {
+  background-color: #ff8c00 !important;
+  transform: scale(1.1) !important;
+}
+
+.contracts-post-award-page .logout-button svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke: white !important;
+  fill: none !important;
+}
+
+/* Chatbot container alignment - 10px from bottom to match logout */
+.contracts-post-award-page .chatbot-container-wrapper {
+  position: fixed !important;
+  bottom: 10px !important;
+  right: 20px !important;
+  z-index: 6000 !important;
+}
+
+/* Force chatbot visibility across all environments */
+.contracts-post-award-page .chatbot-container-wrapper,
+.contracts-post-award-page .document-chatbot-container,
+.contracts-post-award-page [class*="chatbot"],
+.contracts-post-award-page .chat-widget,
+.contracts-post-award-page .chat-interface {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
+  pointer-events: auto !important;
+}

@@ -11,7 +11,7 @@
 
 .document-chatbot-container {
   position: fixed !important;
-  bottom: 20px !important;
+  bottom: 10px !important;
   right: 20px !important;
   /* Higher z-index to override conflicts but below dev tools */
   z-index: 6000 !important;
@@ -89,7 +89,7 @@
 /* Chat Window - Dynamic sizing exactly like Flowise (90vw × 80vh) */
 .document-chat-window {
   position: absolute;
-  bottom: 80px;
+  bottom: 60px;
   right: 0;
   width: 90vw;
   height: 80vh;
@@ -484,7 +484,7 @@
   .document-chat-window {
     width: 95vw;
     height: 85vh;
-    bottom: 80px;
+    bottom: 60px;
     right: 2.5vw;
     min-width: 320px;
   }
@@ -503,7 +503,7 @@
   .document-chat-window {
     width: calc(100vw - 20px);
     height: calc(100vh - 100px);
-    bottom: 70px;
+    bottom: 50px;
     right: 10px;
     left: 10px;
     border-radius: 12px;
@@ -511,7 +511,7 @@
   
   .document-chatbot-container {
     right: 15px;
-    bottom: 15px;
+    bottom: 10px;
   }
   
   .document-chat-toggle-button {

@@ -150,16 +150,15 @@ const ContractsPostAwardPageComponent = () => {
     position: "fixed",
     top: 0,
     left: 0,
-    width: "100%",
+    width: "100vw",
     height: "100vh",
-    backgroundImage: `url(${backgroundImagePath})`, // Use direct public path
+    backgroundImage: `url(${backgroundImagePath})`,
     backgroundSize: "cover",
-    backgroundPosition: "center bottom",
+    backgroundPosition: "center bottom", 
     backgroundRepeat: "no-repeat",
-    backgroundAttachment: 'fixed', // Added this for consistency with other pages
-    minHeight: '100vh', // Added this for consistency with other pages
-    width: '100%', // Added this for consistency with other pages
+    backgroundAttachment: 'fixed',
     zIndex: -1, // Ensure it's behind content
+    pointerEvents: 'none', // Don't interfere with clicks
   };
 
   // Log render attempt
@@ -329,10 +328,10 @@ const ContractsPostAwardPageComponent = () => {
        </div>
       {/* LangChain Chatbot - Full implementation - Production Safe - Always render when state is selected */}
       {currentState && (
-        <div className="chatbot-container-wrapper" style={{ 
-          position: 'fixed', 
-          bottom: 0, 
-          right: 0, 
+        <div className="chatbot-container-wrapper" style={{
+          position: 'fixed',
+          bottom: '10px', // Same distance as logout button
+          right: '20px',
           zIndex: 6000,
           pointerEvents: 'none',
           // Force visibility to override any conflicting styles
@@ -340,7 +339,7 @@ const ContractsPostAwardPageComponent = () => {
           opacity: 1,
           display: 'block'
         }}>
-          <div style={{ 
+          <div style={{
             pointerEvents: 'auto',
             // Ensure proper rendering on all environments
             transform: 'translateZ(0)',

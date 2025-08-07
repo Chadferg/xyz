@@ -4,6 +4,7 @@
  */
 
 import { defaultMockSettings } from './00200-ui-display-defaults.js';
+import { sectionMappings } from '../config/00200-ui-display-mappings.js';
 import { getSupabase } from '../auth/00175-supabase-client.js';
 import organizationConfig from '../config/00200-organization-config.js';
 import sectorConfig from '../config/00200-sector-config.js';
@@ -504,78 +505,171 @@ class UIDisplaySettingsManager {
     /**
      * Get accordion sections for the accordion component
      * This method provides fallback accordion data when API is unavailable
+     * Uses the actual sectionMappings structure from 00200-ui-display-mappings.js
      * @returns {Array} Array of accordion sections
      */
     getAccordionSections() {
+        console.log('[UIDisplaySettingsManager] getAccordionSections called - START');
+        
         try {
-            console.log('[UIDisplaySettingsManager] getAccordionSections called');
+            // Check if sectionMappings is available
+            if (typeof sectionMappings === 'undefined') {
+                console.error('[UIDisplaySettingsManager] sectionMappings is undefined - import failed');
+                throw new Error('sectionMappings import failed');
+            }
             
-            // Return default EPCM accordion sections
-            const defaultSections = [
-                {
-                    id: 'core-sections',
-                    title: 'Core Sections',
-                    visible: true,
-                    links: [
-                        { title: 'Home', url: '/home', id: 'home' },
-                        { title: 'Administration', url: '/administration', id: 'administration' },
-                        { title: 'UI Settings', url: '/ui-settings', id: 'ui-settings' }
-                    ]
-                },
-                {
-                    id: 'epcm-business',
-                    title: 'EPCM Business Sections',
-                    visible: true,
-                    links: [
-                        { title: 'Commercial', url: '/commercial', id: 'commercial' },
-                        { title: 'Construction', url: '/construction', id: 'construction' },
-                        { title: 'Engineering', url: '/engineering', id: 'engineering' },
-                        { title: 'Procurement', url: '/procurement', id: 'procurement' },
-                        { title: 'Document Control', url: '/document-control', id: 'document-control' }
-                    ]
-                },
-                {
-                    id: 'epcm-design',
-                    title: 'Design & Engineering',
-                    visible: true,
-                    links: [
-                        { title: 'Architectural', url: '/architectural', id: 'architectural' },
-                        { title: 'Chemical Engineering', url: '/chemical-engineering', id: 'chemical-engineering' },
-                        { title: 'Civil Engineering', url: '/civil-engineering', id: 'civil-engineering' },
-                        { title: 'Electrical Engineering', url: '/electrical-engineering', id: 'electrical-engineering' },
-                        { title: 'Mechanical Engineering', url: '/mechanical-engineering', id: 'mechanical-engineering' }
-                    ]
-                },
-                {
-                    id: 'epcm-management',
-                    title: 'Management & Directors',
-                    visible: true,
-                    links: [
-                        { title: 'Board of Directors', url: '/board-of-directors', id: 'board-of-directors' },
-                        { title: 'Director: Construction', url: '/director-construction', id: 'director-construction' },
-                        { title: 'Director: Engineering', url: '/director-engineering', id: 'director-engineering' },
-                        { title: 'Director: Finance', url: '/director-finance', id: 'director-finance' },
-                        { title: 'Director: HSE', url: '/director-hse', id: 'director-hse' }
-                    ]
+            console.log('[UIDisplaySettingsManager] sectionMappings available, keys:', Object.keys(sectionMappings));
+            
+            // Convert sectionMappings to accordion format
+            const sections = [];
+            
+            // Process each section mapping
+            Object.entries(sectionMappings).forEach(([sectionKey, sectionData]) => {
+                try {
+                    // Skip the sectors definition and LLM configurations
+                    if (sectionKey === 'sectors' || !sectionData || !sectionData.title) {
+                        console.log('[UIDisplaySettingsManager] Skipping section:', sectionKey);
+                        return;
+                    }
+                    
+                    console.log('[UIDisplaySettingsManager] Processing section:', sectionKey, sectionData.title);
+                    
+                    // Create section object
+                    const section = {
+                        id: sectionKey,
+                        title: sectionData.title || 'Untitled',
+                        visible: true,
+                        optionId: sectionData.optionId || 999,
+                        sector: sectionData.sector || 'global',
+                        allowedOrganizations: sectionData.allowedOrganizations || [],
+                        links: [],
+                        subsections: {}
+                    };
+                    
+                    // Add main section links
+                    if (sectionData.links && Array.isArray(sectionData.links) && sectionData.links.length > 0) {
+                        section.links = sectionData.links.map((link, index) => ({
+                            title: sectionData.title,
+                            url: `/${link}`,
+                            id: `${sectionKey}-link-${index}`,
+                            optionId: sectionData.optionId || 999
+                        }));
+                    }
+                    
+                    // Process subsections - accordion expects an OBJECT, not an array
+                    if (sectionData.subsections && typeof sectionData.subsections === 'object' && Object.keys(sectionData.subsections).length > 0) {
+                        Object.entries(sectionData.subsections).forEach(([subKey, subData]) => {
+                            try {
+                                const subsection = {
+                                    id: subKey,
+                                    title: subData.title || 'Untitled Subsection',
+                                    visible: true,
+                                    optionId: subData.optionId || 999,
+                                    sector: subData.sector || 'global',
+                                    allowedOrganizations: subData.allowedOrganizations || [],
+                                    links: []
+                                };
+                                
+                                // Add subsection links
+                                if (subData.links && Array.isArray(subData.links) && subData.links.length > 0) {
+                                    subsection.links = subData.links.map((link, index) => ({
+                                        title: subData.title,
+                                        url: `/${link}`,
+                                        id: `${subKey}-link-${index}`,
+                                        optionId: subData.optionId || 999
+                                    }));
+                                }
+                                
+                                // Store subsection as object property, not array element
+                                section.subsections[subKey] = subsection;
+                            } catch (subError) {
+                                console.error('[UIDisplaySettingsManager] Error processing subsection:', subKey, subError);
+                            }
+                        });
+                    }
+                    
+                    sections.push(section);
+                } catch (sectionError) {
+                    console.error('[UIDisplaySettingsManager] Error processing section:', sectionKey, sectionError);
                 }
-            ];
-
-            console.log('[UIDisplaySettingsManager] Returning default EPCM sections:', defaultSections.length);
-            return defaultSections;
+            });
+            
+            // Sort sections by optionId for consistent ordering
+            sections.sort((a, b) => (a.optionId || 0) - (b.optionId || 0));
+            
+            const totalLinks = sections.reduce((total, section) => {
+                try {
+                    const sectionLinks = section.links ? section.links.length : 0;
+                    const subsectionLinks = section.subsections ? Object.values(section.subsections).reduce((subTotal, sub) => 
+                        subTotal + (sub.links ? sub.links.length : 0), 0) : 0;
+                    return total + sectionLinks + subsectionLinks;
+                } catch (calcError) {
+                    console.error('[UIDisplaySettingsManager] Error calculating links for section:', section.id, calcError);
+                    return total;
+                }
+            }, 0);
+                    
+            console.log('[UIDisplaySettingsManager] SUCCESS: Returning real sectionMappings with', sections.length, 'sections and', totalLinks, 'total links');
+            
+            if (sections.length === 0) {
+                console.warn('[UIDisplaySettingsManager] No sections generated, using fallback');
+                throw new Error('No sections generated from mappings');
+            }
+            
+            return sections;
         } catch (error) {
-            console.error('Error getting accordion sections:', error);
-            // Return minimal fallback
-            return [
+            console.error('[UIDisplaySettingsManager] ERROR in getAccordionSections:', error);
+            console.log('[UIDisplaySettingsManager] Falling back to minimal accordion');
+            
+            // Return robust minimal fallback
+            const fallbackSections = [
                 {
-                    id: 'fallback',
-                    title: 'Navigation',
+                    id: 'accordion-button-00100',
+                    title: 'Home',
                     visible: true,
+                    optionId: 1,
+                    display_order: 100,
                     links: [
-                        { title: 'Home', url: '/home', id: 'home' },
-                        { title: 'Administration', url: '/administration', id: 'administration' }
-                    ]
+                        { title: 'Home', url: '/home', id: 'home-link' }
+                    ],
+                    subsections: {}
+                },
+                {
+                    id: 'accordion-button-00102',
+                    title: 'Administration',
+                    visible: true,
+                    optionId: 2,
+                    display_order: 200,
+                    links: [
+                        { title: 'Administration', url: '/administration', id: 'admin-link' }
+                    ],
+                    subsections: {}
+                },
+                {
+                    id: 'accordion-button-00400',
+                    title: 'Contracts',
+                    visible: true,
+                    optionId: 5,
+                    display_order: 400,
+                    links: [
+                        { title: 'Contracts', url: '/contracts', id: 'contracts-link' }
+                    ],
+                    subsections: {
+                        'accordion-button-00435': {
+                            id: 'accordion-button-00435',
+                            title: 'Post-award',
+                            visible: true,
+                            optionId: 502,
+                            links: [
+                                { title: 'Post-award', url: '/00435-contracts-post-award.html', id: 'post-award-link' }
+                            ]
+                        }
+                    }
                 }
             ];
+            
+            console.log('[UIDisplaySettingsManager] Returning fallback with', fallbackSections.length, 'sections');
+            return fallbackSections;
         }
     }
 
