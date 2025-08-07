@@ -6,6 +6,8 @@
 import React, { useState } from 'react';
 
 const SimpleChatbot = ({ chatType, pageId, disciplineCode }) => {
+  console.log('[SimpleChatbot] Component rendering with props:', { chatType, pageId, disciplineCode });
+  
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -80,6 +82,8 @@ const SimpleChatbot = ({ chatType, pageId, disciplineCode }) => {
     }
   };
 
+  console.log('[SimpleChatbot] About to render chatbot button');
+  
   return (
     <div style={{
       position: 'fixed',
@@ -346,18 +350,6 @@ const SimpleChatbot = ({ chatType, pageId, disciplineCode }) => {
         </div>
       )}
 
-      <style jsx>{`
-        @keyframes pulse {
-          0%, 80%, 100% {
-            transform: scale(0.8);
-            opacity: 0.5;
-          }
-          40% {
-            transform: scale(1);
-            opacity: 1;
-          }
-        }
-      `}</style>
     </div>
   );
 };
