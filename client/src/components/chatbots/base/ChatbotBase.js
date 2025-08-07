@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
 
-/**
+/**is
  * Base Chatbot Component
  * Provides common functionality for all custom chatbots across disciplines
  * Replaces Flowise with custom LangChain implementation
@@ -404,36 +404,11 @@ const ChatbotBase = ({
   
   return (
     <div className="document-chatbot-container" style={themeStyle}>
-      {/* RENDER DEBUG - Visible ChatbotBase indicator */}
-      <div style={{
-        position: 'fixed',
-        top: '170px',
-        left: '10px',
-        background: 'purple',
-        color: 'white',
-        padding: '5px',
-        zIndex: 9999,
-        fontSize: '10px',
-        borderRadius: '4px'
-      }}>
-        ChatbotBase LOADED: {pageId}
-      </div>
-      
       {/* Chat Toggle Button */}
       <button
         className="document-chat-toggle-button"
-        onClick={() => {
-          console.log('[ChatbotBase] RENDER DEBUG - Toggle button clicked');
-          toggleChat();
-        }}
+        onClick={toggleChat}
         title={`${title || 'Chat'} ${enableDocumentCount ? `(${documentCount} documents available)` : ''}`}
-        style={{
-          // Force visibility for debugging
-          visibility: 'visible !important',
-          opacity: '1 !important',
-          display: 'flex !important',
-          zIndex: '9998'
-        }}
       >
         <div className="chat-icon">
           <svg viewBox="0 0 24 24" fill="currentColor">
