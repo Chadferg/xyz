@@ -105,7 +105,7 @@
   max-width: 800px;
   max-height: 400px;
   margin: auto;
-  z-index: 150; /* Lower than nav to avoid conflicts */
+  z-index: 1000 !important; /* Increased z-index and made important */
   opacity: 0; /* Start hidden for transition */
   transition: opacity 0.5s ease-in-out; /* Fade-in transition */
   pointer-events: none; /* Prevent interaction when hidden */
@@ -146,8 +146,11 @@
 }
 
 .modal-button-container.visible {
-  opacity: 1; /* Make visible */
-  pointer-events: auto; /* Enable interaction when visible */
+  opacity: 1 !important; /* Make visible with !important */
+  pointer-events: auto !important; /* Enable interaction when visible with !important */
+  /* Additional debugging styles */
+  visibility: visible !important;
+  display: grid !important;
 }
 
 /* Modal trigger button */
