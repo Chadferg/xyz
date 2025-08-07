@@ -44,22 +44,26 @@ body {
 
 .A-0435-navigation-container { /* Updated class name */
   position: fixed;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
+  bottom: var(--space-4, 10px);
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
   text-align: center;
   z-index: 200; /* Navigation elements should be z-index: 200 */
 }
 
 .A-0435-nav-row { /* Updated class name */
   position: fixed;
-  left: 50%;
-  bottom: calc(
-    10px + 1.5em + 10px
-  ); /* 10px from bottom + title height + 10px spacing */
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
+  bottom: calc(var(--space-4, 10px) + 1.5em + var(--space-4, 10px));
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2, 10px);
+  max-width: 600px;
+  margin: 0 auto;
   z-index: 200; /* Navigation elements should be z-index: 200 */
 }
 
@@ -91,20 +95,24 @@ body {
 
 .A-0435-button-container { /* Updated class name */
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  padding: 20px;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4, 15px);
+  padding: var(--space-5, 20px);
+  max-width: 800px;
+  max-height: 400px;
+  margin: auto;
   z-index: 200; /* Navigation elements should be z-index: 200 */
   opacity: 0; /* Start hidden for transition */
   transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+  pointer-events: none; /* Prevent interaction when hidden */
 }
 
 .A-0435-button-container.visible {
   opacity: 1; /* Make visible */
+  pointer-events: auto; /* Enable interaction when visible */
 }
 
 .A-0435-modal-trigger-button { /* Updated class name */

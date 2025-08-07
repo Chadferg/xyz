@@ -158,6 +158,7 @@ const ChatbotBase = ({
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('jwt')}`
           }
         }
       );
@@ -219,6 +220,7 @@ const ChatbotBase = ({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('jwt')}`
         },
         body: JSON.stringify({
           message: userMessage,
@@ -232,6 +234,16 @@ const ChatbotBase = ({
 
       if (!response.ok) {
         console.error('[ChatbotBase] HTTP error', { status: response.status });
+        
+        // Handle authentication errors
+        if (response.status === 401) {
+          console.warn('[ChatbotBase] Authentication failed, clearing session');
+          localStorage.removeItem('jwt');
+          sessionStorage.clear();
+          // Optionally redirect to login or show auth error
+          throw new Error('Authentication failed. Please log in again.');
+        }
+        
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
@@ -270,16 +282,32 @@ const ChatbotBase = ({
       console.error('Error sending message:', error);
       setError(error.message);
       
-      // Add error message to chat
-      const errorMessage = {
-        id: Date.now() + 1,
-        role: 'assistant',
-        content: 'I apologize, but I encountered an error while processing your request. Please try again.',
-        isError: true,
-        timestamp: new Date().toISOString()
-      };
-
-      setMessages(prev => [...prev, errorMessage]);
+      // Handle session recovery for auth errors
+      if (error.message.includes('Authentication failed')) {
+        const errorMessage = {
+          id: Date.now() + 1,
+          role: 'assistant',
+          content: 'Your session has expired. Please refresh the page and log in again.',
+          isError: true,
+          timestamp: new Date().toISOString()
+        };
+        setMessages(prev => [...prev, errorMessage]);
+        
+        // Auto-refresh after 3 seconds
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
+      } else {
+        // Add generic error message to chat
+        const errorMessage = {
+          id: Date.now() + 1,
+          role: 'assistant',
+          content: 'I apologize, but I encountered an error while processing your request. Please try again.',
+          isError: true,
+          timestamp: new Date().toISOString()
+        };
+        setMessages(prev => [...prev, errorMessage]);
+      }
 
       // Call custom error handler if provided
       if (onError) {
@@ -316,6 +344,7 @@ const ChatbotBase = ({
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('jwt')}`
         },
         body: JSON.stringify({ userId }),
       });
