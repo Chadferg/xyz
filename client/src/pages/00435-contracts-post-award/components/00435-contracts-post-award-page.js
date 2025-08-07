@@ -340,19 +340,29 @@ const ContractsPostAwardPageComponent = () => {
            </div>
          </div>
        </div>
-      {/* LangChain Chatbot - Full implementation */}
+      {/* LangChain Chatbot - Full implementation - Production Safe */}
       {currentState && (
-        <ChatbotBase
-          pageId="0435-contracts-post-award"
-          disciplineCode="00435"
-          userId="demo-user-001"
-          chatType={currentState === 'agents' ? 'agent' :
-                   currentState === 'upserts' ? 'upsert' : 'workspace'}
-          title="Agent Chat"
-          welcomeMessage="Ask me anything about your tasks. I'm here to help!"
-          enableDocumentCount={currentState === 'agents'}
-          enableCitations={true}
-        />
+        <div className="chatbot-container-wrapper" style={{ 
+          position: 'fixed', 
+          bottom: 0, 
+          right: 0, 
+          zIndex: 6000,
+          pointerEvents: 'none' 
+        }}>
+          <div style={{ pointerEvents: 'auto' }}>
+            <ChatbotBase
+              pageId="0435-contracts-post-award"
+              disciplineCode="00435"
+              userId="demo-user-001"
+              chatType={currentState === 'agents' ? 'agent' :
+                       currentState === 'upserts' ? 'upsert' : 'workspace'}
+              title="Agent Chat"
+              welcomeMessage="Ask me anything about your tasks. I'm here to help!"
+              enableDocumentCount={currentState === 'agents'}
+              enableCitations={true}
+            />
+          </div>
+        </div>
       )}
       {/* Accordion Component */}
       {isSettingsInitialized ? (

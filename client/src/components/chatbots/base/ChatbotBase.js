@@ -78,7 +78,7 @@ const ChatbotBase = ({
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  // Default theme with discipline-specific colors (matching Flowise config)
+  // Default theme with discipline-specific colors (production-safe)
   const defaultTheme = {
     primary: "#FF8C00",
     secondary: "#FFA500",
@@ -87,9 +87,9 @@ const ChatbotBase = ({
     border: "#FFE8CC",
     text: "#333",
     welcome: "#8B4513",
-    // Avatar configuration matching Flowise
-    botAvatarSrc: "/assets/chatbot/orange-chatbot-3.png",
-    userAvatarSrc: "/assets/chatbot/50s_enamel_sign_of_an_light_or.jpeg",
+    // Avatar configuration - using CSS gradients instead of missing images
+    botAvatarSrc: null, // Use CSS gradient
+    userAvatarSrc: null, // Use CSS gradient
     ...theme
   };
 
