@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Debug - Render Environment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .debug-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+        .pass { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .debug-log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        .critical { background: #dc3545; }
+        .critical:hover { background: #c82333; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Chatbot Debug Panel - Render Environment</h1>
+    
+    <div class="debug-panel">
+        <h2>Quick Actions</h2>
+        <button onclick="runAllTests()">🚀 Run All Tests</button>
+        <button onclick="enableVerboseLogging()">📝 Enable Verbose Logging</button>
+        <button onclick="testChatbotAPI()">🔌 Test API Endpoints</button>
+        <button onclick="inspectDOM()">🔍 Inspect DOM</button>
+        <button onclick="clearResults()">🧹 Clear Results</button>
+    </div>
+
+    <div class="debug-panel">
+        <h2>Test Results</h2>
+        <div id="test-results"></div>
+    </div>
+
+    <div class="debug-panel">
+        <h2>Debug Log</h2>
+        <div id="debug-log" class="debug-log"></div>
+    </div>
+
+    <script>
+        let debugLog = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toISOString();
+            const logEntry = `[${timestamp}] ${message}`;
+            debugLog.push(logEntry);
+            
+            const logElement = document.getElementById('debug-log');
+            logElement.textContent = debugLog.join('\n');
+            logElement.scrollTop = logElement.scrollHeight;
+            
+            console.log(logEntry);
+        }
+
+        function addTestResult(testName, passed, message, details = null) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${passed ? 'pass' : 'fail'}`;
+            
+            let content = `${passed ? '✅' : '❌'} ${testName}: ${message}`;
+            if (details) {
+                content += `\nDetails: ${JSON.stringify(details, null, 2)}`;
+            }
+            
+            resultDiv.textContent = content;
+            resultsDiv.appendChild(resultDiv);
+            
+            log(`TEST ${passed ? 'PASS' : 'FAIL'}: ${testName} - ${message}`);
+        }
+
+        function clearResults() {
+            document.getElementById('test-results').innerHTML = '';
+            document.getElementById('debug-log').textContent = '';
+            debugLog = [];
+            log('Debug panel cleared');
+        }
+
+        function enableVerboseLogging() {
+            window.__CHATBOT_VERBOSE__ = true;
+            window.VERBOSE_LAYOUT_LOGGING = true;
+            log('Verbose logging enabled');
+            addTestResult('Verbose Logging', true, 'Enabled chatbot and layout verbose logging');
+        }
+
+        // Test 1: Check if React is loaded
+        function testReactLoading() {
+            const hasReact = typeof React !== 'undefined';
+            const hasReactDOM = typeof ReactDOM !== 'undefined';
+            
+            addTestResult('React Loading', hasReact && hasReactDOM, 
+                `React: ${hasReact}, ReactDOM: ${hasReactDOM}`);
+            
+            if (hasReact) {
+                log(`React version: ${React.version || 'unknown'}`);
+            }
+        }
+
+        // Test 2: Check ChatbotBase component in DOM
+        function testChatbotDOM() {
+            const chatbotContainer = document.querySelector('.document-chatbot-container');
+            const chatbotToggle = document.querySelector('.document-chat-toggle-button');
+            const chatbotWindow = document.querySelector('.document-chat-window');
+            
+            addTestResult('Chatbot DOM Elements', !!chatbotContainer, 
+                `Container: ${!!chatbotContainer}, Toggle: ${!!chatbotToggle}, Window: ${!!chatbotWindow}`);
+            
+            if (chatbotContainer) {
+                const styles = window.getComputedStyle(chatbotContainer);
+                log(`Chatbot container styles: display=${styles.display}, visibility=${styles.visibility}, opacity=${styles.opacity}`);
+            }
+        }
+
+        // Test 3: Check CSS loading
+        function testCSSLoading() {
+            const testElement = document.createElement('div');
+            testElement.className = 'document-chatbot-container';
+            testElement.style.visibility = 'hidden';
+            document.body.appendChild(testElement);
+            
+            const styles = window.getComputedStyle(testElement);
+            const hasCSSLoaded = styles.position !== 'static' || styles.zIndex !== 'auto';
+            
+            document.body.removeChild(testElement);
+            
+            addTestResult('CSS Loading', hasCSSLoaded, 
+                `CSS styles applied: position=${styles.position}, z-index=${styles.zIndex}`);
+        }
+
+        // Test 4: Check API endpoints
+        async function testChatbotAPI() {
+            const apiTests = [
+                '/api/chat/document/accessible/00435?userId=test',
+                '/api/chat/document/message',
+                '/api/health'
+            ];
+            
+            for (const endpoint of apiTests) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: endpoint.includes('message') ? 'POST' : 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('jwt') || 'test-token'}`
+                        },
+                        body: endpoint.includes('message') ? JSON.stringify({
+                            message: 'test',
+                            userId: 'test',
+                            disciplineCode: '00435',
+                            pageId: '0435-contracts-post-award'
+                        }) : undefined
+                    });
+                    
+                    addTestResult(`API ${endpoint}`, response.status < 500, 
+                        `Status: ${response.status} ${response.statusText}`);
+                    
+                } catch (error) {
+                    addTestResult(`API ${endpoint}`, false, 
+                        `Error: ${error.message}`);
+                }
+            }
+        }
+
+        // Test 5: Check JavaScript errors
+        function testJavaScriptErrors() {
+            const errors = window.jsErrors || [];
+            addTestResult('JavaScript Errors', errors.length === 0, 
+                `${errors.length} errors found`, errors);
+        }
+
+        // Test 6: Check environment variables
+        function testEnvironmentConfig() {
+            const nodeEnv = process?.env?.NODE_ENV || 'unknown';
+            const apiBaseUrl = process?.env?.REACT_APP_API_BASE_URL || window.location.origin;
+            
+            addTestResult('Environment Config', true, 
+                `NODE_ENV: ${nodeEnv}, API_BASE_URL: ${apiBaseUrl}`);
+        }
+
+        // Test 7: Check page-specific elements
+        function testPageElements() {
+            const pageContainer = document.querySelector('.contracts-post-award-page');
+            const navigationContainer = document.querySelector('.A-0435-navigation-container');
+            const buttonContainer = document.querySelector('.A-0435-button-container');
+            
+            addTestResult('Page Elements', !!pageContainer, 
+                `Page: ${!!pageContainer}, Nav: ${!!navigationContainer}, Buttons: ${!!buttonContainer}`);
+        }
+
+        // Test 8: Check local storage and authentication
+        function testAuthentication() {
+            const jwt = localStorage.getItem('jwt');
+            const hasAuth = !!jwt;
+            
+            addTestResult('Authentication', hasAuth, 
+                `JWT token ${hasAuth ? 'present' : 'missing'}`);
+            
+            if (hasAuth) {
+                try {
+                    const payload = JSON.parse(atob(jwt.split('.')[1]));
+                    log(`JWT payload: ${JSON.stringify(payload, null, 2)}`);
+                } catch (e) {
+                    log('JWT token appears to be invalid');
+                }
+            }
+        }
+
+        // Comprehensive DOM inspection
+        function inspectDOM() {
+            log('=== DOM INSPECTION ===');
+            
+            // Check for React root
+            const reactRoots = document.querySelectorAll('[data-reactroot], #root, #app');
+            log(`React roots found: ${reactRoots.length}`);
+            
+            // Check for chatbot-related elements
+            const chatbotElements = document.querySelectorAll('[class*="chatbot"], [class*="chat-"]');
+            log(`Chatbot elements found: ${chatbotElements.length}`);
+            
+            chatbotElements.forEach((el, index) => {
+                const styles = window.getComputedStyle(el);
+                log(`Chatbot element ${index}: ${el.className} - display:${styles.display}, visibility:${styles.visibility}`);
+            });
+            
+            // Check for 00435 page elements
+            const pageElements = document.querySelectorAll('[class*="0435"], [class*="contracts-post-award"]');
+            log(`Page-specific elements found: ${pageElements.length}`);
+            
+            // Check script tags
+            const scripts = document.querySelectorAll('script[src]');
+            log(`Script tags found: ${scripts.length}`);
+            scripts.forEach((script, index) => {
+                if (script.src.includes('chunk') || script.src.includes('bundle')) {
+                    log(`Script ${index}: ${script.src}`);
+                }
+            });
+        }
+
+        // Run all tests
+        async function runAllTests() {
+            clearResults();
+            log('Starting comprehensive chatbot diagnostic...');
+            
+            testReactLoading();
+            testCSSLoading();
+            testChatbotDOM();
+            testPageElements();
+            testAuthentication();
+            testEnvironmentConfig();
+            testJavaScriptErrors();
+            
+            // API tests (async)
+            await testChatbotAPI();
+            
+            inspectDOM();
+            
+            log('Diagnostic complete. Check results above.');
+        }
+
+        // Capture JavaScript errors
+        window.jsErrors = [];
+        window.addEventListener('error', (event) => {
+            window.jsErrors.push({
+                message: event.message,
+                filename: event.filename,
+                lineno: event.lineno,
+                colno: event.colno,
+                error: event.error?.toString()
+            });
+            log(`JavaScript Error: ${event.message} at ${event.filename}:${event.lineno}`);
+        });
+
+        // Auto-run basic tests on load
+        window.addEventListener('load', () => {
+            log('Page loaded, running initial diagnostics...');
+            setTimeout(() => {
+                testReactLoading();
+                testChatbotDOM();
+                testPageElements();
+            }, 1000);
+        });
+
+        log('Chatbot Debug Panel initialized');
+    </script>
+</body>
+</html>
