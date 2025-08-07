@@ -13,10 +13,10 @@ import { useModal } from '@components/modal/hooks/00170-useModal.js';
 
 import ChatbotBase from "@components/chatbots/base/ChatbotBase";
 
-// Import page-specific CSS
-import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css"; // Added CSS import
-// Import chatbot base styles
+// Import chatbot base styles FIRST to avoid conflicts
 import "../../../components/chatbots/base/chatbot-base.css";
+// Import page-specific CSS AFTER chatbot styles
+import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css"; // Added CSS import
 const ContractsPostAwardPageComponent = () => {
   // Add comprehensive logging for Render debugging
   console.log("[ContractsPostAwardPage] Component function called - RENDER DEBUG");
