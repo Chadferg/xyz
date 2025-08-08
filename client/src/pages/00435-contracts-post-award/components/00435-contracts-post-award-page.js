@@ -329,16 +329,18 @@ const ContractsPostAwardPageComponent = () => {
   console.log("[ContractsPostAwardPage] About to render component with background image:", backgroundImagePath);
 
   return (
-    <div className="contracts-post-award-page">
-      {/* Background Image Container */}
-      <div className="bg-container">
-        <img 
-          src={backgroundImagePath}
-          alt="Contracts Post-Award Background"
-          onLoad={() => console.log('[ContractsPostAwardPage] Background image loaded successfully')}
-          onError={(error) => console.error('[ContractsPostAwardPage] Background image failed to load', error)}
-        />
-      </div>
+    <div
+      className="contracts-post-award-page"
+      style={{
+        backgroundImage: `url(${backgroundImagePath})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center bottom',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed',
+        minHeight: '100vh',
+        width: '100%'
+      }}
+    >
       <div className="content-wrapper">
         <div className="main-content">
           {/* Navigation Container - Using Common CSS Classes */}

@@ -24,38 +24,9 @@
   overflow: hidden;              /* Prevent scrollbars */
   background-color: transparent; /* Ensure container doesn't cover bg image */
   z-index: 1;                     /* Ensure content appears above bg image */
+  /* Background will be applied via inline styles in component */
 }
 
-/* Background image container */
-/* ==================================================================== */
-/* Simplified background image container for 00435 page                 */
-/* Uses hardcoded image path for consistent display                    */
-/* ==================================================================== */
-.contracts-post-award-page .bg-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -1;
-  background-color: transparent;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.contracts-post-award-page .bg-container img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-  display: block;
-  z-index: -1;
-  opacity: 1;
-  visibility: visible;
-}
 
 /* Page-specific theme colors (overrides for this page only) */
 /* ==================================================================== */
