@@ -330,7 +330,7 @@ const ContractsPostAwardPageComponent = () => {
 
   return (
     <div
-      className="contracts-post-award-page"
+      className="contracts-post-award-page page-background"
       style={{
         backgroundImage: `url(${backgroundImagePath})`,
         backgroundSize: 'cover',
