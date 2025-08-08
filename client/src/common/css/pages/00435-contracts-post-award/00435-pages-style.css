@@ -22,6 +22,8 @@
   flex-direction: column;         /* Vertical stacking of content */
   pointer-events: auto;            /* Enable pointer interactions */
   overflow: hidden;              /* Prevent scrollbars */
+  background-color: transparent; /* Ensure container doesn't cover bg image */
+  z-index: 1;                     /* Ensure content appears above bg image */
 }
 
 /* Background image container */
