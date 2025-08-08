@@ -280,53 +280,65 @@ const ContractsPostAwardPageComponent = () => {
     }
   };
 
-  // Simplified background image path - Direct approach for debugging
-  console.log('[ContractsPostAwardPage] === SIMPLIFIED BACKGROUND IMAGE APPROACH ===');
+  // Get the themed background image path
+  // Map organization to theme folder, fallback to 'default' if not available
+  /* const organizationId = currentPage?.organization_id;
+  console.log('[ContractsPostAwardPage] === VERBOSE LOGGING ===');
+  console.log('[ContractsPostAwardPage] Current page data:', currentPage);
+  console.log('[ContractsPostAwardPage] Using organization ID for background image:', organizationId);
+  console.log('[ContractsPostAwardPage] Page sector ID state:', pageSectorId);
   
-  // Use direct path to known working image
-  const backgroundImagePath = '/assets/civils/00435.png';
-  console.log('[ContractsPostAwardPage] Using direct background image path:', backgroundImagePath);
+  // Map organization ID to theme name
+  // Updated to handle the actual organization ID from the database
+  const organizationThemeMap = {
+    '90cd635a-380f-4586-a3b7-a09103b6df94': 'civils',  // Organizations - EPCM
+    '8965e2e0-47b3-4da1-9eaa-fdc1ac2661a1': 'industrial',  // Organizations - Contractors
+    '02477804-5d5b-416f-9068-33db504807b8': 'legal',  // Organizations - Judicial
+    '02477804-5d5b-416f-9068-33db504807b9': 'default',  // Organizations - Shared
+    '54d732f6-99a1-4da1-9eaa-fdc1ac2661a1': 'default',  // Organizations - All
+    'org-organisations-epcm-uuid': 'civils', // Handle the actual EPCM organization ID
+    'org-organisations-all-uuid': 'default', // Handle the all organizations ID
+  };
   
-  // Test image loading to ensure it exists
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => {
-      console.log('[ContractsPostAwardPage] Background image loaded successfully');
-    };
-    img.onerror = (error) => {
-      console.error('[ContractsPostAwardPage] Background image failed to load:', error);
-      // Fallback to default if civils image fails
-      const fallbackImg = new Image();
-      fallbackImg.onload = () => {
-        console.log('[ContractsPostAwardPage] Fallback background image loaded');
-      };
-      fallbackImg.src = '/assets/default/00435.png';
-    };
-    img.src = backgroundImagePath;
-  }, []);
+  const themeName = organizationId ? organizationThemeMap[organizationId] || 'default' : 'default';
+  console.log('[ContractsPostAwardPage] Organization ID to theme mapping:', organizationId, '->', themeName);
+  console.log('[ContractsPostAwardPage] Available organization mappings:', Object.keys(organizationThemeMap));
   
+  // Image file name is based on page prefix (00435.png)
+  const imageFileName = '00435.png';
+  console.log('[ContractsPostAwardPage] Image file name:', imageFileName);
+  
+  // Try to get image from theme folder first, fallback to default if not found
+  // We're using themeName directly as the folder name for the image
+  const themedImagePath = getThemedImagePath(imageFileName, themeName);
+  console.log('[ContractsPostAwardPage] getThemedImagePath called with:', imageFileName, themeName);
+  console.log('[ContractsPostAwardPage] Generated themed background image path:', themedImagePath);
+  
+  // For now, use the themed path directly. In a production environment, we would check if the image exists
+  // and fall back to default if it doesn't. However, for this implementation, we'll assume the image exists.
+  const backgroundImagePath = themedImagePath;
   console.log('[ContractsPostAwardPage] Final background image path:', backgroundImagePath);
-  console.log('[ContractsPostAwardPage] === END SIMPLIFIED APPROACH ===');
+  console.log('[ContractsPostAwardPage] === END VERBOSE LOGGING ==='); */
+
+  // HARD CODED BACKGROUND IMAGE PATH FOR 00435 PAGE
+  // Using the page prefix to directly reference the image in default folder
+  const backgroundImagePath = '/assets/default/00435.png';
+  console.log('[ContractsPostAwardPage] HARD CODED background image path:', backgroundImagePath);
 
   // Log render attempt
   console.log("[ContractsPostAwardPage] About to render component with background image:", backgroundImagePath);
 
   return (
-    <div 
-      className="contracts-post-award-page page-background"
-      style={{
-        backgroundImage: `url(${backgroundImagePath})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center bottom",
-        backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed",
-        width: "100vw",
-        height: "100vh",
-        position: "relative",
-        display: "flex",
-        flexDirection: "column"
-      }}
-    >
+    <div className="contracts-post-award-page">
+      {/* Background Image Container */}
+      <div className="bg-container">
+        <img 
+          src={backgroundImagePath}
+          alt="Contracts Post-Award Background"
+          onLoad={() => console.log('[ContractsPostAwardPage] Background image loaded successfully')}
+          onError={(error) => console.error('[ContractsPostAwardPage] Background image failed to load', error)}
+        />
+      </div>
       <div className="content-wrapper">
         <div className="main-content">
           {/* Navigation Container - Using Common CSS Classes */}

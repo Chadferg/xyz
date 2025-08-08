@@ -28,15 +28,19 @@
 
 /* Background image container */
 /* ==================================================================== */
-/* Ensures background image stays fixed at bottom of viewport         */
+/* Simplified background image container for 00435 page                 */
+/* Uses hardcoded image path for consistent display                    */
 /* ==================================================================== */
 .contracts-post-award-page .bg-container {
   position: fixed;
-  bottom: 0;
+  top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
   z-index: -1;
+  background-color: transparent;
+  pointer-events: none;
+  overflow: hidden;
 }
 
 .contracts-post-award-page .bg-container img {
@@ -46,7 +50,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
+  object-position: center bottom;
+  display: block;
+  z-index: -1;
+  opacity: 1;
+  visibility: visible;
 }
 
 /* Page-specific theme colors (overrides for this page only) */
@@ -97,14 +105,12 @@
 /* ==================================================================== */
 /* Toast notification positioning for user feedback                   */
 /* Fixed positioning ensures visibility regardless of scroll position  */
-/* Temporarily disabled for debugging                                 */
 /* ==================================================================== */
-/* Re-enabled toast container */
 .contracts-post-award-page .toast-container {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1000;
+  position: fixed;    /* Fixed positioning relative to viewport */
+  bottom: 20px;       /* 20px from bottom of viewport */
+  right: 20px;        /* 20px from right of viewport */
+  z-index: 1000;      /* Toast layer - appears above standard content */
 }
 
 /* Tab panels for this page */
@@ -130,15 +136,15 @@
 .contracts-post-award-page .action-buttons,
 .contracts-post-award-page [class*="button"][class*="container"],
 .contracts-post-award-page [class*="modal"][class*="button"] {
-  display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  grid-template-rows: repeat(2, 1fr) !important;
-  grid-auto-flow: row !important;
-  gap: 15px !important;
-  max-width: 600px !important;
-  margin: auto !important;
-  justify-items: center !important;
-  align-items: center !important;
+  display: grid !important;                    /* Force grid display */
+  grid-template-columns: repeat(2, 1fr) !important; /* Two equal columns */
+  grid-template-rows: repeat(2, 1fr) !important;    /* Two equal rows */
+  grid-auto-flow: row !important;             /* Fill grid by rows */
+  gap: 15px !important;                      /* 15px spacing between grid items */
+  max-width: 600px !important;                /* Maximum container width */
+  margin: auto !important;                     /* Center container horizontally */
+  justify-items: center !important;          /* Center items in grid cells */
+  align-items: center !important;             /* Center items vertically */
 }
 
 /* Target any button elements inside modal containers */
@@ -150,8 +156,8 @@
 .contracts-post-award-page .button-container > *,
 .contracts-post-award-page .modal-buttons > *,
 .contracts-post-award-page .action-buttons > * {
-  min-width: 180px !important;
-  min-height: 50px !important;
+  min-width: 180px !important;  /* Minimum button width */
+  min-height: 50px !important;  /* Minimum button height */
 }
 
 /* Override flexbox layouts that might be causing vertical stacking */
@@ -163,8 +169,8 @@
 .contracts-post-award-page .button-container,
 .contracts-post-award-page .modal-buttons,
 .contracts-post-award-page .action-buttons {
-  flex-direction: unset !important;
-  flex-wrap: unset !important;
+  flex-direction: unset !important;  /* Remove flex direction */
+  flex-wrap: unset !important;      /* Remove flex wrapping */
 }
 
 /* Force 2x2 on any container with 4 buttons */
@@ -172,109 +178,101 @@
 /* Automatic grid layout for containers with exactly 4 buttons       */
 /* Provides consistent layout for standard button arrangements         */
 /* ==================================================================== */
-/*
 .contracts-post-award-page [class*="container"]:has(> button:nth-child(4)):not(:has(> button:nth-child(5))),
 .contracts-post-award-page [class*="buttons"]:has(> button:nth-child(4)):not(:has(> button:nth-child(5))) {
-  display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  grid-template-rows: repeat(2, 1fr) !important;
-  gap: 15px !important;
+  display: grid !important;                    /* Force grid display */
+  grid-template-columns: repeat(2, 1fr) !important; /* Two equal columns */
+  grid-template-rows: repeat(2, 1fr) !important;    /* Two equal rows */
+  gap: 15px !important;                      /* Consistent spacing */
 }
-*/
 
 /* EXTREME FORCE - Target the exact container and buttons */
 /* ==================================================================== */
 /* Extreme override for modal button container styling                 */
 /* Maximum specificity to ensure consistent grid layout                */
 /* ==================================================================== */
-/*
 .contracts-post-award-page div.modal-button-container {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  grid-template-rows: auto auto !important;
-  grid-gap: 20px !important;
-  gap: 20px !important;
-  place-items: center !important;
-  justify-content: center !important;
-  align-content: center !important;
-  width: 100% !important;
-  max-width: 600px !important;
-  margin: 0 auto !important;
-  padding: 20px !important;
+  display: grid !important;                    /* Force grid display */
+  grid-template-columns: 1fr 1fr !important; /* Two equal columns */
+  grid-template-rows: auto auto !important;   /* Two auto-sized rows */
+  grid-gap: 20px !important;                  /* 20px grid gap */
+  gap: 20px !important;                        /* 20px gap (modern syntax) */
+  place-items: center !important;           /* Center items in cells */
+  justify-content: center !important;        /* Center content horizontally */
+  align-content: center !important;           /* Center content vertically */
+  width: 100% !important;                    /* Full container width */
+  max-width: 600px !important;                /* Maximum width constraint */
+  margin: 0 auto !important;                   /* Center container */
+  padding: 20px !important;                   /* Consistent padding */
 }
-*/
 
 /* Ensure buttons fill grid cells properly */
 /* ==================================================================== */
 /* Button sizing within extreme override container                    */
 /* Ensures buttons maintain proper dimensions in forced grid layout    */
 /* ==================================================================== */
-/*
 .contracts-post-award-page div.modal-button-container .modal-trigger-button {
-  width: 100% !important;
-  max-width: 250px !important;
-  min-width: 200px !important;
-  min-height: 60px !important;
-  display: block !important;
+  width: 100% !important;       /* Full width of grid cell */
+  max-width: 250px !important; /* Maximum button width */
+  min-width: 200px !important;  /* Minimum button width */
+  min-height: 60px !important;  /* Minimum button height */
+  display: block !important;     /* Block display for proper sizing */
 }
-*/
 
 /* Override any flex properties on the container */
 /* ==================================================================== */
 /* Additional override for visible modal button containers            */
 /* Ensures grid layout is maintained when container is visible         */
 /* ==================================================================== */
-/*
 .contracts-post-award-page .modal-button-container.visible {
-  display: grid !important;
-  flex-direction: unset !important;
-  flex-wrap: unset !important;
-  flex: unset !important;
+  display: grid !important;         /* Force grid display */
+  flex-direction: unset !important; /* Remove flex direction */
+  flex-wrap: unset !important;     /* Remove flex wrapping */
+  flex: unset !important;          /* Remove flex properties */
 }
-*/
 
 /* FORCE CONSISTENT BOTTOM ALIGNMENT FOR LOGOUT AND CHATBOT */
 /* ==================================================================== */
 /* Fixed positioning for logout button and chatbot container          */
 /* Ensures consistent placement regardless of page scroll position      */
-/* Temporarily disabled for debugging                                 */
 /* ==================================================================== */
-/* Re-enabled logout and chatbot styles */
+/* Logout button alignment - 10px from bottom to match chatbot */
 .contracts-post-award-page .logout-button {
-  position: fixed !important;
-  bottom: 10px !important;
-  left: 20px !important;
-  z-index: 3000 !important;
-  background-color: #ffa500 !important;
-  color: white !important;
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 50% !important;
-  border: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  transition: all 0.3s ease !important;
+  position: fixed !important;      /* Fixed positioning relative to viewport */
+  bottom: 10px !important;         /* 10px from bottom of viewport */
+  left: 20px !important;           /* 20px from left of viewport */
+  z-index: 3000 !important;        /* High z-index to appear above most content */
+  background-color: #ffa500 !important; /* Orange background - matches theme */
+  color: white !important;          /* White text for contrast */
+  width: 44px !important;          /* Fixed width */
+  height: 44px !important;         /* Fixed height */
+  border-radius: 50% !important;    /* Circular shape */
+  border: none !important;          /* No border */
+  display: flex !important;        /* Flexbox for centering content */
+  align-items: center !important;  /* Center content vertically */
+  justify-content: center !important; /* Center content horizontally */
+  cursor: pointer !important;      /* Pointer cursor for interactivity */
+  transition: all 0.3s ease !important; /* Smooth transition for hover effects */
 }
 
 .contracts-post-award-page .logout-button:hover {
-  background-color: #ff8c00 !important;
-  transform: scale(1.1) !important;
+  background-color: #ff8c00 !important; /* Darker orange on hover */
+  transform: scale(1.1) !important;     /* Slight scale up on hover */
 }
 
 .contracts-post-award-page .logout-button svg {
-  width: 20px !important;
-  height: 20px !important;
-  stroke: white !important;
-  fill: none !important;
+  width: 20px !important;    /* SVG icon width */
+  height: 20px !important;   /* SVG icon height */
+  stroke: white !important;  /* White stroke color */
+  fill: none !important;     /* No fill color */
 }
 
+/* Chatbot container alignment - 10px from bottom to match logout */
 .contracts-post-award-page .chatbot-container-wrapper {
-  position: fixed !important;
-  bottom: 10px !important;
-  right: 20px !important;
-  z-index: 6000 !important;
+  position: fixed !important;   /* Fixed positioning relative to viewport */
+  bottom: 10px !important;      /* 10px from bottom of viewport */
+  right: 20px !important;       /* 20px from right of viewport */
+  z-index: 6000 !important;      /* Very high z-index for chatbot visibility */
 }
 
 /* Force chatbot visibility across all environments */
