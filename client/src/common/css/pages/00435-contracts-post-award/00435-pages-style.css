@@ -12,12 +12,9 @@
   width: 100vw !important;
   height: 100vh !important;
   z-index: -1 !important;
+  background-color: transparent !important;
   pointer-events: none !important;
-  /* Background image properties will be applied via inline styles */
-  background-size: cover !important;
-  background-position: center bottom !important;
-  background-repeat: no-repeat !important;
-  background-attachment: fixed !important;
+  overflow: hidden !important;
 }
 
 /* Page-specific base structure */
