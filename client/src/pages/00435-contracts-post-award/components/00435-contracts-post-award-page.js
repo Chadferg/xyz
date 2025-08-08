@@ -335,6 +335,14 @@ const ContractsPostAwardPageComponent = () => {
       console.log('[ContractsPostAwardPage] DEBUG: Error checking image:', error);
     });
 
+  // Add comprehensive CSS debugging
+  console.log('[ContractsPostAwardPage] DEBUG: Background image path being used:', backgroundImagePath);
+  console.log('[ContractsPostAwardPage] DEBUG: Page background style object:', pageBackgroundStyle);
+  console.log('[ContractsPostAwardPage] DEBUG: zIndex value:', pageBackgroundStyle.zIndex);
+  console.log('[ContractsPostAwardPage] DEBUG: position value:', pageBackgroundStyle.position);
+  console.log('[ContractsPostAwardPage] DEBUG: backgroundImage value:', pageBackgroundStyle.backgroundImage);
+  console.log('[ContractsPostAwardPage] DEBUG: pointerEvents value:', pageBackgroundStyle.pointerEvents);
+
   // Inline style for background image
   const pageBackgroundStyle = {
     position: "fixed",
@@ -350,6 +358,24 @@ const ContractsPostAwardPageComponent = () => {
     zIndex: -1, // Ensure it's behind content
     pointerEvents: 'none', // Don't interfere with clicks
   };
+
+  // Add visual debugging - temporarily make background visible for debugging
+  console.log('[ContractsPostAwardPage] DEBUG: Adding visual debugging styles');
+  setTimeout(() => {
+    const bgElement = document.querySelector('.contracts-post-award-page');
+    if (bgElement) {
+      console.log('[ContractsPostAwardPage] DEBUG: Background element found, adding border for visibility');
+      // Temporarily add a border to see if element exists
+      bgElement.style.border = '5px solid red';
+      console.log('[ContractsPostAwardPage] DEBUG: Background element style:', bgElement.style.cssText);
+      
+      // Force the background to be behind everything
+      bgElement.style.zIndex = '-1';
+      console.log('[ContractsPostAwardPage] DEBUG: Forced z-index to -1');
+    } else {
+      console.log('[ContractsPostAwardPage] DEBUG: Background element NOT found');
+    }
+  }, 100);
   
   console.log('[ContractsPostAwardPage] Page background style:', pageBackgroundStyle);
 
@@ -367,7 +393,6 @@ const ContractsPostAwardPageComponent = () => {
       className="contracts-post-award-page page-background"
       style={pageBackgroundStyle}
     >
-      {/* Main Layout Structure */}
       <div className="content-wrapper">
         <div className="main-content">
           {/* Navigation Container - Using Common CSS Classes */}
