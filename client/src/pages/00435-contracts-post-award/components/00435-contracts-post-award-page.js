@@ -320,6 +320,22 @@ const ContractsPostAwardPageComponent = () => {
   console.log('[ContractsPostAwardPage] Final background image path:', backgroundImagePath);
   console.log('[ContractsPostAwardPage] === END VERBOSE LOGGING ===');
 
+  // Inline style for background image
+  const pageBackgroundStyle = {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    width: "100vw",
+    height: "100vh",
+    backgroundImage: `url(${backgroundImagePath})`,
+    backgroundSize: "cover",
+    backgroundPosition: "center bottom",
+    backgroundRepeat: "no-repeat",
+    backgroundAttachment: 'fixed',
+    zIndex: -1, // Ensure it's behind content
+    pointerEvents: 'none', // Don't interfere with clicks
+  };
+
   // Add debugging for image loading
   console.log('[ContractsPostAwardPage] DEBUG: Checking if image file exists at:', backgroundImagePath);
   fetch(backgroundImagePath)
@@ -342,22 +358,6 @@ const ContractsPostAwardPageComponent = () => {
   console.log('[ContractsPostAwardPage] DEBUG: position value:', pageBackgroundStyle.position);
   console.log('[ContractsPostAwardPage] DEBUG: backgroundImage value:', pageBackgroundStyle.backgroundImage);
   console.log('[ContractsPostAwardPage] DEBUG: pointerEvents value:', pageBackgroundStyle.pointerEvents);
-
-  // Inline style for background image
-  const pageBackgroundStyle = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100vw",
-    height: "100vh",
-    backgroundImage: `url(${backgroundImagePath})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center bottom",
-    backgroundRepeat: "no-repeat",
-    backgroundAttachment: 'fixed',
-    zIndex: -1, // Ensure it's behind content
-    pointerEvents: 'none', // Don't interfere with clicks
-  };
 
   // Add visual debugging - temporarily make background visible for debugging
   console.log('[ContractsPostAwardPage] DEBUG: Adding visual debugging styles');
