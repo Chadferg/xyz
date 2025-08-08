@@ -283,7 +283,10 @@ const ContractsPostAwardPageComponent = () => {
   // Get the themed background image path
   // Map organization to theme folder, fallback to 'default' if not available
   const organizationId = currentPage?.organization_id;
+  console.log('[ContractsPostAwardPage] === VERBOSE LOGGING ===');
+  console.log('[ContractsPostAwardPage] Current page data:', currentPage);
   console.log('[ContractsPostAwardPage] Using organization ID for background image:', organizationId);
+  console.log('[ContractsPostAwardPage] Page sector ID state:', pageSectorId);
   
   // Map organization ID to theme name
   const organizationThemeMap = {
@@ -295,7 +298,8 @@ const ContractsPostAwardPageComponent = () => {
   };
   
   const themeName = organizationId ? organizationThemeMap[organizationId] || 'default' : 'default';
-  console.log('[ContractsPostAwardPage] Mapped theme name:', themeName);
+  console.log('[ContractsPostAwardPage] Organization ID to theme mapping:', organizationId, '->', themeName);
+  console.log('[ContractsPostAwardPage] Available organization mappings:', Object.keys(organizationThemeMap));
   
   // Image file name is based on page prefix (00435.png)
   const imageFileName = '00435.png';
@@ -304,12 +308,14 @@ const ContractsPostAwardPageComponent = () => {
   // Try to get image from theme folder first, fallback to default if not found
   // We're using themeName directly as the folder name for the image
   const themedImagePath = getThemedImagePath(imageFileName, themeName);
+  console.log('[ContractsPostAwardPage] getThemedImagePath called with:', imageFileName, themeName);
   console.log('[ContractsPostAwardPage] Generated themed background image path:', themedImagePath);
   
   // For now, use the themed path directly. In a production environment, we would check if the image exists
   // and fall back to default if it doesn't. However, for this implementation, we'll assume the image exists.
   const backgroundImagePath = themedImagePath;
-  console.log('[ContractsPostAwardPage] Generated background image path:', backgroundImagePath);
+  console.log('[ContractsPostAwardPage] Final background image path:', backgroundImagePath);
+  console.log('[ContractsPostAwardPage] === END VERBOSE LOGGING ===');
 
   // Inline style for background image
   const pageBackgroundStyle = {

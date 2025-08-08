@@ -18,10 +18,15 @@ export function getCurrentImageTheme() {
  */
 export function getThemedImagePath(imageName, sectorId) {
   const globalTheme = getCurrentImageTheme();
+  console.log(`[ImageThemeHelper] === VERBOSE LOGGING ===`);
+  console.log(`[ImageThemeHelper] Function called with imageName: ${imageName}, sectorId: ${sectorId}`);
+  console.log(`[ImageThemeHelper] Global theme from localStorage: ${globalTheme}`);
   // Use sectorId as theme if provided, otherwise use global theme, fallback to 'default'
   const theme = sectorId || globalTheme || 'default';
+  console.log(`[ImageThemeHelper] Final theme used: ${theme}`);
   const imagePath = `/assets/${theme}/${imageName}`;
-  // console.log(`[ImageThemeHelper] Constructed path for ${imageName} with sector ${sectorId}: ${imagePath}`); // Optional: for debugging
+  console.log(`[ImageThemeHelper] Constructed path: ${imagePath}`);
+  console.log(`[ImageThemeHelper] === END VERBOSE LOGGING ===`);
   return imagePath;
 }
 
