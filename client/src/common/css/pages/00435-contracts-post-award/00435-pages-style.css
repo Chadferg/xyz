@@ -4,6 +4,22 @@
 @import "../../base/00200-all-base.css";
 @import "../../components/00200-all-components.css";
 
+/* Background Container for 00435 page */
+.bg-container {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  /* Background image properties will be applied via inline styles */
+  background-size: cover !important;
+  background-position: center bottom !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
 /* Page-specific base structure */
 .contracts-post-award-page {
   width: 100vw;
