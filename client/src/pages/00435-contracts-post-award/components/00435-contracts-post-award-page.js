@@ -336,57 +336,8 @@ const ContractsPostAwardPageComponent = () => {
     pointerEvents: 'none', // Don't interfere with clicks
   };
 
-  // Add debugging for image loading
-  console.log('[ContractsPostAwardPage] DEBUG: Checking if image file exists at:', backgroundImagePath);
-  fetch(backgroundImagePath)
-    .then(response => {
-      console.log('[ContractsPostAwardPage] DEBUG: Image fetch response:', response.status, response.statusText);
-      if (response.ok) {
-        console.log('[ContractsPostAwardPage] DEBUG: Image exists and is accessible');
-      } else {
-        console.log('[ContractsPostAwardPage] DEBUG: Image not found or inaccessible');
-      }
-    })
-    .catch(error => {
-      console.log('[ContractsPostAwardPage] DEBUG: Error checking image:', error);
-    });
-
-  // Add comprehensive CSS debugging
-  console.log('[ContractsPostAwardPage] DEBUG: Background image path being used:', backgroundImagePath);
-  console.log('[ContractsPostAwardPage] DEBUG: Page background style object:', pageBackgroundStyle);
-  console.log('[ContractsPostAwardPage] DEBUG: zIndex value:', pageBackgroundStyle.zIndex);
-  console.log('[ContractsPostAwardPage] DEBUG: position value:', pageBackgroundStyle.position);
-  console.log('[ContractsPostAwardPage] DEBUG: backgroundImage value:', pageBackgroundStyle.backgroundImage);
-  console.log('[ContractsPostAwardPage] DEBUG: pointerEvents value:', pageBackgroundStyle.pointerEvents);
-
-  // Add visual debugging - temporarily make background visible for debugging
-  console.log('[ContractsPostAwardPage] DEBUG: Adding visual debugging styles');
-  setTimeout(() => {
-    const bgElement = document.querySelector('.contracts-post-award-page');
-    if (bgElement) {
-      console.log('[ContractsPostAwardPage] DEBUG: Background element found, adding border for visibility');
-      // Temporarily add a border to see if element exists
-      bgElement.style.border = '5px solid red';
-      console.log('[ContractsPostAwardPage] DEBUG: Background element style:', bgElement.style.cssText);
-      
-      // Force the background to be behind everything
-      bgElement.style.zIndex = '-1';
-      console.log('[ContractsPostAwardPage] DEBUG: Forced z-index to -1');
-    } else {
-      console.log('[ContractsPostAwardPage] DEBUG: Background element NOT found');
-    }
-  }, 100);
-  
-  console.log('[ContractsPostAwardPage] Page background style:', pageBackgroundStyle);
-
   // Log render attempt
-  console.log("[ContractsPostAwardPage] About to render component:", {
-    currentState,
-    isButtonContainerVisible,
-    isSettingsInitialized,
-    pageSectorId,
-    backgroundImagePath
-  });
+  console.log("[ContractsPostAwardPage] About to render component with background image:", backgroundImagePath);
 
   return (
     <div
