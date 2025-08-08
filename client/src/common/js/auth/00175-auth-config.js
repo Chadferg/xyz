@@ -28,6 +28,12 @@ const isPublic = (path = window.location.pathname) => {
         console.warn(`[Auth Config] DEV MODE: Treating ${path} as public for review.`);
         return true;
     }
+    // --- Development Bypass for Contracts Post Award Page ---
+    // Allow access to contracts post award page without login for debugging
+    if (path.includes('/contracts-post-award')) {
+        console.warn(`[Auth Config] DEBUG MODE: Treating ${path} as public for debugging.`);
+        return true;
+    }
     // --- End Development Bypass ---
     return publicPaths.some(publicPath => path.includes(publicPath));
 };
