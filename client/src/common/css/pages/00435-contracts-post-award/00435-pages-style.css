@@ -39,13 +39,12 @@
 
 .contracts-post-award-page .bg-container img {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   width: 100%;
-  height: auto;
-  max-height: 100vh;
+  height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center center;
 }
 
 /* Page-specific theme colors (overrides for this page only) */
