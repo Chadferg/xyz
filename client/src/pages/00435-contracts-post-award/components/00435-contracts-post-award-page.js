@@ -289,12 +289,15 @@ const ContractsPostAwardPageComponent = () => {
   console.log('[ContractsPostAwardPage] Page sector ID state:', pageSectorId);
   
   // Map organization ID to theme name
+  // Updated to handle the actual organization ID from the database
   const organizationThemeMap = {
     '90cd635a-380f-4586-a3b7-a09103b6df94': 'civils',  // Organizations - EPCM
     '8965e2e0-47b3-4da1-9eaa-fdc1ac2661a1': 'industrial',  // Organizations - Contractors
     '02477804-5d5b-416f-9068-33db504807b8': 'legal',  // Organizations - Judicial
     '02477804-5d5b-416f-9068-33db504807b9': 'default',  // Organizations - Shared
     '54d732f6-99a1-4da1-9eaa-fdc1ac2661a1': 'default',  // Organizations - All
+    'org-organisations-epcm-uuid': 'civils', // Handle the actual EPCM organization ID
+    'org-organisations-all-uuid': 'default', // Handle the all organizations ID
   };
   
   const themeName = organizationId ? organizationThemeMap[organizationId] || 'default' : 'default';
@@ -316,6 +319,21 @@ const ContractsPostAwardPageComponent = () => {
   const backgroundImagePath = themedImagePath;
   console.log('[ContractsPostAwardPage] Final background image path:', backgroundImagePath);
   console.log('[ContractsPostAwardPage] === END VERBOSE LOGGING ===');
+
+  // Add debugging for image loading
+  console.log('[ContractsPostAwardPage] DEBUG: Checking if image file exists at:', backgroundImagePath);
+  fetch(backgroundImagePath)
+    .then(response => {
+      console.log('[ContractsPostAwardPage] DEBUG: Image fetch response:', response.status, response.statusText);
+      if (response.ok) {
+        console.log('[ContractsPostAwardPage] DEBUG: Image exists and is accessible');
+      } else {
+        console.log('[ContractsPostAwardPage] DEBUG: Image not found or inaccessible');
+      }
+    })
+    .catch(error => {
+      console.log('[ContractsPostAwardPage] DEBUG: Error checking image:', error);
+    });
 
   // Inline style for background image
   const pageBackgroundStyle = {

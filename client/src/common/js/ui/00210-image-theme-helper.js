@@ -47,3 +47,21 @@ export function getThemedImagePath(imageName, sectorId) {
 //     </div>
 //   );
 // };
+
+// Example Usage (in a component):
+// import { getThemedImagePath } from '@common/js/ui/00210-image-theme-helper.js';
+//
+// const MyComponent = ({ pageName }) => { // Assuming pageName prop is available
+//   const sectorId = pageName ? pageName.split('-')[0] : null; // Extract sectorId
+//   const backgroundStyle = {
+//     backgroundImage: `url(${getThemedImagePath('header.png', sectorId)})`,
+//   };
+//   const logoSrc = getThemedImagePath('logo.svg', sectorId);
+//
+//   return (
+//     <div>
+//       <div style={backgroundStyle}>...</div>
+//       <img src={logoSrc} alt="Logo" />
+//     </div>
+//   );
+// };
