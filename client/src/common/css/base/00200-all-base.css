@@ -222,23 +222,33 @@ button,
 }
 
 /* Background Container Setup (Consolidated) */
+/* ==================================================================== */
+/* Base background container styling for pages that use bg-container  */
+/* This provides a consistent foundation for background image handling */
+/* across all pages that implement the bg-container pattern           */
+/* ==================================================================== */
 .bg-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -1;
+  position: fixed;              /* Fixed positioning relative to viewport */
+  top: 0;                       /* Align to top of viewport */
+  left: 0;                      /* Align to left of viewport */
+  width: 100vw;                 /* Full viewport width */
+  height: 100vh;                /* Full viewport height */
+  z-index: -1;                  /* Behind all content */
   background-color: transparent; /* Allow background images to show through */
-  pointer-events: none;
-  overflow: hidden;
+  pointer-events: none;         /* Don't intercept mouse events */
+  overflow: hidden;            /* Prevent scrollbars if image overflows */
 }
 
+/* Background image styling within bg-container */
+/* ==================================================================== */
+/* Image element styling within bg-container for proper sizing       */
+/* Ensures background images maintain aspect ratio and positioning    */
+/* ==================================================================== */
 .bg-container img {
-  display: block; /* Ensure block behavior for sizing */
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  display: block;               /* Ensure block behavior for sizing */
+  width: 100%;                  /* Full container width */
+  height: 100%;                 /* Full container height */
+  object-fit: cover;            /* Cover container while maintaining aspect ratio */
   object-position: center bottom; /* Align bottom of image with bottom of container */
   /* Removed opacity transition for simplicity */
 }
