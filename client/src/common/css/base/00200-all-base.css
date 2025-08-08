@@ -250,6 +250,10 @@ button,
   height: 100%;                 /* Full container height */
   object-fit: cover;            /* Cover container while maintaining aspect ratio */
   object-position: center bottom; /* Align bottom of image with bottom of container */
+  position: absolute;           /* Absolute positioning within container */
+  bottom: 0;                    /* Align to bottom of container */
+  left: 0;                      /* Align to left of container */
+  z-index: -1;                  /* Ensure it stays behind content */
   /* Removed opacity transition for simplicity */
 }
 

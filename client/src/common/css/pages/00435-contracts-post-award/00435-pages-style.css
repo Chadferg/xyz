@@ -21,6 +21,31 @@
   display: flex;                   /* Flexbox layout for content organization */
   flex-direction: column;         /* Vertical stacking of content */
   pointer-events: auto;            /* Enable pointer interactions */
+  overflow: hidden;              /* Prevent scrollbars */
+}
+
+/* Background image container */
+/* ==================================================================== */
+/* Ensures background image stays fixed at bottom of viewport         */
+/* ==================================================================== */
+.contracts-post-award-page .bg-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+}
+
+.contracts-post-award-page .bg-container img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  max-height: 100vh;
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 /* Page-specific theme colors (overrides for this page only) */
