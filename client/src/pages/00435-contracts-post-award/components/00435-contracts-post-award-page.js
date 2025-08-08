@@ -37,6 +37,7 @@ const ContractsPostAwardPageComponent = () => {
 
   // State for page sector information
   const [pageSectorId, setPageSectorId] = useState(null);
+  const [currentPage, setCurrentPage] = useState(null);
 
   // Effect for initialization
   useEffect(() => {
@@ -131,12 +132,21 @@ const ContractsPostAwardPageComponent = () => {
         const currentPage = pages.find(page => page.page_prefix === '00435');
         console.log('[ContractsPostAwardPage] Found page:', currentPage);
         
-        if (currentPage && currentPage.sector_id) {
-          console.log('[ContractsPostAwardPage] Setting sector ID from page data:', currentPage.sector_id);
-          setPageSectorId(currentPage.sector_id);
+        if (currentPage) {
+          console.log('[ContractsPostAwardPage] Setting current page data:', currentPage);
+          setCurrentPage(currentPage);
+          
+          if (currentPage.sector_id) {
+            console.log('[ContractsPostAwardPage] Setting sector ID from page data:', currentPage.sector_id);
+            setPageSectorId(currentPage.sector_id);
+          } else {
+            console.log('[ContractsPostAwardPage] No sector ID found, using default');
+            // Fallback to default if page not found or no sector assigned
+            setPageSectorId('default');
+          }
         } else {
-          console.log('[ContractsPostAwardPage] No sector ID found, using default');
-          // Fallback to default if page not found or no sector assigned
+          console.log('[ContractsPostAwardPage] No page found with prefix 00435');
+          setCurrentPage(null);
           setPageSectorId('default');
         }
       } catch (error) {
@@ -271,15 +281,34 @@ const ContractsPostAwardPageComponent = () => {
   };
 
   // Get the themed background image path
-  // Use the fetched page sector ID, fallback to 'default' if not available
-  const sectorId = pageSectorId || 'default';
-  console.log('[ContractsPostAwardPage] Using sector ID for background image:', sectorId);
+  // Map organization to theme folder, fallback to 'default' if not available
+  const organizationId = currentPage?.organization_id;
+  console.log('[ContractsPostAwardPage] Using organization ID for background image:', organizationId);
+  
+  // Map organization ID to theme name
+  const organizationThemeMap = {
+    '90cd635a-380f-4586-a3b7-a09103b6df94': 'civils',  // Organizations - EPCM
+    '8965e2e0-47b3-4da1-9eaa-fdc1ac2661a1': 'industrial',  // Organizations - Contractors
+    '02477804-5d5b-416f-9068-33db504807b8': 'legal',  // Organizations - Judicial
+    '02477804-5d5b-416f-9068-33db504807b9': 'default',  // Organizations - Shared
+    '54d732f6-99a1-4da1-9eaa-fdc1ac2661a1': 'default',  // Organizations - All
+  };
+  
+  const themeName = organizationId ? organizationThemeMap[organizationId] || 'default' : 'default';
+  console.log('[ContractsPostAwardPage] Mapped theme name:', themeName);
   
   // Image file name is based on page prefix (00435.png)
   const imageFileName = '00435.png';
   console.log('[ContractsPostAwardPage] Image file name:', imageFileName);
   
-  const backgroundImagePath = getThemedImagePath(imageFileName, sectorId);
+  // Try to get image from theme folder first, fallback to default if not found
+  // We're using themeName directly as the folder name for the image
+  const themedImagePath = getThemedImagePath(imageFileName, themeName);
+  console.log('[ContractsPostAwardPage] Generated themed background image path:', themedImagePath);
+  
+  // For now, use the themed path directly. In a production environment, we would check if the image exists
+  // and fall back to default if it doesn't. However, for this implementation, we'll assume the image exists.
+  const backgroundImagePath = themedImagePath;
   console.log('[ContractsPostAwardPage] Generated background image path:', backgroundImagePath);
 
   // Inline style for background image

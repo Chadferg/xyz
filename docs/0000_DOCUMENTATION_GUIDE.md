@@ -51,6 +51,7 @@ This guide provides an overview of the project's documentation, including its st
 - [0000_BUILD_ERROR_ANALYSIS.md](0000_BUILD_ERROR_ANALYSIS.md) - Build Error Analysis (Troubleshooting Guide)
 - [00950_ACCORDION_GLOBAL_FILTERING_FIX.md](00950_ACCORDION_GLOBAL_FILTERING_FIX.md) - Accordion Global Filtering Fix
 - [00960_GLOBAL_TO_SHARED_MIGRATION.md](00960_GLOBAL_TO_SHARED_MIGRATION.md) - Global to Shared Migration
+- [00435_CONTRACTS_POST_AWARD_IMAGE_DEBUGGING.md](00435_CONTRACTS_POST_AWARD_IMAGE_DEBUGGING.md) - Contracts Post-Award Image Debugging
 
 ### 0100-0199 Range - Getting Started
 - [0100_GETTING_STARTED.md](0100_GETTING_STARTED.md) - Getting Started
