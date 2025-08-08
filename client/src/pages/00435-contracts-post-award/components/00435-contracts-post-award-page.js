@@ -96,6 +96,7 @@ const ContractsPostAwardPageComponent = () => {
   useEffect(() => {
     const fetchPageSector = async () => {
       try {
+        console.log('[ContractsPostAwardPage] Starting fetchPageSector');
         // Determine API base URL
         const apiBaseUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL)
           ? process.env.REACT_APP_API_BASE_URL
@@ -103,7 +104,10 @@ const ContractsPostAwardPageComponent = () => {
               ? `${window.location.protocol}//${window.location.host}`
               : 'http://localhost:3060');
 
+        console.log('[ContractsPostAwardPage] API Base URL:', apiBaseUrl);
+
         // Fetch page information from API
+        console.log('[ContractsPostAwardPage] Fetching pages from API');
         const response = await fetch(`${apiBaseUrl}/api/pages/hierarchy`, {
           headers: {
             'Accept': 'application/json',
@@ -113,22 +117,30 @@ const ContractsPostAwardPageComponent = () => {
           cache: 'no-store'
         });
 
+        console.log('[ContractsPostAwardPage] API response status:', response.status);
+
         if (!response.ok) {
           throw new Error(`Failed to fetch pages: ${response.status} ${response.statusText}`);
         }
 
         const { pages } = await response.json();
+        console.log('[ContractsPostAwardPage] Received pages data:', pages);
 
         // Find the page with prefix 00435
+        console.log('[ContractsPostAwardPage] Searching for page with prefix 00435');
         const currentPage = pages.find(page => page.page_prefix === '00435');
+        console.log('[ContractsPostAwardPage] Found page:', currentPage);
+        
         if (currentPage && currentPage.sector_id) {
+          console.log('[ContractsPostAwardPage] Setting sector ID from page data:', currentPage.sector_id);
           setPageSectorId(currentPage.sector_id);
         } else {
+          console.log('[ContractsPostAwardPage] No sector ID found, using default');
           // Fallback to default if page not found or no sector assigned
           setPageSectorId('default');
         }
       } catch (error) {
-        console.error('Error fetching page sector information:', error);
+        console.error('[ContractsPostAwardPage] Error fetching page sector information:', error);
         // Fallback to default on error
         setPageSectorId('default');
       }
@@ -154,6 +166,73 @@ const ContractsPostAwardPageComponent = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Add DOM mutation observer for debugging
+  useEffect(() => {
+    console.log('[ContractsPostAwardPage] Setting up DOM mutation observer');
+    const pageElement = document.querySelector('.contracts-post-award-page');
+    
+    if (pageElement) {
+      console.log('[ContractsPostAwardPage] Found page element for observation');
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          console.log('[ContractsPostAwardPage] DOM Mutation detected:', {
+            type: mutation.type,
+            target: mutation.target,
+            attributeName: mutation.attributeName,
+            addedNodes: Array.from(mutation.addedNodes),
+            removedNodes: Array.from(mutation.removedNodes)
+          });
+          
+          // Log specific changes to style attribute
+          if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
+            console.log('[ContractsPostAwardPage] Style attribute changed:', mutation.target.style.cssText);
+          }
+        });
+      });
+
+      // Configuration of the observer
+      const config = {
+        attributes: true,
+        childList: true,
+        subtree: true,
+        attributeOldValue: true,
+        characterData: true,
+        characterDataOldValue: true
+      };
+
+      console.log('[ContractsPostAwardPage] Starting DOM observation');
+      observer.observe(pageElement, config);
+
+      // Clean up observer on component unmount
+      return () => {
+        console.log('[ContractsPostAwardPage] Disconnecting DOM observer');
+        observer.disconnect();
+      };
+    } else {
+      console.log('[ContractsPostAwardPage] Page element not found for observation');
+    }
+  }, []);
+
+  // Effect to track background image loading
+  useEffect(() => {
+    console.log('[ContractsPostAwardPage] Setting up background image load tracking');
+    if (!backgroundImagePath) {
+      console.log('[ContractsPostAwardPage] No background image path available');
+      return;
+    }
+
+    // Create image element to test loading
+    const img = new Image();
+    img.onload = () => {
+      console.log('[ContractsPostAwardPage] Background image loaded successfully:', backgroundImagePath);
+    };
+    img.onerror = (error) => {
+      console.error('[ContractsPostAwardPage] Error loading background image:', backgroundImagePath, error);
+    };
+    img.src = backgroundImagePath;
+    console.log('[ContractsPostAwardPage] Attempting to load background image:', backgroundImagePath);
+  }, [backgroundImagePath]);
 
   // Effect for button visibility animation (remains the same)
   useEffect(() => {
@@ -194,9 +273,14 @@ const ContractsPostAwardPageComponent = () => {
   // Get the themed background image path
   // Use the fetched page sector ID, fallback to 'default' if not available
   const sectorId = pageSectorId || 'default';
+  console.log('[ContractsPostAwardPage] Using sector ID for background image:', sectorId);
+  
   // Image file name is based on page prefix (00435.png)
   const imageFileName = '00435.png';
+  console.log('[ContractsPostAwardPage] Image file name:', imageFileName);
+  
   const backgroundImagePath = getThemedImagePath(imageFileName, sectorId);
+  console.log('[ContractsPostAwardPage] Generated background image path:', backgroundImagePath);
 
   // Inline style for background image
   const pageBackgroundStyle = {
@@ -207,12 +291,14 @@ const ContractsPostAwardPageComponent = () => {
     height: "100vh",
     backgroundImage: `url(${backgroundImagePath})`,
     backgroundSize: "cover",
-    backgroundPosition: "center bottom", 
+    backgroundPosition: "center bottom",
     backgroundRepeat: "no-repeat",
     backgroundAttachment: 'fixed',
     zIndex: -1, // Ensure it's behind content
     pointerEvents: 'none', // Don't interfere with clicks
   };
+  
+  console.log('[ContractsPostAwardPage] Page background style:', pageBackgroundStyle);
 
   // Log render attempt
   console.log("[ContractsPostAwardPage] About to render component:", {
