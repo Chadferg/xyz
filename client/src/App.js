@@ -62,6 +62,7 @@ import EmailManagementPage from "./pages/03010-email-management/03010-index.js";
 // Import Contracts pages
 import { ContractsPreAwardPage } from "./pages/00425-contracts-pre-award/00425-index.js";
 import { ContractsPostAwardPage } from "./pages/00435-contracts-post-award/00435-index.js";
+import TestSimplePage from "./pages/00435-contracts-post-award/components/test-simple-page.js";
 
 // Import Project Controls page
 import ProjectControlsPage from "./pages/02000-project-controls/02000-index.js";
@@ -167,6 +168,7 @@ function App() {
             {/* Sub-section routes */}
             <Route path="/contracts-pre-award" element={<ContractsPreAwardPage />} />
             <Route path="/contracts-post-award" element={<ContractsPostAwardPage />} />
+            <Route path="/test-simple-page" element={<TestSimplePage />} />
             <Route path="/architectural" element={<ArchitecturalPage />} />
             <Route path="/chemical-engineering" element={<ChemicalEngineeringPage />} />
             <Route path="/civil-engineering" element={<CivilEngineeringPage />} />
