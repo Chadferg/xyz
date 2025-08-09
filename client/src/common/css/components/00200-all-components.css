@@ -1,62 +1,81 @@
 /**
  * Component Styles Index (00200-all-components.css)
  * 
- * Core styles for the home page components.
+ * Core styles for all page components - used by both 00425 and 00435 pages.
+ * This file provides common component styling that ensures consistency across pages.
+ * 
+ * CSS ELEMENT RELEVANCE:
+ * - All styles in this file are relevant for both 00425 and 00435 pages
+ * - The advanced grid structure for modal buttons (lines 58-125) is specifically 
+ *   used by the 00435 page but also available to 00425
  */
 
-@import './00200-all-button-styles.css';
-@import './00200-all-accordion.css';
-@import './00200-chatbot.css';
+/* Import component-specific CSS files */
+@import './00200-all-button-styles.css'; /* Button styling for all pages - RELEVANT TO BOTH 00425 & 00435 */
+@import './00200-all-accordion.css'; /* Accordion menu styling - RELEVANT TO BOTH 00425 & 00435 */
+@import './00200-chatbot.css'; /* Chatbot component styling - RELEVANT TO BOTH 00425 & 00435 */
 
 /* General Component Styles (Moved from 1300-pages-style.css) */
+/* These styles are used by both 00425 and 00435 pages */
 
+/* Content Wrapper - Main container for page content */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .content-wrapper {
   position: relative;
   z-index: 200; /* Navigation elements should be z-index: 200 */
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
   overflow-y: auto; /* Allow scrolling for content if needed */
 }
 
+/* Main Content Area - Primary content container */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .main-content {
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 20px; /* Consistent padding */
   overflow-y: auto; /* Allow scrolling for content if needed */
   background-color: transparent; /* Ensure background image of child pages is visible */
 }
 
-/* State button styles */
+/* State Button Styles - Used by both 00425 and 00435 pages */
+/* These are the Agents, Upserts, and Workspace buttons */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .state-button {
-  background: white;
+  background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px;
-  color: black;
-  padding: 8px 16px;
-  cursor: pointer;
+  border-radius: 20px; /* Rounded corners */
+  color: black; /* Black text */
+  padding: 8px 16px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
+  transition: all 0.2s; /* Smooth transition */
 }
 
+/* Active State Button - Styling for currently selected state */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .state-button.active {
   background: #ffa500; /* Orange background when active */
-  color: white;
+  color: white; /* White text when active */
 }
 
-/* Nav button primary style */
+/* Primary Navigation Button - Main page title button */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .nav-button.primary {
   color: #ffa500 !important; /* Orange text */
-  background: none !important;
-  border: none !important;
-  padding: 10px 20px !important;
-  cursor: pointer !important;
-  font-weight: bold !important;
-  font-size: 1.2em !important;
+  background: none !important; /* Transparent background */
+  border: none !important; /* No border */
+  padding: 10px 20px !important; /* Consistent padding */
+  cursor: pointer !important; /* Indicates clickable */
+  font-weight: bold !important; /* Bold text */
+  font-size: 1.2em !important; /* Larger font size */
 }
 
-/* Common Navigation Container */
+/* Common Navigation Container - Positions navigation at bottom */
+/* Used by both 00425 and 00435 pages */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .navigation-container {
   position: fixed;
   bottom: 20px; /* Fixed positioning at bottom */
@@ -69,10 +88,15 @@
   pointer-events: none; /* Allow clicks to pass through container */
 }
 
+/* Navigation Container Child Elements */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .navigation-container > * {
   pointer-events: auto; /* Re-enable clicks on child elements */
 }
 
+/* Navigation Row - Contains state buttons */
+/* Used by both 00425 and 00435 pages */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .nav-row {
   position: fixed;
   bottom: 55px !important; /* 10px (page desc) + ~40px (page desc height) + 5px (gap) = 55px from bottom */
@@ -81,33 +105,40 @@
   right: 0;
   display: grid;
   place-items: center;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); /* Responsive grid */
+  gap: 10px; /* Space between buttons */
   max-width: 600px;
   margin: 0 auto;
   z-index: 200; /* Navigation elements should be z-index: 200 */
   pointer-events: none; /* Allow clicks to pass through container */
 }
 
+/* Navigation Row Child Elements */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .nav-row > * {
   pointer-events: auto; /* Re-enable clicks on child elements */
 }
 
-/* Common Modal Button Container - Fixed 2x2 Grid Layout */
+/* Common Modal Button Container - Advanced 2x2 Grid Layout */
+/* This is the advanced grid structure used by 00425 page */
+/* This overrides the simpler positioning in page-specific CSS */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
 .modal-button-container {
+  /* This grid layout is specifically for 00425 page */
+  /* 00435 page uses flexbox layout defined in its page-specific CSS */
   position: fixed;
-  inset: 0;
+  inset: 0; /* Full viewport positioning */
   display: grid;
   place-items: center;
   /* Force consistent 2x2 grid layout across all environments */
-  grid-template-columns: repeat(2, minmax(200px, 1fr)) !important;
-  grid-template-rows: repeat(2, minmax(60px, auto)) !important;
-  gap: var(--space-4, 15px);
-  padding: var(--space-5, 20px);
-  max-width: 600px !important;
-  max-height: 400px;
-  margin: auto;
-  z-index: 1000 !important; /* Increased z-index and made important */
+  grid-template-columns: repeat(2, minmax(200px, 1fr)) !important; /* Two columns */
+  grid-template-rows: repeat(2, minmax(60px, auto)) !important; /* Two rows */
+  gap: var(--space-4, 15px); /* Consistent spacing */
+  padding: var(--space-5, 20px); /* Padding around grid */
+  max-width: 600px !important; /* Maximum width */
+  max-height: 400px; /* Maximum height */
+  margin: auto; /* Center in viewport */
+  z-index: 1000 !important; /* Above most content */
   opacity: 0; /* Start hidden for transition */
   transition: opacity 0.5s ease-in-out; /* Fade-in transition */
   pointer-events: none; /* Prevent interaction when hidden */
@@ -119,7 +150,8 @@
   grid-auto-rows: min-content;
 }
 
-/* Override all responsive behavior - force 2x2 grid everywhere */
+/* Responsive Behavior - Force 2x2 grid on large screens */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
 @media (min-width: 769px) {
   .modal-button-container {
     /* Large screens: maintain 2x2 grid */
@@ -129,6 +161,8 @@
   }
 }
 
+/* Responsive Behavior - Force 2x2 grid on medium screens */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
 @media (max-width: 768px) {
   .modal-button-container {
     /* Medium screens: maintain 2x2 grid */
@@ -139,6 +173,8 @@
   }
 }
 
+/* Responsive Behavior - Force 2x2 grid on small screens */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
 @media (max-width: 480px) {
   .modal-button-container {
     /* Small screens: STILL maintain 2x2 grid instead of single column */
@@ -150,6 +186,8 @@
   }
 }
 
+/* Visible Modal Button Container */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
 .modal-button-container.visible {
   opacity: 1 !important; /* Make visible with !important */
   pointer-events: auto !important; /* Enable interaction when visible with !important */
@@ -158,154 +196,171 @@
   display: grid !important;
 }
 
-/* Modal trigger button */
+/* Modal Trigger Button - Individual buttons in the grid */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .modal-trigger-button {
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
+  transition: all 0.2s; /* Smooth transition */
+  min-width: 200px; /* Minimum width */
+  text-align: center; /* Center text */
 }
 
+/* Modal Trigger Button Hover State */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .modal-trigger-button:hover {
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
-/* Common Logout Button */
+/* Common Logout Button - Used by both 00425 and 00435 pages */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .logout-button {
   position: fixed;
-  left: 20px;
-  bottom: 10px;
-  z-index: 3000; /* above chatbot and other UI */
-  background: #ffa500; /* solid orange to match theme */
-  border: none;
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
+  left: 20px; /* 20px from left */
+  bottom: 10px; /* 10px from bottom */
+  z-index: 3000; /* Above chatbot and other UI */
+  background: #ffa500; /* Solid orange to match theme */
+  border: none; /* No border */
+  border-radius: 50%; /* Circular shape */
+  width: 44px; /* Fixed width */
+  height: 44px; /* Fixed height */
+  cursor: pointer; /* Indicates clickable */
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; /* Smooth transitions */
+  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35); /* Orange shadow */
 }
 
+/* Logout Button Hover State */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .logout-button:hover {
-  background: #ff8c00; /* deepen on hover */
-  transform: scale(1.06);
-  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45);
+  background: #ff8c00; /* Deepen on hover */
+  transform: scale(1.06); /* Scale up slightly */
+  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45); /* Deeper shadow */
 }
 
+/* Logout Button Icon */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .logout-button .logout-icon {
-  width: 22px;
-  height: 22px;
-  stroke: #ffffff; /* white icon on orange */
-  transition: stroke 0.2s;
+  width: 22px; /* Icon width */
+  height: 22px; /* Icon height */
+  stroke: #ffffff; /* White icon on orange */
+  transition: stroke 0.2s; /* Smooth transition */
 }
 
+/* Logout Button Icon Hover State */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .logout-button:hover .logout-icon {
-  stroke: #ffffff;
+  stroke: #ffffff; /* White icon */
 }
 
-/* Common Page Background */
+/* Common Page Background - Used by both 00425 and 00435 pages */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .page-background {
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+  background-size: cover; /* Cover entire viewport */
+  background-position: center bottom; /* Anchor to bottom center */
+  background-repeat: no-repeat; /* Prevent tiling */
   background-attachment: fixed; /* Fix viewport resize issue */
   z-index: -1; /* Ensure it's behind content */
-  position: fixed; /* Ensure it covers the whole viewport */
+  position: fixed; /* Fixed positioning */
   top: 0;
   left: 0;
-  width: 100vw; /* Use viewport width */
-  height: 100vh;
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
   /* Force repaint on resize */
   will-change: transform;
 }
 
-/* Page Description/Title Positioning - Target the actual title element */
+/* Page Description/Title Positioning */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .nav-button.primary {
   position: fixed !important;
-  bottom: 10px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  z-index: 100 !important;
-  text-align: center !important;
-  margin: 0 !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  padding: 8px 20px !important;
-  border-radius: 8px !important;
-  border: 1px solid #ffa500 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-  width: auto !important;
+  bottom: 10px !important; /* 10px from bottom */
+  left: 50% !important; /* Center horizontally */
+  transform: translateX(-50%) !important; /* Perfect centering */
+  z-index: 100 !important; /* Above background */
+  text-align: center !important; /* Center text */
+  margin: 0 !important; /* No margins */
+  background: rgba(255, 255, 255, 0.9) !important; /* Semi-transparent white */
+  padding: 8px 20px !important; /* Consistent padding */
+  border-radius: 8px !important; /* Rounded corners */
+  border: 1px solid #ffa500 !important; /* Orange border */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important; /* Subtle shadow */
+  width: auto !important; /* Auto width */
 }
 
-/* Ensure accordion toggle button displays properly - override any conflicting styles */
+/* Ensure accordion toggle button displays properly */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #toggle-accordion {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
   position: fixed !important;
-  top: 20px !important;
-  right: 20px !important;
-  z-index: 2147483647 !important;
-  background: #fff !important;
-  border: none !important;
-  border-radius: 50% !important;
-  width: 30px !important;
-  height: 30px !important;
+  top: 20px !important; /* 20px from top */
+  right: 20px !important; /* 20px from right */
+  z-index: 2147483647 !important; /* Maximum z-index */
+  background: #fff !important; /* White background */
+  border: none !important; /* No border */
+  border-radius: 50% !important; /* Circular shape */
+  width: 30px !important; /* Fixed width */
+  height: 30px !important; /* Fixed height */
   align-items: center !important;
   justify-content: center !important;
-  cursor: pointer !important;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
-  pointer-events: auto !important;
+  cursor: pointer !important; /* Indicates clickable */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important; /* Subtle shadow */
+  pointer-events: auto !important; /* Enable pointer events */
 }
 
 /* Ensure accordion toggle icon displays */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #toggle-accordion .icon {
   display: block !important;
-  width: 18px !important;
-  height: 18px !important;
-  color: #000000 !important;
+  width: 18px !important; /* Icon width */
+  height: 18px !important; /* Icon height */
+  color: #000000 !important; /* Black icon */
 }
 
 /* Remove any overlays that might cover the background */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .contracts-post-award-page {
-  background: transparent !important;
+  background: transparent !important; /* Transparent background */
 }
 
 .content-wrapper {
-  background: transparent !important;
+  background: transparent !important; /* Transparent background */
 }
 
 .main-content {
-  background: transparent !important;
+  background: transparent !important; /* Transparent background */
 }
 
 /* Chatbot container styling - Force visibility across all environments */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #chatbot-container,
 .document-chatbot-container,
 .chatbot-container { /* Target multiple possible IDs and classes */
   position: fixed !important;
   bottom: 10px !important; /* Position 10px from bottom */
-  right: 20px !important;
+  right: 20px !important; /* Position 20px from right */
   z-index: 2200 !important; /* Above accordion, below high modals */
   display: flex !important;
   flex-direction: column !important;
-  gap: 10px !important; /* Space between multiple chatbots if ever needed */
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
+  gap: 10px !important; /* Space between multiple chatbots */
+  visibility: visible !important; /* Always visible */
+  opacity: 1 !important; /* Full opacity */
+  pointer-events: auto !important; /* Enable pointer events */
 }
 
 /* Ensure chatbot base components are visible */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .chatbot-base,
 .simple-chatbot,
 .document-chatbot {
@@ -317,6 +372,7 @@
 }
 
 /* Force chatbot toggle/trigger buttons to be visible */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .chatbot-toggle,
 .chatbot-trigger,
 .document-chatbot-toggle {
@@ -324,48 +380,52 @@
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
-  background: #ffa500 !important;
-  color: white !important;
-  border: none !important;
-  border-radius: 50% !important;
-  width: 50px !important;
-  height: 50px !important;
+  background: #ffa500 !important; /* Orange background */
+  color: white !important; /* White text */
+  border: none !important; /* No border */
+  border-radius: 50% !important; /* Circular shape */
+  width: 50px !important; /* Fixed width */
+  height: 50px !important; /* Fixed height */
   align-items: center !important;
   justify-content: center !important;
-  cursor: pointer !important;
-  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3) !important;
-  transition: all 0.2s ease !important;
+  cursor: pointer !important; /* Indicates clickable */
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3) !important; /* Orange shadow */
+  transition: all 0.2s ease !important; /* Smooth transition */
 }
 
+/* Chatbot Toggle Hover State */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .chatbot-toggle:hover,
 .chatbot-trigger:hover,
 .document-chatbot-toggle:hover {
-  background: #ff8c00 !important;
-  transform: scale(1.05) !important;
-  box-shadow: 0 6px 16px rgba(255, 140, 0, 0.4) !important;
+  background: #ff8c00 !important; /* Darker orange on hover */
+  transform: scale(1.05) !important; /* Scale up slightly */
+  box-shadow: 0 6px 16px rgba(255, 140, 0, 0.4) !important; /* Deeper shadow */
 }
 
 /* Ensure chatbot modal/popup is visible */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .chatbot-modal,
 .chatbot-popup,
 .document-chatbot-modal {
   position: fixed !important;
   bottom: 140px !important; /* Above toggle button */
-  right: 20px !important;
-  width: 350px !important;
-  max-height: 500px !important;
-  background: white !important;
-  border-radius: 8px !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+  right: 20px !important; /* 20px from right */
+  width: 350px !important; /* Fixed width */
+  max-height: 500px !important; /* Maximum height */
+  background: white !important; /* White background */
+  border-radius: 8px !important; /* Rounded corners */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important; /* Subtle shadow */
   z-index: 2300 !important; /* Above container */
   display: flex !important;
   flex-direction: column !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  border: 1px solid #e0e0e0 !important;
+  visibility: visible !important; /* Always visible */
+  opacity: 1 !important; /* Full opacity */
+  border: 1px solid #e0e0e0 !important; /* Light border */
 }
 
 /* Ensure chatbot is visible when expanded */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .chatbot-expanded .chatbot-modal,
 .chatbot-expanded .chatbot-popup,
 .chatbot-expanded .document-chatbot-modal {
@@ -375,45 +435,53 @@
 }
 
 /* Ensure accordion menu appears above other elements */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .menu-container {
-  z-index: 2100 !important;
+  z-index: 2100 !important; /* Above most content */
 }
 
 /* Note: Accordion toggle button styles are handled in 00200-all-accordion.css */
 /* Removed conflicting styles to prevent CSS conflicts */
 
 /* Legacy logout button styling - Force orange circular background for consistency */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #logout-button {
   position: fixed !important;
-  left: 20px !important;
-  bottom: 20px !important;
+  left: 20px !important; /* 20px from left */
+  bottom: 20px !important; /* 20px from bottom */
   z-index: 3000 !important; /* Above chatbot and other UI */
   background: #ffa500 !important; /* Force orange background */
-  border: none !important;
-  border-radius: 50% !important;
-  width: 44px !important;
-  height: 44px !important;
-  cursor: pointer !important;
+  border: none !important; /* No border */
+  border-radius: 50% !important; /* Circular shape */
+  width: 44px !important; /* Fixed width */
+  height: 44px !important; /* Fixed height */
+  cursor: pointer !important; /* Indicates clickable */
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
-  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important; /* Smooth transitions */
+  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35) !important; /* Orange shadow */
 }
 
+/* Legacy Logout Button Hover State */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #logout-button:hover {
   background: #ff8c00 !important; /* Deepen on hover */
-  transform: scale(1.06) !important;
-  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45) !important;
+  transform: scale(1.06) !important; /* Scale up slightly */
+  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45) !important; /* Deeper shadow */
 }
 
+/* Legacy Logout Button Icon */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #logout-button .icon {
-  width: 22px !important;
-  height: 22px !important;
+  width: 22px !important; /* Icon width */
+  height: 22px !important; /* Icon height */
   stroke: #ffffff !important; /* White icon on orange background */
-  transition: stroke 0.2s !important;
+  transition: stroke 0.2s !important; /* Smooth transition */
 }
 
+/* Legacy Logout Button Icon Hover State */
+/* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #logout-button:hover .icon {
-  stroke: #ffffff !important;
+  stroke: #ffffff !important; /* White icon */
 }

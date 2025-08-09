@@ -1,155 +1,191 @@
 /* Contracts Pre-Award page styles - Adapted from 2400-safety */
+/* This CSS file provides page-specific styling for the 00425 Contracts Pre-Award page */
+/* It imports common base styles and component styles, then adds page-specific overrides */
 
 /* Base styles and common component styles */
-@import "../../base/00200-all-base.css";
-@import "../../components/00200-all-components.css";
+/* These imports bring in foundational styles that are shared across the application */
+@import "../../base/00200-all-base.css"; /* Core layout, reset, and utility styles */
+@import "../../components/00200-all-components.css"; /* Common component styles like buttons, accordions, etc. */
 
+/* HTML and Body styling */
+/* Sets up the base viewport for the page - ensures full height coverage */
 html,
 body {
   margin: 0;
   padding: 0;
-  height: 100vh;
-  /* overflow: hidden; */ /* Keep commented out */
+  height: 100vh; /* Full viewport height */
+  /* overflow: hidden; */ /* Keep commented out to allow scrolling if needed */
 }
 
-.contracts-pre-award-page { /* Updated class name */
-  width: 100vw;
-  height: 100vh;
-  position: relative;
+/* Main Page Container */
+/* Styles the root element of the 00425 page */
+.contracts-pre-award-page { /* Page-specific class name for 00425 */
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  position: relative; /* Establishes positioning context */
   display: flex;
   flex-direction: column;
-  /* overflow: hidden; */ /* Keep commented out */
+  /* overflow: hidden; */ /* Keep commented out to allow content scrolling */
 }
 
+/* Page Background Styling */
+/* Handles the background image display for the page */
 .page-background {
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  z-index: -1; /* Ensure it's behind content */
-  position: fixed; /* Ensure it covers the whole viewport */
+  background-size: cover; /* Cover entire viewport */
+  background-position: center bottom; /* Anchor image to bottom center */
+  background-repeat: no-repeat; /* Prevent tiling */
+  z-index: -1; /* Ensure it's behind all content */
+  position: fixed; /* Fixed positioning relative to viewport */
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100vh;
+  width: 100%; /* Full width */
+  height: 100vh; /* Full viewport height */
 }
 
-/* Background container - image handled by inline style in component */
+/* Background Container (Legacy) */
+/* This was used in older implementations but is now handled by inline styles in component */
 .bg-container {
   /* Removed background-image rule */
   /* Keep other background-related styles if needed, but they are mostly in all-base.css now */
 }
 
+/* Content Wrapper */
+/* Main container for page content - provides layout structure */
 .content-wrapper {
   position: relative;
   z-index: 200; /* Navigation elements should be z-index: 200 */
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
 }
 
+/* Main Content Area */
+/* Primary content container with padding */
 .main-content {
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 20px; /* Consistent padding around content */
 }
 
-.A-0425-navigation-container { /* Updated class name */
+/* Navigation Container (00425-specific) */
+/* Positions the navigation controls at the bottom of the page */
+.A-0425-navigation-container { /* 00425-specific class name */
   position: fixed;
   left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
+  bottom: 10px; /* 10px from bottom of viewport */
+  transform: translateX(-50%); /* Center horizontally */
   text-align: center;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  z-index: 200; /* Above background but below modals */
 }
 
-.A-0425-nav-row { /* Updated class name */
+/* Navigation Row (00425-specific) */
+/* Contains the state buttons (Agents, Upserts, Workspace) */
+.A-0425-nav-row { /* 00425-specific class name */
   position: fixed;
   left: 50%;
   bottom: calc(
     10px + 1.5em + 10px
   ); /* 10px from bottom + title height + 10px spacing */
-  transform: translateX(-50%);
+  transform: translateX(-50%); /* Center horizontally */
   display: flex;
-  gap: 10px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  gap: 10px; /* Space between buttons */
+  z-index: 200; /* Above background but below modals */
 }
 
+/* State Button Styling */
+/* Styles for the Agents, Upserts, and Workspace buttons */
 .state-button {
-  background: white;
+  background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px;
-  color: black;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
+  border-radius: 20px; /* Rounded corners */
+  color: black; /* Black text */
+  padding: 8px 16px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size for compact display */
+  transition: all 0.2s; /* Smooth transition for hover effects */
 }
 
+/* Active State Button */
+/* Styling for currently selected state button */
 .state-button.active {
   background: #ffa500; /* Orange background when active */
-  color: white;
+  color: white; /* White text when active */
 }
 
+/* Primary Navigation Button */
+/* Styles for the main page title button */
 .nav-button.primary {
   color: #ffa500; /* Orange text */
-  background: none;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1.2em;
+  background: none; /* Transparent background */
+  border: none; /* No border */
+  padding: 10px 20px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-weight: bold; /* Bold text */
+  font-size: 1.2em; /* Larger font size */
 }
 
-.A-0425-button-container { /* Updated class name */
+/* Button Container (00425-specific) */
+/* Positions the modal trigger buttons in the center of the page */
+.A-0425-button-container { /* 00425-specific class name */
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  top: 50%; /* Center vertically */
+  left: 50%; /* Center horizontally */
+  transform: translate(-50%, -50%); /* Perfect centering */
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  padding: 20px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  gap: 15px; /* Vertical spacing between buttons */
+  padding: 20px; /* Padding around button group */
+  z-index: 200; /* Above background but below modals */
 }
 
-.A-0425-modal-trigger-button { /* Updated class name */
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
+/* Modal Trigger Button (00425-specific) */
+/* Styles for the placeholder buttons that will trigger modals */
+.A-0425-modal-trigger-button { /* 00425-specific class name */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
 }
 
-.A-0425-modal-trigger-button:hover { /* Updated class name */
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+/* Modal Trigger Button Hover State (00425-specific) */
+/* Hover effects for modal trigger buttons */
+.A-0425-modal-trigger-button:hover { /* 00425-specific class name */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
-/* Logout button styles are expected to be in a common file (e.g., 0200-all-button-styles.css) */
+/* Logout Button Styles */
+/* These styles are expected to be in common files but documented here for reference */
 /* The class A-2400-logout-button applied in JS should pick up those styles. */
 
-/* Toast container */
+/* Toast Container */
+/* Positioning for notification toasts */
 .toast-container {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1000;
+  bottom: 20px; /* 20px from bottom */
+  right: 20px; /* 20px from right */
+  z-index: 1000; /* Above most content */
 }
 
-/* Chatbot container positioning is handled by flowise-embed config */
+/* Chatbot Container Positioning */
+/* Chatbot positioning is handled by flowise-embed config */
 
-/* Ensure accordion menu appears above other elements */
+/* Accordion Menu Z-Index */
+/* Ensures accordion menu appears above other elements */
 .menu-container {
-  z-index: 2100;
+  z-index: 2100; /* Above most content */
 }
 
+/* Accordion Toggle Button Z-Index */
+/* Ensures toggle button appears above accordion menu */
 #toggle-accordion {
-  z-index: 2101;
+  z-index: 2101; /* Above menu container */
 }
