@@ -330,17 +330,7 @@
 
 /* Remove any overlays that might cover the background */
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-.contracts-post-award-page {
-  background: transparent !important; /* Transparent background */
-}
-
-.content-wrapper {
-  background: transparent !important; /* Transparent background */
-}
-
-.main-content {
-  background: transparent !important; /* Transparent background */
-}
+/* Removed conflicting background transparency rules that were overriding page backgrounds */
 
 /* Chatbot container styling - Force visibility across all environments */
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
