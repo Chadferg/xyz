@@ -83,7 +83,7 @@ async function initializeSupabase(maxRetries = 20, retryDelay = 250) {
 
       // If instance already exists, return it
 if (supabaseInstance) {
-  console.warn("⚠️ Multiple GoTrueClient instances detected. Preventing duplicate initialization.");
+  console.log("⚠️ Multiple GoTrueClient instances detected. Returning existing instance to prevent conflicts.");
   return supabaseInstance;
 }
 

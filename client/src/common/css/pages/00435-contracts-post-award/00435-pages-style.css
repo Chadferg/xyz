@@ -15,6 +15,8 @@ body {
   margin: 0;
   padding: 0;
   height: 100vh; /* Full viewport height */
+  width: 100vw; /* Full viewport width */
+  overflow-x: hidden; /* Prevent horizontal scrolling */
   /* overflow: hidden; */ /* Keep commented out to allow scrolling if needed */
 }
 
@@ -39,8 +41,21 @@ body {
   position: fixed; /* Fixed positioning relative to viewport */
   top: 0;
   left: 0;
-  width: 100%; /* Full width */
+  width: 100vw; /* Full viewport width */
   height: 100vh; /* Full viewport height */
+}
+
+/* Main Page Container */
+/* Styles the root element of the 00435 page */
+.contracts-post-award-page { /* Page-specific class name for 00435 */
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  position: relative; /* Establishes positioning context */
+  display: flex;
+  flex-direction: column;
+  /* overflow: hidden; */ /* Keep commented out to allow content scrolling */
+  /* Ensure the page has a background to prevent any transparency issues */
+  background-color: transparent;
 }
 
 /* Background Container (Legacy) */
@@ -70,19 +85,34 @@ body {
 }
 
 /* Navigation Container (Generic) */
-/* Positions the navigation controls at the bottom of the page */
-.navigation-container { /* Generic class name (used by both 00425 and 00435) */
+/* Positions the navigation controls at the bottom of the page - MATCH 00425 */
+.A-0435-navigation-container, /* 00435-specific class name */
+.navigation-container { /* Generic class name */
   position: fixed;
   left: 50%;
   bottom: 10px; /* 10px from bottom of viewport */
   transform: translateX(-50%); /* Center horizontally */
   text-align: center;
-  z-index: 200; /* Above background but below modals */
+  z-index: 2000; /* Increased z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
+}
+
+.navigation-container > *,
+.A-0435-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks - DEBUG: Added !important */
+}
+
+/* DEBUG: Explicit pointer events for state buttons */
+.A-0435-navigation-container .state-button,
+.navigation-container .state-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
 }
 
 /* Navigation Row (Generic) */
-/* Contains the state buttons (Agents, Upserts, Workspace) */
-.nav-row { /* Generic class name (used by both 00425 and 00435) */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00425 */
+.A-0435-nav-row { /* 00435-specific class name */
   position: fixed;
   left: 50%;
   bottom: calc(
@@ -91,7 +121,13 @@ body {
   transform: translateX(-50%); /* Center horizontally */
   display: flex;
   gap: 10px; /* Space between buttons */
-  z-index: 200; /* Above background but below modals */
+  z-index: 2001; /* DEBUG: Increased z-index above navigation container */
+  pointer-events: auto !important; /* DEBUG: Explicit pointer events */
+}
+
+/* DEBUG: Ensure all children of nav-row are clickable */
+.A-0435-nav-row > * {
+  pointer-events: auto !important;
 }
 
 /* State Button Styling */
@@ -121,62 +157,38 @@ body {
 /* This style is identical to 00425 and is also defined in common components CSS */
 .nav-button.primary {
   color: #ffa500; /* Orange text */
-  background: none; /* Transparent background */
+  background: transparent; /* Completely transparent background */
   border: none; /* No border */
   padding: 10px 20px; /* Consistent padding */
   cursor: pointer; /* Indicates clickable */
   font-weight: bold; /* Bold text */
   font-size: 1.2em; /* Larger font size */
+  position: relative;
+  z-index: 100; /* Ensure text is visible above background */
 }
 
-/* Modal Button Container (00435-specific) */
-/* Positions the modal trigger buttons - Uses flexbox for 00435 page */
-/* This overrides the grid layout from common components CSS specifically for 00435 */
-.modal-button-container { /* 00435-specific class */
-  /* Force flexbox layout for 00435 page */
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  align-items: center !important;
-  
-  /* Positioning */
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  
-  /* Spacing */
-  gap: 15px !important;
-  padding: 20px !important;
-  
-  /* Sizing */
-  width: auto !important;
-  height: auto !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  
-  /* Z-index */
-  z-index: 200 !important;
-  
-  /* Visibility */
-  opacity: 0 !important;
-  transition: opacity 0.5s ease-in-out !important;
-  
-  /* Override all grid properties */
-  grid: none !important;
-  grid-template-columns: unset !important;
-  grid-template-rows: unset !important;
-  grid-auto-flow: unset !important;
-  place-items: unset !important;
-  place-content: unset !important;
+
+/* Modal Trigger Button (00435-specific) */
+/* Styles for the placeholder buttons that will trigger modals - MATCH 00425 */
+.A-0435-modal-trigger-button { /* 00435-specific class name */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
 }
 
-/* Visible Modal Button Container (00435-specific) */
-.modal-button-container.visible {
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  visibility: visible !important;
-  display: flex !important; /* Ensure flexbox display */
+/* Modal Trigger Button Hover State (00435-specific) */
+/* Hover effects for modal trigger buttons - MATCH 00425 */
+.A-0435-modal-trigger-button:hover { /* 00435-specific class name */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
 /* Modal Trigger Button (Generic) */

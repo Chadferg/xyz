@@ -86,13 +86,13 @@
   min-width: 16px;
 }
 
-/* Chat Window - Dynamic sizing exactly like Flowise (90vw × 80vh) */
+/* Chat Window - Primary chat window with 90vw × 80vh dimensions for optimal viewport coverage */
 .document-chat-window {
   position: absolute;
   bottom: 60px;
   right: 0;
-  width: 90vw;
-  height: 80vh;
+  width: 90vw; /* Primary width: 90% of viewport width */
+  height: 80vh; /* Primary height: 80% of viewport height */
   /* Remove max-width and max-height to allow full viewport sizing like Flowise */
   min-width: 320px;
   min-height: 400px;

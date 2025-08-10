@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import './0435-document-chatbot.css'; // We'll create this CSS file
+import './0435-document-chatbot.css'; // Page-specific CSS file
 
 const ContractsDocumentChatbot = ({ 
   pageId = "0435-contracts-post-award", 

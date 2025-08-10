@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        
+        .debug-section {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .element-info {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 5px 0;
+            font-family: monospace;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+    </style>
+</head>
+<body>
+    <div class="debug-section">
+        <h1>DOM Debug Test</h1>
+        <p>This page helps diagnose DOM access issues.</p>
+        
+        <button onclick="testDOMAccess()">Test DOM Access</button>
+        <button onclick="createTestElements()">Create Test Elements</button>
+        <button onclick="checkBackgroundImage()">Check Background Image</button>
+        <button onclick="clearResults()">Clear Results</button>
+        
+        <div id="results"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Test Elements</h2>
+        <div id="test-container"></div>
+    </div>
+    
+    <script>
+        function logResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `element-info ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function testDOMAccess() {
+            logResult('Testing DOM access...', 'info');
+            
+            try {
+                // Test basic DOM access
+                const body = document.body;
+                logResult('✓ Document body accessible', 'success');
+                
+                // Test querySelector
+                const testElement = document.querySelector('body');
+                if (testElement) {
+                    logResult('✓ querySelector working', 'success');
+                } else {
+                    logResult('✗ querySelector failed', 'error');
+                }
+                
+                // Test getElementById
+                const resultsDiv = document.getElementById('results');
+                if (resultsDiv) {
+                    logResult('✓ getElementById working', 'success');
+                } else {
+                    logResult('✗ getElementById failed', 'error');
+                }
+                
+                logResult('DOM access test completed', 'info');
+                
+            } catch (error) {
+                logResult(`✗ DOM access error: ${error.message}`, 'error');
+            }
+        }
+        
+        function createTestElements() {
+            logResult('Creating test elements...', 'info');
+            
+            const container = document.getElementById('test-container');
+            container.innerHTML = '';
+            
+            // Create a test div with background
+            const testDiv = document.createElement('div');
+            testDiv.id = 'dom-test-element';
+            testDiv.style.cssText = `
+                width: 300px;
+                height: 200px;
+                background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+                border: 2px solid #333;
+                margin: 10px 0;
+                position: relative;
+            `;
+            
+            const text = document.createElement('p');
+            text.style.cssText = `
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: white;
+                font-weight: bold;
+                text-align: center;
+                margin: 0;
+            `;
+            text.textContent = 'Test Element - Click Me!';
+            text.style.cursor = 'pointer';
+            text.onclick = () => logResult('✓ Test element clicked successfully', 'success');
+            
+            testDiv.appendChild(text);
+            container.appendChild(testDiv);
+            
+            // Add click handler to test element
+            testDiv.addEventListener('click', function(e) {
+                e.stopPropagation();
+                logResult('✓ Test element click event fired', 'success');
+                this.style.border = '2px solid #00ff00';
+                setTimeout(() => {
+                    this.style.border = '2px solid #333';
+                }, 1000);
+            });
+            
+            logResult('✓ Test elements created successfully', 'success');
+        }
+        
+        function checkBackgroundImage() {
+            logResult('Checking background image accessibility...', 'info');
+            
+            const img = new Image();
+            img.onload = function() {
+                logResult(`✓ Background image loaded successfully (${this.width}x${this.height})`, 'success');
+            };
+            img.onerror = function() {
+                logResult('✗ Background image failed to load - check path', 'error');
+            };
+            img.src = '/assets/default/00435.png';
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('test-container').innerHTML = '';
+            logResult('Results cleared', 'info');
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', function() {
+            logResult('DOM Debug Test Page Loaded', 'info');
+            logResult('Click buttons above to test different aspects', 'info');
+        });
+    </script>
+</body>
+</html>

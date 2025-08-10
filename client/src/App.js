@@ -167,6 +167,7 @@ function App() {
             {/* Sub-section routes */}
             <Route path="/contracts-pre-award" element={<ContractsPreAwardPage />} />
             <Route path="/contracts-post-award" element={<ContractsPostAwardPage />} />
+            <Route path="/00435-contracts-post-award" element={<ContractsPostAwardPage />} />
             <Route path="/architectural" element={<ArchitecturalPage />} />
             <Route path="/chemical-engineering" element={<ChemicalEngineeringPage />} />
             <Route path="/civil-engineering" element={<CivilEngineeringPage />} />
@@ -197,6 +198,7 @@ function App() {
             <Route path="/all-documents" element={<ModernAllDocumentsPage />} />
             <Route path="/email-management" element={<EmailManagementPage />} />
             <Route path="/accordion-management" element={<AccordionManagementPage />} />
+            <Route path="*" element={<PlaceholderPage pageName="Page Not Found" />} />
           </Routes>
         </Layout>
       </Router>

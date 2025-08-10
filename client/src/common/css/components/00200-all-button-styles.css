@@ -236,32 +236,3 @@
     border-radius: var(--border-radius) !important;
   }
 }
-
-/* Logout Button - Common Style */
-#logout-button {
-  position: fixed;
-  bottom: 10px;
-  left: 10px;
-  background: rgba(255, 255, 255, 0.9);
-  border: none;
-  border-radius: 50%;
-  width: 30px; /* Reverted to original size */
-  height: 30px; /* Reverted to original size */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  z-index: 200; /* Ensure consistent stacking */
-  transition: transform 0.2s ease; /* Added transition */
-}
-
-#logout-button:hover {
-  transform: scale(1.1); /* Added hover effect */
-}
-
-#logout-button .icon {
-  width: 16px; /* Reverted to original size */
-  height: 16px; /* Reverted to original size */
-  color: #333; /* Default icon color */
-}

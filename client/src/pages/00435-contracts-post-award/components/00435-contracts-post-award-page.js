@@ -29,6 +29,35 @@ const ContractsPostAwardPageComponent = () => {
   useEffect(() => {
     const init = async () => {
       console.log("[ContractsPostAwardPage DEBUG] useEffect init started."); // Updated log
+      
+      // DEBUG: Check for grid system and CSS conflicts
+      console.log("[ContractsPostAwardPage DEBUG] Checking grid system availability...");
+      const gridElements = document.querySelectorAll('.layout-grid, .layout-grid--two-column, .layout-grid--three-column');
+      console.log("[ContractsPostAwardPage DEBUG] Grid elements found:", gridElements.length);
+      
+      // DEBUG: Check for chatbot CSS conflicts
+      console.log("[ContractsPostAwardPage DEBUG] Checking chatbot CSS conflicts...");
+      const chatbotStyles = [];
+      const stylesheets = Array.from(document.styleSheets);
+      stylesheets.forEach((sheet, index) => {
+        try {
+          const rules = Array.from(sheet.cssRules || sheet.rules || []);
+          rules.forEach(rule => {
+            if (rule.selectorText && rule.selectorText.includes('chatbot')) {
+              chatbotStyles.push({
+                sheet: index,
+                selector: rule.selectorText,
+                width: rule.style.width,
+                height: rule.style.height
+              });
+            }
+          });
+        } catch (e) {
+          console.log("[ContractsPostAwardPage DEBUG] Cannot access stylesheet:", e.message);
+        }
+      });
+      console.log("[ContractsPostAwardPage DEBUG] Chatbot CSS rules found:", chatbotStyles);
+      
       try {
         console.log(
           "[ContractsPostAwardPage DEBUG] BEFORE settingsManager.initialize()" // Updated log
@@ -78,15 +107,37 @@ const ContractsPostAwardPageComponent = () => {
 
   // Effect for button visibility animation
   useEffect(() => {
-    setIsButtonContainerVisible(false);
+    // Always make the container visible after initial load
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
+  }, []);
+
+  // Log state changes for debugging
+  useEffect(() => {
+    console.log('[ContractsPostAwardPage] Current state changed to:', currentState);
   }, [currentState]);
 
   const handleStateChange = (newState) => {
+    console.log('[ContractsPostAwardPage] State button clicked:', newState);
+    console.log('[ContractsPostAwardPage] Button event received - checking CSS pointer events');
+    console.log('[ContractsPostAwardPage] Current state before change:', currentState);
+    
+    // Add debugging for CSS pointer events
+    const navContainer = document.querySelector('.A-0435-navigation-container');
+    const navRow = document.querySelector('.A-0435-nav-row');
+    if (navContainer) {
+      const computedStyle = window.getComputedStyle(navContainer);
+      console.log('[ContractsPostAwardPage] Navigation container pointer-events:', computedStyle.pointerEvents);
+    }
+    if (navRow) {
+      const computedStyle = window.getComputedStyle(navRow);
+      console.log('[ContractsPostAwardPage] Navigation row pointer-events:', computedStyle.pointerEvents);
+    }
+    
     setCurrentState(newState);
+    console.log('[ContractsPostAwardPage] State change completed to:', newState);
   };
 
   // --- Modal Trigger Handlers ---
@@ -108,6 +159,16 @@ const ContractsPostAwardPageComponent = () => {
   // Get the themed background image path
   const backgroundImagePath = getThemedImagePath('00435.png');
 
+  // Inline style for background image
+  const pageBackgroundStyle = {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100vh",
+    zIndex: -1, // Ensure it's behind content
+  };
+
   return (
     <div
       className="contracts-post-award-page page-background"
@@ -124,38 +185,39 @@ const ContractsPostAwardPageComponent = () => {
       {/* Main Layout Structure */}
       <div className="content-wrapper">
         <div className="main-content">
-          {/* Navigation Container */}
-          <div className="navigation-container">
-            <div className="nav-row">
-              {/* State Buttons */}
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
-              >
-                Agents
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upserts" ? "active" : ""}`}
-                onClick={() => handleStateChange("upserts")}
-              >
-                Upserts
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
-              >
-                Workspace
-              </button>
-            </div>
-            <button className="nav-button primary">Contracts Post-Award</button>
-          </div>
+      {/* Navigation Container - Ensure always inspectable */}
+      <div className="A-0435-navigation-container">
+        <div className="A-0435-nav-row">
+          {/* State Buttons */}
+          <button
+            type="button"
+            className={`state-button ${currentState === "agents" ? "active" : ""}`}
+            onClick={() => handleStateChange("agents")}
+          >
+            Agents
+          </button>
+          <button
+            type="button"
+            className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+            onClick={() => handleStateChange("upserts")}
+          >
+            Upserts
+          </button>
+          <button
+            type="button"
+            className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+            onClick={() => handleStateChange("workspace")}
+          >
+            Workspace
+          </button>
+        </div>
+        <button className="nav-button primary">Contracts Post-Award</button>
+      </div>
 
-          {/* Modal Button Container - Using Common CSS Classes with Grid Structure */}
+          {/* Modal Button Container - Using dynamic grid system */}
           <div
             className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+            style={{ pointerEvents: 'auto' }}
           >
             {/* Action Buttons based on state */}
             {currentState === "agents" && (
@@ -273,7 +335,8 @@ const ContractsPostAwardPageComponent = () => {
           // Force visibility to override any conflicting styles
           visibility: 'visible',
           opacity: 1,
-          display: 'block'
+          width: 'auto',
+          height: 'auto'
         }}>
           <div style={{
             pointerEvents: 'auto',
@@ -289,10 +352,55 @@ const ContractsPostAwardPageComponent = () => {
                        currentState === 'upserts' ? 'upsert' : 'workspace'}
               title={`${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
               welcomeMessage="Ask me anything about your tasks. I'm here to help!"
+              exampleQueries={
+                currentState === 'agents'
+                  ? [
+                      "What tasks are due this week?",
+                      "Summarize the latest project updates",
+                      "Create a task list for the upcoming milestone",
+                      "What are the key action items from the last meeting?"
+                    ]
+                  : currentState === 'upserts'
+                  ? [
+                      "Upload the new contract documents",
+                      "Import files from the shared folder",
+                      "Process the latest correspondence",
+                      "Add these technical specifications to the knowledge base"
+                    ]
+                  : [
+                      "Show me the current project status",
+                      "What are the upcoming deadlines?",
+                      "Display the team member assignments",
+                      "Provide an overview of the budget allocation"
+                    ]
+              }
               enableDocumentCount={currentState === 'agents'}
               enableCitations={true}
               // Force enable for debugging across all environments
               autoFocus={true}
+              theme={{
+                primary: "#ffa500", // Orange to match logout button
+                secondary: "#ff8c00", // Darker orange for hover states
+                accent: "#ff4500",
+                background: "white", // Pure white to match logout button and ensure no translucency
+                border: "#FFE8CC",
+                text: "#333",
+                welcome: "#8B4513"
+              }}
+              // DEBUG: Add callback to log chatbot rendering
+              onMessageSent={(message) => {
+                console.log('[ContractsPostAwardPage DEBUG] Chatbot message sent:', message);
+                const chatbotElement = document.querySelector('.document-chatbot-container');
+                if (chatbotElement) {
+                  const computedStyle = window.getComputedStyle(chatbotElement);
+                  console.log('[ContractsPostAwardPage DEBUG] Chatbot computed dimensions:', {
+                    width: computedStyle.width,
+                    height: computedStyle.height,
+                    position: computedStyle.position,
+                    zIndex: computedStyle.zIndex
+                  });
+                }
+              }}
             />
           </div>
         </div>

@@ -1,0 +1,51 @@
+/* 
+ * 00435 Document Chatbot Styles
+ * This file provides page-specific styling for the 00435 contracts post-award document chatbot
+ * It imports the common chatbot base styles and adds page-specific overrides
+ */
+
+/* Import common chatbot base styles */
+@import "../../../../components/chatbots/base/chatbot-base.css";
+
+/* Page-specific overrides for 00435 document chatbot */
+.document-chatbot-container {
+  /* Page-specific positioning if needed */
+  bottom: 10px !important;
+  right: 20px !important;
+}
+
+.document-chat-toggle-button {
+  /* Page-specific button styling if needed */
+  background: linear-gradient(135deg, #ffa500, #ff8c00) !important;
+}
+
+.document-chat-window {
+  /* Page-specific window styling if needed */
+  border: 1px solid #FFE8CC !important;
+}
+
+/* Responsive adjustments for 00435 page */
+@media (max-width: 768px) {
+  .document-chatbot-container {
+    right: 15px !important;
+    bottom: 10px !important;
+  }
+  
+  .document-chat-window {
+    width: calc(100vw - 30px) !important;
+    right: 15px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .document-chatbot-container {
+    right: 10px !important;
+    bottom: 10px !important;
+  }
+  
+  .document-chat-window {
+    width: calc(100vw - 20px) !important;
+    right: 10px !important;
+    left: 10px !important;
+  }
+}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grid System Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .explanation {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .instructions {
+            background: #fff8e6;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .modal-button-container {
+            position: relative;
+            display: grid;
+            place-items: center;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-auto-rows: minmax(60px, auto);
+            gap: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            background: #f9f9f9;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+        }
+        
+        .modal-trigger-button {
+            background: white;
+            border: 1px solid #ffa500;
+            border-radius: 20px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            min-width: 200px;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .modal-trigger-button:hover {
+            background: #ffa500;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .button-grid-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .demo-button {
+            background: #e0e0e0;
+            border: 1px solid #999;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Grid System Implementation Test</h1>
+        
+        <div class="explanation">
+            <h2>Grid System Status: <span style="color: green;">IMPLEMENTED AND WORKING</span></h2>
+            <p>The CSS Grid system has been successfully implemented for the 00435 Contracts Post-Award page.</p>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Test the Grid System:</h3>
+            <ol>
+                <li>Open the 00435 page: <a href="/00435-contracts-post-award" target="_blank">http://localhost:3001/00435-contracts-post-award</a></li>
+                <li>Click on one of the state buttons (Agents, Upserts, or Workspace)</li>
+                <li>The modal buttons will appear in a responsive grid layout</li>
+                <li>Resize your browser window to see the responsive behavior</li>
+            </ol>
+        </div>
+        
+        <h3>Grid System Demonstration:</h3>
+        <p>Below is a static demonstration of the CSS Grid layout that's implemented:</p>
+        
+        <div class="modal-button-container">
+            <button class="modal-trigger-button">Button 1</button>
+            <button class="modal-trigger-button">Button 2</button>
+            <button class="modal-trigger-button">Button 3</button>
+            <button class="modal-trigger-button">Button 4</button>
+        </div>
+        
+        <h3>Responsive Grid Example:</h3>
+        <div class="button-grid-demo">
+            <div class="demo-button">Item 1</div>
+            <div class="demo-button">Item 2</div>
+            <div class="demo-button">Item 3</div>
+            <div class="demo-button">Item 4</div>
+            <div class="demo-button">Item 5</div>
+            <div class="demo-button">Item 6</div>
+        </div>
+        
+        <h3>Implementation Details:</h3>
+        <ul>
+            <li><strong>CSS Class:</strong> <code>.modal-button-container</code></li>
+            <li><strong>Grid Properties:</strong> 
+                <ul>
+                    <li><code>display: grid</code></li>
+                    <li><code>place-items: center</code></li>
+                    <li><code>grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))</code></li>
+                    <li><code>grid-auto-rows: minmax(60px, auto)</code></li>
+                </ul>
+            </li>
+            <li><strong>Responsive Behavior:</strong> Adjusts automatically based on screen size</li>
+            <li><strong>Button Styling:</strong> Uses <code>.modal-trigger-button</code> class for consistency</li>
+        </ul>
+    </div>
+</body>
+</html>

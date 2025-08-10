@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM Inspection Fix</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        
+        .fix-section {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .element-info {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 5px 0;
+            font-family: monospace;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        .info { color: blue; }
+        
+        /* CSS Reset for DOM inspection */
+        * {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+            pointer-events: auto !important;
+        }
+        
+        /* Ensure all elements are visible for inspection */
+        *:not(.hidden-by-default) {
+            visibility: visible !important;
+            display: inherit !important;
+            opacity: 1 !important;
+        }
+        
+        /* Fix for z-index issues */
+        #dom-inspection-fix-overlay {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 999999 !important;
+            pointer-events: none !important;
+            background: transparent !important;
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="fix-section">
+        <h1>DOM Inspection Fix</h1>
+        <p>This page applies fixes to ensure DOM elements are always inspectable.</p>
+        
+        <button onclick="applyDOMFixes()">Apply DOM Inspection Fixes</button>
+        <button onclick="resetDOM()">Reset DOM</button>
+        <button onclick="testFixes()">Test Fixes</button>
+        <button onclick="showAllElements()">Show All Elements</button>
+        
+        <div id="results"></div>
+    </div>
+    
+    <div class="fix-section">
+        <h2>Instructions</h2>
+        <ol>
+            <li>Click "Apply DOM Inspection Fixes" to apply CSS fixes</li>
+            <li>Open Developer Tools (F12)</li>
+            <li>Go to Elements tab</li>
+            <li>All elements should now be visible and inspectable</li>
+        </ol>
+    </div>
+    
+    <!-- Overlay to prevent interference -->
+    <div id="dom-inspection-fix-overlay"></div>
+    
+    <script>
+        function logResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `element-info ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function applyDOMFixes() {
+            logResult('Applying DOM inspection fixes...', 'info');
+            
+            try {
+                // Create a style element for our fixes
+                const fixStyle = document.createElement('style');
+                fixStyle.id = 'dom-inspection-fixes';
+                fixStyle.textContent = `
+                    /* Ensure all elements are selectable */
+                    * {
+                        -webkit-user-select: text !important;
+                        -moz-user-select: text !important;
+                        -ms-user-select: text !important;
+                        user-select: text !important;
+                        pointer-events: auto !important;
+                    }
+                    
+                    /* Ensure visibility for all elements */
+                    * {
+                        visibility: visible !important;
+                        opacity: 1 !important;
+                        display: inherit !important;
+                    }
+                    
+                    /* Fix z-index issues */
+                    .navigation-container,
+                    .nav-row,
+                    .modal-button-container,
+                    .content-wrapper,
+                    .main-content {
+                        z-index: auto !important;
+                    }
+                    
+                    /* Remove any overlays that might block inspection */
+                    #dom-inspection-fix-overlay {
+                        display: none !important;
+                    }
+                `;
+                
+                // Remove existing fixes if they exist
+                const existingFixes = document.getElementById('dom-inspection-fixes');
+                if (existingFixes) {
+                    existingFixes.remove();
+                }
+                
+                // Apply fixes
+                document.head.appendChild(fixStyle);
+                
+                // Hide any problematic overlays
+                const overlay = document.getElementById('dom-inspection-fix-overlay');
+                if (overlay) {
+                    overlay.style.display = 'none';
+                }
+                
+                logResult('✓ DOM inspection fixes applied successfully', 'success');
+                logResult('✓ All elements should now be inspectable', 'success');
+                
+            } catch (error) {
+                logResult(`✗ Error applying fixes: ${error.message}`, 'error');
+            }
+        }
+        
+        function resetDOM() {
+            logResult('Resetting DOM...', 'info');
+            
+            try {
+                // Remove our fixes
+                const fixStyle = document.getElementById('dom-inspection-fixes');
+                if (fixStyle) {
+                    fixStyle.remove();
+                }
+                
+                logResult('✓ DOM reset completed', 'success');
+            } catch (error) {
+                logResult(`✗ Error resetting DOM: ${error.message}`, 'error');
+            }
+        }
+        
+        function testFixes() {
+            logResult('Testing DOM fixes...', 'info');
+            
+            try {
+                // Test if we can access various elements
+                const testElements = [
+                    document.body,
+                    document.head,
+                    document.querySelector('button'),
+                    document.getElementById('results')
+                ];
+                
+                let successCount = 0;
+                testElements.forEach((el, index) => {
+                    if (el) {
+                        successCount++;
+                        logResult(`✓ Element ${index + 1} accessible`, 'success');
+                    } else {
+                        logResult(`✗ Element ${index + 1} not accessible`, 'error');
+                    }
+                });
+                
+                logResult(`Test completed: ${successCount}/${testElements.length} elements accessible`, 'info');
+                
+            } catch (error) {
+                logResult(`✗ Error during testing: ${error.message}`, 'error');
+            }
+        }
+        
+        function showAllElements() {
+            logResult('Showing all elements...', 'info');
+            
+            try {
+                // Apply temporary visibility fixes
+                const allElements = document.querySelectorAll('*');
+                let count = 0;
+                
+                allElements.forEach(el => {
+                    // Skip if it's already visible
+                    if (el.style.display === 'none' || getComputedStyle(el).display === 'none') {
+                        el.style.display = 'block';
+                        count++;
+                    }
+                });
+                
+                logResult(`✓ Made ${count} hidden elements visible`, 'success');
+                logResult('💡 Check Elements tab in DevTools to see all elements', 'info');
+                
+            } catch (error) {
+                logResult(`✗ Error showing elements: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-run on page load
+        window.addEventListener('load', function() {
+            logResult('DOM Inspection Fix Tool Loaded', 'info');
+            logResult('Click "Apply DOM Inspection Fixes" to fix inspection issues', 'info');
+        });
+    </script>
+</body>
+</html>

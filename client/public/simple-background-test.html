@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Background Test</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .test-background {
+        width: 100vw;
+        height: 100vh;
+        background-image: url("/assets/default/00435.png");
+        background-size: cover;
+        background-position: center bottom;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+      }
+
+      .overlay {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+      }
+
+      button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+      }
+
+      button:hover {
+        background: #0056b3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="test-background">
+      <div class="overlay">
+        <h2>Background Image Test</h2>
+        <p>If you can see the background image, it's working correctly.</p>
+        <button onclick="toggleBackground()">Toggle Background</button>
+        <button onclick="checkImage()">Check Image Status</button>
+        <div id="status"></div>
+      </div>
+    </div>
+
+    <script>
+      function toggleBackground() {
+        const bg = document.querySelector(".test-background");
+        if (bg.style.backgroundImage === "none") {
+          bg.style.backgroundImage = "url('/assets/default/00435.png')";
+        } else {
+          bg.style.backgroundImage = "none";
+        }
+      }
+
+      function checkImage() {
+        const img = new Image();
+        img.onload = function () {
+          document.getElementById("status").innerHTML =
+            '<p style="color: green;">✓ Background image loaded successfully (' +
+            this.width +
+            "x" +
+            this.height +
+            ")</p>";
+        };
+        img.onerror = function () {
+          document.getElementById("status").innerHTML =
+            '<p style="color: red;">✗ Background image failed to load</p>';
+        };
+        img.src = "/assets/default/00435.png";
+      }
+
+      // Check image on load
+      window.addEventListener("load", checkImage);
+    </script>
+  </body>
+</html>

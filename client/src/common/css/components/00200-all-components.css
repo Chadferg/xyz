@@ -13,7 +13,7 @@
 /* Import component-specific CSS files */
 @import './00200-all-button-styles.css'; /* Button styling for all pages - RELEVANT TO BOTH 00425 & 00435 */
 @import './00200-all-accordion.css'; /* Accordion menu styling - RELEVANT TO BOTH 00425 & 00435 */
-@import './00200-chatbot.css'; /* Chatbot component styling - RELEVANT TO BOTH 00425 & 00435 */
+/* Chatbot component styling is handled by the ChatbotBase component's own CSS file */
 
 /* General Component Styles (Moved from 1300-pages-style.css) */
 /* These styles are used by both 00425 and 00435 pages */
@@ -85,7 +85,7 @@
   place-items: center;
   text-align: center;
   z-index: 200; /* Navigation elements should be z-index: 200 */
-  pointer-events: none; /* Allow clicks to pass through container */
+  /* pointer-events: none; Allow clicks to pass through container - REMOVED to enable button clicks */
 }
 
 /* Navigation Container Child Elements */
@@ -110,7 +110,7 @@
   max-width: 600px;
   margin: 0 auto;
   z-index: 200; /* Navigation elements should be z-index: 200 */
-  pointer-events: none; /* Allow clicks to pass through container */
+  /* pointer-events: none; Allow clicks to pass through container - REMOVED to enable button clicks */
 }
 
 /* Navigation Row Child Elements */
@@ -119,24 +119,23 @@
   pointer-events: auto; /* Re-enable clicks on child elements */
 }
 
-/* Common Modal Button Container - Advanced 2x2 Grid Layout */
+/* Common Modal Button Container - Dynamic Grid Layout */
 /* This is the advanced grid structure used by 00425 page */
 /* This overrides the simpler positioning in page-specific CSS */
 /* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
 .modal-button-container {
   /* This grid layout is specifically for 00425 page */
-  /* 00435 page uses flexbox layout defined in its page-specific CSS */
+  /* 00435 page now uses this grid system as well */
   position: fixed;
   inset: 0; /* Full viewport positioning */
   display: grid;
   place-items: center;
-  /* Force consistent 2x2 grid layout across all environments */
-  grid-template-columns: repeat(2, minmax(200px, 1fr)) !important; /* Two columns */
-  grid-template-rows: repeat(2, minmax(60px, auto)) !important; /* Two rows */
+  /* Dynamic grid that adjusts based on content */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Responsive columns */
+  grid-auto-rows: minmax(60px, auto); /* Auto rows with minimum height */
   gap: var(--space-4, 15px); /* Consistent spacing */
   padding: var(--space-5, 20px); /* Padding around grid */
-  max-width: 600px !important; /* Maximum width */
-  max-height: 400px; /* Maximum height */
+  max-width: 800px; /* Maximum width */
   margin: auto; /* Center in viewport */
   z-index: 1000 !important; /* Above most content */
   opacity: 0; /* Start hidden for transition */
@@ -145,9 +144,20 @@
   /* Ensure consistent behavior across environments */
   justify-content: center;
   align-content: center;
-  /* Force grid behavior to ignore viewport detection */
-  grid-auto-flow: row;
-  grid-auto-rows: min-content;
+  /* Dynamic grid behavior */
+  grid-auto-flow: row dense;
+}
+
+/* Ensure buttons span full width in grid */
+.modal-button-container > button {
+  width: 100%;
+  margin: 0;
+}
+
+/* Ensure buttons in grid are properly styled */
+.modal-button-container .modal-trigger-button {
+  width: 100%;
+  margin: 0;
 }
 
 /* Responsive Behavior - Force 2x2 grid on large screens */
@@ -224,7 +234,7 @@
 .logout-button {
   position: fixed;
   left: 20px; /* 20px from left */
-  bottom: 10px; /* 10px from bottom */
+  bottom: 20px; /* 20px from bottom - MATCH CHATBOT CONTAINER */
   z-index: 3000; /* Above chatbot and other UI */
   background: #ffa500; /* Solid orange to match theme */
   border: none; /* No border */
@@ -283,17 +293,17 @@
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
 .nav-button.primary {
   position: fixed !important;
-  bottom: 10px !important; /* 10px from bottom */
+  bottom: 5px !important; /* 5px from bottom (moved down 5px) */
   left: 50% !important; /* Center horizontally */
   transform: translateX(-50%) !important; /* Perfect centering */
   z-index: 100 !important; /* Above background */
   text-align: center !important; /* Center text */
   margin: 0 !important; /* No margins */
-  background: rgba(255, 255, 255, 0.9) !important; /* Semi-transparent white */
+  background: transparent !important; /* Completely transparent */
   padding: 8px 20px !important; /* Consistent padding */
   border-radius: 8px !important; /* Rounded corners */
-  border: 1px solid #ffa500 !important; /* Orange border */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important; /* Subtle shadow */
+  border: none !important; /* No border */
+  box-shadow: none !important; /* No shadow */
   width: auto !important; /* Auto width */
 }
 
@@ -310,8 +320,8 @@
   background: #fff !important; /* White background */
   border: none !important; /* No border */
   border-radius: 50% !important; /* Circular shape */
-  width: 30px !important; /* Fixed width */
-  height: 30px !important; /* Fixed height */
+  width: 44px !important; /* Fixed width - changed to 44px */
+  height: 44px !important; /* Fixed height - changed to 44px */
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important; /* Indicates clickable */
@@ -323,8 +333,8 @@
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
 #toggle-accordion .icon {
   display: block !important;
-  width: 18px !important; /* Icon width */
-  height: 18px !important; /* Icon height */
+  width: 22px !important; /* Icon width - changed to 22px */
+  height: 22px !important; /* Icon height - changed to 22px */
   color: #000000 !important; /* Black icon */
 }
 
@@ -332,97 +342,7 @@
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
 /* Removed conflicting background transparency rules that were overriding page backgrounds */
 
-/* Chatbot container styling - Force visibility across all environments */
-/* RELEVANT TO BOTH 00425 & 00435 PAGES */
-#chatbot-container,
-.document-chatbot-container,
-.chatbot-container { /* Target multiple possible IDs and classes */
-  position: fixed !important;
-  bottom: 10px !important; /* Position 10px from bottom */
-  right: 20px !important; /* Position 20px from right */
-  z-index: 2200 !important; /* Above accordion, below high modals */
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important; /* Space between multiple chatbots */
-  visibility: visible !important; /* Always visible */
-  opacity: 1 !important; /* Full opacity */
-  pointer-events: auto !important; /* Enable pointer events */
-}
 
-/* Ensure chatbot base components are visible */
-/* RELEVANT TO BOTH 00425 & 00435 PAGES */
-.chatbot-base,
-.simple-chatbot,
-.document-chatbot {
-  position: relative !important;
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  z-index: inherit !important;
-}
-
-/* Force chatbot toggle/trigger buttons to be visible */
-/* RELEVANT TO BOTH 00425 & 00435 PAGES */
-.chatbot-toggle,
-.chatbot-trigger,
-.document-chatbot-toggle {
-  position: relative !important;
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  background: #ffa500 !important; /* Orange background */
-  color: white !important; /* White text */
-  border: none !important; /* No border */
-  border-radius: 50% !important; /* Circular shape */
-  width: 50px !important; /* Fixed width */
-  height: 50px !important; /* Fixed height */
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important; /* Indicates clickable */
-  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3) !important; /* Orange shadow */
-  transition: all 0.2s ease !important; /* Smooth transition */
-}
-
-/* Chatbot Toggle Hover State */
-/* RELEVANT TO BOTH 00425 & 00435 PAGES */
-.chatbot-toggle:hover,
-.chatbot-trigger:hover,
-.document-chatbot-toggle:hover {
-  background: #ff8c00 !important; /* Darker orange on hover */
-  transform: scale(1.05) !important; /* Scale up slightly */
-  box-shadow: 0 6px 16px rgba(255, 140, 0, 0.4) !important; /* Deeper shadow */
-}
-
-/* Ensure chatbot modal/popup is visible */
-/* RELEVANT TO BOTH 00425 & 00435 PAGES */
-.chatbot-modal,
-.chatbot-popup,
-.document-chatbot-modal {
-  position: fixed !important;
-  bottom: 140px !important; /* Above toggle button */
-  right: 20px !important; /* 20px from right */
-  width: 350px !important; /* Fixed width */
-  max-height: 500px !important; /* Maximum height */
-  background: white !important; /* White background */
-  border-radius: 8px !important; /* Rounded corners */
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important; /* Subtle shadow */
-  z-index: 2300 !important; /* Above container */
-  display: flex !important;
-  flex-direction: column !important;
-  visibility: visible !important; /* Always visible */
-  opacity: 1 !important; /* Full opacity */
-  border: 1px solid #e0e0e0 !important; /* Light border */
-}
-
-/* Ensure chatbot is visible when expanded */
-/* RELEVANT TO BOTH 00425 & 00435 PAGES */
-.chatbot-expanded .chatbot-modal,
-.chatbot-expanded .chatbot-popup,
-.chatbot-expanded .document-chatbot-modal {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
 
 /* Ensure accordion menu appears above other elements */
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
@@ -438,7 +358,7 @@
 #logout-button {
   position: fixed !important;
   left: 20px !important; /* 20px from left */
-  bottom: 20px !important; /* 20px from bottom */
+  bottom: 20px !important; /* 20px from bottom - MATCH CHATBOT CONTAINER */
   z-index: 3000 !important; /* Above chatbot and other UI */
   background: #ffa500 !important; /* Force orange background */
   border: none !important; /* No border */
