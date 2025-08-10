@@ -27,6 +27,7 @@ export const sectionMappings = {
       "0200-all-documents.html",
       "03010-email-management.html",
       "00105-travel-arrangements.html",
+      "00106-timesheet.html",
     ],
     subsections: {},
     sector: "global",
