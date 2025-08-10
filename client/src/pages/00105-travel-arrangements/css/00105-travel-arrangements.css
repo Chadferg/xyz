@@ -1,0 +1,287 @@
+/* Travel Arrangements Page Styles */
+
+.travel-arrangements-page {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  background-color: #f5f7fa;
+}
+
+/* Header Styles */
+.travel-header {
+  background: linear-gradient(135deg, #4A89DC 0%, #5D9CEC 100%);
+  color: white;
+  padding: 2rem 0;
+  margin-bottom: 2rem;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.travel-header h1 {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.travel-header p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 0;
+}
+
+/* Card Styles */
+.travel-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  border: 1px solid #e1e5eb;
+  margin-bottom: 1.5rem;
+}
+
+.travel-card:hover {
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.travel-card-header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e1e5eb;
+  padding: 1rem 1.5rem;
+  border-radius: 8px 8px 0 0;
+}
+
+.travel-card-body {
+  padding: 1.5rem;
+}
+
+/* Form Styles */
+.travel-form .form-group {
+  margin-bottom: 1.5rem;
+}
+
+.travel-form .form-label {
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 0.5rem;
+}
+
+.travel-form .form-control,
+.travel-form .form-select {
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.travel-form .form-control:focus,
+.travel-form .form-select:focus {
+  border-color: #4A89DC;
+  box-shadow: 0 0 0 0.2rem rgba(74, 137, 220, 0.25);
+  outline: 0;
+}
+
+/* Button Styles */
+.btn-travel {
+  background: linear-gradient(135deg, #4A89DC 0%, #5D9CEC 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.btn-travel:hover {
+  background: linear-gradient(135deg, #3a79cc 0%, #4d8cdb 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(74, 137, 220, 0.2);
+}
+
+.btn-travel-outline {
+  background: transparent;
+  border: 2px solid #4A89DC;
+  color: #4A89DC;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.btn-travel-outline:hover {
+  background: #4A89DC;
+  color: white;
+}
+
+/* Status Badges */
+.badge-pending {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.badge-approved {
+  background-color: #28a745;
+  color: white;
+}
+
+.badge-rejected {
+  background-color: #dc3545;
+  color: white;
+}
+
+/* Modal Styles */
+.travel-modal .modal-content {
+  border-radius: 10px;
+  border: none;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.travel-modal .modal-header {
+  background: linear-gradient(135deg, #4A89DC 0%, #5D9CEC 100%);
+  color: white;
+  border-radius: 10px 10px 0 0;
+  border: none;
+}
+
+/* Table Styles */
+.travel-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.travel-table th {
+  background-color: #4A89DC;
+  color: white;
+  font-weight: 600;
+  padding: 1rem;
+  text-align: left;
+}
+
+.travel-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #e1e5eb;
+}
+
+.travel-table tr:last-child td {
+  border-bottom: none;
+}
+
+.travel-table tr:hover {
+  background-color: #f8f9fa;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .travel-header {
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+  
+  .travel-header h1 {
+    font-size: 1.75rem;
+  }
+  
+  .travel-card-body {
+    padding: 1rem;
+  }
+  
+  .travel-form .form-group {
+    margin-bottom: 1rem;
+  }
+  
+  .travel-table {
+    font-size: 0.875rem;
+  }
+  
+  .travel-table th,
+  .travel-table td {
+    padding: 0.75rem 0.5rem;
+  }
+}
+
+/* Accessibility Enhancements */
+.travel-arrangements-page:focus-within {
+  outline: 2px solid #4A89DC;
+  outline-offset: 2px;
+}
+
+.travel-form .form-control:focus,
+.travel-form .form-select:focus {
+  outline: 2px solid #4A89DC;
+  outline-offset: 1px;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  .travel-arrangements-page {
+    background-color: #000;
+    color: #fff;
+  }
+  
+  .travel-card {
+    background-color: #000;
+    border: 2px solid #fff;
+  }
+  
+  .travel-form .form-control,
+  .travel-form .form-select {
+    background-color: #000;
+    border: 2px solid #fff;
+    color: #fff;
+  }
+  
+  .btn-travel {
+    background: #fff;
+    color: #000;
+    border: 2px solid #000;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .travel-card,
+  .btn-travel,
+  .btn-travel-outline {
+    transition: none;
+  }
+  
+  .travel-card:hover {
+    transform: none;
+  }
+  
+  .btn-travel:hover,
+  .btn-travel-outline:hover {
+    transform: none;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .travel-arrangements-page {
+    background-color: white;
+    color: black;
+  }
+  
+  .travel-header {
+    background: none;
+    color: black;
+    box-shadow: none;
+  }
+  
+  .btn-travel,
+  .btn-travel-outline {
+    background: none;
+    color: black;
+    border: 1px solid black;
+  }
+  
+  .travel-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+  
+  .travel-modal {
+    display: none !important;
+  }
+}
