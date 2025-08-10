@@ -22,7 +22,7 @@ import {
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import "../css/00105-travel-arrangements.css";
+import "../../../../common/css/pages/00105-travel-arrangements/00105-travel-arrangements.css";
 
 const TravelArrangementsPage = () => {
   // State management

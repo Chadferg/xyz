@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Arrangements - Construct AI</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="../../common/css/pages/00105-travel-arrangements/00105-travel-arrangements.css" rel="stylesheet">
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <!-- Main Application Container -->
+    <div id="travel-arrangements-app" class="min-vh-100 bg-light">
+        <!-- Loading indicator while React loads -->
+        <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading travel arrangements...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script type="text/babel" data-type="module">
+        const { useState, useEffect } = React;
+
+        // Simple Travel Arrangements Application
+        const TravelArrangementsApp = () => {
+            const [isLoading, setIsLoading] = useState(true);
+            const [error, setError] = useState(null);
+
+            useEffect(() => {
+                // Simulate loading time
+                const timer = setTimeout(() => {
+                    setIsLoading(false);
+                }, 1000);
+
+                return () => clearTimeout(timer);
+            }, []);
+
+            if (isLoading) {
+                return (
+                    <div className="d-flex justify-content-center align-items-center" style={{ height: "100vh" }}>
+                        <div className="text-center">
+                            <div className="spinner-border text-primary mb-3" role="status">
+                                <span className="visually-hidden">Loading...</span>
+                            </div>
+                            <h5>Loading Travel Arrangements System...</h5>
+                            <p className="text-muted">Initializing secure travel booking platform</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="travel-arrangements-page">
+                    {/* Navigation Header */}
+                    <nav className="navbar navbar-expand-lg navbar-dark" style={{ background: 'linear-gradient(135deg, #4A89DC 0%, #5D9CEC 100%)' }}>
+                        <div className="container">
+                            <a className="navbar-brand" href="#">
+                                <i className="bi bi-airplane-fill me-2"></i>
+                                Travel Arrangements
+                            </a>
+                            <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                                <span className="navbar-toggler-icon"></span>
+                            </button>
+                            <div className="collapse navbar-collapse" id="navbarNav">
+                                <ul className="navbar-nav ms-auto">
+                                    <li className="nav-item">
+                                        <a className="nav-link active" href="#dashboard">
+                                            <i className="bi bi-speedometer2 me-1"></i>Dashboard
+                                        </a>
+                                    </li>
+                                    <li className="nav-item">
+                                        <a className="nav-link" href="#bookings">
+                                            <i className="bi bi-calendar-check me-1"></i>My Bookings
+                                        </a>
+                                    </li>
+                                    <li className="nav-item">
+                                        <a className="nav-link" href="#routes">
+                                            <i className="bi bi-signpost-split me-1"></i>Routes
+                                        </a>
+                                    </li>
+                                    <li className="nav-item">
+                                        <a className="nav-link" href="#admin">
+                                            <i className="bi bi-gear me-1"></i>Admin
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Main Content */}
+                    <div className="container mt-4">
+                        {/* Welcome Section */}
+                        <div className="row mb-4">
+                            <div className="col-12">
+                                <div className="travel-card">
+                                    <div className="travel-card-header">
+                                        <h2 className="mb-0">
+                                            <i className="bi bi-house-door me-2"></i>
+                                            Welcome to Travel Arrangements
+                                        </h2>
+                                    </div>
+                                    <div className="travel-card-body">
+                                        <p className="lead">
+                                            Secure, role-based travel booking platform for international construction project teams.
+                                        </p>
+                                        <div className="row">
+                                            <div className="col-md-6">
+                                                <h5><i className="bi bi-shield-check me-2 text-success"></i>Key Features:</h5>
+                                                <ul className="list-unstyled">
+                                                    <li><i className="bi bi-check-circle text-success me-2"></i>Smart User Profiling</li>
+                                                    <li><i className="bi bi-check-circle text-success me-2"></i>Multimodal Travel Configuration</li>
+                                                    <li><i className="bi bi-check-circle text-success me-2"></i>Intelligent Routing System</li>
+                                                    <li><i className="bi bi-check-circle text-success me-2"></i>Enhanced Accommodation Management</li>
+                                                </ul>
+                                            </div>
+                                            <div className="col-md-6">
+                                                <h5><i className="bi bi-globe me-2 text-primary"></i>Global Capabilities:</h5>
+                                                <ul className="list-unstyled">
+                                                    <li><i className="bi bi-check-circle text-primary me-2"></i>ADA Compliance & Accessibility</li>
+                                                    <li><i className="bi bi-check-circle text-primary me-2"></i>GDPR Compliance</li>
+                                                    <li><i className="bi bi-check-circle text-primary me-2"></i>Real-time Policy Validation</li>
+                                                    <li><i className="bi bi-check-circle text-primary me-2"></i>Multi-leg Trip Builder</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Quick Stats */}
+                        <div className="row mb-4">
+                            <div className="col-md-3">
+                                <div className="travel-card text-center">
+                                    <div className="travel-card-body">
+                                        <i className="bi bi-airplane fs-1 text-primary mb-2 d-block"></i>
+                                        <h4 className="text-primary">24</h4>
+                                        <p className="mb-0 text-muted">Active Bookings</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="col-md-3">
+                                <div className="travel-card text-center">
+                                    <div className="travel-card-body">
+                                        <i className="bi bi-check-circle fs-1 text-success mb-2 d-block"></i>
+                                        <h4 className="text-success">18</h4>
+                                        <p className="mb-0 text-muted">Approved</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="col-md-3">
+                                <div className="travel-card text-center">
+                                    <div className="travel-card-body">
+                                        <i className="bi bi-clock-history fs-1 text-warning mb-2 d-block"></i>
+                                        <h4 className="text-warning">6</h4>
+                                        <p className="mb-0 text-muted">Pending</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="col-md-3">
+                                <div className="travel-card text-center">
+                                    <div className="travel-card-body">
+                                        <i className="bi bi-signpost-split fs-1 text-info mb-2 d-block"></i>
+                                        <h4 className="text-info">142</h4>
+                                        <p className="mb-0 text-muted">Routes Available</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Quick Actions */}
+                        <div className="row mb-4">
+                            <div className="col-12">
+                                <div className="travel-card">
+                                    <div className="travel-card-header">
+                                        <h4 className="mb-0">
+                                            <i className="bi bi-lightning me-2"></i>Quick Actions
+                                        </h4>
+                                    </div>
+                                    <div className="travel-card-body">
+                                        <div className="row">
+                                            <div className="col-md-4 mb-3">
+                                                <button className="btn btn-travel w-100">
+                                                    <i className="bi bi-plus-circle me-2"></i>Book New Travel
+                                                </button>
+                                            </div>
+                                            <div className="col-md-4 mb-3">
+                                                <button className="btn btn-travel-outline w-100">
+                                                    <i className="bi bi-calendar-check me-2"></i>View My Bookings
+                                                </button>
+                                            </div>
+                                            <div className="col-md-4 mb-3">
+                                                <button className="btn btn-travel-outline w-100">
+                                                    <i className="bi bi-map me-2"></i>Explore Routes
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Recent Activity */}
+                        <div className="row mb-4">
+                            <div className="col-12">
+                                <div className="travel-card">
+                                    <div className="travel-card-header">
+                                        <h4 className="mb-0">
+                                            <i className="bi bi-clock-history me-2"></i>Recent Activity
+                                        </h4>
+                                    </div>
+                                    <div className="travel-card-body">
+                                        <div className="table-responsive">
+                                            <table className="travel-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Destination</th>
+                                                        <th>Purpose</th>
+                                                        <th>Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>2025-09-15</td>
+                                                        <td>New York, USA</td>
+                                                        <td>Site Inspection</td>
+                                                        <td><span className="badge badge-approved">Approved</span></td>
+                                                        <td>
+                                                            <button className="btn btn-sm btn-travel-outline me-1">
+                                                                <i className="bi bi-eye"></i>
+                                                            </button>
+                                                            <button className="btn btn-sm btn-travel-outline">
+                                                                <i className="bi bi-pencil"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>2025-10-05</td>
+                                                        <td>London, UK</td>
+                                                        <td>Client Meeting</td>
+                                                        <td><span className="badge badge-pending">Pending</span></td>
+                                                        <td>
+                                                            <button className="btn btn-sm btn-travel-outline me-1">
+                                                                <i className="bi bi-eye"></i>
+                                                            </button>
+                                                            <button className="btn btn-sm btn-travel-outline">
+                                                                <i className="bi bi-pencil"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>2025-10-20</td>
+                                                        <td>Cape Town, SA</td>
+                                                        <td>Equipment Delivery</td>
+                                                        <td><span className="badge badge-approved">Approved</span></td>
+                                                        <td>
+                                                            <button className="btn btn-sm btn-travel-outline me-1">
+                                                                <i className="bi bi-eye"></i>
+                                                            </button>
+                                                            <button className="btn btn-sm btn-travel-outline">
+                                                                <i className="bi bi-pencil"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Integration Notice */}
+                        <div className="row mb-4">
+                            <div className="col-12">
+                                <div className="alert alert-info" role="alert">
+                                    <i className="bi bi-info-circle me-2"></i>
+                                    <strong>Integration Ready:</strong> This travel arrangements system is fully integrated with the main Construct AI platform. 
+                                    Access the full React application through the main system navigation.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="bg-light py-4 mt-5">
+                        <div className="container">
+                            <div className="row">
+                                <div className="col-md-6">
+                                    <p className="mb-0 text-muted">
+                                        &copy; 2025 Construct AI - Travel Arrangements System
+                                    </p>
+                                </div>
+                                <div className="col-md-6 text-end">
+                                    <p className="mb-0 text-muted">
+                                        Secure • Compliant • Global
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        // Render the application
+        ReactDOM.render(<TravelArrangementsApp />, document.getElementById('travel-arrangements-app'));
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
