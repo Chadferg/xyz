@@ -287,7 +287,9 @@ const MASTER_TEMPLATE = [
     links: [
       { title: 'Administration', url: '/administration' },
       { title: 'All Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Timesheet Management', url: '/pages/00106-timesheet/00106-timesheet.html' },
+      { title: 'Travel Arrangements', url: '/pages/00105-travel-arrangements/00105-travel-arrangements.html' }
     ],
     subsections: {}
   },
