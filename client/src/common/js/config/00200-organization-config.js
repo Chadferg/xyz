@@ -40,20 +40,28 @@ class OrganizationConfig {
                 ? `${window.location.protocol}//${window.location.host}`
                 : 'http://localhost:3060';
                 
-            const response = await fetch(`${apiBaseUrl}/api/organizations`, {
-                headers: {
-                    'Accept': 'application/json',
-                    'Cache-Control': 'no-cache',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                cache: 'no-store'
-            });
+            let organizations = [];
+            try {
+                const response = await fetch(`${apiBaseUrl}/api/organizations`, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'Cache-Control': 'no-cache',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    cache: 'no-store'
+                });
 
-            if (!response.ok) {
-                throw new Error(`Failed to fetch organizations: ${response.status} ${response.statusText}`);
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch organizations: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                organizations = result.organizations || [];
+                console.log('[OrganizationConfig] Fetched organizations from API:', organizations);
+            } catch (fetchError) {
+                console.warn('Failed to fetch organizations from API, using fallback data only:', fetchError);
+                // Continue with empty organizations array, will use fallback data
             }
-
-            const { organizations } = await response.json();
 
             // Validate and merge fetched organizations with fallback organizations
             if (Array.isArray(organizations) && organizations.length > 0) {

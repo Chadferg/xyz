@@ -46,8 +46,8 @@
   background: #fff;
   border: none;
   border-radius: 50%;
-  width: 30px !important; /* Reduced by 25% */
-  height: 30px !important; /* Reduced by 25% */
+  width: 44px !important; /* Changed to 44px to match other buttons */
+  height: 44px !important; /* Changed to 44px to match other buttons */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -78,8 +78,8 @@
 
 #toggle-accordion .icon {
   /* Original Styles - Modified to use width/height for SVG */
-  width: 18px; /* Reduced by 25% */
-  height: 18px; /* Reduced by 25% */
+  width: 22px; /* Increased to match 44px button size */
+  height: 22px; /* Increased to match 44px button size */
   color: #000000; /* Changed to black */
   transition: color 0.3s ease;
 }

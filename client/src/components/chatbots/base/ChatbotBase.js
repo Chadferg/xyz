@@ -472,7 +472,51 @@ const ChatbotBase = ({
                   {chatType === 'upsert' && '📝'}
                 </div>
                 <h4>{welcomeTitle || `Welcome to ${chatType.charAt(0).toUpperCase() + chatType.slice(1)} Chat!`}</h4>
-                <p>{welcomeMessage || `Ask me anything about your ${chatType === 'document' ? 'documents' : chatType === 'workspace' ? 'workspace' : chatType === 'agent' ? 'tasks' : 'data'}. I'm here to help!`}</p>
+                  <p>{welcomeMessage || `Ask me anything about your ${chatType === 'document' ? 'documents' : chatType === 'workspace' ? 'workspace' : chatType === 'agent' ? 'tasks' : 'data'}. I'm here to help! I can assist with finding information, answering questions, and providing insights based on the available data.`}</p>
+                {exampleQueries.length === 0 && chatType === 'agent' && (
+                  <div className="example-queries">
+                    <p><strong>Try asking:</strong></p>
+                    <ul>
+                      <li>"What tasks are due this week?"</li>
+                      <li>"Summarize the latest project updates"</li>
+                      <li>"Create a task list for the upcoming milestone"</li>
+                      <li>"What are the key action items from the last meeting?"</li>
+                    </ul>
+                  </div>
+                )}
+                {exampleQueries.length === 0 && chatType === 'upsert' && (
+                  <div className="example-queries">
+                    <p><strong>Try asking:</strong></p>
+                    <ul>
+                      <li>"Upload the new contract documents"</li>
+                      <li>"Import files from the shared folder"</li>
+                      <li>"Process the latest correspondence"</li>
+                      <li>"Add these technical specifications to the knowledge base"</li>
+                    </ul>
+                  </div>
+                )}
+                {exampleQueries.length === 0 && chatType === 'workspace' && (
+                  <div className="example-queries">
+                    <p><strong>Try asking:</strong></p>
+                    <ul>
+                      <li>"Show me the current project status"</li>
+                      <li>"What are the upcoming deadlines?"</li>
+                      <li>"Display the team member assignments"</li>
+                      <li>"Provide an overview of the budget allocation"</li>
+                    </ul>
+                  </div>
+                )}
+                {exampleQueries.length === 0 && chatType === 'document' && (
+                  <div className="example-queries">
+                    <p><strong>Try asking:</strong></p>
+                    <ul>
+                      <li>"Find contracts related to payment terms"</li>
+                      <li>"Summarize the latest correspondence"</li>
+                      <li>"What documents were uploaded today?"</li>
+                      <li>"Search for technical specifications"</li>
+                    </ul>
+                  </div>
+                )}
                 {exampleQueries.length > 0 && (
                   <div className="example-queries">
                     <p><strong>Try asking:</strong></p>

@@ -1,194 +1,245 @@
-/* 00435 Contracts Post-Award - Page Specific Styles Only */
+/* Contracts Post-Award page styles - Adapted from 00425-contracts-pre-award */
+/* Based on the working 00425 implementation which correctly displays background images */
+/* This CSS file provides page-specific styling for the 00435 Contracts Post-Award page */
+/* It imports common base styles and component styles, then adds page-specific overrides */
 
 /* Base styles and common component styles */
-@import "../../base/00200-all-base.css";
-@import "../../components/00200-all-components.css";
+/* These imports bring in foundational styles that are shared across the application */
+@import "../../base/00200-all-base.css"; /* Core layout, reset, and utility styles */
+@import "../../components/00200-all-components.css"; /* Common component styles like buttons, accordions, etc. */
 
-/* Page-specific base structure */
-.contracts-post-award-page {
-  width: 100vw;
-  height: 100vh;
-  position: relative;
+/* HTML and Body styling */
+/* Sets up the base viewport for the page - ensures full height coverage */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh; /* Full viewport height */
+  width: 100vw; /* Full viewport width */
+  overflow-x: hidden; /* Prevent horizontal scrolling */
+  /* overflow: hidden; */ /* Keep commented out to allow scrolling if needed */
+}
+
+/* Main Page Container */
+/* Styles the root element of the 00435 page */
+.contracts-post-award-page { /* Page-specific class name for 00435 */
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  position: relative; /* Establishes positioning context */
   display: flex;
   flex-direction: column;
-  pointer-events: auto;
-  z-index: 1;
+  /* overflow: hidden; */ /* Keep commented out to allow content scrolling */
 }
 
-/* Page-specific theme colors (overrides for this page only) */
-:root {
-  --page-primary-color: #ffa500; /* Orange theme for contracts */
-  --page-secondary-color: #ff8c00;
-  --page-accent-color: #ff4500;
+/* Page Background Styling */
+/* Handles the background image display for the page */
+.page-background {
+  background-size: cover; /* Cover entire viewport */
+  background-position: center bottom; /* Anchor image to bottom center */
+  background-repeat: no-repeat; /* Prevent tiling */
+  z-index: -1; /* Ensure it's behind all content */
+  position: fixed; /* Fixed positioning relative to viewport */
+  top: 0;
+  left: 0;
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
 }
 
-/* Page-specific content adjustments */
-.contracts-post-award-page .content-wrapper,
-.contracts-post-award-page .main-content {
-  min-height: 0; /* allow flex children to shrink for scrollable areas */
-  overflow: visible; /* do not clip floating elements */
+/* Main Page Container */
+/* Styles the root element of the 00435 page */
+.contracts-post-award-page { /* Page-specific class name for 00435 */
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  position: relative; /* Establishes positioning context */
+  display: flex;
+  flex-direction: column;
+  /* overflow: hidden; */ /* Keep commented out to allow content scrolling */
+  /* Ensure the page has a background to prevent any transparency issues */
+  background-color: transparent;
 }
 
-.contracts-post-award-page .main-content {
-  overflow: auto; /* scroll content instead of pushing overlays offscreen */
-  padding: 20px;
+/* Background Container (Legacy) */
+/* This was used in older implementations but is now handled by inline styles in component */
+.bg-container {
+  /* Removed background-image rule */
+  /* Keep other background-related styles if needed, but they are mostly in all-base.css now */
 }
 
-/* Page-specific accordion and overlay z-index management */
-.contracts-post-award-page .menu-container {
-  z-index: 2100;
+/* Content Wrapper */
+/* Main container for page content - provides layout structure */
+.content-wrapper {
+  position: relative;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  flex: 1; /* Take available space */
+  display: flex;
+  flex-direction: column;
 }
 
-.contracts-post-award-page #toggle-accordion {
-  z-index: 2101;
+/* Main Content Area */
+/* Primary content container with padding */
+.main-content {
+  flex: 1; /* Take available space */
+  display: flex;
+  flex-direction: column;
+  padding: 20px; /* Consistent padding around content */
 }
 
-.contracts-post-award-page .document-chatbot-container {
-  z-index: 2200;
-}
-
-/* Page-specific toast positioning */
-.contracts-post-award-page .toast-container {
+/* Navigation Container (Generic) */
+/* Positions the navigation controls at the bottom of the page - MATCH 00425 */
+.A-0435-navigation-container, /* 00435-specific class name */
+.navigation-container { /* Generic class name */
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1000;
+  left: 50%;
+  bottom: 10px; /* 10px from bottom of viewport */
+  transform: translateX(-50%); /* Center horizontally */
+  text-align: center;
+  z-index: 2000; /* Increased z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
 }
 
-/* Tab panels for this page */
-.contracts-post-award-page .tab-panel,
-.contracts-post-award-page [role="tabpanel"] {
-  display: block;
-  overflow: auto;
-  min-height: 0;
+.navigation-container > *,
+.A-0435-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks - DEBUG: Added !important */
 }
 
-/* FORCE 2x2 Grid Layout for Modal Buttons on 00435 Page */
-.contracts-post-award-page .modal-button-container,
-.contracts-post-award-page .button-container,
-.contracts-post-award-page .modal-buttons,
-.contracts-post-award-page .action-buttons,
-.contracts-post-award-page [class*="button"][class*="container"],
-.contracts-post-award-page [class*="modal"][class*="button"] {
-  display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  grid-template-rows: repeat(2, 1fr) !important;
-  grid-auto-flow: row !important;
-  gap: 15px !important;
-  max-width: 600px !important;
-  margin: auto !important;
-  justify-items: center !important;
-  align-items: center !important;
-}
-
-/* Target any button elements inside modal containers */
-.contracts-post-award-page .modal-button-container > *,
-.contracts-post-award-page .button-container > *,
-.contracts-post-award-page .modal-buttons > *,
-.contracts-post-award-page .action-buttons > * {
-  min-width: 180px !important;
-  min-height: 50px !important;
-}
-
-/* Override flexbox layouts that might be causing vertical stacking */
-.contracts-post-award-page .modal-button-container,
-.contracts-post-award-page .button-container,
-.contracts-post-award-page .modal-buttons,
-.contracts-post-award-page .action-buttons {
-  flex-direction: unset !important;
-  flex-wrap: unset !important;
-}
-
-/* Force 2x2 on any container with 4 buttons */
-.contracts-post-award-page [class*="container"]:has(> button:nth-child(4)):not(:has(> button:nth-child(5))),
-.contracts-post-award-page [class*="buttons"]:has(> button:nth-child(4)):not(:has(> button:nth-child(5))) {
-  display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  grid-template-rows: repeat(2, 1fr) !important;
-  gap: 15px !important;
-}
-
-/* EXTREME FORCE - Target the exact container and buttons */
-.contracts-post-award-page div.modal-button-container {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  grid-template-rows: auto auto !important;
-  grid-gap: 20px !important;
-  gap: 20px !important;
-  place-items: center !important;
-  justify-content: center !important;
-  align-content: center !important;
-  width: 100% !important;
-  max-width: 600px !important;
-  margin: 0 auto !important;
-  padding: 20px !important;
-}
-
-/* Ensure buttons fill grid cells properly */
-.contracts-post-award-page div.modal-button-container .modal-trigger-button {
-  width: 100% !important;
-  max-width: 250px !important;
-  min-width: 200px !important;
-  min-height: 60px !important;
-  display: block !important;
-}
-
-/* Override any flex properties on the container */
-.contracts-post-award-page .modal-button-container.visible {
-  display: grid !important;
-  flex-direction: unset !important;
-  flex-wrap: unset !important;
-  flex: unset !important;
-}
-
-/* FORCE CONSISTENT BOTTOM ALIGNMENT FOR LOGOUT AND CHATBOT */
-/* Logout button alignment - 10px from bottom to match chatbot */
-.contracts-post-award-page .logout-button {
-  position: fixed !important;
-  bottom: 10px !important;
-  left: 20px !important;
-  z-index: 3000 !important;
-  background-color: #ffa500 !important; /* Orange background */
-  color: white !important;
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 50% !important;
-  border: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  transition: all 0.3s ease !important;
-}
-
-.contracts-post-award-page .logout-button:hover {
-  background-color: #ff8c00 !important;
-  transform: scale(1.1) !important;
-}
-
-.contracts-post-award-page .logout-button svg {
-  width: 20px !important;
-  height: 20px !important;
-  stroke: white !important;
-  fill: none !important;
-}
-
-/* Chatbot container alignment - 10px from bottom to match logout */
-.contracts-post-award-page .chatbot-container-wrapper {
-  position: fixed !important;
-  bottom: 10px !important;
-  right: 20px !important;
-  z-index: 6000 !important;
-}
-
-/* Force chatbot visibility across all environments */
-.contracts-post-award-page .chatbot-container-wrapper,
-.contracts-post-award-page .document-chatbot-container,
-.contracts-post-award-page [class*="chatbot"],
-.contracts-post-award-page .chat-widget,
-.contracts-post-award-page .chat-interface {
-  visibility: visible !important;
-  opacity: 1 !important;
-  display: block !important;
+/* DEBUG: Explicit pointer events for state buttons */
+.A-0435-navigation-container .state-button,
+.navigation-container .state-button {
   pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Navigation Row (Generic) */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00425 */
+.A-0435-nav-row { /* 00435-specific class name */
+  position: fixed;
+  left: 50%;
+  bottom: calc(
+    10px + 1.5em + 10px
+  ); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%); /* Center horizontally */
+  display: flex;
+  gap: 10px; /* Space between buttons */
+  z-index: 2001; /* DEBUG: Increased z-index above navigation container */
+  pointer-events: auto !important; /* DEBUG: Explicit pointer events */
+}
+
+/* DEBUG: Ensure all children of nav-row are clickable */
+.A-0435-nav-row > * {
+  pointer-events: auto !important;
+}
+
+/* State Button Styling */
+/* Styles for the Agents, Upserts, and Workspace buttons */
+/* These styles are identical to 00425 and are also defined in common components CSS */
+.state-button {
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  color: black; /* Black text */
+  padding: 8px 16px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size for compact display */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+}
+
+/* Active State Button */
+/* Styling for currently selected state button */
+/* This style is identical to 00425 and is also defined in common components CSS */
+.state-button.active {
+  background: #ffa500; /* Orange background when active */
+  color: white; /* White text when active */
+}
+
+/* Primary Navigation Button */
+/* Styles for the main page title button */
+/* This style is identical to 00425 and is also defined in common components CSS */
+.nav-button.primary {
+  color: #ffa500; /* Orange text */
+  background: transparent; /* Completely transparent background */
+  border: none; /* No border */
+  padding: 10px 20px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-weight: bold; /* Bold text */
+  font-size: 1.2em; /* Larger font size */
+  position: relative;
+  z-index: 100; /* Ensure text is visible above background */
+}
+
+
+/* Modal Trigger Button (00435-specific) */
+/* Styles for the placeholder buttons that will trigger modals - MATCH 00425 */
+.A-0435-modal-trigger-button { /* 00435-specific class name */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
+}
+
+/* Modal Trigger Button Hover State (00435-specific) */
+/* Hover effects for modal trigger buttons - MATCH 00425 */
+.A-0435-modal-trigger-button:hover { /* 00435-specific class name */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+
+/* Modal Trigger Button (Generic) */
+/* Styles for the buttons that trigger modals */
+/* These styles are identical to 00425 and are also defined in common components CSS */
+.modal-trigger-button { /* Generic class name (used by both 00425 and 00435) */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
+}
+
+/* Modal Trigger Button Hover State (Generic) */
+/* Hover effects for modal trigger buttons */
+/* This style is identical to 00425 and is also defined in common components CSS */
+.modal-trigger-button:hover { /* Generic class name (used by both 00425 and 00435) */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+
+/* Logout Button Styles */
+/* These styles are expected to be in common files but documented here for reference */
+/* The class logout-button applied in JS should pick up those styles. */
+
+/* Toast Container */
+/* Positioning for notification toasts */
+.toast-container {
+  position: fixed;
+  bottom: 20px; /* 20px from bottom */
+  right: 20px; /* 20px from right */
+  z-index: 1000; /* Above most content */
+}
+
+/* Chatbot Container Positioning */
+/* Chatbot positioning is handled by flowise-embed config */
+
+/* Accordion Menu Z-Index */
+/* Ensures accordion menu appears above other elements */
+.menu-container {
+  z-index: 2100; /* Above most content */
+}
+
+/* Accordion Toggle Button Z-Index */
+/* Ensures toggle button appears above accordion menu */
+#toggle-accordion {
+  z-index: 2101; /* Above menu container */
 }

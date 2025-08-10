@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .modal-button-container {
+            border: 2px dashed red;
+            padding: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Layout Debug Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button id="checkLayout">Check Current Layout</button>
+        <button id="testFlexbox">Test Flexbox Layout</button>
+        <button id="testGrid">Test Grid Layout</button>
+        <button id="applyFlexbox">Apply Flexbox Layout</button>
+        <button id="applyGrid">Apply Grid Layout</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="testResults"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Layout Test Area</h2>
+        <div class="modal-button-container" id="testContainer">
+            <button>Button 1</button>
+            <button>Button 2</button>
+            <button>Button 3</button>
+            <button>Button 4</button>
+        </div>
+    </div>
+
+    <script>
+        // Function to log test results
+        function logResult(message, status = 'info') {
+            const resultsDiv = document.getElementById('testResults');
+            const resultElement = document.createElement('div');
+            resultElement.className = `test-result ${status}`;
+            resultElement.textContent = message;
+            resultsDiv.appendChild(resultElement);
+            console.log(`[${status.toUpperCase()}] ${message}`);
+        }
+
+        // Function to check current layout
+        function checkLayout() {
+            const container = document.getElementById('testContainer');
+            const computedStyle = window.getComputedStyle(container);
+            const display = computedStyle.display;
+            const flexDirection = computedStyle.flexDirection;
+            const gridTemplateColumns = computedStyle.gridTemplateColumns;
+            
+            logResult("=== Current Layout Analysis ===", 'info');
+            logResult(`Display: ${display}`, 'info');
+            logResult(`Flex Direction: ${flexDirection}`, 'info');
+            logResult(`Grid Template Columns: ${gridTemplateColumns}`, 'info');
+            
+            if (display.includes('flex')) {
+                logResult("✓ Using Flexbox Layout (Correct for 00435)", 'pass');
+            } else if (display.includes('grid')) {
+                logResult("⚠ Using Grid Layout (May cause vertical split)", 'warning');
+            } else {
+                logResult("✗ Unknown Layout Type", 'fail');
+            }
+        }
+
+        // Function to test flexbox layout
+        function testFlexbox() {
+            const container = document.getElementById('testContainer');
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+            container.style.gap = '15px';
+            container.style.alignItems = 'center';
+            
+            logResult("Applied Flexbox Layout", 'info');
+            checkLayout();
+        }
+
+        // Function to test grid layout
+        function testGrid() {
+            const container = document.getElementById('testContainer');
+            container.style.display = 'grid';
+            container.style.gridTemplateColumns = 'repeat(2, 1fr)';
+            container.style.gap = '15px';
+            container.style.justifyItems = 'center';
+            
+            logResult("Applied Grid Layout", 'info');
+            checkLayout();
+        }
+
+        // Function to apply flexbox to current page
+        function applyFlexbox() {
+            // Try to find modal button container on current page
+            const containers = document.querySelectorAll('.modal-button-container');
+            if (containers.length > 0) {
+                containers.forEach((container, index) => {
+                    container.style.display = 'flex';
+                    container.style.flexDirection = 'column';
+                    container.style.gap = '15px';
+                    container.style.alignItems = 'center';
+                    logResult(`Applied Flexbox to container ${index + 1}`, 'info');
+                });
+            } else {
+                logResult("No modal button containers found", 'warning');
+            }
+        }
+
+        // Function to apply grid to current page
+        function applyGrid() {
+            // Try to find modal button container on current page
+            const containers = document.querySelectorAll('.modal-button-container');
+            if (containers.length > 0) {
+                containers.forEach((container, index) => {
+                    container.style.display = 'grid';
+                    container.style.gridTemplateColumns = 'repeat(2, 1fr)';
+                    container.style.gap = '15px';
+                    container.style.justifyItems = 'center';
+                    logResult(`Applied Grid to container ${index + 1}`, 'info');
+                });
+            } else {
+                logResult("No modal button containers found", 'warning');
+            }
+        }
+
+        // Set up event listeners
+        document.getElementById('checkLayout').addEventListener('click', checkLayout);
+        document.getElementById('testFlexbox').addEventListener('click', testFlexbox);
+        document.getElementById('testGrid').addEventListener('click', testGrid);
+        document.getElementById('applyFlexbox').addEventListener('click', applyFlexbox);
+        document.getElementById('applyGrid').addEventListener('click', applyGrid);
+
+        // Run initial check
+        window.addEventListener('load', () => {
+            logResult("Layout debug page loaded. Click buttons to test layouts.", 'info');
+        });
+    </script>
+</body>
+</html>

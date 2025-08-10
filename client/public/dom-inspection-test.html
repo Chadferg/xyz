@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>00435 DOM Inspection Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        /* Simulate the main page container */
+        .contracts-post-award-page {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background-color: transparent;
+        }
+        
+        /* Background div - this is what we fixed */
+        .page-background {
+            background-image: url('/assets/default/00435.png');
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            z-index: -1;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* Content wrapper */
+        .content-wrapper {
+            position: relative;
+            z-index: 200;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Main content area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        /* Navigation container */
+        .navigation-container {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            z-index: 200;
+        }
+        
+        /* State buttons */
+        .state-button {
+            background: white;
+            border: 1px solid #ffa500;
+            border-radius: 20px;
+            color: black;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            margin: 5px;
+        }
+        
+        .state-button.active {
+            background: #ffa500;
+            color: white;
+        }
+        
+        /* Modal button container */
+        .modal-button-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            gap: 15px;
+            padding: 20px;
+            z-index: 200;
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+        }
+        
+        /* Modal trigger buttons */
+        .modal-trigger-button {
+            background: white;
+            border: 1px solid #ffa500;
+            border-radius: 20px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            min-width: 200px;
+            text-align: center;
+            margin: 5px 0;
+        }
+        
+        .modal-trigger-button:hover {
+            background: #ffa500;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Debug overlay */
+        .debug-overlay {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 10000;
+            font-size: 12px;
+        }
+        
+        .debug-element {
+            margin: 5px 0;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Debug overlay to show element information -->
+    <div class="debug-overlay">
+        <h3>DOM Structure Inspector</h3>
+        <div class="debug-element">📄 <body></div>
+        <div class="debug-element">├── 🖼️ <div class="contracts-post-award-page"></div>
+        <div class="debug-element">│   ├── 🎨 <div class="page-background"> (Background Image)</div>
+        <div class="debug-element">│   └── 📦 <div class="content-wrapper"></div>
+        <div class="debug-element">│       └── 📄 <div class="main-content"></div>
+        <div class="debug-element">│           ├── 🧭 <div class="navigation-container"></div>
+        <div class="debug-element">│           │   ├── 🔘 <button class="state-button"> Agents</div>
+        <div class="debug-element">│           │   ├── 🔘 <button class="state-button"> Upserts</div>
+        <div class="debug-element">│           │   └── 🔘 <button class="state-button"> Workspace</div>
+        <div class="debug-element">│           └── 🎯 <div class="modal-button-container"></div>
+        <div class="debug-element">│               ├── 🟢 <button class="modal-trigger-button"> Button 1</div>
+        <div class="debug-element">│               ├── 🟢 <button class="modal-trigger-button"> Button 2</div>
+        <div class="debug-element">│               ├── 🟢 <button class="modal-trigger-button"> Button 3</div>
+        <div class="debug-element">│               └── 🟢 <button class="modal-trigger-button"> Button 4</div>
+        <div class="debug-element">└── 🛠️ <div class="debug-overlay"> (This overlay)</div>
+    </div>
+    
+    <!-- Main page structure -->
+    <div class="contracts-post-award-page">
+        <!-- Background image container -->
+        <div class="page-background"></div>
+        
+        <!-- Content wrapper -->
+        <div class="content-wrapper">
+            <div class="main-content">
+                <!-- Navigation container -->
+                <div class="navigation-container">
+                    <button class="state-button active">Agents</button>
+                    <button class="state-button">Upserts</button>
+                    <button class="state-button">Workspace</button>
+                </div>
+                
+                <!-- Modal button container -->
+                <div class="modal-button-container">
+                    <button class="modal-trigger-button">📋 Minutes Compilation</button>
+                    <button class="modal-trigger-button">✉️ Correspondence Reply</button>
+                    <button class="modal-trigger-button">📄 Upload Files</button>
+                    <button class="modal-trigger-button">🌐 Import from URL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Add click handlers to show element information
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.contracts-post-award-page, .page-background, .content-wrapper, .main-content, .navigation-container, .modal-button-container, .state-button, .modal-trigger-button');
+            
+            elements.forEach(element => {
+                element.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    console.log('Clicked element:', this.className);
+                    console.log('Element details:', this);
+                    
+                    // Highlight the clicked element
+                    elements.forEach(el => el.style.outline = '');
+                    this.style.outline = '2px solid red';
+                    
+                    // Show element info in console
+                    const rect = this.getBoundingClientRect();
+                    console.log(`Element: ${this.className}`, {
+                        width: rect.width,
+                        height: rect.height,
+                        top: rect.top,
+                        left: rect.left,
+                        zIndex: window.getComputedStyle(this).zIndex
+                    });
+                });
+            });
+            
+            console.log('DOM Inspection Test Loaded');
+            console.log('Click on any element to see its details in the console');
+            console.log('Background image should be visible and covering full viewport');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,617 @@
+/* 
+ * Chatbot Component Styles - Single Source of Truth
+ * 
+ * This file contains ALL chatbot-related styling to ensure consistency
+ * and eliminate scattered overrides across multiple files.
+ * 
+ * File Organization:
+ * 1. Base Chatbot Container Styles
+ * 2. Chatbot Toggle Button Styles  
+ * 3. Chatbot Window/Modal Styles
+ * 4. Chatbot Content Area Styles
+ * 5. Chatbot Input Area Styles
+ * 6. Responsive Design
+ * 7. Animations and Transitions
+ * 
+ * Positioning Reference:
+ * - Chatbot container: bottom: 10px, right: 20px (matches design requirements)
+ * - Chatbot toggle button: bottom: 10px, right: 20px (same position as container)
+ * - Chatbot window: positioned relative to toggle button
+ */
+
+/* ==========================================================================
+   Base Chatbot Container Styles
+   ========================================================================== */
+
+/* Main chatbot container - used by ChatbotBase component */
+/* Note: This is a secondary CSS file that may be overridden by base/chatbot-base.css */
+.construction-chat,
+.chatbot-base,
+.document-chatbot,
+.simple-chatbot {
+  position: fixed;
+  bottom: 10px;
+  right: 20px;
+  width: 90vw; /* Secondary width: 90% of viewport width */
+  height: 80vh; /* Secondary height: 80% of viewport height */
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  z-index: 5000;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Chatbot container for multiple instances */
+#chatbot-container,
+.document-chatbot-container,
+.chatbot-container {
+  position: fixed;
+  bottom: 10px;
+  right: 20px;
+  z-index: 2200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  background: white; /* Ensure solid white background to prevent background image showing through */
+}
+
+/* Legacy chatbot container ID */
+#A-0200-chatbot-container {
+  position: fixed;
+  bottom: 10px;
+  right: 20px;
+  z-index: 5000;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   Chatbot Toggle Button Styles
+   ========================================================================== */
+
+/* Chatbot toggle button - matches logout button styling */
+.document-chat-toggle-button,
+.chatbot-toggle,
+.chatbot-trigger,
+.document-chatbot-toggle {
+  position: fixed;
+  bottom: 10px;
+  right: 20px;
+  background: #ffa500; /* Orange background to match logout button */
+  border: none;
+  border-radius: 50%; /* Circular shape */
+  width: 44px; /* Same size as logout button */
+  height: 44px; /* Same size as logout button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35); /* Orange shadow */
+  transition: all 0.2s ease;
+  z-index: 5000;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Chatbot toggle button hover state */
+.document-chat-toggle-button:hover,
+.chatbot-toggle:hover,
+.chatbot-trigger:hover,
+.document-chatbot-toggle:hover {
+  background: #ff8c00; /* Darker orange on hover */
+  transform: scale(1.06); /* Scale up slightly */
+  box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45); /* Deeper shadow */
+}
+
+/* Chatbot toggle button icon */
+.document-chat-toggle-button .chat-icon,
+.chatbot-toggle .chat-icon,
+.chatbot-trigger .chat-icon,
+.document-chatbot-toggle .chat-icon {
+  width: 22px;
+  height: 22px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Chatbot toggle button SVG icon */
+.document-chat-toggle-button .chat-icon svg,
+.chatbot-toggle .chat-icon svg,
+.chatbot-trigger .chat-icon svg,
+.document-chatbot-toggle .chat-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: white;
+  stroke: white;
+}
+
+/* ==========================================================================
+   Chatbot Window/Modal Styles
+   ========================================================================== */
+
+/* Chatbot window/modal */
+/* Note: This is a secondary CSS file that may be overridden by base/chatbot-base.css */
+.chatbot-modal,
+.chatbot-popup,
+.document-chatbot-modal {
+  position: fixed;
+  bottom: 70px; /* Above toggle button */
+  right: 20px;
+  width: 90vw; /* Secondary width: 90% of viewport width */
+  height: 80vh; /* Secondary height: 80% of viewport height */
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  z-index: 2300;
+  display: flex;
+  flex-direction: column;
+  visibility: visible;
+  opacity: 1;
+  border: 1px solid #e0e0e0;
+}
+
+/* Chatbot header */
+.chat-header {
+  padding: 12px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #ddd;
+  border-radius: 8px 8px 0 0;
+}
+
+.chat-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+/* Project badge in header */
+.project-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  background: #ffa500;
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   Chatbot Content Area Styles
+   ========================================================================== */
+
+/* Chat messages area */
+.chat-messages {
+  padding: 12px;
+  max-height: calc(80vh - 150px); /* Adjust based on header and input area heights */
+  overflow-y: auto;
+  background: white;
+}
+
+/* System message styling */
+.system-message {
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Individual message styling */
+.message {
+  margin-bottom: 12px;
+  display: flex;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.message.assistant {
+  flex-direction: row;
+}
+
+.message-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffa500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 8px;
+  flex-shrink: 0;
+}
+
+.message-wrapper {
+  display: flex;
+  flex-direction: column;
+  max-width: 70%;
+}
+
+.message-content {
+  padding: 12px;
+  border-radius: 8px;
+  position: relative;
+}
+
+.message.user .message-content {
+  background: #ffa500;
+  color: white;
+  border-bottom-right-radius: 0;
+}
+
+.message.assistant .message-content {
+  background: #f8f9fa;
+  border-bottom-left-radius: 0;
+}
+
+.message-timestamp {
+  font-size: 12px;
+  color: #999;
+  margin-top: 4px;
+  align-self: flex-end;
+}
+
+/* Loading indicator */
+.loading .message-content {
+  background: #f8f9fa;
+}
+
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  background: #999;
+  border-radius: 50%;
+  animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typing {
+  0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* Citations */
+.message-citations {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #eee;
+}
+
+.message-citations h5 {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.citations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.citation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.citation-icon {
+  font-size: 16px;
+}
+
+.citation-details {
+  flex: 1;
+}
+
+.citation-title {
+  font-weight: bold;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.citation-filename {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.citation-link {
+  font-size: 11px;
+  color: #007bff;
+  text-decoration: none;
+}
+
+.citation-link:hover {
+  text-decoration: underline;
+}
+
+/* Welcome message */
+.welcome-message {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+.welcome-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.welcome-message h4 {
+  margin: 0 0 8px 0;
+  color: #333;
+}
+
+.welcome-message p {
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+.example-queries {
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 4px;
+  margin-top: 16px;
+}
+
+.example-queries ul {
+  text-align: left;
+  padding-left: 20px;
+  margin: 8px 0 0 0;
+}
+
+.example-queries li {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   Chatbot Input Area Styles
+   ========================================================================== */
+
+/* Chat input area */
+.chat-input {
+  padding: 12px;
+  border-top: 1px solid #ddd;
+  background: #f8f9fa;
+  border-radius: 0 0 8px 8px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Input textarea */
+.hardhat-input,
+.chat-input textarea {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  resize: none;
+  min-height: 40px;
+  max-height: 100px;
+}
+
+/* Send button */
+.safety-button,
+.send-button {
+  padding: 8px 16px;
+  background: #ffa500;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.3s;
+  align-self: flex-end;
+}
+
+.safety-button:hover,
+.send-button:hover {
+  background: #ff8c00;
+}
+
+.hardhat-icon {
+  font-size: 16px;
+}
+
+/* Clear conversation button */
+.clear-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clear-button:hover {
+  background: #f8f9fa;
+  color: #333;
+}
+
+/* Close button */
+.close-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-button:hover {
+  background: #f8f9fa;
+  color: #333;
+}
+
+/* Chat controls in header */
+.chat-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ==========================================================================
+   Responsive Design
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .construction-chat,
+  .chatbot-base,
+  .document-chatbot,
+  .simple-chatbot,
+  .chatbot-modal,
+  .chatbot-popup,
+  .document-chatbot-modal {
+    width: calc(100vw - 40px);
+    max-width: 350px;
+    right: 20px;
+    left: 20px;
+  }
+  
+  .document-chat-toggle-button,
+  .chatbot-toggle,
+  .chatbot-trigger,
+  .document-chatbot-toggle {
+    right: 20px;
+  }
+  
+  #chatbot-container,
+  .document-chatbot-container,
+  .chatbot-container {
+    right: 20px;
+    left: 20px;
+  }
+  
+  #A-0200-chatbot-container {
+    right: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .construction-chat,
+  .chatbot-base,
+  .document-chatbot,
+  .simple-chatbot,
+  .chatbot-modal,
+  .chatbot-popup,
+  .document-chatbot-modal {
+    width: calc(100vw - 20px);
+    right: 10px;
+    left: 10px;
+  }
+  
+  .document-chat-toggle-button,
+  .chatbot-toggle,
+  .chatbot-trigger,
+  .document-chatbot-toggle {
+    right: 10px;
+  }
+  
+  #chatbot-container,
+  .document-chatbot-container,
+  .chatbot-container {
+    right: 10px;
+    left: 10px;
+  }
+  
+  #A-0200-chatbot-container {
+    right: 10px;
+  }
+}
+
+/* ==========================================================================
+   Animations and Transitions
+   ========================================================================== */
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chatbot-modal,
+.chatbot-popup,
+.document-chatbot-modal {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Loading spinner */
+.chat-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.chat-loading .spinner {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #ffa500;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Utility Classes
+   ========================================================================== */
+
+/* Hidden state */
+.chatbot-hidden {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Visible state */
+.chatbot-visible {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Expanded state */
+.chatbot-expanded .chatbot-modal,
+.chatbot-expanded .chatbot-popup,
+.chatbot-expanded .document-chatbot-modal {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}

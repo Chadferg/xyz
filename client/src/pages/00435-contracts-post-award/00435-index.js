@@ -9,7 +9,6 @@ console.log("[0435-index.js] Entry point script started execution."); // Updated
 
 // Keep necessary imports if they are still used elsewhere or will be moved to components.
 export { ContractsPostAwardPage } from './components/00435-contracts-post-award-page.js'; // Export for App component routing
-import { ModalProvider as AppModalProvider } from '@components/modal/context/00170-ModalProvider.js'; // Keep if ModalProvider is used at a higher level
 
 // Keep style imports if they are specific to this page and not covered by global styles.
 import '@common-css/components/00200-all-accordion.css';

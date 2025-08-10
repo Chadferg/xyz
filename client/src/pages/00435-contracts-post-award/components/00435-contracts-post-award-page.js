@@ -2,25 +2,22 @@
  * Contracts Post-Award Page Component - Based on 2075-inspection structure
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
+import ChatbotBase from "@components/chatbots/base/ChatbotBase";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
-import sectorConfig from "@common/js/config/00200-sector-config.js";
-import { useModal } from '@components/modal/hooks/00170-useModal.js';
+import { useModal } from '@components/modal/hooks/00170-useModal.js'; // Corrected path
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; // Import getThemedImagePath
 // Import the default background image directly using a relative path for contracts post-award page
 // Background image is now referenced directly via public path, no import needed
+// Import Chatbots
 
-import ChatbotBase from "../../../components/chatbots/base/ChatbotBase.js";
+// Import page-specific CSS
+import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css";
+// TODO: Import 0435-specific modal handlers/system if needed
 
-// Import page-specific CSS only (no conflicting chatbot CSS)
-import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css"; // Added CSS import
-import "../../../components/chatbots/base/chatbot-base.css"; // Import chatbot CSS
 const ContractsPostAwardPageComponent = () => {
-  // Add comprehensive logging for Render debugging
-  console.log("[ContractsPostAwardPage] Component function called - RENDER DEBUG");
-  
   // Renamed component
   const [currentState, setCurrentState] = useState(null); // Default state to null
   const [isButtonContainerVisible, setIsButtonContainerVisible] =
@@ -28,20 +25,39 @@ const ContractsPostAwardPageComponent = () => {
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const { openModal } = useModal(); // Instantiate useModal hook
 
-  // Log initial state
-  console.log("[ContractsPostAwardPage] Initial state:", {
-    currentState,
-    isButtonContainerVisible,
-    isSettingsInitialized
-  });
-
-  // State for page sector information
-  const [pageSectorId, setPageSectorId] = useState(null);
-
   // Effect for initialization
   useEffect(() => {
     const init = async () => {
       console.log("[ContractsPostAwardPage DEBUG] useEffect init started."); // Updated log
+      
+      // DEBUG: Check for grid system and CSS conflicts
+      console.log("[ContractsPostAwardPage DEBUG] Checking grid system availability...");
+      const gridElements = document.querySelectorAll('.layout-grid, .layout-grid--two-column, .layout-grid--three-column');
+      console.log("[ContractsPostAwardPage DEBUG] Grid elements found:", gridElements.length);
+      
+      // DEBUG: Check for chatbot CSS conflicts
+      console.log("[ContractsPostAwardPage DEBUG] Checking chatbot CSS conflicts...");
+      const chatbotStyles = [];
+      const stylesheets = Array.from(document.styleSheets);
+      stylesheets.forEach((sheet, index) => {
+        try {
+          const rules = Array.from(sheet.cssRules || sheet.rules || []);
+          rules.forEach(rule => {
+            if (rule.selectorText && rule.selectorText.includes('chatbot')) {
+              chatbotStyles.push({
+                sheet: index,
+                selector: rule.selectorText,
+                width: rule.style.width,
+                height: rule.style.height
+              });
+            }
+          });
+        } catch (e) {
+          console.log("[ContractsPostAwardPage DEBUG] Cannot access stylesheet:", e.message);
+        }
+      });
+      console.log("[ContractsPostAwardPage DEBUG] Chatbot CSS rules found:", chatbotStyles);
+      
       try {
         console.log(
           "[ContractsPostAwardPage DEBUG] BEFORE settingsManager.initialize()" // Updated log
@@ -51,7 +67,7 @@ const ContractsPostAwardPageComponent = () => {
           "[ContractsPostAwardPage DEBUG] AFTER settingsManager.initialize()" // Updated log
         );
         // await settingsManager.applySettings(); // DO NOT CALL as per documentation
-        // console.log("[ContractsPostAwardPage DEBUG] Settings applied."); // Updated log
+        // console.log("[ContractsPostAwardPage DEBUG] Settings applied."); // DO NOT CALL
         console.log(
           "[ContractsPostAwardPage DEBUG] BEFORE setIsSettingsInitialized(true)" // Updated log
         );
@@ -64,10 +80,7 @@ const ContractsPostAwardPageComponent = () => {
           "[ContractsPostAwardPage DEBUG] Error during settings initialization:", // Updated log
           error
         );
-        console.error(
-          "[ContractsPostAwardPage DEBUG] Error Name:",
-          error?.name
-        ); // Updated log
+        console.error("[ContractsPostAwardPage DEBUG] Error Name:", error?.name); // Updated log
         console.error(
           "[ContractsPostAwardPage DEBUG] Error Message:",
           error?.message
@@ -81,7 +94,7 @@ const ContractsPostAwardPageComponent = () => {
 
     console.log("[ContractsPostAwardPage DEBUG] Calling init() function..."); // Updated log
     init();
-    console.log("[ContractsPostAwardPage DEBUG] Called init() function."); // Updated log)
+    console.log("[ContractsPostAwardPage DEBUG] Called init() function."); // Updated log
 
     // Auth listener setup (Keep commented out for now)
     /* ... */
@@ -90,167 +103,41 @@ const ContractsPostAwardPageComponent = () => {
     return () => {
       /* ... */
     };
-  }, []); // Empty dependency array ensures this runs only once on mount
-
-  // Effect to fetch page sector information
-  useEffect(() => {
-    const fetchPageSector = async () => {
-      try {
-        console.log('[ContractsPostAwardPage] Starting fetchPageSector');
-        // Determine API base URL
-        const apiBaseUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE_URL)
-          ? process.env.REACT_APP_API_BASE_URL
-          : (typeof window !== 'undefined' && window.location
-              ? `${window.location.protocol}//${window.location.host}`
-              : 'http://localhost:3060');
-
-        console.log('[ContractsPostAwardPage] API Base URL:', apiBaseUrl);
-
-        // Fetch page information from API
-        console.log('[ContractsPostAwardPage] Fetching pages from API');
-        const response = await fetch(`${apiBaseUrl}/api/pages/hierarchy`, {
-          headers: {
-            'Accept': 'application/json',
-            'Cache-Control': 'no-cache',
-            'X-Requested-With': 'XMLHttpRequest'
-          },
-          cache: 'no-store'
-        });
-
-        console.log('[ContractsPostAwardPage] API response status:', response.status);
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch pages: ${response.status} ${response.statusText}`);
-        }
-
-        const { pages } = await response.json();
-        console.log('[ContractsPostAwardPage] Received pages data:', pages);
-
-        // Find the page with prefix 00435
-        console.log('[ContractsPostAwardPage] Searching for page with prefix 00435');
-        const currentPage = pages.find(page => page.page_prefix === '00435');
-        console.log('[ContractsPostAwardPage] Found page:', currentPage);
-        
-        if (currentPage && currentPage.sector_id) {
-          console.log('[ContractsPostAwardPage] Setting sector ID from page data:', currentPage.sector_id);
-          setPageSectorId(currentPage.sector_id);
-        } else {
-          console.log('[ContractsPostAwardPage] No sector ID found, using default');
-          // Fallback to default if page not found or no sector assigned
-          setPageSectorId('default');
-        }
-      } catch (error) {
-        console.error('[ContractsPostAwardPage] Error fetching page sector information:', error);
-        // Fallback to default on error
-        setPageSectorId('default');
-      }
-    };
-
-    fetchPageSector();
   }, []);
 
-  // Add viewport resize handler for background image
+  // Effect for button visibility animation
   useEffect(() => {
-    const handleResize = () => {
-      // Force background image refresh on viewport changes
-      const pageElement = document.querySelector('.contracts-post-award-page');
-      if (pageElement) {
-        // Trigger repaint by temporarily changing a style
-        pageElement.style.transform = 'translateZ(0)';
-        setTimeout(() => {
-          pageElement.style.transform = '';
-        }, 10);
-      }
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // Add DOM mutation observer for debugging
-  useEffect(() => {
-    console.log('[ContractsPostAwardPage] Setting up DOM mutation observer');
-    const pageElement = document.querySelector('.contracts-post-award-page');
-    
-    if (pageElement) {
-      console.log('[ContractsPostAwardPage] Found page element for observation');
-      const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-          console.log('[ContractsPostAwardPage] DOM Mutation detected:', {
-            type: mutation.type,
-            target: mutation.target,
-            attributeName: mutation.attributeName,
-            addedNodes: Array.from(mutation.addedNodes),
-            removedNodes: Array.from(mutation.removedNodes)
-          });
-          
-          // Log specific changes to style attribute
-          if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
-            console.log('[ContractsPostAwardPage] Style attribute changed:', mutation.target.style.cssText);
-          }
-        });
-      });
-
-      // Configuration of the observer
-      const config = {
-        attributes: true,
-        childList: true,
-        subtree: true,
-        attributeOldValue: true,
-        characterData: true,
-        characterDataOldValue: true
-      };
-
-      console.log('[ContractsPostAwardPage] Starting DOM observation');
-      observer.observe(pageElement, config);
-
-      // Clean up observer on component unmount
-      return () => {
-        console.log('[ContractsPostAwardPage] Disconnecting DOM observer');
-        observer.disconnect();
-      };
-    } else {
-      console.log('[ContractsPostAwardPage] Page element not found for observation');
-    }
-  }, []);
-
-  // Effect to track background image loading
-  useEffect(() => {
-    console.log('[ContractsPostAwardPage] Setting up background image load tracking');
-    if (!backgroundImagePath) {
-      console.log('[ContractsPostAwardPage] No background image path available');
-      return;
-    }
-
-    // Create image element to test loading
-    const img = new Image();
-    img.onload = () => {
-      console.log('[ContractsPostAwardPage] Background image loaded successfully:', backgroundImagePath);
-    };
-    img.onerror = (error) => {
-      console.error('[ContractsPostAwardPage] Error loading background image:', backgroundImagePath, error);
-    };
-    img.src = backgroundImagePath;
-    console.log('[ContractsPostAwardPage] Attempting to load background image:', backgroundImagePath);
-  }, [backgroundImagePath]);
-
-  // Effect for button visibility animation (remains the same)
-  useEffect(() => {
-    setIsButtonContainerVisible(false);
+    // Always make the container visible after initial load
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
+  }, []);
+
+  // Log state changes for debugging
+  useEffect(() => {
+    console.log('[ContractsPostAwardPage] Current state changed to:', currentState);
   }, [currentState]);
 
   const handleStateChange = (newState) => {
-    console.log("[ContractsPostAwardPage] handleStateChange called:", {
-      from: currentState,
-      to: newState,
-      timestamp: new Date().toISOString()
-    });
+    console.log('[ContractsPostAwardPage] State button clicked:', newState);
+    console.log('[ContractsPostAwardPage] Button event received - checking CSS pointer events');
+    console.log('[ContractsPostAwardPage] Current state before change:', currentState);
+    
+    // Add debugging for CSS pointer events
+    const navContainer = document.querySelector('.A-0435-navigation-container');
+    const navRow = document.querySelector('.A-0435-nav-row');
+    if (navContainer) {
+      const computedStyle = window.getComputedStyle(navContainer);
+      console.log('[ContractsPostAwardPage] Navigation container pointer-events:', computedStyle.pointerEvents);
+    }
+    if (navRow) {
+      const computedStyle = window.getComputedStyle(navRow);
+      console.log('[ContractsPostAwardPage] Navigation row pointer-events:', computedStyle.pointerEvents);
+    }
+    
     setCurrentState(newState);
-    console.log("[ContractsPostAwardPage] State change completed");
+    console.log('[ContractsPostAwardPage] State change completed to:', newState);
   };
 
   // --- Modal Trigger Handlers ---
@@ -260,7 +147,6 @@ const ContractsPostAwardPageComponent = () => {
     openModal(modalId, modalProps);
   };
 
-  // --- End Modal Trigger Handlers ---
   // Logout handler
   const handleLogout = () => {
     if (window.handleLogout) {
@@ -271,93 +157,67 @@ const ContractsPostAwardPageComponent = () => {
   };
 
   // Get the themed background image path
-  // Use the fetched page sector ID, fallback to 'default' if not available
-  const sectorId = pageSectorId || 'default';
-  console.log('[ContractsPostAwardPage] Using sector ID for background image:', sectorId);
-  
-  // Image file name is based on page prefix (00435.png)
-  const imageFileName = '00435.png';
-  console.log('[ContractsPostAwardPage] Image file name:', imageFileName);
-  
-  const backgroundImagePath = getThemedImagePath(imageFileName, sectorId);
-  console.log('[ContractsPostAwardPage] Generated background image path:', backgroundImagePath);
+  const backgroundImagePath = getThemedImagePath('00435.png');
 
   // Inline style for background image
   const pageBackgroundStyle = {
     position: "fixed",
     top: 0,
     left: 0,
-    width: "100vw",
+    width: "100%",
     height: "100vh",
-    backgroundImage: `url(${backgroundImagePath})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center bottom",
-    backgroundRepeat: "no-repeat",
-    backgroundAttachment: 'fixed',
     zIndex: -1, // Ensure it's behind content
-    pointerEvents: 'none', // Don't interfere with clicks
   };
-  
-  console.log('[ContractsPostAwardPage] Page background style:', pageBackgroundStyle);
-
-  // Log render attempt
-  console.log("[ContractsPostAwardPage] About to render component:", {
-    currentState,
-    isButtonContainerVisible,
-    isSettingsInitialized,
-    pageSectorId,
-    backgroundImagePath
-  });
 
   return (
     <div
       className="contracts-post-award-page page-background"
-      style={pageBackgroundStyle}
+      style={{
+        backgroundImage: `url(${backgroundImagePath})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center bottom',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed',
+        minHeight: '100vh',
+        width: '100%'
+      }}
     >
       {/* Main Layout Structure */}
       <div className="content-wrapper">
         <div className="main-content">
-          {/* Navigation Container - Using Common CSS Classes */}
-          <div className="navigation-container">
-            <div className="nav-row">
-              {/* State Buttons */}
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => {
-                  console.log("[ContractsPostAwardPage] Agents button clicked - RENDER DEBUG");
-                  handleStateChange("agents");
-                }}
-              >
-                Agents
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upserts" ? "active" : ""}`}
-                onClick={() => {
-                  console.log("[ContractsPostAwardPage] Upserts button clicked - RENDER DEBUG");
-                  handleStateChange("upserts");
-                }}
-              >
-                Upserts
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => {
-                  console.log("[ContractsPostAwardPage] Workspace button clicked - RENDER DEBUG");
-                  handleStateChange("workspace");
-                }}
-              >
-                Workspace
-              </button>
-            </div>
-            <button className="nav-button primary">Contracts Post-Award</button>
-          </div>
+      {/* Navigation Container - Ensure always inspectable */}
+      <div className="A-0435-navigation-container">
+        <div className="A-0435-nav-row">
+          {/* State Buttons */}
+          <button
+            type="button"
+            className={`state-button ${currentState === "agents" ? "active" : ""}`}
+            onClick={() => handleStateChange("agents")}
+          >
+            Agents
+          </button>
+          <button
+            type="button"
+            className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+            onClick={() => handleStateChange("upserts")}
+          >
+            Upserts
+          </button>
+          <button
+            type="button"
+            className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+            onClick={() => handleStateChange("workspace")}
+          >
+            Workspace
+          </button>
+        </div>
+        <button className="nav-button primary">Contracts Post-Award</button>
+      </div>
 
-          {/* Modal Button Container - Using Common CSS Classes */}
+          {/* Modal Button Container - Using dynamic grid system */}
           <div
             className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+            style={{ pointerEvents: 'auto' }}
           >
             {/* Action Buttons based on state */}
             {currentState === "agents" && (
@@ -458,14 +318,12 @@ const ContractsPostAwardPageComponent = () => {
                 >
                   👷 Working Contractor
                 </button>
-                  {/* WorkspaceChatbot moved outside */}
-                </>
-             )}
-             {/* AgentChatbot moved outside */}
-             {/* UpsertChatbot moved outside */}
-           </div>
-         </div>
-       </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      
       {/* LangChain Chatbot - Full implementation - Production Safe - Always render when state is selected */}
       {currentState && (
         <div className="chatbot-container-wrapper" style={{
@@ -477,7 +335,8 @@ const ContractsPostAwardPageComponent = () => {
           // Force visibility to override any conflicting styles
           visibility: 'visible',
           opacity: 1,
-          display: 'block'
+          width: 'auto',
+          height: 'auto'
         }}>
           <div style={{
             pointerEvents: 'auto',
@@ -493,14 +352,60 @@ const ContractsPostAwardPageComponent = () => {
                        currentState === 'upserts' ? 'upsert' : 'workspace'}
               title={`${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
               welcomeMessage="Ask me anything about your tasks. I'm here to help!"
+              exampleQueries={
+                currentState === 'agents'
+                  ? [
+                      "What tasks are due this week?",
+                      "Summarize the latest project updates",
+                      "Create a task list for the upcoming milestone",
+                      "What are the key action items from the last meeting?"
+                    ]
+                  : currentState === 'upserts'
+                  ? [
+                      "Upload the new contract documents",
+                      "Import files from the shared folder",
+                      "Process the latest correspondence",
+                      "Add these technical specifications to the knowledge base"
+                    ]
+                  : [
+                      "Show me the current project status",
+                      "What are the upcoming deadlines?",
+                      "Display the team member assignments",
+                      "Provide an overview of the budget allocation"
+                    ]
+              }
               enableDocumentCount={currentState === 'agents'}
               enableCitations={true}
               // Force enable for debugging across all environments
               autoFocus={true}
+              theme={{
+                primary: "#ffa500", // Orange to match logout button
+                secondary: "#ff8c00", // Darker orange for hover states
+                accent: "#ff4500",
+                background: "white", // Pure white to match logout button and ensure no translucency
+                border: "#FFE8CC",
+                text: "#333",
+                welcome: "#8B4513"
+              }}
+              // DEBUG: Add callback to log chatbot rendering
+              onMessageSent={(message) => {
+                console.log('[ContractsPostAwardPage DEBUG] Chatbot message sent:', message);
+                const chatbotElement = document.querySelector('.document-chatbot-container');
+                if (chatbotElement) {
+                  const computedStyle = window.getComputedStyle(chatbotElement);
+                  console.log('[ContractsPostAwardPage DEBUG] Chatbot computed dimensions:', {
+                    width: computedStyle.width,
+                    height: computedStyle.height,
+                    position: computedStyle.position,
+                    zIndex: computedStyle.zIndex
+                  });
+                }
+              }}
             />
           </div>
         </div>
       )}
+      
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>
@@ -511,8 +416,10 @@ const ContractsPostAwardPageComponent = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
-      {/* Logout Button - Using Common CSS Class */}
+      
+      {/* Logout Button */}
       <button
+        id="logout-button"
         onClick={handleLogout}
         className="logout-button"
       >
@@ -528,6 +435,7 @@ const ContractsPostAwardPageComponent = () => {
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
+
       {/* Modal container removed - handled by ModalProvider */}
     </div>
   );

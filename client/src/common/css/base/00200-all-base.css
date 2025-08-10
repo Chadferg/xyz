@@ -1,10 +1,10 @@
 /* Base Styles */
 
 /* Import Layout System */
-@import url('./00200-layout.css');
-@import url('./00200-navigation-layout.css');
-@import url('./00200-fixed-elements.css');
-@import url('../utilities/00200-layout-utilities.css');
+@import url("./00200-layout.css");
+@import url("./00200-navigation-layout.css");
+@import url("./00200-fixed-elements.css");
+@import url("../utilities/00200-layout-utilities.css");
 
 :root {
   --primary-color: #007bff;
@@ -15,24 +15,29 @@
   --info-color: #17a2b8;
   --light-color: #f8f9fa;
   --dark-color: #343a40;
-  
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
   --font-size-base: 16px;
   --line-height-base: 1.5;
-  
+
   --spacing-unit: 1rem;
   --border-radius: 4px;
   --transition-speed: 0.3s;
 }
 
 /* Reset */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   margin: 0;
@@ -63,7 +68,12 @@ body {
 }
 
 /* Typography */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   margin-top: 0;
   margin-bottom: var(--spacing-unit);
   font-weight: 500;
@@ -212,25 +222,39 @@ button,
 }
 
 /* Background Container Setup (Consolidated) */
+/* ==================================================================== */
+/* Base background container styling for pages that use bg-container  */
+/* This provides a consistent foundation for background image handling */
+/* across all pages that implement the bg-container pattern           */
+/* ==================================================================== */
 .bg-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh; /* Use viewport height */
-    z-index: -1;   /* Ensure it's behind content */
-    background-color: var(--color-background, #f5f5f5); /* Use variable with fallback */
-    pointer-events: none;
-    overflow: hidden; /* Prevent scrollbars if image slightly overflows */
+  position: fixed;              /* Fixed positioning relative to viewport */
+  top: 0;                       /* Align to top of viewport */
+  left: 0;                      /* Align to left of viewport */
+  width: 100vw;                 /* Full viewport width */
+  height: 100vh;                /* Full viewport height */
+  z-index: -1;                  /* Behind all content */
+  background-color: transparent; /* Allow background images to show through */
+  pointer-events: none;         /* Don't intercept mouse events */
+  overflow: hidden;            /* Prevent scrollbars if image overflows */
 }
 
+/* Background image styling within bg-container */
+/* ==================================================================== */
+/* Image element styling within bg-container for proper sizing       */
+/* Ensures background images maintain aspect ratio and positioning    */
+/* ==================================================================== */
 .bg-container img {
-    display: block; /* Ensure block behavior for sizing */
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center bottom; /* Align bottom of image with bottom of container */
-    /* Removed opacity transition for simplicity */
+  display: block;               /* Ensure block behavior for sizing */
+  width: 100%;                  /* Full container width */
+  height: 100%;                 /* Full container height */
+  object-fit: cover;            /* Cover container while maintaining aspect ratio */
+  object-position: center bottom; /* Align bottom of image with bottom of container */
+  position: absolute;           /* Absolute positioning within container */
+  bottom: 0;                    /* Align to bottom of container */
+  left: 0;                      /* Align to left of container */
+  z-index: -1;                  /* Ensure it stays behind content */
+  /* Removed opacity transition for simplicity */
 }
 
 /* Removed .loaded rule */
