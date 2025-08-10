@@ -22,7 +22,7 @@
     "@langchain/openai": "^0.5.16",
     "@octokit/auth-app": "^8.0.2",
     "@octokit/rest": "^22.0.0",
-    "@supabase/supabase-js": "^2.50.2",
+    "@supabase/supabase-js": "^2.54.0",
     "@xenova/transformers": "^2.17.2",
     "axios": "^1.10.0",
     "body-parser": "^1.20.3",
