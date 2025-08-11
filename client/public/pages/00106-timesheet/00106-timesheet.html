@@ -30,12 +30,13 @@
         }
         
         .timesheet-header {
-            background: linear-gradient(135deg, #ff8c00, #ffa500);
+            background: #ffffff;
             color: #000000;
             padding: 25px;
             border-radius: 12px;
             margin-bottom: 30px;
-            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
         }
         
         .timesheet-header h1 {
@@ -50,11 +51,11 @@
         }
 
         .controls-section {
-            background: #fff5e6;
+            background: #f8f9fa;
             padding: 20px;
             border-radius: 12px;
             margin-bottom: 25px;
-            border: 2px solid #ffa500;
+            border: 1px solid #e0e0e0;
         }
 
         .week-selector {
@@ -85,23 +86,23 @@
         }
 
         .btn-primary {
-            background: #ff8c00;
-            color: #000000;
+            background: #007bff;
+            color: #ffffff;
         }
 
         .btn-primary:hover {
-            background: #ff7700;
+            background: #0056b3;
             transform: translateY(-1px);
         }
 
         .btn-secondary {
-            background: #fff5e6;
-            border: 2px solid #ff8c00;
+            background: #ffffff;
+            border: 1px solid #6c757d;
             color: #000000;
         }
 
         .btn-secondary:hover {
-            background: #ff8c00;
+            background: #f8f9fa;
         }
 
         .btn-small {
@@ -112,7 +113,7 @@
 
         input, select, textarea {
             padding: 8px 12px;
-            border: 2px solid #ffa500;
+            border: 1px solid #ced4da;
             border-radius: 6px;
             font-size: 14px;
             color: #000000;
@@ -121,8 +122,8 @@
 
         input:focus, select:focus, textarea:focus {
             outline: none;
-            border-color: #ff8c00;
-            box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.1);
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
         }
 
         /* 8-Column Timesheet Grid */
@@ -130,24 +131,25 @@
             background: #ffffff;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.1);
-            border: 2px solid #ffa500;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
             margin-bottom: 30px;
         }
 
         .grid-header {
-            background: #ff8c00;
+            background: #f8f9fa;
             color: #000000;
             display: grid;
             grid-template-columns: 2fr repeat(7, 1fr);
             font-weight: 700;
             font-size: 14px;
+            border-bottom: 2px solid #e0e0e0;
         }
 
         .grid-header .header-cell {
             padding: 15px 10px;
             text-align: center;
-            border-right: 1px solid #ffffff;
+            border-right: 1px solid #e0e0e0;
         }
 
         .grid-header .header-cell:first-child {
@@ -167,21 +169,21 @@
         .timesheet-row {
             display: grid;
             grid-template-columns: 2fr repeat(7, 1fr);
-            border-bottom: 1px solid #ffa500;
+            border-bottom: 1px solid #e0e0e0;
             background: #ffffff;
         }
 
         .timesheet-row:nth-child(even) {
-            background: #fff5e6;
+            background: #f8f9fa;
         }
 
         .timesheet-row:hover {
-            background: #ffe4b3;
+            background: #e3f2fd;
         }
 
         .grid-cell {
             padding: 12px 10px;
-            border-right: 1px solid #ffa500;
+            border-right: 1px solid #e0e0e0;
             display: flex;
             align-items: center;
         }
@@ -214,7 +216,7 @@
             width: 70px;
             padding: 8px 6px;
             text-align: center;
-            border: 1px solid #ffa500;
+            border: 1px solid #ced4da;
             border-radius: 4px;
             font-size: 14px;
             min-height: 38px;
@@ -236,9 +238,14 @@
         }
 
         .btn-edit {
-            background: #fff5e6;
-            border: 1px solid #ff8c00;
-            color: #000000;
+            background: #ffffff;
+            border: 1px solid #007bff;
+            color: #007bff;
+        }
+
+        .btn-edit:hover {
+            background: #007bff;
+            color: #ffffff;
         }
 
         .btn-delete {
@@ -255,9 +262,9 @@
 
         /* Add New Row Form */
         .add-row-form {
-            background: #fff5e6;
+            background: #f8f9fa;
             padding: 15px;
-            border-top: 2px solid #ff8c00;
+            border-top: 1px solid #e0e0e0;
         }
 
         .new-row-grid {
@@ -292,14 +299,14 @@
         /* Templates Section */
         .templates-section {
             background: #ffffff;
-            border: 2px solid #ffa500;
+            border: 1px solid #e0e0e0;
             border-radius: 12px;
             margin-bottom: 25px;
             overflow: hidden;
         }
 
         .templates-header {
-            background: #ff8c00;
+            background: #f8f9fa;
             color: #000000;
             padding: 15px 20px;
             font-weight: 700;
@@ -307,6 +314,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            border-bottom: 1px solid #e0e0e0;
         }
 
         .templates-body {
@@ -318,10 +326,10 @@
             justify-content: space-between;
             align-items: center;
             padding: 12px;
-            border: 1px solid #ffa500;
+            border: 1px solid #e0e0e0;
             border-radius: 6px;
             margin-bottom: 10px;
-            background: #fff5e6;
+            background: #ffffff;
         }
 
         .template-info h4 {
@@ -349,17 +357,18 @@
         }
 
         .summary-card {
-            background: linear-gradient(135deg, #fff5e6, #ffffff);
-            border: 2px solid #ff8c00;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
             border-radius: 12px;
             padding: 20px;
             text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .summary-value {
             font-size: 28px;
             font-weight: 700;
-            color: #ff8c00;
+            color: #007bff;
             margin-bottom: 8px;
         }
 
@@ -385,10 +394,11 @@
             background-color: #ffffff;
             margin: 10% auto;
             padding: 30px;
-            border: 2px solid #ff8c00;
+            border: 1px solid #e0e0e0;
             border-radius: 12px;
             width: 80%;
             max-width: 500px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
         }
 
         .modal-header {
@@ -397,11 +407,11 @@
             align-items: center;
             margin-bottom: 20px;
             padding-bottom: 10px;
-            border-bottom: 2px solid #fff5e6;
+            border-bottom: 1px solid #e0e0e0;
         }
 
         .modal-header h2 {
-            color: #ff8c00;
+            color: #000000;
             font-size: 20px;
         }
 
@@ -414,7 +424,7 @@
         }
 
         .close:hover {
-            color: #ff8c00;
+            color: #007bff;
         }
 
         /* Responsive Design */
@@ -429,7 +439,7 @@
             .grid-header .header-cell,
             .grid-cell {
                 border-right: none;
-                border-bottom: 1px solid #ffa500;
+                border-bottom: 1px solid #e0e0e0;
                 text-align: left;
             }
 
