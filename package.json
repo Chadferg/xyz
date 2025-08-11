@@ -47,7 +47,7 @@
     "@anthropic-ai/sdk": "^0.56.0",
     "@langchain/core": "^0.3.62",
     "@types/node": "^20.10.0",
-    "nodemon": "^2.0.22",
+    "nodemon": "^3.1.10",
     "pdf-parse": "^1.1.1",
     "pg-query-parser": "^0.3.0",
     "supertest": "^7.1.3"
