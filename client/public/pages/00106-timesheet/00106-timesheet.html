@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ /Users/alistairtennant/Documents/travel/docs/0975_ACCORDION_MASTER_DOCUMENTATION.md<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -86,12 +86,12 @@
         }
 
         .btn-primary {
-            background: #007bff;
-            color: #ffffff;
+            background: #ffb366;
+            color: #000000;
         }
 
         .btn-primary:hover {
-            background: #0056b3;
+            background: #ff9933;
             transform: translateY(-1px);
         }
 
@@ -368,7 +368,7 @@
         .summary-value {
             font-size: 28px;
             font-weight: 700;
-            color: #007bff;
+            color: #ff9933;
             margin-bottom: 8px;
         }
 
@@ -456,23 +456,8 @@
     </style>
 </head>
 <body>
-    <!-- Accordion Toggle Button -->
-    <button id="toggle-accordion" class="" aria-label="Toggle navigation menu">
-        <span class="icon">☰</span>
-    </button>
-
-    <!-- Accordion Menu Container -->
-    <div class="menu-container" id="accordion-menu-container">
-        <div class="accordion-wrapper">
-            <div class="accordion-container">
-                <div class="accordion-menu" id="accordion-menu">
-                    <div style="padding: 20px; text-align: center; color: #666;">
-                        Loading menu...
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- React Accordion Component Container -->
+    <div id="accordion-root"></div>
 
     <div class="timesheet-container">
         <!-- Header -->
@@ -609,188 +594,132 @@
         </div>
     </div>
 
-    <script>
-        // Accordion functionality
-        let isMenuOpen = false;
-        let activeSections = new Set();
-        let accordionData = [];
-        let loadingAccordion = false;
-
-        function toggleMenu() {
-            isMenuOpen = !isMenuOpen;
-            const toggleButton = document.getElementById('toggle-accordion');
-            const menuContainer = document.getElementById('accordion-menu-container');
+    <script type="module">
+        // Import React and create the accordion component
+        import React from 'https://esm.sh/react@18';
+        import { createRoot } from 'https://esm.sh/react-dom@18/client';
+        
+        // Simple accordion component that uses the main system's API
+        const SimpleAccordion = () => {
+            const [isOpen, setIsOpen] = React.useState(false);
+            const [sections, setSections] = React.useState([]);
+            const [loading, setLoading] = React.useState(true);
             
-            if (isMenuOpen) {
-                toggleButton.classList.add('active');
-                menuContainer.classList.add('visible');
-                if (accordionData.length === 0) {
-                    loadAccordionData();
-                }
-            } else {
-                toggleButton.classList.remove('active');
-                menuContainer.classList.remove('visible');
-            }
-        }
-
-        function toggleSection(sectionId) {
-            if (activeSections.has(sectionId)) {
-                activeSections.delete(sectionId);
-            } else {
-                activeSections.add(sectionId);
-            }
-            renderAccordion();
-        }
-
-        async function loadAccordionData() {
-            try {
-                loadingAccordion = true;
-                renderAccordion();
-                
-                const response = await fetch('/api/accordion-sections');
-                const data = await response.json();
-                
-                if (data.success && data.sections) {
-                    accordionData = data.sections.sort((a, b) => (parseInt(a.display_order) || 999) - (parseInt(b.display_order) || 999));
-                } else {
-                    // Fallback data
-                    accordionData = [
+            React.useEffect(() => {
+                loadAccordionData();
+            }, []);
+            
+            const loadAccordionData = async () => {
+                try {
+                    const response = await fetch('/api/accordion-sections');
+                    const data = await response.json();
+                    
+                    if (data.success && data.sections) {
+                        setSections(data.sections.sort((a, b) => (parseInt(a.display_order) || 999) - (parseInt(b.display_order) || 999)));
+                    } else {
+                        // Fallback data
+                        setSections([
+                            {
+                                id: 'accordion-button-00100',
+                                title: 'Home',
+                                links: [{ title: 'Home', url: '/' }]
+                            },
+                            {
+                                id: 'accordion-button-00102',
+                                title: 'Administration',
+                                links: [
+                                    { title: 'Administration', url: '/administration' },
+                                    { title: 'Travel Arrangements', url: '/pages/00105-travel-arrangements/00105-travel-arrangements.html' },
+                                    { title: 'Timesheet Management', url: '/pages/00106-timesheet/00106-timesheet.html' }
+                                ]
+                            }
+                        ]);
+                    }
+                } catch (error) {
+                    console.error('Failed to load accordion data:', error);
+                    setSections([
                         {
                             id: 'accordion-button-00100',
                             title: 'Home',
-                            display_order: 100,
-                            links: [{ title: 'Home', url: '/', id: 'home-link' }],
-                            subsections: {}
-                        },
-                        {
-                            id: 'accordion-button-00105',
-                            title: 'Travel Arrangements',
-                            display_order: 105,
-                            links: [{ title: 'Travel Arrangements', url: '/client/public/pages/00105-travel-arrangements/00105-travel-arrangements.html', id: 'travel-link' }],
-                            subsections: {}
-                        },
-                        {
-                            id: 'accordion-button-00106',
-                            title: 'Timesheet',
-                            display_order: 106,
-                            links: [{ title: 'Timesheet', url: '/client/public/pages/00106-timesheet/00106-timesheet.html', id: 'timesheet-link' }],
-                            subsections: {}
+                            links: [{ title: 'Home', url: '/' }]
                         }
-                    ];
+                    ]);
+                } finally {
+                    setLoading(false);
                 }
-            } catch (error) {
-                console.error('Failed to load accordion data:', error);
-                accordionData = [
-                    {
-                        id: 'accordion-button-00100',
-                        title: 'Home',
-                        links: [{ title: 'Home', url: '/', id: 'home-link' }],
-                        subsections: {}
-                    }
-                ];
-            } finally {
-                loadingAccordion = false;
-                renderAccordion();
-            }
-        }
-
-        function handleItemClick(item) {
-            if (item.url && item.url !== '#') {
-                isMenuOpen = false;
-                document.getElementById('toggle-accordion').classList.remove('active');
-                document.getElementById('accordion-menu-container').classList.remove('visible');
-                window.location.href = item.url;
-            }
-        }
-
-        function renderAccordion() {
-            const menuElement = document.getElementById('accordion-menu');
+            };
             
-            if (loadingAccordion) {
-                menuElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">Loading menu...</div>';
-                return;
-            }
-
-            if (accordionData.length === 0) {
-                menuElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">No menu items available</div>';
-                return;
-            }
-
-            const sectionsHTML = accordionData.map(section => {
-                const isExpanded = activeSections.has(section.id);
-                const linksHTML = section.links?.map(link => `
-                    <div class="accordion-link-container">
-                        <a href="#" class="accordion-link" onclick="event.preventDefault(); handleItemClick(${JSON.stringify(link).replace(/"/g, '&quot;')})">
-                            ${link.title}
-                        </a>
-                    </div>
-                `).join('') || '';
-
-                const subsectionsHTML = section.subsections && Object.values(section.subsections).map(subsection => {
-                    const isSubExpanded = activeSections.has(subsection.id);
-                    const subLinksHTML = subsection.links?.map(link => `
-                        <div class="accordion-link-container">
-                            <a href="#" class="accordion-link" onclick="event.preventDefault(); handleItemClick(${JSON.stringify(link).replace(/"/g, '&quot;')})">
-                                ${link.title}
-                            </a>
-                        </div>
-                    `).join('') || '';
-
-                    return `
-                        <div class="accordion-subsection">
-                            <button class="accordion-button ${isSubExpanded ? 'selected' : ''}" 
-                                    onclick="toggleSection('${subsection.id}')" 
-                                    aria-expanded="${isSubExpanded}">
-                                <span class="title">${subsection.title}</span>
-                                <span class="icon ${isSubExpanded ? 'expanded' : 'collapsed'}"></span>
-                            </button>
-                            <div class="accordion-content" aria-hidden="${!isSubExpanded}">
-                                <div class="links-container">
-                                    ${subLinksHTML}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('') || '';
-
-                return `
-                    <div class="accordion-section">
-                        <button class="accordion-button ${isExpanded ? 'selected' : ''}" 
-                                onclick="toggleSection('${section.id}')" 
-                                aria-expanded="${isExpanded}">
-                            <span class="title">${section.title}</span>
-                            <span class="icon ${isExpanded ? 'expanded' : 'collapsed'}"></span>
-                        </button>
-                        <div class="accordion-content" aria-hidden="${!isExpanded}">
-                            <div class="links-container">
-                                ${linksHTML}
-                            </div>
-                            ${subsectionsHTML}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            menuElement.innerHTML = sectionsHTML;
-        }
-
-        // Initialize accordion
-        document.addEventListener('DOMContentLoaded', function() {
-            const toggleButton = document.getElementById('toggle-accordion');
-            toggleButton.addEventListener('click', toggleMenu);
+            const handleItemClick = (item) => {
+                if (item.url && item.url !== '#') {
+                    setIsOpen(false);
+                    window.location.href = item.url;
+                }
+            };
             
-            // Close accordion when clicking outside
-            document.addEventListener('click', function(event) {
-                const menuContainer = document.getElementById('accordion-menu-container');
-                const toggleButton = document.getElementById('toggle-accordion');
+            if (loading) {
+                return React.createElement('div', {
+                    style: { padding: '20px', textAlign: 'center', color: '#666' }
+                }, 'Loading menu...');
+            }
+            
+            return React.createElement('div', null,
+                // Toggle button
+                React.createElement('button', {
+                    id: 'toggle-accordion',
+                    className: isOpen ? 'active' : '',
+                    onClick: () => setIsOpen(!isOpen),
+                    'aria-label': 'Toggle navigation menu'
+                }, React.createElement('span', { className: 'icon' }, '☰')),
                 
-                if (isMenuOpen && !menuContainer.contains(event.target) && !toggleButton.contains(event.target)) {
-                    isMenuOpen = false;
-                    toggleButton.classList.remove('active');
-                    menuContainer.classList.remove('visible');
-                }
-            });
-
+                // Menu container
+                React.createElement('div', {
+                    className: `menu-container ${isOpen ? 'visible' : ''}`,
+                    onClick: (e) => {
+                        if (e.target === e.currentTarget) setIsOpen(false);
+                    }
+                },
+                    React.createElement('div', { className: 'accordion-wrapper' },
+                        React.createElement('div', { className: 'accordion-container' },
+                            React.createElement('div', { className: 'accordion-menu' },
+                                sections.map(section =>
+                                    React.createElement('div', {
+                                        key: section.id,
+                                        className: 'accordion-section'
+                                    },
+                                        React.createElement('div', { className: 'accordion-header' }, section.title),
+                                        React.createElement('div', { className: 'links-container' },
+                                            section.links?.map((link, index) =>
+                                                React.createElement('div', {
+                                                    key: index,
+                                                    className: 'accordion-link-container'
+                                                },
+                                                    React.createElement('a', {
+                                                        href: '#',
+                                                        className: 'accordion-link',
+                                                        onClick: (e) => {
+                                                            e.preventDefault();
+                                                            handleItemClick(link);
+                                                        }
+                                                    }, link.title)
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        };
+        
+        // Mount the accordion component and initialize timesheet
+        document.addEventListener('DOMContentLoaded', function() {
+            const accordionRoot = createRoot(document.getElementById('accordion-root'));
+            accordionRoot.render(React.createElement(SimpleAccordion));
+            console.log('Timesheet page loaded with React-based accordion implementation');
+            
+            // Initialize timesheet functionality
             initializeTimesheet();
         });
 
