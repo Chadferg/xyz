@@ -11,6 +11,10 @@
     <link rel="stylesheet" href="/client/src/common/css/components/forms.css">
     <link rel="stylesheet" href="/client/src/common/css/components/modals.css">
     <link rel="stylesheet" href="/client/src/common/css/components/tables.css">
+    
+    <!-- Accordion Styles -->
+    <link href="../../common/css/components/00200-all-accordion.css" rel="stylesheet">
+    
     <style>
         .timesheet-container {
             max-width: 1200px;
@@ -187,6 +191,24 @@
     </style>
 </head>
 <body>
+    <!-- Accordion Toggle Button -->
+    <button id="toggle-accordion" class="" aria-label="Toggle navigation menu">
+        <span class="icon">☰</span>
+    </button>
+
+    <!-- Accordion Menu Container -->
+    <div class="menu-container" id="accordion-menu-container">
+        <div class="accordion-wrapper">
+            <div class="accordion-container">
+                <div class="accordion-menu" id="accordion-menu">
+                    <div style="padding: 20px; text-align: center; color: #666;">
+                        Loading menu...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="timesheet-container">
         <div class="timesheet-header">
             <h1>🕒 Timesheet Management</h1>
@@ -293,6 +315,188 @@
     </div>
 
     <script>
+        // Accordion functionality
+        let isMenuOpen = false;
+        let activeSections = new Set();
+        let accordionData = [];
+        let loadingAccordion = false;
+
+        function toggleMenu() {
+            isMenuOpen = !isMenuOpen;
+            const toggleButton = document.getElementById('toggle-accordion');
+            const menuContainer = document.getElementById('accordion-menu-container');
+            
+            if (isMenuOpen) {
+                toggleButton.classList.add('active');
+                menuContainer.classList.add('visible');
+                if (accordionData.length === 0) {
+                    loadAccordionData();
+                }
+            } else {
+                toggleButton.classList.remove('active');
+                menuContainer.classList.remove('visible');
+            }
+        }
+
+        function toggleSection(sectionId) {
+            if (activeSections.has(sectionId)) {
+                activeSections.delete(sectionId);
+            } else {
+                activeSections.add(sectionId);
+            }
+            renderAccordion();
+        }
+
+        async function loadAccordionData() {
+            try {
+                loadingAccordion = true;
+                renderAccordion();
+                
+                const response = await fetch('/api/accordion-sections');
+                const data = await response.json();
+                
+                if (data.success && data.sections) {
+                    accordionData = data.sections.sort((a, b) => (parseInt(a.display_order) || 999) - (parseInt(b.display_order) || 999));
+                } else {
+                    // Fallback data
+                    accordionData = [
+                        {
+                            id: 'accordion-button-00100',
+                            title: 'Home',
+                            display_order: 100,
+                            links: [{ title: 'Home', url: '/', id: 'home-link' }],
+                            subsections: {}
+                        },
+                        {
+                            id: 'accordion-button-00105',
+                            title: 'Travel Arrangements',
+                            display_order: 105,
+                            links: [{ title: 'Travel Arrangements', url: '/client/public/pages/00105-travel-arrangements/00105-travel-arrangements.html', id: 'travel-link' }],
+                            subsections: {}
+                        },
+                        {
+                            id: 'accordion-button-00106',
+                            title: 'Timesheet',
+                            display_order: 106,
+                            links: [{ title: 'Timesheet', url: '/client/public/pages/00106-timesheet/00106-timesheet.html', id: 'timesheet-link' }],
+                            subsections: {}
+                        }
+                    ];
+                }
+            } catch (error) {
+                console.error('Failed to load accordion data:', error);
+                accordionData = [
+                    {
+                        id: 'accordion-button-00100',
+                        title: 'Home',
+                        links: [{ title: 'Home', url: '/', id: 'home-link' }],
+                        subsections: {}
+                    }
+                ];
+            } finally {
+                loadingAccordion = false;
+                renderAccordion();
+            }
+        }
+
+        function handleItemClick(item) {
+            if (item.url && item.url !== '#') {
+                isMenuOpen = false;
+                document.getElementById('toggle-accordion').classList.remove('active');
+                document.getElementById('accordion-menu-container').classList.remove('visible');
+                window.location.href = item.url;
+            }
+        }
+
+        function renderAccordion() {
+            const menuElement = document.getElementById('accordion-menu');
+            
+            if (loadingAccordion) {
+                menuElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">Loading menu...</div>';
+                return;
+            }
+
+            if (accordionData.length === 0) {
+                menuElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">No menu items available</div>';
+                return;
+            }
+
+            const sectionsHTML = accordionData.map(section => {
+                const isExpanded = activeSections.has(section.id);
+                const linksHTML = section.links?.map(link => `
+                    <div class="accordion-link-container">
+                        <a href="#" class="accordion-link" onclick="event.preventDefault(); handleItemClick(${JSON.stringify(link).replace(/"/g, '&quot;')})">
+                            ${link.title}
+                        </a>
+                    </div>
+                `).join('') || '';
+
+                const subsectionsHTML = section.subsections && Object.values(section.subsections).map(subsection => {
+                    const isSubExpanded = activeSections.has(subsection.id);
+                    const subLinksHTML = subsection.links?.map(link => `
+                        <div class="accordion-link-container">
+                            <a href="#" class="accordion-link" onclick="event.preventDefault(); handleItemClick(${JSON.stringify(link).replace(/"/g, '&quot;')})">
+                                ${link.title}
+                            </a>
+                        </div>
+                    `).join('') || '';
+
+                    return `
+                        <div class="accordion-subsection">
+                            <button class="accordion-button ${isSubExpanded ? 'selected' : ''}" 
+                                    onclick="toggleSection('${subsection.id}')" 
+                                    aria-expanded="${isSubExpanded}">
+                                <span class="title">${subsection.title}</span>
+                                <span class="icon ${isSubExpanded ? 'expanded' : 'collapsed'}"></span>
+                            </button>
+                            <div class="accordion-content" aria-hidden="${!isSubExpanded}">
+                                <div class="links-container">
+                                    ${subLinksHTML}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('') || '';
+
+                return `
+                    <div class="accordion-section">
+                        <button class="accordion-button ${isExpanded ? 'selected' : ''}" 
+                                onclick="toggleSection('${section.id}')" 
+                                aria-expanded="${isExpanded}">
+                            <span class="title">${section.title}</span>
+                            <span class="icon ${isExpanded ? 'expanded' : 'collapsed'}"></span>
+                        </button>
+                        <div class="accordion-content" aria-hidden="${!isExpanded}">
+                            <div class="links-container">
+                                ${linksHTML}
+                            </div>
+                            ${subsectionsHTML}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            menuElement.innerHTML = sectionsHTML;
+        }
+
+        // Initialize accordion
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleButton = document.getElementById('toggle-accordion');
+            toggleButton.addEventListener('click', toggleMenu);
+            
+            // Close accordion when clicking outside
+            document.addEventListener('click', function(event) {
+                const menuContainer = document.getElementById('accordion-menu-container');
+                const toggleButton = document.getElementById('toggle-accordion');
+                
+                if (isMenuOpen && !menuContainer.contains(event.target) && !toggleButton.contains(event.target)) {
+                    isMenuOpen = false;
+                    toggleButton.classList.remove('active');
+                    menuContainer.classList.remove('visible');
+                }
+            });
+        });
+
         // Initialize timesheet data
         let timesheetData = JSON.parse(localStorage.getItem('timesheetData') || '[]');
         

@@ -20,6 +20,9 @@
     
     <!-- Babel for JSX transformation -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Accordion Styles -->
+    <link href="../../common/css/components/00200-all-accordion.css" rel="stylesheet">
 </head>
 <body>
     <!-- Main Application Container -->
@@ -35,6 +38,190 @@
     <!-- Application Scripts -->
     <script type="text/babel" data-type="module">
         const { useState, useEffect } = React;
+
+        // Accordion Component for Travel Arrangements
+        const AccordionComponent = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [activeSections, setActiveSections] = useState(new Set());
+            const [accordionData, setAccordionData] = useState([]);
+            const [loadingAccordion, setLoadingAccordion] = useState(false);
+
+            const toggleMenu = () => {
+                setIsMenuOpen(!isMenuOpen);
+                if (!isMenuOpen && accordionData.length === 0) {
+                    loadAccordionData();
+                }
+            };
+
+            const toggleSection = (sectionId) => {
+                const newActiveSections = new Set(activeSections);
+                if (newActiveSections.has(sectionId)) {
+                    newActiveSections.delete(sectionId);
+                } else {
+                    newActiveSections.add(sectionId);
+                }
+                setActiveSections(newActiveSections);
+            };
+
+            const loadAccordionData = async () => {
+                try {
+                    setLoadingAccordion(true);
+                    const response = await fetch('/api/accordion-sections');
+                    const data = await response.json();
+                    
+                    if (data.success && data.sections) {
+                        setAccordionData(data.sections.sort((a, b) => (parseInt(a.display_order) || 999) - (parseInt(b.display_order) || 999)));
+                    } else {
+                        // Fallback data
+                        setAccordionData([
+                            {
+                                id: 'accordion-button-00100',
+                                title: 'Home',
+                                display_order: 100,
+                                links: [{ title: 'Home', url: '/', id: 'home-link' }],
+                                subsections: {}
+                            },
+                            {
+                                id: 'accordion-button-00105',
+                                title: 'Travel Arrangements',
+                                display_order: 105,
+                                links: [{ title: 'Travel Arrangements', url: '/client/public/pages/00105-travel-arrangements/00105-travel-arrangements.html', id: 'travel-link' }],
+                                subsections: {}
+                            },
+                            {
+                                id: 'accordion-button-00106',
+                                title: 'Timesheet',
+                                display_order: 106,
+                                links: [{ title: 'Timesheet', url: '/client/public/pages/00106-timesheet/00106-timesheet.html', id: 'timesheet-link' }],
+                                subsections: {}
+                            }
+                        ]);
+                    }
+                } catch (error) {
+                    console.error('Failed to load accordion data:', error);
+                    setAccordionData([
+                        {
+                            id: 'accordion-button-00100',
+                            title: 'Home',
+                            links: [{ title: 'Home', url: '/', id: 'home-link' }],
+                            subsections: {}
+                        }
+                    ]);
+                } finally {
+                    setLoadingAccordion(false);
+                }
+            };
+
+            const handleItemClick = (item) => {
+                if (item.url && item.url !== '#') {
+                    setIsMenuOpen(false);
+                    window.location.href = item.url;
+                }
+            };
+
+            return (
+                <>
+                    <button 
+                        id="toggle-accordion"
+                        className={isMenuOpen ? 'active' : ''}
+                        onClick={toggleMenu}
+                        aria-label="Toggle navigation menu"
+                    >
+                        <span className="icon">☰</span>
+                    </button>
+
+                    <div className={`menu-container ${isMenuOpen ? 'visible' : ''}`}>
+                        <div className="accordion-wrapper">
+                            <div className="accordion-container">
+                                <div className="accordion-menu">
+                                    {loadingAccordion ? (
+                                        <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
+                                            Loading menu...
+                                        </div>
+                                    ) : (
+                                        accordionData.map((section) => (
+                                            <div key={section.id} className="accordion-section">
+                                                <button
+                                                    className={`accordion-button ${
+                                                        activeSections.has(section.id) ? 'selected' : ''
+                                                    }`}
+                                                    onClick={() => toggleSection(section.id)}
+                                                    aria-expanded={activeSections.has(section.id)}
+                                                >
+                                                    <span className="title">{section.title}</span>
+                                                    <span className={`icon ${activeSections.has(section.id) ? 'expanded' : 'collapsed'}`}>
+                                                    </span>
+                                                </button>
+                                                
+                                                <div 
+                                                    className="accordion-content"
+                                                    aria-hidden={!activeSections.has(section.id)}
+                                                >
+                                                    <div className="links-container">
+                                                        {section.links?.map((link, index) => (
+                                                            <div key={index} className="accordion-link-container">
+                                                                <a
+                                                                    href="#"
+                                                                    className="accordion-link"
+                                                                    onClick={(e) => {
+                                                                        e.preventDefault();
+                                                                        handleItemClick(link);
+                                                                    }}
+                                                                >
+                                                                    {link.title}
+                                                                </a>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                    
+                                                    {section.subsections && Object.values(section.subsections).map((subsection) => (
+                                                        <div key={subsection.id} className="accordion-subsection">
+                                                            <button
+                                                                className={`accordion-button ${
+                                                                    activeSections.has(subsection.id) ? 'selected' : ''
+                                                                }`}
+                                                                onClick={() => toggleSection(subsection.id)}
+                                                                aria-expanded={activeSections.has(subsection.id)}
+                                                            >
+                                                                <span className="title">{subsection.title}</span>
+                                                                <span className={`icon ${activeSections.has(subsection.id) ? 'expanded' : 'collapsed'}`}>
+                                                                </span>
+                                                            </button>
+                                                            
+                                                            <div 
+                                                                className="accordion-content"
+                                                                aria-hidden={!activeSections.has(subsection.id)}
+                                                            >
+                                                                <div className="links-container">
+                                                                    {subsection.links?.map((link, index) => (
+                                                                        <div key={index} className="accordion-link-container">
+                                                                            <a
+                                                                                href="#"
+                                                                                className="accordion-link"
+                                                                                onClick={(e) => {
+                                                                                    e.preventDefault();
+                                                                                    handleItemClick(link);
+                                                                                }}
+                                                                            >
+                                                                                {link.title}
+                                                                            </a>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            );
+        };
 
         // Simple Travel Arrangements Application
         const TravelArrangementsApp = () => {
@@ -65,7 +252,9 @@
             }
 
             return (
-                <div className="travel-arrangements-page">
+                <>
+                    <AccordionComponent />
+                    <div className="travel-arrangements-page">
                     {/* Navigation Header */}
                     <nav className="navbar navbar-expand-lg navbar-dark" style={{ background: 'linear-gradient(135deg, #4A89DC 0%, #5D9CEC 100%)' }}>
                         <div className="container">
@@ -317,7 +506,8 @@
                             </div>
                         </div>
                     </footer>
-                </div>
+                    </div>
+                </>
             );
         };
 
