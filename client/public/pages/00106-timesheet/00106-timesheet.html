@@ -1,4 +1,4 @@
- /Users/alistairtennant/Documents/travel/docs/0975_ACCORDION_MASTER_DOCUMENTATION.md<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -427,6 +427,159 @@
             color: #007bff;
         }
 
+        /* Fix accordion positioning and visibility issues - Match app design */
+        .menu-container {
+            position: fixed !important;
+            top: 60px !important;
+            right: -300px !important;
+            width: 300px !important;
+            height: calc(100vh - 60px) !important;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1) !important;
+            border-left: 3px solid #ffb366 !important;
+            z-index: 10000 !important;
+            overflow-y: auto !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            display: none !important;
+        }
+
+        .menu-container.visible {
+            right: 0 !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            display: block !important;
+        }
+
+        .menu-container.hidden {
+            right: -300px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            display: none !important;
+        }
+
+        /* Match app's toggle button design */
+        #toggle-accordion {
+            position: fixed !important;
+            top: 20px !important;
+            right: 20px !important;
+            z-index: 2147483647 !important;
+            background: linear-gradient(135deg, #ffb366 0%, #ff9933 100%) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            width: 48px !important;
+            height: 48px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            box-shadow: 0 4px 15px rgba(255, 153, 51, 0.3) !important;
+            transition: all 0.3s ease !important;
+            color: #000000 !important;
+            font-size: 18px !important;
+            font-weight: 600 !important;
+        }
+
+        #toggle-accordion:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 20px rgba(255, 153, 51, 0.4) !important;
+            background: linear-gradient(135deg, #ff9933 0%, #ffb366 100%) !important;
+        }
+
+        #toggle-accordion.active {
+            background: linear-gradient(135deg, #ff9933 0%, #e67e00 100%) !important;
+            transform: scale(0.95) !important;
+        }
+
+        /* Style accordion sections to match app design */
+        .accordion-section {
+            margin-bottom: 8px !important;
+            border-radius: 8px !important;
+            overflow: hidden !important;
+            background: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid #e0e0e0 !important;
+        }
+
+        .accordion-header {
+            background: linear-gradient(135deg, #ffb366 0%, #ff9933 100%) !important;
+            color: #000000 !important;
+            padding: 12px 16px !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+        }
+
+        .accordion-link {
+            display: block !important;
+            padding: 10px 16px !important;
+            color: #333333 !important;
+            text-decoration: none !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            transition: all 0.3s ease !important;
+            border-bottom: 1px solid #f0f0f0 !important;
+        }
+
+        .accordion-link:last-child {
+            border-bottom: none !important;
+        }
+
+        .accordion-link:hover {
+            background: linear-gradient(135deg, #ffe4cc 0%, #ffd4a3 100%) !important;
+            color: #000000 !important;
+            text-decoration: none !important;
+            padding-left: 20px !important;
+        }
+
+        .accordion-link:active {
+            background: linear-gradient(135deg, #ffd4a3 0%, #ffb366 100%) !important;
+        }
+
+        /* Ensure accordion container styling matches app */
+        .accordion-container {
+            padding: 16px !important;
+            height: 100% !important;
+        }
+
+        .accordion-wrapper {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .accordion-menu {
+            width: 100% !important;
+        }
+
+        .links-container {
+            background: #ffffff !important;
+        }
+
+        /* Scrollbar styling to match app theme */
+        .menu-container::-webkit-scrollbar {
+            width: 6px !important;
+        }
+
+        .menu-container::-webkit-scrollbar-track {
+            background: #f1f1f1 !important;
+            border-radius: 3px !important;
+        }
+
+        .menu-container::-webkit-scrollbar-thumb {
+            background: #ffb366 !important;
+            border-radius: 3px !important;
+        }
+
+        .menu-container::-webkit-scrollbar-thumb:hover {
+            background: #ff9933 !important;
+        }
+
+        /* Ensure background images remain visible */
+        body {
+            background-attachment: fixed !important;
+        }
+
         /* Responsive Design */
         @media (max-width: 768px) {
             .grid-header,
@@ -605,55 +758,77 @@
             const [sections, setSections] = React.useState([]);
             const [loading, setLoading] = React.useState(true);
             
+            // Add verbose logging for accordion state changes
             React.useEffect(() => {
+                console.log('🔧 [TIMESHEET ACCORDION DEBUG] Component mounted, initial state:', {
+                    isOpen,
+                    sectionsCount: sections.length,
+                    loading
+                });
                 loadAccordionData();
             }, []);
             
+            // Log accordion state changes
+            React.useEffect(() => {
+                console.log('🔧 [TIMESHEET ACCORDION DEBUG] State changed:', {
+                    isOpen,
+                    sectionsCount: sections.length,
+                    loading,
+                    timestamp: new Date().toISOString()
+                });
+                
+                if (isOpen) {
+                    console.warn('⚠️ [TIMESHEET ACCORDION DEBUG] ACCORDION IS OPEN - This may be hiding background content!');
+                    document.body.style.setProperty('--accordion-debug-open', 'true');
+                } else {
+                    console.log('✅ [TIMESHEET ACCORDION DEBUG] Accordion is closed - background should be visible');
+                    document.body.style.setProperty('--accordion-debug-open', 'false');
+                }
+            }, [isOpen, sections, loading]);
+            
             const loadAccordionData = async () => {
+                console.log('🔍 [TIMESHEET ACCORDION DEBUG] Loading accordion data from API...');
                 try {
                     const response = await fetch('/api/accordion-sections');
+                    console.log('🔍 [TIMESHEET ACCORDION DEBUG] API response status:', response.status);
+                    
                     const data = await response.json();
+                    console.log('🔍 [TIMESHEET ACCORDION DEBUG] API response data:', {
+                        success: data.success,
+                        sectionsCount: data.sections?.length || 0,
+                        sections: data.sections
+                    });
                     
                     if (data.success && data.sections) {
-                        setSections(data.sections.sort((a, b) => (parseInt(a.display_order) || 999) - (parseInt(b.display_order) || 999)));
+                        const sortedSections = data.sections.sort((a, b) => (parseInt(a.display_order) || 999) - (parseInt(b.display_order) || 999));
+                        console.log('🔍 [TIMESHEET ACCORDION DEBUG] Setting sections:', sortedSections);
+                        setSections(sortedSections);
                     } else {
-                        // Fallback data
-                        setSections([
-                            {
-                                id: 'accordion-button-00100',
-                                title: 'Home',
-                                links: [{ title: 'Home', url: '/' }]
-                            },
-                            {
-                                id: 'accordion-button-00102',
-                                title: 'Administration',
-                                links: [
-                                    { title: 'Administration', url: '/administration' },
-                                    { title: 'Travel Arrangements', url: '/pages/00105-travel-arrangements/00105-travel-arrangements.html' },
-                                    { title: 'Timesheet Management', url: '/pages/00106-timesheet/00106-timesheet.html' }
-                                ]
-                            }
-                        ]);
+                        console.log('🔍 [TIMESHEET ACCORDION DEBUG] No valid sections received, accordion will not render');
+                        setSections([]);
                     }
                 } catch (error) {
-                    console.error('Failed to load accordion data:', error);
-                    setSections([
-                        {
-                            id: 'accordion-button-00100',
-                            title: 'Home',
-                            links: [{ title: 'Home', url: '/' }]
-                        }
-                    ]);
+                    console.error('❌ [TIMESHEET ACCORDION DEBUG] Failed to load accordion data:', error);
+                    setSections([]);
                 } finally {
+                    console.log('🔍 [TIMESHEET ACCORDION DEBUG] Loading complete, setting loading to false');
                     setLoading(false);
                 }
             };
             
             const handleItemClick = (item) => {
+                console.log('🔍 [TIMESHEET ACCORDION DEBUG] Item clicked:', item);
                 if (item.url && item.url !== '#') {
+                    console.log('🔍 [TIMESHEET ACCORDION DEBUG] Navigating to:', item.url);
                     setIsOpen(false);
                     window.location.href = item.url;
                 }
+            };
+            
+            const handleToggle = () => {
+                const newState = !isOpen;
+                console.log('🔧 [TIMESHEET ACCORDION DEBUG] Toggle clicked, changing state from', isOpen, 'to', newState);
+                setIsOpen(newState);
             };
             
             if (loading) {
@@ -667,15 +842,24 @@
                 React.createElement('button', {
                     id: 'toggle-accordion',
                     className: isOpen ? 'active' : '',
-                    onClick: () => setIsOpen(!isOpen),
+                    onClick: handleToggle,
                     'aria-label': 'Toggle navigation menu'
                 }, React.createElement('span', { className: 'icon' }, '☰')),
                 
-                // Menu container
-                React.createElement('div', {
-                    className: `menu-container ${isOpen ? 'visible' : ''}`,
+                // Menu container - only render when sections exist and explicitly check if should be visible
+                sections.length > 0 && React.createElement('div', {
+                    className: `menu-container ${isOpen ? 'visible' : 'hidden'}`,
+                    style: {
+                        display: isOpen ? 'block' : 'none',
+                        right: isOpen ? '0' : '-250px',
+                        opacity: isOpen ? '1' : '0',
+                        pointerEvents: isOpen ? 'auto' : 'none'
+                    },
                     onClick: (e) => {
-                        if (e.target === e.currentTarget) setIsOpen(false);
+                        if (e.target === e.currentTarget) {
+                            console.log('🔧 [TIMESHEET ACCORDION DEBUG] Background clicked, closing accordion');
+                            setIsOpen(false);
+                        }
                     }
                 },
                     React.createElement('div', { className: 'accordion-wrapper' },

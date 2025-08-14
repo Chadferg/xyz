@@ -1,4 +1,4 @@
-#!/bin/bash
+ #!/bin/bash
 # Build and serve script for Construct AI application
 # Handles process management and port allocation for both API and client servers
 
@@ -73,7 +73,7 @@ echo "Starting API server on port $API_PORT..."
 if [ -f "server/src/index.js" ]; then
     # Change to server directory and start node with proper process management
     cd server
-    nohup node src/index.js > ../api-server.log 2>&1 &
+    DOTENV_CONFIG_PATH="../.env" nohup node src/index.js > ../api-server.log 2>&1 &
     API_PID=$!
     cd ..
     echo "API server started with PID: $API_PID"
