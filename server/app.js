@@ -1,26 +1,27 @@
-import express from 'express';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
-import deletePageRouter from './src/routes/delete-page.js';
-import documentRouter from './src/routes/document-management-routes.js';
-import flowiseDocumentsRouter from './src/routes/flowise-documents-routes.js';
-import chatbotRouter from './src/routes/chatbot-routes.js';
-import documentNumberingRouter from './src/routes/document-numbering-routes.js';
-import sectorsRouter from './src/routes/sectors.js';
-import organizationsRouter from './src/routes/organizations.js';
-import sectorManagementRouter from './src/routes/sector-management-routes.js';
-import pathConfigurationsRouter from './src/routes/path-configurations-routes.js';
-import disciplineDocumentPathsRouter from './src/routes/discipline-document-paths-routes.js';
-import accordionSectionsRouter from './src/routes/accordion-sections-routes.js';
-import processRouter from './src/routes/process-routes.js';
-import approvalsRouter from './src/routes/approvals-routes.js';
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+import deletePageRouter from "./src/routes/delete-page.js";
+import documentRouter from "./src/routes/document-management-routes.js";
+import flowiseDocumentsRouter from "./src/routes/flowise-documents-routes.js";
+import chatbotRouter from "./src/routes/chatbot-routes.js";
+import documentNumberingRouter from "./src/routes/document-numbering-routes.js";
+import sectorsRouter from "./src/routes/sectors.js";
+import organizationsRouter from "./src/routes/organizations.js";
+import sectorManagementRouter from "./src/routes/sector-management-routes.js";
+import pathConfigurationsRouter from "./src/routes/path-configurations-routes.js";
+import disciplineDocumentPathsRouter from "./src/routes/discipline-document-paths-routes.js";
+import accordionSectionsRouter from "./src/routes/accordion-sections-routes.js";
+import processRouter from "./src/routes/process-routes.js";
+import approvalsRouter from "./src/routes/approvals-routes.js";
+import pagesRouter from "./src/routes/pages-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load environment variables
-dotenv.config({ path: path.join(__dirname, ".env") });
+// Load environment variables from root directory
+dotenv.config({ path: path.join(__dirname, "..", ".env") });
 
 const app = express();
 
@@ -35,51 +36,54 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Use the new delete-page router
-app.use('/api', deletePageRouter);
+app.use("/api", deletePageRouter);
 
 // Use the new document router
-app.use('/api', documentRouter);
+app.use("/api", documentRouter);
 
 // Use the new flowise documents router
-app.use('/api/flowise-documents', flowiseDocumentsRouter);
+app.use("/api/flowise-documents", flowiseDocumentsRouter);
 
 // Use the chatbot router
-app.use('/api', chatbotRouter);
+app.use("/api", chatbotRouter);
 
 // Use the document numbering router
-app.use('/api/document-numbering', documentNumberingRouter);
+app.use("/api/document-numbering", documentNumberingRouter);
 
 // Use the sectors router
-app.use('/api/sectors', sectorsRouter);
+app.use("/api/sectors", sectorsRouter);
 
 // Use the organizations router (British spelling)
-app.use('/api/organizations', organizationsRouter);
+app.use("/api/organizations", organizationsRouter);
 
 // Add alias for American spelling
-app.use('/api/organizations', organizationsRouter);
+app.use("/api/organizations", organizationsRouter);
 
 // Use the sector management router (includes pages routes)
-app.use('/api', sectorManagementRouter);
+app.use("/api", sectorManagementRouter);
+
+// Use the pages router
+app.use("/api/pages", pagesRouter);
 
 // Use the path configurations router
-app.use('/api', pathConfigurationsRouter);
+app.use("/api", pathConfigurationsRouter);
 
 // Use the discipline-document paths router
-app.use('/api', disciplineDocumentPathsRouter);
+app.use("/api", disciplineDocumentPathsRouter);
 
 // Use the accordion sections router
-app.use('/api/accordion-sections', accordionSectionsRouter);
+app.use("/api/accordion-sections", accordionSectionsRouter);
 
 // Email send routes (POST /api/email/send)
 // Mounted to expose sending-side MVP endpoint.
-import emailSendRoutes from './src/routes/email-send-routes.js';
-app.use('/api/email', emailSendRoutes);
+import emailSendRoutes from "./src/routes/email-send-routes.js";
+app.use("/api/email", emailSendRoutes);
 
 // Use the process router for file and email processing
-app.use('/api', processRouter);
+app.use("/api", processRouter);
 
 // Use the approvals router (approvals workflow)
-app.use('/api', approvalsRouter);
+app.use("/api", approvalsRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {
@@ -183,23 +187,23 @@ function getCustomerConfig(customerId, req) {
 
 // Serve static files from client build directory
 // When running from server directory (blueprint), client files are at ../client/dist2
-app.use(express.static(path.join(__dirname, '../client/dist2')));
+app.use(express.static(path.join(__dirname, "../client/dist2")));
 
 // Serve static assets from client public directory (images, etc.)
-app.use(express.static(path.join(__dirname, '../client/public')));
+app.use(express.static(path.join(__dirname, "../client/public")));
 
 // Fallback for React Router - serve index.html for non-API routes
-app.get('*', (req, res, next) => {
+app.get("*", (req, res, next) => {
   // Skip API routes
-  if (req.path.startsWith('/api')) {
+  if (req.path.startsWith("/api")) {
     return next();
   }
-  
+
   // Serve index.html for all other routes (React Router)
-  res.sendFile(path.join(__dirname, '../client/dist2/index.html'), (err) => {
+  res.sendFile(path.join(__dirname, "../client/dist2/index.html"), (err) => {
     if (err) {
-      console.error('Error serving index.html:', err);
-      res.status(500).send('Server Error');
+      console.error("Error serving index.html:", err);
+      res.status(500).send("Server Error");
     }
   });
 });

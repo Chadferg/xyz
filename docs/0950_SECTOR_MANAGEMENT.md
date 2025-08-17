@@ -486,6 +486,7 @@ All previously identified issues related to Sector Management have been successf
 - [Accordion Management](0950_ACCORDION_MANAGEMENT.md)
 - [System Architecture](0200_SYSTEM_ARCHITECTURE.md)
 - [Page Implementations](1300_0000_PAGE_IMPLEMENTATIONS.md)
+- [Page List Documentation](1300_0000_PAGE_LIST.md)
 - [Modal Management](0975_00_MODAL_MANAGEMENT.md)
 
 ## Changelog

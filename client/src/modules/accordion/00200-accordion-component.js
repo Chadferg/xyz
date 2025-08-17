@@ -382,24 +382,57 @@ const AccordionComponentInner = () => {
   }, [dispatch]);
 
   const handleItemClick = useCallback((item) => {
-    console.log("[ACCORDION_ITEM] Item clicked | item:", item);
+    console.log("[ACCORDION_ITEM] ========== ITEM CLICK START ==========");
+    console.log("[ACCORDION_ITEM] Item clicked | item:", JSON.stringify(item, null, 2));
+    console.log("[ACCORDION_ITEM] Current window location BEFORE navigation:", {
+      href: window.location.href,
+      pathname: window.location.pathname,
+      hash: window.location.hash
+    });
+    console.log("[ACCORDION_ITEM] Navigate function available:", typeof navigate === 'function');
+    console.log("[ACCORDION_ITEM] Router type: HashRouter");
     
     if (item.url && item.url !== '#') {
       // Skip transformation if URL is already a clean path (starts with /)
       const finalUrl = item.url.startsWith('/') ? item.url : transformLegacyUrl(item.url);
-      console.log("[ACCORDION_ITEM] Navigating | original:", item.url, "| final:", finalUrl);
+      console.log("[ACCORDION_ITEM] URL transformation | original:", item.url, "| final:", finalUrl);
+      console.log("[ACCORDION_ITEM] Final URL starts with /:", finalUrl.startsWith('/'));
+      console.log("[ACCORDION_ITEM] Final URL contains #:", finalUrl.includes('#'));
       
       // Close the accordion when navigating
+      console.log("[ACCORDION_ITEM] Closing accordion menu");
       dispatch({ type: 'CLOSE_MENU' });
       
       if (navigate) {
-        navigate(finalUrl);
+        console.log("[ACCORDION_ITEM] Using React Router navigate function");
+        console.log("[ACCORDION_ITEM] Calling navigate with:", finalUrl);
+        try {
+          navigate(finalUrl);
+          console.log("[ACCORDION_ITEM] Navigate function called successfully");
+          console.log("[ACCORDION_ITEM] Window location AFTER navigate:", {
+            href: window.location.href,
+            pathname: window.location.pathname,
+            hash: window.location.hash
+          });
+        } catch (error) {
+          console.error("[ACCORDION_ITEM] ERROR during navigate:", error);
+          console.error("[ACCORDION_ITEM] Error stack:", error.stack);
+        }
       } else {
-        window.location.href = finalUrl;
+        console.log("[ACCORDION_ITEM] Navigate function not available, using window.location.href");
+        console.log("[ACCORDION_ITEM] Setting window.location.href to:", finalUrl);
+        try {
+          window.location.href = finalUrl;
+          console.log("[ACCORDION_ITEM] window.location.href set successfully");
+        } catch (error) {
+          console.error("[ACCORDION_ITEM] ERROR setting window.location.href:", error);
+          console.error("[ACCORDION_ITEM] Error stack:", error.stack);
+        }
       }
     } else {
       console.warn("[ACCORDION_ITEM] No valid URL for item:", item);
     }
+    console.log("[ACCORDION_ITEM] ========== ITEM CLICK END ==========");
   }, [navigate, dispatch]);
 
   // Loading state

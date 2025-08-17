@@ -1,0 +1,71 @@
+/* Accordion Menu Styles */
+
+:root {
+  /* Original Orange */
+  --orange-main: #ffa500;
+  --orange-light: #ffe4cc;
+  --orange-medium: #ffd4a3;
+  --orange-hover: #ffb84d;
+}
+
+
+/* Menu Container */
+.menu-container {
+  /* Fixed Width */
+  position: fixed;
+  top: 60px;
+  right: 0;
+  width: 250px; /* Changed width */
+  height: calc(100vh - 60px);
+  background-color: #fff;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+  z-index: 10000; /* Increased z-index to ensure it's on top */
+  overflow: hidden;
+  opacity: 0;
+  right: -250px; /* Adjust initial hidden position */
+  transition:
+    right 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    /* Transition right property */ opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: auto !important; /* Ensure pointer events are enabled */
+}
+
+.menu-container.visible {
+  /* Show by moving into view */
+  right: 0;
+  pointer-events: auto !important; /* Ensure pointer events are enabled when visible */
+  opacity: 1;
+}
+
+/* Toggle Button */
+#toggle-accordion {
+  /* Original Styles */
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2147483647 !important; /* Maximum 32-bit integer - ensures it's above all overlays including Webpack Dev Server */
+  background: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 44px !important; /* Changed to 44px to match other buttons */
+  height: 44px !important; /* Changed to 44px to match other buttons */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0; /* Prevent shrinking in flex containers */
+  box-sizing: content-box; /* Ensure padding/border don't affect dimensions */
+  pointer-events: auto !important; /* Ensure pointer events are enabled */
+}
+
+#toggle-accordion:hover,
+#toggle-accordion.active {
+  /* Original Styles */
+  background-color: var(--orange-light);
+  transform: scale(1.05);
+}
+
+#toggle-accordion.active {
+  /* Original Styles */
+  background-color: var(--orange-medium);

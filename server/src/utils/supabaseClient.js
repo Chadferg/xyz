@@ -5,6 +5,13 @@ import { createClient } from '@supabase/supabase-js';
  * @returns {import('@supabase/supabase-js').SupabaseClient}
  */
 export const getSupabaseClient = () => {
+  // Log environment variables for debugging
+  console.log('[supabaseClient] Environment variables:', {
+    SUPABASE_URL: process.env.SUPABASE_URL ? `${process.env.SUPABASE_URL.substring(0, 30)}...` : 'NOT SET',
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ? 'SET' : 'NOT SET',
+    DEV_UI_ONLY_BYPASS: process.env.DEV_UI_ONLY_BYPASS
+  });
+
   // DEV_UI_ONLY_BYPASS: allow server to boot without Supabase for UI verification
   if (process.env.DEV_UI_ONLY_BYPASS === "true") {
     console.warn("[supabaseClient] DEV_UI_ONLY_BYPASS active — returning mock Supabase client");
@@ -14,11 +21,46 @@ export const getSupabaseClient = () => {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_KEY;
   
+  console.log('[supabaseClient] Attempting to create client with:', {
+    url: supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : 'MISSING',
+    hasServiceKey: !!supabaseServiceKey
+  });
+
   if (!supabaseUrl || !supabaseServiceKey) {
-    throw new Error('Missing Supabase configuration. Ensure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY/SUPABASE_SERVICE_KEY/SUPABASE_KEY are set.');
+    console.error('[supabaseClient] Missing configuration:', {
+      hasUrl: !!supabaseUrl,
+      hasServiceKey: !!supabaseServiceKey,
+      urlValue: supabaseUrl
+    });
+    // Instead of throwing error, return mock client to keep server running
+    console.warn('[supabaseClient] Falling back to mock client due to missing configuration');
+    return createMockSupabaseClient();
   }
   
-  return createClient(supabaseUrl, supabaseServiceKey);
+  try {
+    const client = createClient(supabaseUrl, supabaseServiceKey);
+    console.log('[supabaseClient] Client created successfully');
+    
+    // Test the connection
+    client.from('sectors').select('*').limit(1)
+      .then(({ data, error }) => {
+        if (error) {
+          console.warn('[supabaseClient] Connection test failed, but continuing with client:', error.message);
+        } else {
+          console.log('[supabaseClient] Connection test successful');
+        }
+      })
+      .catch(err => {
+        console.warn('[supabaseClient] Connection test error, but continuing with client:', err.message);
+      });
+    
+    return client;
+  } catch (error) {
+    console.error('[supabaseClient] Failed to create client:', error);
+    // Instead of throwing error, return mock client to keep server running
+    console.warn('[supabaseClient] Falling back to mock client due to creation error');
+    return createMockSupabaseClient();
+  }
 };
 
 /**

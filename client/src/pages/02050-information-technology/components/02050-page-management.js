@@ -5,13 +5,17 @@
 
 import React, { useState, useEffect } from 'react';
 import './02050-page-management.css';
+import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
+import sectorConfig from "@common/js/config/00200-sector-config.js"; // Import sectorConfig
 
 const PageManagement = () => {
   const [pages, setPages] = useState([]);
   const [organizations, setOrganizations] = useState([]);
+  const [sectors, setSectors] = useState([]); // State for sectors
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedOrganization, setSelectedOrganization] = useState('all');
+  const [selectedSector, setSelectedSector] = useState('all'); // State for sector filter
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingPage, setEditingPage] = useState(null);
   const [saveStatus, setSaveStatus] = useState('');
@@ -21,7 +25,8 @@ const PageManagement = () => {
     page_number: '',
     name: '',
     description: '',
-    organisation_id: ''
+    organisation_ids: [], // Changed to array for multiple organizations
+    sector_id: '' // This field is for sector assignment
   });
 
   // Load initial data
@@ -34,7 +39,8 @@ const PageManagement = () => {
     try {
       await Promise.all([
         loadPages(),
-        loadOrganizations()
+        loadOrganizations(),
+        loadSectors() // Load sectors
       ]);
     } catch (err) {
       setError('Failed to load data: ' + err.message);
@@ -45,31 +51,61 @@ const PageManagement = () => {
 
   const loadPages = async () => {
     try {
-      const response = await fetch('/api/pages');
+      const response = await fetch('/api/pages'); // Using new pages API
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
-      setPages(Array.isArray(data) ? data : []);
+      
+      // Map API fields to component expected fields
+      const mappedData = Array.isArray(data) ? data.map(page => ({
+        ...page,
+        page_number: page.page_number || page.page_prefix || '',
+        name: page.name || page.page_name || '',
+        description: page.description || page.page_slug || '',
+        organisation_ids: page.organisation_ids || (page.organisation_id ? [page.organisation_id] : [])
+      })) : [];
+      
+      setPages(mappedData);
     } catch (err) {
       console.error('Error loading pages:', err);
+      setError('Failed to load pages. Please check API status.'); // Set error state
       throw err;
     }
   };
 
   const loadOrganizations = async () => {
     try {
-      const response = await fetch('/api/accordion-sections/organizations');
+      const response = await fetch('/api/organizations'); // Using placeholder API
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const data = await response.json();
-      if (data.success && Array.isArray(data.organizations)) {
-        setOrganizations(data.organizations);
+      const result = await response.json();
+      // Handle both array format and {data: [...]} format
+      const data = Array.isArray(result) ? result : (result.data || []);
+      if (Array.isArray(data)) {
+        setOrganizations(data);
+      } else {
+        console.warn('Unexpected data format for organizations:', result);
+        setOrganizations([]); // Ensure organizations is an array
       }
     } catch (err) {
       console.error('Error loading organizations:', err);
-      // Don't throw here as organizations are optional
+      setError('Failed to load organizations. Please check API status.'); // Set error state
+      // Don't throw here as organizations are optional for some operations
+    }
+  };
+
+  const loadSectors = async () => {
+    try {
+      // Use sectorConfig to get sectors
+      await sectorConfig.initialize(); // Ensure sectorConfig is initialized
+      const allSectors = sectorConfig.getAllSectors();
+      console.log('[PageManagement] Loaded sectors:', allSectors);
+      setSectors(allSectors);
+    } catch (err) {
+      console.error('Error loading sectors:', err);
+      setError('Failed to load sectors. Please check API status.'); // Set error state
     }
   };
 
@@ -87,17 +123,19 @@ const PageManagement = () => {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
       }
 
       const newPage = await response.json();
       setPages(prev => [...prev, newPage]);
       setShowCreateForm(false);
-      setFormData({ page_number: '', name: '', description: '', organisation_id: '' });
+      setFormData({ page_number: '', name: '', description: '', organisation_ids: [], sector_id: '' }); // Reset form including sector_id
       setSaveStatus('success');
       setTimeout(() => setSaveStatus(''), 3000);
     } catch (err) {
       console.error('Error creating page:', err);
+      setError('Error creating page: ' + err.message); // Set error state
       setSaveStatus('error');
       setTimeout(() => setSaveStatus(''), 3000);
     }
@@ -110,7 +148,7 @@ const PageManagement = () => {
     setSaveStatus('saving');
 
     try {
-      const response = await fetch(`/api/pages/${editingPage.id}`, {
+      const response = await fetch(`/api/pages/${editingPage.id}`, { // Assuming API supports PUT with ID
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -119,7 +157,8 @@ const PageManagement = () => {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
       }
 
       const updatedPage = await response.json();
@@ -127,11 +166,13 @@ const PageManagement = () => {
         page.id === editingPage.id ? updatedPage : page
       ));
       setEditingPage(null);
-      setFormData({ page_number: '', name: '', description: '', organisation_id: '' });
+      setShowCreateForm(false); // Close form after update
+      setFormData({ page_number: '', name: '', description: '', organisation_ids: [], sector_id: '' }); // Reset form including sector_id
       setSaveStatus('success');
       setTimeout(() => setSaveStatus(''), 3000);
     } catch (err) {
       console.error('Error updating page:', err);
+      setError('Error updating page: ' + err.message); // Set error state
       setSaveStatus('error');
       setTimeout(() => setSaveStatus(''), 3000);
     }
@@ -143,12 +184,13 @@ const PageManagement = () => {
     setSaveStatus('saving');
 
     try {
-      const response = await fetch(`/api/pages/${pageId}`, {
+      const response = await fetch(`/api/pages/${pageId}`, { // Assuming API supports DELETE with ID
         method: 'DELETE',
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
       }
 
       setPages(prev => prev.filter(page => page.id !== pageId));
@@ -156,6 +198,7 @@ const PageManagement = () => {
       setTimeout(() => setSaveStatus(''), 3000);
     } catch (err) {
       console.error('Error deleting page:', err);
+      setError('Error deleting page: ' + err.message); // Set error state
       setSaveStatus('error');
       setTimeout(() => setSaveStatus(''), 3000);
     }
@@ -163,11 +206,22 @@ const PageManagement = () => {
 
   const startEdit = (page) => {
     setEditingPage(page);
+    // Handle both single organization and multiple organizations
+    let orgIds = [];
+    if (page.organisation_id) {
+      // Single organization
+      orgIds = [page.organisation_id];
+    } else if (page.organisation_ids && Array.isArray(page.organisation_ids)) {
+      // Multiple organizations
+      orgIds = page.organisation_ids;
+    }
+    
     setFormData({
-      page_number: page.page_number || '',
-      name: page.name || '',
-      description: page.description || '',
-      organisation_id: page.organisation_id || ''
+      page_number: page.page_number || page.page_prefix || '',
+      name: page.name || page.page_name || '',
+      description: page.description || page.page_slug || '',
+      organisation_ids: orgIds,
+      sector_id: page.sector_id || '' // Ensure sector_id is set for editing
     });
     setShowCreateForm(true);
   };
@@ -175,18 +229,34 @@ const PageManagement = () => {
   const cancelEdit = () => {
     setEditingPage(null);
     setShowCreateForm(false);
-    setFormData({ page_number: '', name: '', description: '', organisation_id: '' });
+    setFormData({ page_number: '', name: '', description: '', organisation_ids: [], sector_id: '' }); // Reset form including sector_id
   };
 
-  // Filter pages by selected organization
-  const filteredPages = selectedOrganization === 'all' 
-    ? pages 
-    : pages.filter(page => page.organisation_id?.toString() === selectedOrganization);
+  // Filter pages by selected organization and sector
+  const filteredPages = pages.filter(page => {
+    // Handle organization filtering for multiple organizations
+    const orgMatch = selectedOrganization === 'all' || 
+      (page.organisation_ids && Array.isArray(page.organisation_ids) 
+        ? page.organisation_ids.includes(selectedOrganization)
+        : page.organisation_id?.toString() === selectedOrganization);
+    
+    const sectorMatch = selectedSector === 'all' || page.sector_id?.toString() === selectedSector;
+    console.log(`[PageManagement] Filtering page ${page.name}: orgMatch=${orgMatch}, sectorMatch=${sectorMatch}, selectedOrg=${selectedOrganization}, pageOrgIds=`, page.organisation_ids);
+    return orgMatch && sectorMatch;
+  });
 
   // Get organization name by ID
   const getOrganizationName = (orgId) => {
-    const org = organizations.find(o => o.organization_id === orgId || o.organization_id?.toString() === orgId?.toString());
-    return org ? org.organization_name : `Organization ${orgId}`;
+    if (!organizations || organizations.length === 0) return `Organization ${orgId}`;
+    const org = organizations.find(o => o.id === orgId || o.id?.toString() === orgId?.toString());
+    return org ? org.name : `Organization ${orgId}`;
+  };
+
+  // Get sector name by ID
+  const getSectorName = (sectorId) => {
+    if (!sectors || sectors.length === 0) return `Sector ${sectorId}`;
+    const sector = sectors.find(s => s.sector_id === sectorId);
+    return sector ? sector.sector_name : `Sector ${sectorId}`;
   };
 
   if (loading) {
@@ -204,7 +274,7 @@ const PageManagement = () => {
     <div className="page-management-container">
       <div className="page-management-header">
         <h2>Page Management</h2>
-        <p>Manage pages that accordion templates reference. Create, edit, and organize pages for different organizations.</p>
+        <p>Manage pages that accordion templates reference. Create, edit, and organize pages for different organizations and sectors.</p>
         
         {/* Save Status Indicator */}
         {saveStatus && (
@@ -233,8 +303,24 @@ const PageManagement = () => {
           >
             <option value="all">All Organizations</option>
             {organizations.map(org => (
-              <option key={org.organization_id} value={org.organization_id}>
-                {org.organization_name}
+              <option key={org.id} value={org.id}> {/* Use org.id for value */}
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        
+        <div className="filter-controls">
+          <label htmlFor="sector-filter">Filter by Sector:</label>
+          <select 
+            id="sector-filter"
+            value={selectedSector} 
+            onChange={(e) => setSelectedSector(e.target.value)}
+          >
+            <option value="all">All Sectors</option>
+            {sectors.map(sector => (
+              <option key={sector.sector_id} value={sector.sector_id}>
+                {sector.sector_name}
               </option>
             ))}
           </select>
@@ -242,7 +328,11 @@ const PageManagement = () => {
 
         <button 
           className="create-page-btn"
-          onClick={() => setShowCreateForm(true)}
+          onClick={() => {
+            setEditingPage(null); // Ensure we are in create mode
+            setFormData({ page_number: '', name: '', description: '', organisation_ids: [], sector_id: '' }); // Reset form including sector_id
+            setShowCreateForm(true);
+          }}
           disabled={showCreateForm}
         >
           + Create New Page
@@ -292,17 +382,51 @@ const PageManagement = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="organisation_id">Organization:</label>
+                <label htmlFor="organisation_ids">Organizations:</label>
+                <div className="checkbox-group">
+                  {organizations.map(org => (
+                    <div key={org.id} className="checkbox-item">
+                      <input
+                        type="checkbox"
+                        id={`org-${org.id}`}
+                        value={org.id}
+                        checked={formData.organisation_ids.includes(org.id)}
+                        onChange={(e) => {
+                          const orgId = e.target.value;
+                          setFormData(prev => {
+                            if (e.target.checked) {
+                              return {
+                                ...prev,
+                                organisation_ids: [...prev.organisation_ids, orgId]
+                              };
+                            } else {
+                              return {
+                                ...prev,
+                                organisation_ids: prev.organisation_ids.filter(id => id !== orgId)
+                              };
+                            }
+                          });
+                        }}
+                      />
+                      <label htmlFor={`org-${org.id}`}>{org.name}</label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sector Selection Dropdown */}
+              <div className="form-group">
+                <label htmlFor="sector_id">Sector:</label>
                 <select
-                  id="organisation_id"
-                  value={formData.organisation_id}
-                  onChange={(e) => setFormData(prev => ({ ...prev, organisation_id: e.target.value }))}
+                  id="sector_id"
+                  value={formData.sector_id}
+                  onChange={(e) => setFormData(prev => ({ ...prev, sector_id: e.target.value }))}
                   required
                 >
-                  <option value="">Select Organization</option>
-                  {organizations.map(org => (
-                    <option key={org.organization_id} value={org.organization_id}>
-                      {org.organization_name}
+                  <option value="">Select Sector</option>
+                  {sectors.map(sector => (
+                    <option key={sector.sector_id} value={sector.sector_id}>
+                      {sector.sector_name}
                     </option>
                   ))}
                 </select>
@@ -330,6 +454,11 @@ const PageManagement = () => {
               - {getOrganizationName(selectedOrganization)}
             </span>
           )}
+          {selectedSector !== 'all' && (
+            <span className="filter-indicator">
+              - {getSectorName(selectedSector)}
+            </span>
+          )}
           <span className="count">({filteredPages.length})</span>
         </h3>
 
@@ -339,6 +468,9 @@ const PageManagement = () => {
             {selectedOrganization !== 'all' && (
               <p>Try selecting "All Organizations" or create a new page for this organization.</p>
             )}
+            {selectedSector !== 'all' && (
+              <p>Try selecting "All Sectors" or create a new page for this sector.</p>
+            )}
           </div>
         ) : (
           <div className="pages-table">
@@ -347,6 +479,7 @@ const PageManagement = () => {
               <div className="col-name">Name</div>
               <div className="col-description">Description</div>
               <div className="col-organization">Organization</div>
+              <div className="col-sector">Sector</div> {/* Added Sector column */}
               <div className="col-actions">Actions</div>
             </div>
             
@@ -358,7 +491,17 @@ const PageManagement = () => {
                 </div>
                 <div className="col-description">{page.description}</div>
                 <div className="col-organization">
-                  {getOrganizationName(page.organisation_id)}
+                  {/* Handle both single organization and multiple organizations */}
+                  {page.organisation_ids && Array.isArray(page.organisation_ids) ? (
+                    page.organisation_ids.map(orgId => (
+                      <div key={orgId}>{getOrganizationName(orgId)}</div>
+                    ))
+                  ) : (
+                    getOrganizationName(page.organisation_id)
+                  )}
+                </div>
+                <div className="col-sector"> {/* Display Sector Name */}
+                  {getSectorName(page.sector_id)}
                 </div>
                 <div className="col-actions">
                   <button 
@@ -394,7 +537,7 @@ const PageManagement = () => {
           <ul>
             <li>Use consistent page numbering (e.g., 0435, 2050) that matches your accordion sections</li>
             <li>Page names should be URL-friendly (lowercase, hyphens instead of spaces)</li>
-            <li>Assign pages to the correct organization to ensure proper template functionality</li>
+            <li>Assign pages to the correct organization and sector to ensure proper template functionality</li>
             <li>Check the "Accordion Templates" tab to see which pages are referenced by templates</li>
           </ul>
         </div>

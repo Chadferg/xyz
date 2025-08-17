@@ -9,16 +9,23 @@
  * @returns {string} - The transformed path (e.g., "ethics")
  */
 export function transformLegacyUrl(url) {
+  console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL START ==========');
+  console.log('[URL_UTILS] Input URL:', url);
+  console.log('[URL_UTILS] Input URL type:', typeof url);
+  
   if (!url || typeof url !== 'string') {
+    console.log('[URL_UTILS] Invalid URL input, returning as-is');
     return url;
   }
 
   // Remove leading slash if present
   let cleanUrl = url.startsWith('/') ? url.slice(1) : url;
+  console.log('[URL_UTILS] After removing leading slash:', cleanUrl);
   
   // Remove .html extension if present
   if (cleanUrl.endsWith('.html')) {
     cleanUrl = cleanUrl.slice(0, -5);
+    console.log('[URL_UTILS] After removing .html extension:', cleanUrl);
   }
 
   // Handle special cases and transformations
@@ -35,6 +42,10 @@ export function transformLegacyUrl(url) {
     '00165-ui-settings': 'ui-settings',
     '00170-modal-management': 'modal-management',
     
+    // Timesheet and Travel Arrangements pages
+    '00106-timesheet': 'timesheet',
+    '00105-travel-arrangements': 'travel-arrangements',
+    
     // Contributor Hub - keep the full path for React routing
     '00180-contributor-hub': '00180-contributor-hub',
     
@@ -49,9 +60,14 @@ export function transformLegacyUrl(url) {
     '00884-1-director-finance': 'director-finance',
   };
 
+  console.log('[URL_UTILS] Checking for exact transformations match for:', cleanUrl);
+  
   // Check for exact matches first
   if (transformations[cleanUrl]) {
-    return transformations[cleanUrl];
+    const result = transformations[cleanUrl];
+    console.log('[URL_UTILS] Found exact transformation match:', cleanUrl, '->', result);
+    console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
+    return result;
   }
 
   // For other pages, extract the meaningful part after the number prefix
@@ -59,29 +75,49 @@ export function transformLegacyUrl(url) {
   const standardMatch = cleanUrl.match(/^(\d{5})-(.+)$/);
   const extendedMatch = cleanUrl.match(/^(\d{5}-\d+)-(.+)$/);
   
+  console.log('[URL_UTILS] Standard match result:', standardMatch);
+  console.log('[URL_UTILS] Extended match result:', extendedMatch);
+  
   const match = extendedMatch || standardMatch;
   if (match) {
     const [, prefix, name] = match;
+    console.log('[URL_UTILS] Pattern match found - prefix:', prefix, 'name:', name);
     
     // Handle special cases based on prefix
     switch (prefix) {
       case '00100':
-        return name === 'home' ? 'home' : name;
+        const result1 = name === 'home' ? 'home' : name;
+        console.log('[URL_UTILS] Case 00100 result:', result1);
+        console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
+        return result1;
       case '00102':
+        console.log('[URL_UTILS] Case 00102 result: administration');
+        console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
         return 'administration';
       case '00200':
-        return name === 'commercial' ? 'commercial' : name;
+        const result2 = name === 'commercial' ? 'commercial' : name;
+        console.log('[URL_UTILS] Case 00200 result:', result2);
+        console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
+        return result2;
       case '00300':
+        console.log('[URL_UTILS] Case 00300 result: construction');
+        console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
         return 'construction';
       case '00884-1':
+        console.log('[URL_UTILS] Case 00884-1 result: director-finance');
+        console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
         return 'director-finance';
       default:
         // For most pages, just return the name part
+        console.log('[URL_UTILS] Default case result:', name);
+        console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
         return name;
     }
   }
 
   // If no transformation is needed, return as-is
+  console.log('[URL_UTILS] No transformation applied, returning cleanUrl:', cleanUrl);
+  console.log('[URL_UTILS] ========== TRANSFORM LEGACY URL END ==========');
   return cleanUrl;
 }
 

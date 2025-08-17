@@ -2,6 +2,8 @@
 
 This document provides detailed documentation for common implementation patterns and standards across all pages. The application is currently transitioning to a webpack-based structure, with files being progressively moved from `client/public/` to `client/src/`.
 
+For a comprehensive list of all pages, their sector associations, organization access permissions, and accordion structure, see [Page List Documentation](./1300_0000_PAGE_LIST.md).
+
 For page-specific implementation details, refer to:
 
 - [1300_00100_LOGIN_PAGE.md](1300_00100_LOGIN_PAGE.md) - Login page implementation (Migrated)

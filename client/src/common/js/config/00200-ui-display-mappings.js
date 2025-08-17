@@ -26,8 +26,8 @@ export const sectionMappings = {
       "00102-administration.html",
       "0200-all-documents.html",
       "03010-email-management.html",
-      "00106-timesheet.html",
-      "00105-travel-arrangements.html",
+      "/timesheet", // Updated to use React component
+      "/travel-arrangements", // Updated to use React component
     ],
     subsections: {},
     sector: "global",
@@ -45,7 +45,7 @@ export const sectionMappings = {
     ],
     subsections: {},
     sector: "epcm",
-    allowedOrganizations: ["Organisations - EPCM"], // Template page for EPCM
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"], // Template page for EPCM
   },
 
   // Construction Management section (EPCM range: 00200-09999)
@@ -59,7 +59,7 @@ export const sectionMappings = {
     ],
     subsections: {},
     sector: "epcm",
-    allowedOrganizations: ["Organisations - EPCM"],
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
   // Contracts section with subsections (EPCM range: 00200-09999)
@@ -77,7 +77,7 @@ export const sectionMappings = {
         ],
         subsections: {},
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00435": {
         title: "Post-award",
@@ -89,11 +89,11 @@ export const sectionMappings = {
         ],
         subsections: {},
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
     },
     sector: "epcm",
-    allowedOrganizations: ["Organisations - EPCM"],
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
   // Design section with engineering subsections (EPCM range: 00200-09999)
@@ -111,7 +111,7 @@ export const sectionMappings = {
         ],
         subsections: {},
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00835": {
         title: "Chemical engineering",
@@ -123,7 +123,7 @@ export const sectionMappings = {
         ],
         subsections: {},
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00850": {
         title: "Civil engineering",
@@ -135,7 +135,7 @@ export const sectionMappings = {
         ],
         subsections: {},
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00860": {
         title: "Electrical engineering",
@@ -147,7 +147,7 @@ export const sectionMappings = {
         ],
         subsections: {},
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00870": {
         title: "Mechanical engineering",
@@ -159,11 +159,11 @@ export const sectionMappings = {
         ],
         subsections: {},
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
     },
     sector: "epcm",
-    allowedOrganizations: ["Organisations - EPCM"],
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
   // Developer section (EPCM range: 00200-09999)
@@ -180,7 +180,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00875-sales-subsection": {
         title: "Sales",
@@ -191,11 +191,11 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
     },
     sector: "epcm",
-    allowedOrganizations: ["Organisations - EPCM"],
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
   // Directors section with subsections (EPCM range: 00200-09999)
@@ -212,7 +212,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00882": {
         title: "Director: Construction",
@@ -223,7 +223,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00883": {
         title: "Director: Contracts",
@@ -234,7 +234,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00884": {
         title: "Director: Engineering",
@@ -245,7 +245,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00884-1": {
         title: "Director: Finance",
@@ -256,7 +256,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00885": {
         title: "Director: HSE",
@@ -267,7 +267,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00886": {
         title: "Director: Logistics",
@@ -278,7 +278,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00888": {
         title: "Director: Procurement",
@@ -289,7 +289,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00890": {
         title: "Director: Projects",
@@ -300,7 +300,7 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
       "accordion-button-00895": {
         title: "Director: Project",
@@ -311,11 +311,11 @@ export const sectionMappings = {
           "03010-email-management.html",
         ],
         sector: "epcm",
-        allowedOrganizations: ["Organisations - EPCM"],
+        allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
       },
     },
     sector: "epcm",
-    allowedOrganizations: ["Organisations - EPCM"],
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
   // Document Control section (EPCM range: 00200-09999)
@@ -329,7 +329,7 @@ export const sectionMappings = {
     ],
     subsections: {},
     sector: "epcm",
-    allowedOrganizations: ["Organisations - EPCM"],
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
   // Information Technology section (Contractor range: 20000-29999)
@@ -343,7 +343,7 @@ export const sectionMappings = {
     ],
     subsections: {
       "accordion-button-02050-dev-settings": {
-        title: "Developer settings",
+        title: "Developer many otherssettings",
         optionId: 1501,
         links: [
           "02050-chatbots.html",
@@ -351,6 +351,7 @@ export const sectionMappings = {
           "02050-image-theme-settings.html",
           "information-technology/sector-management",
           "00165-ui-settings.html",
+          "02050-information-technology" // Updated to use the main IT page which now includes Page Management
         ],
         sector: "global",
         allowedOrganizations: ["Simandou", "PropAI", "Organisations - EPCM"],

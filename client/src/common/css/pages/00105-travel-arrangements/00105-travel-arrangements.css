@@ -2,8 +2,14 @@
 
 .travel-arrangements-page {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #333;
+  color: #000000;
   background-color: #f5f7fa;
+}
+
+/* Ensure all text is black */
+.travel-arrangements-page,
+.travel-arrangements-page * {
+  color: #000000 !important;
 }
 
 /* Header Styles */
@@ -81,9 +87,9 @@
 
 /* Button Styles */
 .btn-travel {
-  background: linear-gradient(135deg, #4A89DC 0%, #5D9CEC 100%);
-  border: none;
-  color: white;
+  background: #ffa500; /* Light orange background */
+  border: 1px solid #ffa500;
+  color: #000000; /* Black text */
   font-weight: 600;
   padding: 0.75rem 1.5rem;
   border-radius: 6px;
@@ -91,15 +97,17 @@
 }
 
 .btn-travel:hover {
-  background: linear-gradient(135deg, #3a79cc 0%, #4d8cdb 100%);
+  background: #ffb733; /* Slightly lighter orange on hover */
+  border: 1px solid #ffa500;
+  color: #000000; /* Keep black text */
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(74, 137, 220, 0.2);
+  box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3); /* Orange shadow */
 }
 
 .btn-travel-outline {
   background: transparent;
-  border: 2px solid #4A89DC;
-  color: #4A89DC;
+  border: 2px solid #ffa500;
+  color: #000000; /* Black text */
   font-weight: 600;
   padding: 0.75rem 1.5rem;
   border-radius: 6px;
@@ -107,8 +115,54 @@
 }
 
 .btn-travel-outline:hover {
-  background: #4A89DC;
-  color: white;
+  background: #fff0e6; /* Light orange background on hover */
+  border: 2px solid #ffa500;
+  color: #000000; /* Keep black text */
+}
+
+/* Ensure all buttons have black text and orange background */
+.travel-arrangements-page .btn,
+.travel-arrangements-page .btn-primary,
+.travel-arrangements-page .btn-secondary,
+.travel-arrangements-page .btn-outline-primary,
+.travel-arrangements-page .btn-outline-secondary {
+  background: #ffa500 !important;
+  border-color: #ffa500 !important;
+  color: #000000 !important;
+}
+
+.travel-arrangements-page .btn:hover,
+.travel-arrangements-page .btn-primary:hover,
+.travel-arrangements-page .btn-secondary:hover,
+.travel-arrangements-page .btn-outline-primary:hover,
+.travel-arrangements-page .btn-outline-secondary:hover {
+  background: #ffb733 !important;
+  border-color: #ffa500 !important;
+  color: #000000 !important;
+  box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3) !important;
+}
+
+/* Modal button overrides */
+.modal .btn {
+  background: #ffa500 !important;
+  border-color: #ffa500 !important;
+  color: #000000 !important;
+}
+
+.modal .btn:hover {
+  background: #ffb733 !important;
+  border-color: #ffa500 !important;
+  color: #000000 !important;
+}
+
+.modal .btn-secondary {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid #ffa500 !important;
+  color: #000000 !important;
+}
+
+.modal .btn-secondary:hover {
+  background: #fff0e6 !important;
 }
 
 /* Status Badges */

@@ -9,9 +9,13 @@ console.log("🔄 [Supabase Client] Module loading (after initial log)...");
 import { createClient } from "@supabase/supabase-js"; // Import createClient
 import authConfig from "./00175-auth-config.js";
 
-// Create Supabase client singleton
+// Create Supabase client singleton with enhanced checks
 let supabaseInstance = null;
 let initializationPromise = null;
+let instanceCreationAttempted = false;
+
+// Add a flag to track if we're currently initializing
+let isInitializing = false;
 
 /**
  * Validate URL
@@ -61,7 +65,17 @@ async function waitForAuthConfig(maxAttempts = 20, interval = 250) {
  * @returns {Promise<Object>} Initialized Supabase client
  */
 async function initializeSupabase(maxRetries = 20, retryDelay = 250) {
-  console.log(`>>> [Supabase Client] initializeSupabase called. Path: ${window.location.pathname}`); // Log start
+  if (supabaseInstance) {
+    console.log('⚠️ Supabase instance already exists - returning existing instance');
+    return supabaseInstance;
+  }
+  if (instanceCreationAttempted) {
+    console.log('⚠️ Supabase instance creation already attempted - waiting for existing initialization');
+    return initializationPromise;
+  }
+  
+  instanceCreationAttempted = true;
+  console.log(`>>> [Supabase Client] initializeSupabase called. Path: ${window.location.pathname}`);
 
   // Ensure DOM is ready before checking window.supabase
   if (document.readyState !== "complete") {
@@ -382,11 +396,11 @@ if (supabaseInstance) {
 export async function getSupabase() {
   console.log(`>>> [Supabase Client] getSupabase called. Current Path: ${window.location.pathname}`); // Log entry into getSupabase
 
-// Return existing instance if available
-if (supabaseInstance) {
-  console.warn("⚠️ Multiple GoTrueClient instances detected. Returning existing instance to prevent conflicts.");
-  return supabaseInstance;
-}
+  // Return existing instance if available
+  if (supabaseInstance?.auth?.client) {
+    console.log("⚠️ Returning existing Supabase GoTrueClient instance to prevent multiple instances");
+    return supabaseInstance;
+  }
 
   // Return existing initialization promise if in progress
   if (initializationPromise) {

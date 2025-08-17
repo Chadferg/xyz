@@ -38,6 +38,7 @@
     "@mui/material": "^5.15.0",
     "@mui/x-data-grid": "^6.18.0",
     "@popperjs/core": "^2.11.8",
+    "@supabase/supabase-js": "^2.55.0",
     "@upstash/ratelimit": "^1.0.0",
     "antd": "^5.26.3",
     "assert": "^2.1.0",
@@ -105,7 +106,6 @@
     "webpack-hot-middleware": "^2.26.1"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.47.15",
     "@types/jest": "^29.5.14",
     "@types/node": "^20.11.7",
     "ansi-html-community": "^0.0.8",

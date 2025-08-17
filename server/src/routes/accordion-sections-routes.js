@@ -288,8 +288,8 @@ const MASTER_TEMPLATE = [
       { title: 'Administration', url: '/administration' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
-      { title: 'Timesheet Management', url: '/pages/00106-timesheet/00106-timesheet.html' },
-      { title: 'Travel Arrangements', url: '/pages/00105-travel-arrangements/00105-travel-arrangements.html' }
+      { title: 'Timesheet Management', url: '/timesheet' },
+      { title: 'Travel Arrangements', url: '/travel-arrangements' }
     ],
     subsections: {}
   },
@@ -727,7 +727,8 @@ const MASTER_TEMPLATE = [
           { title: 'Contributor hub', url: '/contributor-hub' },
           { title: 'UI settings', url: '/ui-settings' },
           { title: 'Modal Management', url: '/modal-management' },
-          { title: 'Accordion Management', url: '/accordion-management' }
+          { title: 'Accordion Management', url: '/accordion-management' },
+          { title: 'Pages Management', url: '/pages/02050-page-management' }
         ]
       },
       'subsection-02052': {

@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { HashRouter as Router, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout/Layout.js";
 import HomePage from "./pages/00100-home/components/00100-HomePage.js";
 import { NotificationProvider } from "./common/js/hooks/useNotification.js";
@@ -75,6 +75,10 @@ import DirectorProjectPage from "./pages/00895-director-project/components/00895
 // Import Administration page
 import AdministrationPage from "./pages/00102-administration/components/00102-administration-page.js";
 
+// Import Timesheet and Travel Arrangements pages
+import TimesheetPage from "./pages/00106-timesheet/00106-index.js";
+import TravelArrangementsPage from "./pages/00105-travel-arrangements/00105-index.js";
+
 // Import Legal page
 import { LegalPage } from "./pages/01750-legal/01750-index.js";
 
@@ -89,6 +93,9 @@ import EnhancedContributorHubPage from "./pages/00180-contributor-hub/00180-enha
 
 // Import Accordion Management page
 import AccordionManagementPage from "./pages/02050-information-technology/components/02050-accordion-management-page.js";
+
+// Import Page Management page
+import PageManagement from "./pages/02050-information-technology/components/02050-page-management.js";
 
 // Fallback component for pages that don't exist yet
 const PlaceholderPage = ({ pageName }) => (
@@ -119,6 +126,36 @@ const PlaceholderPage = ({ pageName }) => (
 );
 
 function App() {
+  // Add comprehensive logging for debugging
+  console.log('[App] App component rendering');
+  console.log('[App] Current URL:', window.location.href);
+  console.log('[App] Current pathname:', window.location.pathname);
+  console.log('[App] Current hash:', window.location.hash);
+  console.log('[App] Router type: HashRouter');
+  
+  // Track navigation events
+  React.useEffect(() => {
+    console.log('[App] App component mounted');
+    
+    const handleLocationChange = () => {
+      console.log('[App] Location changed:', {
+        href: window.location.href,
+        pathname: window.location.pathname,
+        hash: window.location.hash,
+        timestamp: new Date().toISOString()
+      });
+    };
+    
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    
+    return () => {
+      console.log('[App] App component unmounting');
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, []);
+  
   return (
     <NotificationProvider>
       <AppModalProvider>
@@ -198,6 +235,9 @@ function App() {
             <Route path="/all-documents" element={<ModernAllDocumentsPage />} />
             <Route path="/email-management" element={<EmailManagementPage />} />
             <Route path="/accordion-management" element={<AccordionManagementPage />} />
+            <Route path="/timesheet" element={<TimesheetPage />} />
+            <Route path="/travel-arrangements" element={<TravelArrangementsPage />} />
+            <Route path="/pages/02050-page-management" element={<PageManagement />} />
             <Route path="*" element={<PlaceholderPage pageName="Page Not Found" />} />
           </Routes>
         </Layout>

@@ -64,6 +64,7 @@ This guide provides an overview of the project's documentation, including its st
 - [0300_DATABASE_SCHEMA.md](0300_DATABASE_SCHEMA.md) - Database Schema
 - [0301_PAGES_TABLE_SCHEMA.md](0301_PAGES_TABLE_SCHEMA.md) - Pages Table Schema (NEW)
 - [0302_PAGES_TABLE_POPULATION_GUIDE.md](0302_PAGES_TABLE_POPULATION_GUIDE.md) - Pages Table Population Guide
+- [sql_reorganization_plan.md](sql_reorganization_plan.md) - SQL File Reorganization Plan
 
 ### 0400-0499 Range - Security
 - [0400_SECURITY_MODEL.md](0400_SECURITY_MODEL.md) - Security Model
@@ -423,6 +424,7 @@ This guide provides an overview of the project's documentation, including its st
 - Logistics page (01700-logistics)
 - Quality Assurance page (02200-quality-assurance): Note: This page has a persistent UI rendering issue in some environments despite extensive troubleshooting and code consistency with working pages. Refer to [Audit: Page Implementation Standardization Progress](./1300_0000_PAGE_IMPLEMENTATIONS_AUDIT.md) for detailed troubleshooting notes and current status.
 - Safety page (02400-safety)
+- **Complete Page List**: For a comprehensive list of all pages, their sector associations, organization access permissions, and accordion structure, see [Page List Documentation](./1300_0000_PAGE_LIST.md).
 - Common patterns and standards:
   - React component organization
   - State management patterns
