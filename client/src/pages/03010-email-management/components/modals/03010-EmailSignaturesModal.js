@@ -508,12 +508,130 @@ const EmailSignaturesModal = ({ show, onHide, currentUser }) => {
 
   return (
     <Modal show={show} onHide={onHide} size="lg">
-      <Modal.Header closeButton>
-        <Modal.Title>
+      <style>{`
+        /* Email Signatures Modal - Black text and light orange buttons */
+        .modal-content {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+        }
+        .modal-header,
+        .modal-body,
+        .modal-footer {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+        }
+        .modal-title {
+          color: #000000 !important;
+        }
+        .modal .btn {
+          background: #ffa500 !important; /* Light orange */
+          border-color: #ffa500 !important;
+          color: #000000 !important; /* Black text */
+          font-weight: 600 !important;
+        }
+        .modal .btn:hover {
+          background: #ffb733 !important; /* Slightly lighter orange on hover */
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+          box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3) !important;
+        }
+        .modal .btn-secondary {
+          background: rgba(255, 255, 255, 0.9) !important;
+          border: 1px solid #ffa500 !important;
+          color: #000000 !important;
+        }
+        .modal .btn-secondary:hover {
+          background: #fff0e6 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        .modal .btn-outline-danger {
+          background: rgba(255, 255, 255, 0.9) !important;
+          border: 1px solid #dc3545 !important;
+          color: #000000 !important;
+        }
+        .modal .btn-outline-danger:hover {
+          background: #f8d7da !important;
+          border-color: #dc3545 !important;
+          color: #000000 !important;
+        }
+        .modal .btn-primary {
+          background: #ffa500 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        .modal .btn-primary:hover {
+          background: #ffb733 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        /* Ensure all text in modal is black */
+        .modal * {
+          color: #000000 !important;
+        }
+        
+        /* Tab styling */
+        .modal .nav-tabs .nav-link {
+          color: #000000 !important;
+          border: 1px solid #ffa500 !important;
+          background: rgba(255, 255, 255, 0.9) !important;
+        }
+        .modal .nav-tabs .nav-link.active {
+          background: #ffa500 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        .modal .nav-tabs .nav-link:hover {
+          background: #fff0e6 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        /* Form elements */
+        .modal .form-control,
+        .modal .form-select {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #dee2e6 !important;
+        }
+        .modal .form-control:focus,
+        .modal .form-select:focus {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #ffa500 !important;
+          box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25) !important;
+        }
+        
+        /* Form labels and text */
+        .modal .form-label,
+        .modal .form-check-label {
+          color: #000000 !important;
+        }
+        
+        /* Alert styling */
+        .modal .alert {
+          color: #000000 !important;
+        }
+        .modal .alert-info {
+          background-color: #d1ecf1 !important;
+          border-color: #bee5eb !important;
+        }
+        .modal .alert-success {
+          background-color: #d4edda !important;
+          border-color: #c3e6cb !important;
+        }
+        .modal .alert-danger {
+          background-color: #f8d7da !important;
+          border-color: #f5c6cb !important;
+        }
+      `}</style>
+      <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+        <Modal.Title style={{ color: '#000000' }}>
           <i className="bi bi-pen me-2"></i>Email Signatures
         </Modal.Title>
       </Modal.Header>
-      <Modal.Body>
+      <Modal.Body style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
         {!currentUser && (
           <Alert variant="info" className="mb-3">
             <i className="bi bi-info-circle me-2"></i>
@@ -551,7 +669,7 @@ const EmailSignaturesModal = ({ show, onHide, currentUser }) => {
           </Tab>
         </Tabs>
       </Modal.Body>
-      <Modal.Footer>
+      <Modal.Footer style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
         <Button variant="secondary" onClick={onHide}>
           Close
         </Button>
