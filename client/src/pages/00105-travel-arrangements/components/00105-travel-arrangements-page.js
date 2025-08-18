@@ -137,33 +137,10 @@ const TravelArrangementsPage = () => {
     }, 5000);
   };
   
-  // Initialize settings manager
+  // Initialize settings manager - simplified for deployment
   useEffect(() => {
-    const initSettings = async () => {
-      try {
-        if (!settingsManager) {
-          setIsSettingsInitialized(true);
-          return;
-        }
-        // Check if settings manager is already initialized
-        if (!settingsManager.initialized) {
-          await settingsManager.initialize();
-          try {
-            // Apply settings might not exist in this version, so we'll skip it
-            if (typeof settingsManager.applySettings === 'function') {
-              await settingsManager.applySettings();
-            }
-          } catch (applyError) {
-            // Settings application failed, continue with defaults
-          }
-        }
-        setIsSettingsInitialized(true);
-      } catch (err) {
-        // Even if settings fail, we can still show the page with default settings
-        setIsSettingsInitialized(true);
-      }
-    };
-    initSettings();
+    setIsSettingsInitialized(true); // Bypass initialization for production
+    console.log('Settings initialization bypassed for deployment');
   }, []);
   
   // Initialize user data
@@ -1062,25 +1039,45 @@ const TravelArrangementsPage = () => {
         }
         
         /* Travel booking modal custom styling for extra width - significantly wider */
-        .travel-booking-modal .modal-dialog {
-          max-width: 98vw !important;
-          width: 98vw !important;
-          margin: 1rem auto !important;
-        }
-        
-        .travel-booking-modal .modal-content {
-          min-height: 85vh !important;
-          max-height: 98vh !important;
-        }
-        
-        .travel-booking-modal .modal-body {
-          max-height: 80vh !important;
-          overflow-y: auto !important;
-          padding: 2rem !important;
-        }
-        
-        /* Ensure form fields are properly sized in the wide modal */
-        .travel-booking-modal .form-control,
+.travel-booking-modal .modal-dialog {
+  max-width: 99vw !important;
+  width: 99vw !important;
+  margin: 1rem auto !important;
+}
+
+.travel-booking-modal .modal-content {
+  min-height: 85vh !important;
+  max-height: 90vh !important;
+}
+
+.travel-booking-modal .modal-body {
+  max-height: 85vh !important;
+  overflow-y: auto !important;
+  padding: 2rem;
+}
+
+/* Improved field sizing and spacing */
+.travel-booking-modal .form-control,
+.travel-booking-modal .form-select {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.travel-booking-modal .row {
+  --bs-gutter-x: 1.5rem;
+  --bs-gutter-y: 1rem;
+}
+
+.travel-booking-modal .flight-segment-container {
+  margin-bottom: 1.5rem !important;
+}
+
+@media (min-width: 1400px) {
+  .travel-booking-modal .modal-dialog {
+    max-width: 1400px !important;
+    width: 1400px !important;
+  }
+}
         .travel-booking-modal .form-select {
           min-width: 100% !important;
           width: 100% !important;
