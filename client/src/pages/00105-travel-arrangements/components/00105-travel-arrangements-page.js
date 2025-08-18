@@ -1042,18 +1042,38 @@ const TravelArrangementsPage = () => {
 .travel-booking-modal .modal-dialog {
   max-width: 99vw !important;
   width: 99vw !important;
-  margin: 1rem auto !important;
+  margin: 0.5rem auto !important;
+  transform: none !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  min-height: calc(100vh - 1rem) !important;
 }
 
 .travel-booking-modal .modal-content {
   min-height: 85vh !important;
   max-height: 90vh !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  border-radius: 8px !important;
 }
 
 .travel-booking-modal .modal-body {
   max-height: 85vh !important;
   overflow-y: auto !important;
-  padding: 2rem;
+  padding: 2rem !important;
+}
+
+/* Override Bootstrap modal positioning */
+.travel-booking-modal.modal {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.travel-booking-modal.modal .modal-dialog {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  transform: none !important;
 }
 
 /* Improved field sizing and spacing */
@@ -1072,10 +1092,44 @@ const TravelArrangementsPage = () => {
   margin-bottom: 1.5rem !important;
 }
 
+/* Force center alignment for all screen sizes */
+@media (min-width: 576px) {
+  .travel-booking-modal .modal-dialog {
+    max-width: 99vw !important;
+    width: 99vw !important;
+    margin: 0.5rem auto !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .travel-booking-modal .modal-dialog {
+    max-width: 99vw !important;
+    width: 99vw !important;
+    margin: 0.5rem auto !important;
+  }
+}
+
+@media (min-width: 992px) {
+  .travel-booking-modal .modal-dialog {
+    max-width: 99vw !important;
+    width: 99vw !important;
+    margin: 0.5rem auto !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .travel-booking-modal .modal-dialog {
+    max-width: 99vw !important;
+    width: 99vw !important;
+    margin: 0.5rem auto !important;
+  }
+}
+
 @media (min-width: 1400px) {
   .travel-booking-modal .modal-dialog {
-    max-width: 1400px !important;
-    width: 1400px !important;
+    max-width: 99vw !important;
+    width: 99vw !important;
+    margin: 0.5rem auto !important;
   }
 }
         .travel-booking-modal .form-select {
