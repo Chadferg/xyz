@@ -322,6 +322,8 @@ const TravelArrangementsPage = () => {
   // Fetch travel requests and templates
   useEffect(() => {
     const fetchTravelData = async () => {
+      console.log('[TRAVEL_REQUESTS] Starting travel requests fetch...');
+      
       // Development mode bypass - fetch all requests for debugging
       const isDevMode = window.location.hostname === 'localhost' || 
                        window.location.hostname === '127.0.0.1' ||
@@ -329,40 +331,65 @@ const TravelArrangementsPage = () => {
                        window.location.hostname.startsWith('10.') ||
                        window.location.hostname.includes('.local');
       
+      console.log('[TRAVEL_REQUESTS] Environment check:', {
+        isDevMode,
+        hostname: window.location.hostname,
+        currentUser: currentUser,
+        currentUserExists: !!currentUser
+      });
+      
       if (!currentUser && !isDevMode) {
+        console.log('[TRAVEL_REQUESTS] No user and not dev mode - skipping fetch');
         return;
       }
       
       try {
         const supabase = await getSupabase();
+        console.log('[TRAVEL_REQUESTS] Supabase client initialized');
         
         let requestsQuery = supabase.from('travel_requests').select('*').order('created_at', { ascending: false });
+        console.log('[TRAVEL_REQUESTS] Base query created');
         
         // In production, filter by user ID
         if (currentUser && !isDevMode) {
+          console.log('[TRAVEL_REQUESTS] Production mode - filtering by user ID:', currentUser.id);
           requestsQuery = requestsQuery.eq('user_id', currentUser.id);
         } else if (isDevMode) {
+          console.log('[TRAVEL_REQUESTS] Development mode - applying dev filters');
           // In dev mode, fetch records for mock user OR null user_id (existing test data)
           if (currentUser?.id) {
+            console.log('[TRAVEL_REQUESTS] Dev mode with current user ID:', currentUser.id);
             const filterCondition = `user_id.eq.${currentUser.id},user_id.is.null`;
             requestsQuery = requestsQuery.or(filterCondition);
           } else {
             // If no current user ID, just fetch records with null user_id
+            console.log('[TRAVEL_REQUESTS] Dev mode without user ID - fetching null user_id requests only');
             requestsQuery = requestsQuery.is('user_id', null);
           }
         }
         
+        console.log('[TRAVEL_REQUESTS] Executing query...');
         // Fetch travel requests
         const { data: requestsData, error: requestsError } = await requestsQuery;
         
+        console.log('[TRAVEL_REQUESTS] Query response:', {
+          hasData: !!requestsData,
+          dataLength: requestsData ? requestsData.length : 0,
+          hasError: !!requestsError,
+          error: requestsError
+        });
+        
         if (requestsError) {
+          console.error('[TRAVEL_REQUESTS] Request fetch error:', requestsError);
           throw requestsError;
         }
         
-        
+        console.log('[TRAVEL_REQUESTS] Requests fetched successfully:', requestsData || []);
         setTravelRequests(requestsData || []);
       } catch (error) {
+        console.error('[TRAVEL_REQUESTS] Request fetch failed with exception:', error);
         if (isDevelopment) {
+          console.log('[TRAVEL_REQUESTS] Dev mode - setting empty requests due to error');
           setTravelRequests([]);
         } else {
           setError("Failed to load travel requests: " + error.message);
@@ -370,6 +397,11 @@ const TravelArrangementsPage = () => {
       }
     };
     
+    console.log('[TRAVEL_REQUESTS] Travel requests fetch useEffect triggered', {
+      currentUser: currentUser,
+      hasCurrentUser: !!currentUser
+    });
+
     // Always fetch in dev mode, otherwise only when user is logged in
     const isDevMode = window.location.hostname === 'localhost' || 
                      window.location.hostname === '127.0.0.1' ||
@@ -377,14 +409,25 @@ const TravelArrangementsPage = () => {
                      window.location.hostname.startsWith('10.') ||
                      window.location.hostname.includes('.local');
     
+    console.log('[TRAVEL_REQUESTS] Fetch decision:', {
+      shouldFetch: currentUser || isDevMode,
+      currentUserExists: !!currentUser,
+      isDevMode: isDevMode
+    });
+    
     if (currentUser || isDevMode) {
+      console.log('[TRAVEL_REQUESTS] Initiating travel requests fetch');
       fetchTravelData();
+    } else {
+      console.log('[TRAVEL_REQUESTS] Skipping travel requests fetch - no user and not dev mode');
     }
   }, [currentUser]);
 
   // Fetch templates separately
   useEffect(() => {
     const fetchTemplates = async () => {
+      console.log('[TRAVEL_TEMPLATES] Starting template fetch...');
+      
       // Development mode bypass - allow template access without user
       const isDevMode = window.location.hostname === 'localhost' || 
                        window.location.hostname === '127.0.0.1' ||
@@ -392,43 +435,80 @@ const TravelArrangementsPage = () => {
                        window.location.hostname.startsWith('10.') ||
                        window.location.hostname.includes('.local');
       
+      console.log('[TRAVEL_TEMPLATES] Environment check:', {
+        isDevMode,
+        hostname: window.location.hostname,
+        currentUser: currentUser,
+        currentUserExists: !!currentUser
+      });
+      
       try {
         const supabase = await getSupabase();
+        console.log('[TRAVEL_TEMPLATES] Supabase client initialized');
         
         let templatesQuery = supabase
           .from('travel_templates')
           .select('*')
           .order('created_at', { ascending: false });
+        
+        console.log('[TRAVEL_TEMPLATES] Base query created');
 
         if (currentUser && !isDevMode) {
+          console.log('[TRAVEL_TEMPLATES] Production mode - filtering by user ID:', currentUser.id);
           templatesQuery = templatesQuery.or(`user_id.eq.${currentUser.id},user_id.is.null`);
         } else if (isDevMode) {
+          console.log('[TRAVEL_TEMPLATES] Development mode - applying dev filters');
           // In dev mode, fetch templates for mock user OR null user_id (existing test data)
           if (currentUser?.id) {
+            console.log('[TRAVEL_TEMPLATES] Dev mode with current user ID:', currentUser.id);
             const filterCondition = `user_id.eq.${currentUser.id},user_id.is.null`;
             templatesQuery = templatesQuery.or(filterCondition);
           } else {
             // If no current user ID, just fetch templates with null user_id
+            console.log('[TRAVEL_TEMPLATES] Dev mode without user ID - fetching null user_id templates only');
             templatesQuery = templatesQuery.is('user_id', null);
           }
+        } else {
+          console.log('[TRAVEL_TEMPLATES] Production mode without user - no templates will be fetched');
+          // In production without user, don't fetch anything
+          setTemplates([]);
+          return;
         }
 
+        console.log('[TRAVEL_TEMPLATES] Executing query...');
         const { data: templatesData, error: templatesError } = await templatesQuery;
+        
+        console.log('[TRAVEL_TEMPLATES] Query response:', {
+          hasData: !!templatesData,
+          dataLength: templatesData ? templatesData.length : 0,
+          hasError: !!templatesError,
+          error: templatesError
+        });
+        
         if (templatesError) {
+          console.error('[TRAVEL_TEMPLATES] Template fetch error:', templatesError);
           // In dev mode, just continue with empty templates
           if (!isDevMode) {
             throw new Error("Failed to load templates: " + templatesError.message);
           } else {
+            console.log('[TRAVEL_TEMPLATES] Dev mode - setting empty templates due to error');
             setTemplates([]);
             return;
           }
         }
         
+        console.log('[TRAVEL_TEMPLATES] Templates fetched successfully:', templatesData || []);
         setTemplates(templatesData || []);
       } catch (error) {
-        setError("Failed to load templates");
+        console.error('[TRAVEL_TEMPLATES] Template fetch failed with exception:', error);
+        setError("Failed to load templates: " + error.message);
       }
     };
+
+    console.log('[TRAVEL_TEMPLATES] Template fetch useEffect triggered', {
+      currentUser: currentUser,
+      hasCurrentUser: !!currentUser
+    });
 
     // Always fetch in dev mode, otherwise only when user exists
     const isDevMode = window.location.hostname === 'localhost' || 
@@ -437,8 +517,18 @@ const TravelArrangementsPage = () => {
                      window.location.hostname.startsWith('10.') ||
                      window.location.hostname.includes('.local');
     
+    console.log('[TRAVEL_TEMPLATES] Fetch decision:', {
+      shouldFetch: currentUser || isDevMode,
+      currentUserExists: !!currentUser,
+      isDevMode: isDevMode
+    });
+    
     if (currentUser || isDevMode) {
+      console.log('[TRAVEL_TEMPLATES] Initiating template fetch');
       fetchTemplates();
+    } else {
+      console.log('[TRAVEL_TEMPLATES] Skipping template fetch - no user and not dev mode');
+      setTemplates([]);
     }
   }, [currentUser]);
   
