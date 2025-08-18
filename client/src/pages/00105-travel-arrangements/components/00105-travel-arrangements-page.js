@@ -1061,10 +1061,62 @@ const TravelArrangementsPage = () => {
           color: #000000 !important;
         }
         
+        /* Travel booking modal custom styling for extra width */
+        .travel-booking-modal .modal-dialog {
+          max-width: 95vw !important;
+          width: 95vw !important;
+          margin: 1rem auto !important;
+        }
+        
+        .travel-booking-modal .modal-content {
+          min-height: 80vh !important;
+          max-height: 95vh !important;
+        }
+        
+        .travel-booking-modal .modal-body {
+          max-height: 75vh !important;
+          overflow-y: auto !important;
+          padding: 2rem !important;
+        }
+        
+        /* Ensure form fields are properly sized in the wide modal */
+        .travel-booking-modal .form-control,
+        .travel-booking-modal .form-select {
+          min-width: 100% !important;
+        }
+        
+        /* Flight segment styling for better visibility */
+        .travel-booking-modal .flight-segment-container {
+          background: rgba(248, 249, 250, 0.8) !important;
+          border: 1px solid #dee2e6 !important;
+          border-radius: 8px !important;
+          padding: 1.5rem !important;
+          margin-bottom: 1rem !important;
+        }
+        
+        .travel-booking-modal .flight-segment-header {
+          background: #ffa500 !important;
+          color: #000000 !important;
+          padding: 0.5rem 1rem !important;
+          border-radius: 6px !important;
+          margin-bottom: 1rem !important;
+          font-weight: 600 !important;
+        }
+        
         @media (max-width: 768px) {
           .travel-arrangements-page {
             padding-left: 1rem;
             padding-right: 1rem;
+          }
+          
+          .travel-booking-modal .modal-dialog {
+            max-width: 98vw !important;
+            width: 98vw !important;
+            margin: 0.5rem auto !important;
+          }
+          
+          .travel-booking-modal .modal-body {
+            padding: 1rem !important;
           }
         }
       `}</style>
@@ -1310,7 +1362,8 @@ const TravelArrangementsPage = () => {
       <Modal
         show={showBookingModal}
         onHide={() => setShowBookingModal(false)}
-        size="lg"
+        size="xl"
+        className="travel-booking-modal"
       >
         <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
           <Modal.Title style={{ color: '#000000' }}>
