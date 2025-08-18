@@ -20,28 +20,11 @@ const publicPaths = [
     '/pages/01850-other-parties/',
 ];
 
-// Check if a path is public
+// Check if a path is public - DISABLED AUTH FOR TESTING
 const isPublic = (path = window.location.pathname) => {
-    // --- Development Bypass for Modal Management Page ---
-    // Allow access to modal management page without login only in local dev environment
-    if (environment.isLocal && path.includes('/modal-management')) {
-        console.warn(`[Auth Config] DEV MODE: Treating ${path} as public for review.`);
-        return true;
-    }
-    // --- Development Bypass for Timesheet and Travel Arrangements Pages ---
-    // Allow access to timesheet and travel arrangements pages without login for development
-    if (environment.isLocal && (path.includes('/timesheet') || path.includes('/travel-arrangements'))) {
-        console.warn(`[Auth Config] DEV MODE: Treating ${path} as public for development.`);
-        return true;
-    }
-    // --- Development Bypass for Contracts Post Award Page ---
-    // Allow access to contracts post award page without login for debugging
-    if (path.includes('/contracts-post-award')) {
-        console.warn(`[Auth Config] DEBUG MODE: Treating ${path} as public for debugging.`);
-        return true;
-    }
-    // --- End Development Bypass ---
-    return publicPaths.some(publicPath => path.includes(publicPath));
+    // --- TESTING MODE: All paths are public ---
+    console.warn(`[Auth Config] TESTING MODE: Treating ${path} as public - AUTH DISABLED`);
+    return true;
 };
 
 // Get redirect URL for auth (needs to be absolute)

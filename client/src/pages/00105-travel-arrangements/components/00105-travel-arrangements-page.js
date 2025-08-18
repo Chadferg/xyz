@@ -2540,8 +2540,7 @@ const TravelArrangementsPage = () => {
                 type="text"
                 value={templateName}
                 onChange={(e) => setTemplateName(e.target.value)}
-                placeholder="Enter template name"
-                required
+                placeholder="Enter template name"            required
                 style={{ color: '#000000' }}
               />
             </Form.Group>
