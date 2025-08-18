@@ -19,12 +19,27 @@ console.log('[Environment Debug] TOP OF FILE 0200-environment.js'); // Log entry
 
 console.log('[Environment Debug] BEFORE defining export const environment'); // Log before definition
 
+// Detect environment based on hostname
+const isLocalEnvironment = () => {
+  if (typeof window === 'undefined') return true; // Server-side default to local
+  const hostname = window.location.hostname;
+  return hostname === 'localhost' || 
+         hostname === '127.0.0.1' ||
+         hostname.startsWith('192.168.') ||
+         hostname.startsWith('10.') ||
+         hostname.includes('.local');
+};
+
+const isLocal = isLocalEnvironment();
+const environmentType = isLocal ? "development" : "production";
+const apiBaseUrl = isLocal ? "http://localhost:3060" : window.location.origin;
+
 export const environment = {
-  environment: "development",
-  apiUrl: "http://localhost:3060",
-  apiHost: "http://localhost:3060", // Assuming apiHost should also use API_URL
-  isLocal: true,
-  debug: false, // Set debug to false or a specific value as needed
+  environment: environmentType,
+  apiUrl: apiBaseUrl,
+  apiHost: apiBaseUrl,
+  isLocal: isLocal,
+  debug: !isLocal, // Debug enabled in production for troubleshooting
   google: {
     clientId: "568426014014-a1tob5iatjb3terhj2tc2rmnp2cqpce4.apps.googleusercontent.com", // Updated Client ID
     clientSecret: "", // Add actual secret if needed for testing, otherwise leave blank

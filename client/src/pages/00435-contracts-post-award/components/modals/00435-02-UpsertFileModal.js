@@ -1707,7 +1707,7 @@ const UpsertFileModal = ({ modalProps }) => {
                     // Update per-document metadata
                     handleDocumentMetadataChange(fileId, metadata);
                     
-                    // Sync global organization and project if they change
+                    // Sync global organization, project, and document type if they change
                     if (metadata.organization && metadata.organization !== organisation) {
                       setOrganisation(metadata.organization);
                     }
@@ -1716,6 +1716,9 @@ const UpsertFileModal = ({ modalProps }) => {
                     }
                     if (metadata.projectPhase && metadata.projectPhase !== projectPhase) {
                       setProjectPhase(metadata.projectPhase);
+                    }
+                    if (metadata.documentType && metadata.documentType !== documentType) {
+                      setDocumentType(metadata.documentType);
                     }
                   }}
                   onRemove={removeFile}

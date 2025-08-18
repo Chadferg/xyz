@@ -170,20 +170,33 @@ const TravelArrangementsPage = () => {
   useEffect(() => {
     const initializeUser = async () => {
       try {
+        console.log('[TRAVEL_AUTH] Starting user initialization...');
         const supabase = await getSupabase();
+        console.log('[TRAVEL_AUTH] Supabase client obtained');
+        
+        // Wait for auth state to be ready
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        console.log('[TRAVEL_AUTH] Session check completed:', { hasSession: !!session, hasError: !!sessionError });
         
         if (sessionError && !isDevelopment) {
+          console.log('[TRAVEL_AUTH] Session error in production:', sessionError);
           throw sessionError;
         }
         
         if (session?.user) {
+          console.log('[TRAVEL_AUTH] User session found, fetching profile...');
           // Fetch user profile data
           const { data: userProfile, error: profileError } = await supabase
             .from('user_profiles')
             .select('*')
             .eq('user_id', session.user.id)
             .single();
+          
+          console.log('[TRAVEL_AUTH] User profile fetch completed:', { hasProfile: !!userProfile, hasError: !!profileError });
+          
+          if (profileError) {
+            console.log('[TRAVEL_AUTH] Profile fetch error:', profileError);
+          }
           
           const user = {
             id: session.user.id,
@@ -197,6 +210,7 @@ const TravelArrangementsPage = () => {
             frequentFlyerNumbers: userProfile?.frequent_flyer_numbers || []
           };
           
+          console.log('[TRAVEL_AUTH] Setting current user:', user);
           setCurrentUser(user);
           
           // Auto-populate form with user data
@@ -209,6 +223,7 @@ const TravelArrangementsPage = () => {
             projectSite: user.projectSite,
           }));
         } else if (isDevelopment) {
+          console.log('[TRAVEL_AUTH] No session found, using development mode mock user');
           // In development mode, create a mock user to bypass authentication
           const mockUser = {
             id: '550e8400-e29b-41d4-a716-446655440000', // Valid UUID format for dev mode
@@ -222,6 +237,7 @@ const TravelArrangementsPage = () => {
             frequentFlyerNumbers: ['AA123456789']
           };
           
+          console.log('[TRAVEL_AUTH] Setting mock user for development:', mockUser);
           setCurrentUser(mockUser);
           
           // Auto-populate form with mock user data
@@ -233,21 +249,27 @@ const TravelArrangementsPage = () => {
             frequentFlyerNumbers: mockUser.frequentFlyerNumbers,
             projectSite: mockUser.projectSite,
           }));
+        } else {
+          console.log('[TRAVEL_AUTH] No session found in production mode - user not authenticated');
         }
         
+        console.log('[TRAVEL_AUTH] User initialization completed, setting loading to false');
         setIsLoading(false);
       } catch (error) {
+        console.log('[TRAVEL_AUTH] User initialization error:', error);
         if (isDevelopment) {
+          console.log('[TRAVEL_AUTH] Development mode - continuing despite error');
           setIsLoading(false);
         } else {
-          setError("Failed to load user data");
+          setError("Failed to load user data: " + error.message);
           setIsLoading(false);
         }
       }
     };
     
+    console.log('[TRAVEL_AUTH] User initialization useEffect triggered');
     initializeUser();
-  }, []);
+  }, [isDevelopment]);
   
   // Fetch projects
   useEffect(() => {
@@ -2545,14 +2567,14 @@ const TravelArrangementsPage = () => {
             ) : (
               <div className="templates-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
                 {templates.map((template, index) => (
-                  <div 
-                    key={template.id || index} 
-                    className="template-item mb-3 p-3 border rounded"
-                    style={{ 
-                      background: 'rgba(255, 255, 255, 0.9)',
-                      border: '1px solid rgba(255, 165, 0, 0.3)',
-                      color: '#000000'
-                    }}
+                    <div 
+                      key={template.id || index} 
+                      className="template-item mb-3 p-3 border rounded"
+                      style={{ 
+                        background: 'rgba(255, 255, 255, 0.9)',
+                        border: '1px solid rgba(255, 165, 0, 0.3)',
+                        color: '#000000'
+                      }}
                   >
                     <div className="d-flex justify-content-between align-items-start">
                       <div className="flex-grow-1">

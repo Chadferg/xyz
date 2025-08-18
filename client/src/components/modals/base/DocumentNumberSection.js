@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import documentNumberingService from "@services/documentNumberingService.js";
 import organizationConfig from "@common/js/config/00200-organization-config.js";
 
@@ -16,6 +16,45 @@ const DocumentNumberSection = ({
   const [isGeneratingNumber, setIsGeneratingNumber] = useState(false);
   const [documentNumber, setDocumentNumber] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+
+  // Load document number preview when dependencies change
+  useEffect(() => {
+    const loadPreview = async () => {
+      // Only load preview if we have all required fields
+      if (!documentType || !company || !project || documentType === "") {
+        setDocumentNumberPreview("");
+        return;
+      }
+
+      setIsPreviewLoading(true);
+      try {
+        const activeOrg = organizationConfig.getActiveOrganization();
+        const organizationId = activeOrg && activeOrg.length > 0 
+          ? activeOrg[0].organization_id 
+          : "";
+
+        const previewResult = await documentNumberingService.previewDocumentNumber({
+          disciplineCode: "00435",
+          documentType: documentType,
+          organizationId: organizationId,
+          companyId: company,
+          context: {
+            project_id: project,
+          }
+        });
+
+        setDocumentNumberPreview(previewResult.document_number || "");
+      } catch (error) {
+        console.error("Error loading document number preview:", error);
+        setDocumentNumberPreview("");
+      } finally {
+        setIsPreviewLoading(false);
+      }
+    };
+
+    loadPreview();
+  }, [documentType, company, project]);
 
   const handleGenerateDocumentNumber = async () => {
     if (!company || !project || !documentType || documentType === "") {
@@ -82,7 +121,7 @@ const DocumentNumberSection = ({
         🔢 Document Number
       </div>
 
-      {documentNumberPreview && (
+      {(isPreviewLoading || documentNumberPreview) && (
         <div style={{ 
           marginBottom: "15px",
           padding: "10px",
@@ -97,7 +136,7 @@ const DocumentNumberSection = ({
             fontWeight: "bold",
             color: contractsTheme.primary
           }}>
-            {documentNumberPreview}
+            {isPreviewLoading ? "Loading..." : documentNumberPreview}
           </div>
         </div>
       )}
