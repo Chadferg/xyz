@@ -40,6 +40,7 @@ const ModernAllDocumentsPage = () => {
   const [showAIToolsModal, setShowAIToolsModal] = useState(false);
   const [showBulkAIToolsModal, setShowBulkAIToolsModal] = useState(false);
   const [showAISearchModal, setShowAISearchModal] = useState(false);
+  const [showDocumentViewerModal, setShowDocumentViewerModal] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState(null);
 
   // Multi-selection states
@@ -549,6 +550,30 @@ const ModernAllDocumentsPage = () => {
     setShowAIToolsModal(true);
   };
 
+  // Handle document view
+  const handleViewDocument = (document) => {
+    setSelectedDocument(document);
+    setShowDocumentViewerModal(true);
+  };
+
+  // Handle document download
+  const handleDownloadDocument = (document) => {
+    console.log("Downloading document:", document);
+    // In a real implementation, this would trigger a download
+    // For now, we'll simulate it
+    const downloadUrl = document.url || document.filePath || '#';
+    if (downloadUrl !== '#') {
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = document.title;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      alert(`Download functionality not available for: ${document.title}`);
+    }
+  };
+
   if (isLoading && documents.length === 0) {
     return (
       <div
@@ -772,6 +797,34 @@ const ModernAllDocumentsPage = () => {
           50% { opacity: 0.6; }
           100% { opacity: 1; }
         }
+        /* View button hover effects */
+        .btn-outline-primary:hover .bi-eye {
+          color: #ffffff !important;
+        }
+        .btn-outline-primary:has(.bi-eye):hover {
+          background-color: #28a745 !important;
+          border-color: #28a745 !important;
+          color: #ffffff !important;
+        }
+        .btn-outline-primary:has(.bi-eye):hover:focus {
+          background-color: #1e7e34 !important;
+          border-color: #1e7e34 !important;
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+        }
+        /* Fallback for browsers that don't support :has() selector */
+        .btn-view-document:hover {
+          background-color: #28a745 !important;
+          border-color: #28a745 !important;
+          color: #ffffff !important;
+        }
+        .btn-view-document:hover .bi-eye {
+          color: #ffffff !important;
+        }
+        .btn-view-document:focus:hover {
+          background-color: #1e7e34 !important;
+          border-color: #1e7e34 !important;
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+        }
       `}</style>
 
       {/* Accordion Component */}
@@ -813,13 +866,6 @@ const ModernAllDocumentsPage = () => {
           >
             <i className="bi bi-arrow-clockwise me-2"></i>
             {isLoading ? "Refreshing..." : "Refresh"}
-          </Button>
-          <Button
-            variant="primary"
-            title="Upload new document"
-            onClick={handleUploadDocument}
-          >
-            <i className="bi bi-cloud-upload me-2"></i>Upload Document
           </Button>
         </div>
       </div>
@@ -1134,12 +1180,12 @@ const ModernAllDocumentsPage = () => {
                           </Dropdown.Toggle>
                           <Dropdown.Menu>
                             <Dropdown.Item
-                              onClick={() => console.log("View document")}
+                              onClick={() => handleViewDocument(document)}
                             >
                               <i className="bi bi-eye me-2"></i>View
                             </Dropdown.Item>
                             <Dropdown.Item
-                              onClick={() => console.log("Download document")}
+                              onClick={() => handleDownloadDocument(document)}
                             >
                               <i className="bi bi-download me-2"></i>Download
                             </Dropdown.Item>
@@ -1218,7 +1264,7 @@ const ModernAllDocumentsPage = () => {
                             variant="outline-primary"
                             size="sm"
                             className="flex-fill"
-                            onClick={() => console.log("View document")}
+                            onClick={() => handleViewDocument(document)}
                           >
                             <i className="bi bi-eye me-1"></i>View
                           </Button>
@@ -1616,8 +1662,8 @@ const ModernAllDocumentsPage = () => {
                               size="sm"
                               className="flex-fill"
                               onClick={() => {
-                                console.log("View document from AI search");
                                 setShowAISearchModal(false);
+                                handleViewDocument(document);
                               }}
                             >
                               <i className="bi bi-eye me-1"></i>View
@@ -1723,6 +1769,153 @@ const ModernAllDocumentsPage = () => {
               Select All Results ({aiSearchResults.length})
             </Button>
           )}
+        </Modal.Footer>
+      </Modal>
+
+      {/* Document Viewer Modal */}
+      <Modal
+        show={showDocumentViewerModal}
+        onHide={() => setShowDocumentViewerModal(false)}
+        size="xl"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            <i className="bi bi-file-earmark-text me-2"></i>Document Viewer
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedDocument && (
+            <>
+              {/* Document Header */}
+              <div className="mb-3 p-3 bg-light rounded">
+                <div className="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h5 className="mb-1">{selectedDocument.title}</h5>
+                    <p className="text-muted mb-2">{selectedDocument.description}</p>
+                    <div className="d-flex gap-3 small text-muted">
+                      <span><i className="bi bi-person me-1"></i>{selectedDocument.author}</span>
+                      <span><i className="bi bi-calendar me-1"></i>{selectedDocument.lastModified}</span>
+                      <span><i className="bi bi-file-earmark me-1"></i>{selectedDocument.fileType}</span>
+                      <span><i className="bi bi-hdd me-1"></i>{selectedDocument.size}</span>
+                    </div>
+                  </div>
+                  <div className="d-flex gap-2">
+                    <Badge bg={documentStatuses.find(s => s.value === selectedDocument.status)?.color || "secondary"}>
+                      {selectedDocument.status}
+                    </Badge>
+                    {selectedDocument.aiProcessed && (
+                      <Badge bg="success">
+                        <i className="bi bi-robot me-1"></i>AI Enhanced
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Document Content Viewer */}
+              <div className="flex-grow-1 border rounded p-3" style={{ overflowY: "auto", backgroundColor: "#f8f9fa" }}>
+                {selectedDocument.fileType === "PDF" && (
+                  <div className="text-center py-5">
+                    <i className="bi bi-file-earmark-pdf fs-1 text-danger mb-3 d-block"></i>
+                    <h6>PDF Document</h6>
+                    <p className="text-muted mb-3">
+                      PDF preview functionality would be implemented here using a PDF viewer library like react-pdf or pdf.js
+                    </p>
+                    <Button variant="primary" onClick={() => handleDownloadDocument(selectedDocument)}>
+                      <i className="bi bi-download me-2"></i>Download PDF
+                    </Button>
+                  </div>
+                )}
+
+                {selectedDocument.fileType === "DOCX" && (
+                  <div className="text-center py-5">
+                    <i className="bi bi-file-earmark-word fs-1 text-primary mb-3 d-block"></i>
+                    <h6>Word Document</h6>
+                    <p className="text-muted mb-3">
+                      Word document preview would be implemented here using a document viewer component
+                    </p>
+                    <Button variant="primary" onClick={() => handleDownloadDocument(selectedDocument)}>
+                      <i className="bi bi-download me-2"></i>Download Document
+                    </Button>
+                  </div>
+                )}
+
+                {selectedDocument.fileType === "TXT" && (
+                  <div className="p-3">
+                    <pre className="bg-white p-3 rounded border" style={{ fontSize: "14px", lineHeight: "1.5" }}>
+                      {selectedDocument.content || `This is a sample text document: ${selectedDocument.title}
+
+Document content would be displayed here in a real implementation.
+The system would fetch the actual document content from storage and display it.
+
+Features that could be implemented:
+- Text search and highlighting
+- Text selection and copying
+- Font size adjustment
+- Print functionality
+- Export options
+
+For demonstration purposes, this shows how text documents would be rendered
+in the document viewer with proper formatting and styling.`}
+                    </pre>
+                  </div>
+                )}
+
+                {!["PDF", "DOCX", "TXT"].includes(selectedDocument.fileType) && (
+                  <div className="text-center py-5">
+                    <i className="bi bi-file-earmark fs-1 text-secondary mb-3 d-block"></i>
+                    <h6>Document Preview Not Available</h6>
+                    <p className="text-muted mb-3">
+                      Preview is not available for {selectedDocument.fileType} files.
+                      You can download the document to view it in the appropriate application.
+                    </p>
+                    <Button variant="primary" onClick={() => handleDownloadDocument(selectedDocument)}>
+                      <i className="bi bi-download me-2"></i>Download {selectedDocument.fileType}
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Document Actions */}
+              <div className="mt-3 d-flex justify-content-between align-items-center">
+                <div className="d-flex gap-2">
+                  <Button variant="outline-secondary" size="sm">
+                    <i className="bi bi-printer me-1"></i>Print
+                  </Button>
+                  <Button variant="outline-secondary" size="sm">
+                    <i className="bi bi-share me-1"></i>Share
+                  </Button>
+                  <Button variant="outline-secondary" size="sm">
+                    <i className="bi bi-bookmark me-1"></i>Bookmark
+                  </Button>
+                </div>
+                <div className="d-flex gap-2">
+                  <Button
+                    variant="outline-primary"
+                    size="sm"
+                    onClick={() => handleDownloadDocument(selectedDocument)}
+                  >
+                    <i className="bi bi-download me-1"></i>Download
+                  </Button>
+                  <Button
+                    variant="ai-tools"
+                    size="sm"
+                    onClick={() => {
+                      setShowDocumentViewerModal(false);
+                      handleOpenAITools(selectedDocument);
+                    }}
+                  >
+                    <i className="bi bi-robot me-1"></i>AI Tools
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowDocumentViewerModal(false)}>
+            Close
+          </Button>
         </Modal.Footer>
       </Modal>
 
