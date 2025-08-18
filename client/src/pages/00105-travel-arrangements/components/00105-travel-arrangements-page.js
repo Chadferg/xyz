@@ -1061,20 +1061,20 @@ const TravelArrangementsPage = () => {
           color: #000000 !important;
         }
         
-        /* Travel booking modal custom styling for extra width */
+        /* Travel booking modal custom styling for extra width - significantly wider */
         .travel-booking-modal .modal-dialog {
-          max-width: 95vw !important;
-          width: 95vw !important;
+          max-width: 98vw !important;
+          width: 98vw !important;
           margin: 1rem auto !important;
         }
         
         .travel-booking-modal .modal-content {
-          min-height: 80vh !important;
-          max-height: 95vh !important;
+          min-height: 85vh !important;
+          max-height: 98vh !important;
         }
         
         .travel-booking-modal .modal-body {
-          max-height: 75vh !important;
+          max-height: 80vh !important;
           overflow-y: auto !important;
           padding: 2rem !important;
         }
@@ -1083,6 +1083,7 @@ const TravelArrangementsPage = () => {
         .travel-booking-modal .form-control,
         .travel-booking-modal .form-select {
           min-width: 100% !important;
+          width: 100% !important;
         }
         
         /* Flight segment styling for better visibility */
@@ -1103,6 +1104,12 @@ const TravelArrangementsPage = () => {
           font-weight: 600 !important;
         }
         
+        /* Date and time fields need extra width consideration */
+        .travel-booking-modal .form-control[type="date"],
+        .travel-booking-modal .form-control[type="time"] {
+          min-width: 140px !important;
+        }
+        
         @media (max-width: 768px) {
           .travel-arrangements-page {
             padding-left: 1rem;
@@ -1110,13 +1117,27 @@ const TravelArrangementsPage = () => {
           }
           
           .travel-booking-modal .modal-dialog {
-            max-width: 98vw !important;
-            width: 98vw !important;
+            max-width: 99vw !important;
+            width: 99vw !important;
             margin: 0.5rem auto !important;
           }
           
           .travel-booking-modal .modal-body {
             padding: 1rem !important;
+          }
+          
+          /* On mobile, ensure date/time fields are still usable */
+          .travel-booking-modal .form-control[type="date"],
+          .travel-booking-modal .form-control[type="time"] {
+            min-width: 120px !important;
+          }
+        }
+        
+        /* Extra wide breakpoint for large screens */
+        @media (min-width: 1400px) {
+          .travel-booking-modal .modal-dialog {
+            max-width: 99vw !important;
+            width: 99vw !important;
           }
         }
       `}</style>
