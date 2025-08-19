@@ -22,9 +22,18 @@
   display: block !important;
   /* Ensure proper pointer events */
   pointer-events: auto !important;
+  /* Prevent any container-level rectangular artifacts */
+  overflow: visible !important;
+  /* Ensure only one instance is rendered */
+  isolation: isolate !important;
+  /* Prevent background rectangles */
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
-/* Chat Toggle Button - Match logout button size for consistency and better visibility */
+/* Chat Toggle Button - Perfect circle with no rectangular artifacts */
 .document-chat-toggle-button {
   position: relative !important;
   width: 44px !important;
@@ -46,6 +55,9 @@
   /* Ensure it renders properly on Render deployment */
   transform: translateZ(0) !important;
   will-change: transform !important;
+  /* Prevent any rectangular overflow or artifacts */
+  overflow: hidden !important;
+  box-sizing: border-box !important;
 }
 
 .document-chat-toggle-button:hover {
@@ -294,6 +306,8 @@
 .message-text {
   line-height: 1.5;
   white-space: pre-wrap;
+  position: relative;
+  padding-right: 40px; /* Space for copy button */
 }
 
 .message-timestamp {

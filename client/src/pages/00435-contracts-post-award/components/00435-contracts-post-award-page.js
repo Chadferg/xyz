@@ -3,7 +3,7 @@
  */
 
 import React, { useState, useEffect, lazy, Suspense } from "react";
-import ChatbotBase from "@components/chatbots/base/ChatbotBase";
+import { createAgentChatbot, createUpsertChatbot, createWorkspaceChatbot, createDocumentChatbot } from '@components/chatbots/chatbotService.js';
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
@@ -15,6 +15,16 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; 
 
 // Import page-specific CSS
 import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css";
+// Import correspondence agent CSS
+import "./agents/00435-03-correspondence-agent.css";
+// Import correspondence agent
+import "./agents/00435-03-correspondence-agent.js";
+import "./agents/00435-03-correspondence-agent-modal.js";
+import "./agents/00435-03-correspondence-agent-integration.js";
+import "./agents/00435-03-correspondence-agent-demo.js";
+// Import new correspondence modals
+import "./modals/00435-04-CorrespondenceInputModal.js";
+import "./modals/00435-05-CorrespondenceApprovalModal.js";
 // TODO: Import 0435-specific modal handlers/system if needed
 
 const ContractsPostAwardPageComponent = () => {
@@ -324,87 +334,42 @@ const ContractsPostAwardPageComponent = () => {
         </div>
       </div>
       
-      {/* LangChain Chatbot - Full implementation - Production Safe - Always render when state is selected */}
-      {currentState && (
-        <div className="chatbot-container-wrapper" style={{
-          position: 'fixed',
-          bottom: '10px', // Same distance as logout button
-          right: '20px',
-          zIndex: 6000,
-          pointerEvents: 'none',
-          // Force visibility to override any conflicting styles
-          visibility: 'visible',
-          opacity: 1,
-          width: 'auto',
-          height: 'auto'
-        }}>
-          <div style={{
-            pointerEvents: 'auto',
-            // Ensure proper rendering on all environments
-            transform: 'translateZ(0)',
-            willChange: 'transform'
-          }}>
-            <ChatbotBase
-              pageId="0435-contracts-post-award"
-              disciplineCode="00435"
-              userId="demo-user-001"
-              chatType={currentState === 'agents' ? 'agent' :
-                       currentState === 'upserts' ? 'upsert' : 'workspace'}
-              title={`${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
-              welcomeMessage="Ask me anything about your tasks. I'm here to help!"
-              exampleQueries={
-                currentState === 'agents'
-                  ? [
-                      "What tasks are due this week?",
-                      "Summarize the latest project updates",
-                      "Create a task list for the upcoming milestone",
-                      "What are the key action items from the last meeting?"
-                    ]
-                  : currentState === 'upserts'
-                  ? [
-                      "Upload the new contract documents",
-                      "Import files from the shared folder",
-                      "Process the latest correspondence",
-                      "Add these technical specifications to the knowledge base"
-                    ]
-                  : [
-                      "Show me the current project status",
-                      "What are the upcoming deadlines?",
-                      "Display the team member assignments",
-                      "Provide an overview of the budget allocation"
-                    ]
-              }
-              enableDocumentCount={currentState === 'agents'}
-              enableCitations={true}
-              // Force enable for debugging across all environments
-              autoFocus={true}
-              theme={{
-                primary: "#ffa500", // Orange to match logout button
-                secondary: "#ff8c00", // Darker orange for hover states
-                accent: "#ff4500",
-                background: "white", // Pure white to match logout button and ensure no translucency
-                border: "#FFE8CC",
-                text: "#333",
-                welcome: "#8B4513"
-              }}
-              // DEBUG: Add callback to log chatbot rendering
-              onMessageSent={(message) => {
-                console.log('[ContractsPostAwardPage DEBUG] Chatbot message sent:', message);
-                const chatbotElement = document.querySelector('.document-chatbot-container');
-                if (chatbotElement) {
-                  const computedStyle = window.getComputedStyle(chatbotElement);
-                  console.log('[ContractsPostAwardPage DEBUG] Chatbot computed dimensions:', {
-                    width: computedStyle.width,
-                    height: computedStyle.height,
-                    position: computedStyle.position,
-                    zIndex: computedStyle.zIndex
-                  });
-                }
-              }}
-            />
-          </div>
-        </div>
-      )}
+      {/* Document Chatbot - Always available for document-related operations */}
+      <div className="document-chatbot-container-wrapper" style={{
+        position: 'fixed',
+        bottom: '70px', // Above logout button
+        right: '20px',
+        zIndex: 5999,
+        visibility: 'visible',
+        opacity: 1,
+        width: 'auto',
+        height: 'auto'
+      }}>
+        {createDocumentChatbot({
+          pageId: "0435-contracts-post-award",
+          disciplineCode: "00435",
+          userId: "demo-user-001",
+          title: "Document Chat",
+          welcomeMessage: "Ask me anything about your contract documents. I can help you find information, summarize content, and answer questions about your uploaded files.",
+          exampleQueries: [
+            "What documents were uploaded today?",
+            "Find documents about important terms",
+            "Summarize the latest document",
+            "Show me all contracts from this month"
+          ],
+          autoFocus: false,
+          theme: {
+            primary: "#FF8C00",
+            secondary: "#FFA500",
+            accent: "#FF4500",
+            background: "white",
+            border: "#FFE8CC",
+            text: "#333",
+            welcome: "#8B4513"
+          }
+        })}
+      </div>
+
       
       {/* Accordion Component */}
       {isSettingsInitialized ? (
