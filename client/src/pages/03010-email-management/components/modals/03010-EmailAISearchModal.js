@@ -54,10 +54,147 @@ const EmailAISearchModal = ({ show, onHide, emails, onSelectResults }) => {
 
   return (
     <Modal show={show} onHide={onHide} size="xl" centered className="ai-search-modal">
+      <style>{`
+        /* AI Search Modal - Black text and light orange buttons */
+        .ai-search-modal .modal-content {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border: none;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+          border-radius: 12px;
+        }
+        
+        .ai-search-modal .modal-header,
+        .ai-search-modal .modal-body,
+        .ai-search-modal .modal-footer {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+        }
+        
+        .ai-search-modal .modal-title {
+          color: #000000 !important;
+        }
+        
+        /* All buttons get light orange background with black text */
+        .ai-search-modal .btn {
+          background: #ffa500 !important; /* Light orange */
+          border-color: #ffa500 !important;
+          color: #000000 !important; /* Black text */
+          font-weight: 600 !important;
+        }
+        
+        .ai-search-modal .btn:hover {
+          background: #ffb733 !important; /* Slightly lighter orange on hover */
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+          box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3) !important;
+          transform: translateY(-1px);
+        }
+        
+        .ai-search-modal .btn:disabled {
+          background: #d1d5db !important;
+          border-color: #d1d5db !important;
+          color: #6b7280 !important;
+          opacity: 0.6;
+        }
+        
+        /* Secondary buttons (like close) */
+        .ai-search-modal .btn-secondary {
+          background: rgba(255, 255, 255, 0.9) !important;
+          border: 1px solid #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        .ai-search-modal .btn-secondary:hover {
+          background: #fff0e6 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        /* Ensure all text in modal is black */
+        .ai-search-modal * {
+          color: #000000 !important;
+        }
+        
+        /* Icon colors - use orange for primary icons */
+        .ai-search-modal .bi-chat-dots {
+          color: #ffa500 !important;
+        }
+        
+        /* Form elements */
+        .ai-search-modal .form-control,
+        .ai-search-modal .form-select {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #dee2e6 !important;
+        }
+        
+        .ai-search-modal .form-control:focus,
+        .ai-search-modal .form-select:focus {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #ffa500 !important;
+          box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25) !important;
+        }
+        
+        /* Text elements */
+        .ai-search-modal .text-muted {
+          color: #6b7280 !important;
+        }
+        
+        .ai-search-modal .fw-medium {
+          color: #000000 !important;
+        }
+        
+        /* Cards styling */
+        .ai-search-modal .email-card {
+          transition: all 0.2s ease;
+          border: 1px solid #e5e7eb;
+          color: #000000 !important;
+        }
+        
+        .ai-search-modal .email-card:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .ai-search-modal .card-header,
+        .ai-search-modal .card-body,
+        .ai-search-modal .card-title,
+        .ai-search-modal .card-text {
+          color: #000000 !important;
+        }
+        
+        /* Badges */
+        .ai-search-modal .badge {
+          color: #ffffff !important;
+        }
+        
+        /* Modal sections */
+        .ai-search-modal .modal-header {
+          background: white;
+          border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .ai-search-modal .modal-body {
+          background: white;
+        }
+        
+        .ai-search-modal .modal-footer {
+          background: white;
+          border-top: 1px solid #e5e7eb;
+        }
+        
+        .ai-search-modal .popover-style-modal {
+          background: white;
+          border-radius: 12px;
+          overflow: hidden;
+        }
+      `}</style>
       <div className="popover-style-modal">
-        <Modal.Header closeButton className="border-0 pb-2">
-          <Modal.Title className="fs-6 text-dark d-flex align-items-center">
-            <i className="bi bi-chat-dots me-2" style={{ color: '#166534' }}></i>
+        <Modal.Header closeButton className="border-0 pb-2" style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+          <Modal.Title className="fs-6 d-flex align-items-center" style={{ color: '#000000' }}>
+            <i className="bi bi-chat-dots me-2"></i>
             AI Email Search Assistant
           </Modal.Title>
         </Modal.Header>
@@ -66,7 +203,7 @@ const EmailAISearchModal = ({ show, onHide, emails, onSelectResults }) => {
         {/* Search Input */}
         <div className="mb-3">
           <Form.Group>
-            <div className="fw-medium mb-2" style={{ color: '#166534' }}>
+            <div className="fw-medium mb-2" style={{ color: '#000000' }}>
               Ask me anything about your emails:
             </div>
             <div className="d-flex gap-2">

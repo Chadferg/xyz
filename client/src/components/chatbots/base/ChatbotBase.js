@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
+import websocketService from '../../../lib/streaming/websocketService.js';
+import ChunkedMessageRenderer from '../streaming/ChunkedMessageRenderer.jsx';
 
 /**is
  * Base Chatbot Component
@@ -77,6 +79,7 @@ const ChatbotBase = ({
   // Refs
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const chatbotRef = useRef(null);
 
   // Default theme with discipline-specific colors (production-safe)
   const defaultTheme = {
@@ -92,6 +95,242 @@ const ChatbotBase = ({
     userAvatarSrc: null, // Use CSS gradient
     ...theme
   };
+
+  // Handle CustomEvents for external communication and WebSocket streaming
+  useEffect(() => {
+    const handleChatbotMessage = (event) => {
+      console.log('📢 [ChatbotBase] ========== CUSTOM EVENT MESSAGE HANDLER START ==========');
+      console.log('📢 [ChatbotBase] Received chatbotMessage CustomEvent:', event.detail);
+      console.log('📢 [ChatbotBase] Event source:', event.target);
+      console.log('📢 [ChatbotBase] Event type:', event.type);
+      console.log('📢 [ChatbotBase] Event bubbles:', event.bubbles);
+      
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] Received chatbotMessage event:', event.detail);
+      }
+      
+      const { message, type, source } = event.detail;
+      console.log('📢 [ChatbotBase] Extracted message details:', { message: message?.substring(0, 100), type, source });
+      
+      // Check if this is a streaming message
+      if (source === 'streaming' || type === 'streaming_update') {
+        console.log('📢 [ChatbotBase] Processing streaming CustomEvent message');
+        
+        // ✅ FIX: Create separate message for each streaming step instead of overwriting
+        setMessages(prev => {
+          console.log('📢 [ChatbotBase] CustomEvent setMessages updater called, prev length:', prev.length);
+          console.log('📢 [ChatbotBase] ✅ Creating NEW streaming message for each step (no overwriting)');
+          
+          // Always create a new streaming message for each step
+          const newMessage = {
+            id: Date.now() + Math.random(), // Ensure unique ID
+            role: 'assistant',
+            content: message,
+            isStreaming: false, // Mark as complete immediately since each step is final
+            timestamp: new Date().toISOString()
+          };
+          
+          return [...prev, newMessage];
+        });
+      } else {
+        console.log('📢 [ChatbotBase] Processing regular CustomEvent message');
+        
+        // Handle regular messages
+        const newMessage = {
+          id: Date.now(),
+          role: type === 'agent_result' ? 'assistant' : 'user',
+          content: message,
+          timestamp: new Date().toISOString()
+        };
+        
+        console.log('📢 [ChatbotBase] Adding regular message:', newMessage);
+        setMessages(prev => {
+          console.log('📢 [ChatbotBase] Regular message setMessages updater called, prev length:', prev.length);
+          return [...prev, newMessage];
+        });
+      }
+      
+      // Auto-open chat if it's closed
+      if (!isOpen) {
+        console.log('📢 [ChatbotBase] Auto-opening chat for CustomEvent message');
+        setIsOpen(true);
+      }
+      
+      console.log('📢 [ChatbotBase] ========== CUSTOM EVENT MESSAGE HANDLER END ==========');
+    };
+
+    const handleToggleChat = (event) => {
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] Received toggleChat event');
+      }
+      setIsOpen(prev => !prev);
+    };
+
+    const handleConnectToStreamingSession = async (event) => {
+      const { sessionId } = event.detail;
+      console.log('🎯 [ChatbotBase] ========== STREAMING SESSION CONNECTION ==========');
+      console.log('🎯 [ChatbotBase] Received connectToStreamingSession event:', sessionId);
+      console.log('🎯 [ChatbotBase] Event source:', event.target);
+      console.log('🎯 [ChatbotBase] Event type:', event.type);
+      console.log('🎯 [ChatbotBase] Event detail:', event.detail);
+      
+      try {
+        console.log('🎯 [ChatbotBase] Attempting WebSocket connection to session:', sessionId);
+        await websocketService.connect(sessionId);
+        console.log('✅ [ChatbotBase] ✅ Successfully connected to streaming session:', sessionId);
+        
+        const status = websocketService.getStatus();
+        console.log('✅ [ChatbotBase] WebSocket status after connection:', status);
+      } catch (error) {
+        console.error('❌ [ChatbotBase] ❌ Failed to connect to streaming session:', error);
+        console.error('❌ [ChatbotBase] Connection error details:', error.stack);
+      }
+      
+      console.log('🎯 [ChatbotBase] ========== STREAMING SESSION CONNECTION END ==========');
+    };
+
+    // WebSocket streaming message handler
+    const handleWebSocketMessage = (message) => {
+      console.log('🔌 [ChatbotBase] ========== WEBSOCKET MESSAGE HANDLER START ==========');
+      console.log('🔌 [ChatbotBase] handleWebSocketMessage called with message:', JSON.stringify(message, null, 2));
+      console.log('🔌 [ChatbotBase] Message type:', message.type);
+      console.log('🔌 [ChatbotBase] Current execution stack:');
+      console.trace('WebSocket message handler call stack');
+      
+      if (window.__CHATBOT_VERBOSE__) {
+        console.log('[ChatbotBase] Received WebSocket streaming message:', message);
+      }
+      
+      try {
+        // Handle different types of WebSocket messages
+        if (message.type === 'streaming_update') {
+          console.log('📡 [ChatbotBase] Processing streaming_update message');
+          console.log('📡 [ChatbotBase] Message content length:', message.content?.length);
+          console.log('📡 [ChatbotBase] Message content preview:', message.content?.substring(0, 100) + '...');
+          
+          // Handle streaming updates by updating the last assistant message
+          setMessages(prev => {
+            console.log('📝 [ChatbotBase] Current messages before update:');
+            prev.forEach((msg, idx) => {
+              console.log(`  ${idx}: ${msg.role} - ${msg.content?.substring(0, 50)}... [streaming: ${msg.isStreaming}]`);
+            });
+            
+            // ✅ FIX: Handle undefined/null content properly
+            const cleanContent = message.content || '';
+            if (!cleanContent) {
+              console.log('⚠️ [ChatbotBase] WARNING: Message content is empty/undefined, skipping update');
+              return prev; // Don't update if content is empty
+            }
+            
+            const lastMessage = prev[prev.length - 1];
+            console.log('📝 [ChatbotBase] Last message analysis:', {
+              exists: !!lastMessage,
+              role: lastMessage?.role,
+              isStreaming: lastMessage?.isStreaming,
+              contentLength: lastMessage?.content?.length,
+              newContentLength: cleanContent.length
+            });
+            
+            if (lastMessage && lastMessage.role === 'assistant' && lastMessage.isStreaming) {
+              console.log('📝 [ChatbotBase] ✅ Updating existing streaming message');
+              // Update the streaming message content
+              const updatedMessages = [...prev];
+              updatedMessages[updatedMessages.length - 1] = {
+                ...lastMessage,
+                content: cleanContent, // Use cleaned content
+                timestamp: new Date().toISOString()
+              };
+              console.log('📝 [ChatbotBase] Updated message content preview:', updatedMessages[updatedMessages.length - 1].content?.substring(0, 100) + '...');
+              return updatedMessages;
+            } else {
+              console.log('📝 [ChatbotBase] ✅ Creating new streaming message');
+              // Create new streaming message
+              const newMessage = {
+                id: Date.now(),
+                role: 'assistant',
+                content: cleanContent, // Use cleaned content
+                isStreaming: true,
+                timestamp: new Date().toISOString()
+              };
+              console.log('📝 [ChatbotBase] New message created:', {
+                id: newMessage.id,
+                role: newMessage.role,
+                contentLength: newMessage.content?.length,
+                isStreaming: newMessage.isStreaming
+              });
+              return [...prev, newMessage];
+            }
+          });
+          
+          // Auto-open chat if it's closed
+          if (!isOpen) {
+            console.log('🔓 [ChatbotBase] Auto-opening chat for streaming update');
+            setIsOpen(true);
+          } else {
+            console.log('🔓 [ChatbotBase] Chat already open');
+          }
+        } else if (message.type === 'streaming_complete') {
+          console.log('✅ [ChatbotBase] Processing streaming_complete message');
+          
+          // Mark the last streaming message as complete
+          setMessages(prev => {
+            console.log('✅ [ChatbotBase] Completing streaming - current messages:', prev.length);
+            const lastMessage = prev[prev.length - 1];
+            
+            if (lastMessage && lastMessage.isStreaming) {
+              console.log('✅ [ChatbotBase] ✅ Marking streaming message as complete');
+              const updatedMessages = [...prev];
+              updatedMessages[updatedMessages.length - 1] = {
+                ...lastMessage,
+                isStreaming: false,
+                timestamp: new Date().toISOString()
+              };
+              return updatedMessages;
+            }
+            console.log('⚠️ [ChatbotBase] ⚠️ No streaming message found to mark as complete');
+            return prev;
+          });
+        } else if (message.type === 'connection_established') {
+          console.log('🔌 [ChatbotBase] ✅ WebSocket streaming connection established');
+          console.log('🔌 [ChatbotBase] Connection details:', {
+            sessionId: message.sessionId,
+            timestamp: message.timestamp,
+            message: message.message
+          });
+        } else {
+          console.log('❓ [ChatbotBase] ⚠️ Unknown message type:', message.type);
+          console.log('❓ [ChatbotBase] Full unknown message:', message);
+        }
+      } catch (handlerError) {
+        console.error('💥 [ChatbotBase] ❌ WebSocket message handler error:', handlerError);
+        console.error('💥 [ChatbotBase] Handler error stack:', handlerError.stack);
+      }
+      
+      console.log('🔌 [ChatbotBase] ========== WEBSOCKET MESSAGE HANDLER END ==========');
+    };
+
+    // Subscribe to WebSocket streaming messages
+    const unsubscribeStreaming = websocketService.subscribe('streaming_update', handleWebSocketMessage);
+    const unsubscribeComplete = websocketService.subscribe('streaming_complete', handleWebSocketMessage);
+    const unsubscribeConnection = websocketService.subscribe('connection_established', handleWebSocketMessage);
+    
+    // Add event listeners
+    document.addEventListener('chatbotMessage', handleChatbotMessage);
+    document.addEventListener('toggleChat', handleToggleChat);
+    document.addEventListener('connectToStreamingSession', handleConnectToStreamingSession);
+
+    // Cleanup event listeners and WebSocket subscriptions
+    return () => {
+      document.removeEventListener('chatbotMessage', handleChatbotMessage);
+      document.removeEventListener('toggleChat', handleToggleChat);
+      document.removeEventListener('connectToStreamingSession', handleConnectToStreamingSession);
+      
+      // Unsubscribe from WebSocket messages
+      if (unsubscribeStreaming) unsubscribeStreaming();
+      if (unsubscribeComplete) unsubscribeComplete();
+      if (unsubscribeConnection) unsubscribeConnection();
+    };
+  }, []); // ✅ FIX: Remove isOpen dependency to prevent event listener recreation during React lifecycle
 
   // Force enable verbose logging in all environments for debugging
   useEffect(() => {
@@ -540,6 +779,28 @@ const ChatbotBase = ({
                 <div className="message-wrapper">
                   <div className="message-content">
                     <div className="message-text">{message.content}</div>
+                    {message.content && (
+                      <button 
+                        className="copy-button"
+                        onClick={() => navigator.clipboard.writeText(message.content)}
+                        style={{
+                          position: 'absolute',
+                          top: '8px',
+                          right: '8px',
+                          background: 'rgba(255, 255, 255, 0.8)',
+                          border: '1px solid #ccc',
+                          borderRadius: '4px',
+                          padding: '4px 8px',
+                          fontSize: '12px',
+                          cursor: 'pointer',
+                          opacity: 0.7,
+                        }}
+                        onMouseOver={(e) => e.target.style.opacity = 1}
+                        onMouseOut={(e) => e.target.style.opacity = 0.7}
+                      >
+                        Copy
+                      </button>
+                    )}
                     
                     {/* Document Citations */}
                     {enableCitations && message.citations && message.citations.length > 0 && (

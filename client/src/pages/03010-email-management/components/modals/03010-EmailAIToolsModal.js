@@ -146,12 +146,149 @@ const EmailAIToolsModal = ({
         onHide={onHide}
         size="lg"
         centered
-        className="ai-tools-popover-modal"
+        className="ai-tools-modal"
       >
+        <style>{`
+          /* AI Tools Modal - Black text and light orange buttons */
+          .ai-tools-modal .modal-content {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            border-radius: 12px;
+          }
+          
+          .ai-tools-modal .modal-header,
+          .ai-tools-modal .modal-body,
+          .ai-tools-modal .modal-footer {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+          }
+          
+          .ai-tools-modal .modal-title {
+            color: #000000 !important;
+          }
+          
+          /* All buttons get light orange background with black text */
+          .ai-tools-modal .btn {
+            background: #ffa500 !important; /* Light orange */
+            border-color: #ffa500 !important;
+            color: #000000 !important; /* Black text */
+            font-weight: 600 !important;
+          }
+          
+          .ai-tools-modal .btn:hover {
+            background: #ffb733 !important; /* Slightly lighter orange on hover */
+            border-color: #ffa500 !important;
+            color: #000000 !important;
+            box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3) !important;
+            transform: translateY(-1px);
+          }
+          
+          .ai-tools-modal .btn:disabled {
+            background: #d1d5db !important;
+            border-color: #d1d5db !important;
+            color: #6b7280 !important;
+            opacity: 0.6;
+          }
+          
+          /* Secondary buttons (like close) */
+          .ai-tools-modal .btn-secondary {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border: 1px solid #ffa500 !important;
+            color: #000000 !important;
+          }
+          
+          .ai-tools-modal .btn-secondary:hover {
+            background: #fff0e6 !important;
+            border-color: #ffa500 !important;
+            color: #000000 !important;
+          }
+          
+          /* Ensure all text in modal is black */
+          .ai-tools-modal * {
+            color: #000000 !important;
+          }
+          
+          /* Icon colors - use orange for primary icons */
+          .ai-tools-modal .bi-robot {
+            color: #ffa500 !important;
+          }
+          
+          /* Form elements */
+          .ai-tools-modal .form-control,
+          .ai-tools-modal .form-select {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+            border-color: #dee2e6 !important;
+          }
+          
+          .ai-tools-modal .form-control:focus,
+          .ai-tools-modal .form-select:focus {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+            border-color: #ffa500 !important;
+            box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25) !important;
+          }
+          
+          /* Text elements */
+          .ai-tools-modal .text-muted {
+            color: #6b7280 !important;
+          }
+          
+          .ai-tools-modal .fw-medium {
+            color: #000000 !important;
+          }
+          
+          /* Cards styling */
+          .ai-tools-modal .card,
+          .ai-tools-modal .card-header,
+          .ai-tools-modal .card-body,
+          .ai-tools-modal .card-title,
+          .ai-tools-modal .card-text {
+            color: #000000 !important;
+          }
+          
+          /* Badges */
+          .ai-tools-modal .badge {
+            color: #ffffff !important;
+          }
+          
+          /* Alert styling */
+          .ai-tools-modal .alert {
+            color: #000000 !important;
+          }
+          
+          /* Tool cards */
+          .ai-tools-modal .cursor-pointer {
+            color: #000000 !important;
+          }
+          
+          /* Modal sections */
+          .ai-tools-modal .modal-header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+          }
+          
+          .ai-tools-modal .modal-body {
+            background: white;
+          }
+          
+          .ai-tools-modal .modal-footer {
+            background: white;
+            border-top: 1px solid #e5e7eb;
+          }
+          
+          .ai-tools-modal .popover-style-modal {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+          }
+        `}</style>
         <div className="popover-style-modal">
-          <Modal.Header closeButton className="border-0 pb-2">
-            <Modal.Title className="fs-6 text-dark d-flex align-items-center">
-              <i className="bi bi-robot me-2" style={{ color: "#166534" }}></i>
+          <Modal.Header closeButton className="border-0 pb-2" style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+            <Modal.Title className="fs-6 d-flex align-items-center" style={{ color: '#000000' }}>
+              <i className="bi bi-robot me-2"></i>
               AI Tools & Agents
             </Modal.Title>
           </Modal.Header>
@@ -159,7 +296,7 @@ const EmailAIToolsModal = ({
           <Modal.Body className="pt-0 pb-3">
             {/* Email context - compact */}
             <div className="mb-3">
-              <div className="fw-medium mb-2" style={{ color: "#166534" }}>
+              <div className="fw-medium mb-2" style={{ color: "#000000" }}>
                 Selected Email:
               </div>
               <div className="p-2 bg-light rounded-2 border">
@@ -442,7 +579,7 @@ const EmailAIToolsModal = ({
 
             {/* Available Tools - grid layout */}
             <div className="mb-3">
-              <div className="fw-medium" style={{ color: "#166534" }}>
+              <div className="fw-medium" style={{ color: "#000000" }}>
                 Available AI Tools:
               </div>
             </div>

@@ -140,10 +140,12 @@ class CorrespondenceAgentIntegration {
 // Create singleton instance
 const correspondenceAgentIntegration = new CorrespondenceAgentIntegration();
 
-// Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', async () => {
-  await correspondenceAgentIntegration.initialize();
-});
+  // Initialize when DOM is loaded
+  document.addEventListener('DOMContentLoaded', async () => {
+    console.log('Initializing correspondence agent integration...');
+    const result = await correspondenceAgentIntegration.initialize();
+    console.log('Correspondence agent integration initialized:', result);
+  });
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {

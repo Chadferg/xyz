@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import fs from "node:fs";
 import cors from "cors";
+import { createServer } from "node:http";
+import { setupWebSocketServer } from "./routes/streaming-routes.js";
 
 // Enhanced error logging
 process.on('uncaughtException', (error) => {
@@ -87,12 +89,20 @@ async function initializeServer() {
       res.status(200).json({ status: 'healthy' });
     });
 
+    // Create HTTP server for WebSocket support
+    const server = createServer(app);
+    
+    // Setup WebSocket server for streaming
+    const wss = setupWebSocketServer(server);
+    logWithTimestamp('WebSocket streaming server initialized');
+    
     // Start server using the imported app that already has all routes configured
     // Render provides PORT automatically, fallback to API_PORT for local dev
     const PORT = process.env.PORT || process.env.API_PORT || 3060;
-    app.listen(PORT, () => {
+    server.listen(PORT, () => {
       logWithTimestamp(`Server running on port ${PORT}`);
       logWithTimestamp('All routes loaded from app.js');
+      logWithTimestamp('WebSocket streaming available at /api/ws/streaming');
     });
 
   } catch (error) {

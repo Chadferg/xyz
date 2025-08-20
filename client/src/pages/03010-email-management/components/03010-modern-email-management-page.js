@@ -589,9 +589,70 @@ const ModernEmailManagementPage = () => {
 
   // Filter emails based on current filters and active tab
   const getFilteredEmails = () => {
-    // During development phase, show all emails without filtering
-    // Remove all filtering to display complete email set on refresh
-    return emails;
+    let filtered = [...emails];
+
+    // Filter by active tab
+    switch (activeTab) {
+      case "inbox":
+        filtered = filtered.filter((email) => 
+          email.recipient === currentUser?.email && 
+          !email.is_archived && 
+          !email.is_sent && 
+          !email.is_draft
+        );
+        break;
+      case "sent":
+        filtered = filtered.filter((email) => 
+          email.is_sent && 
+          email.sender === currentUser?.email
+        );
+        break;
+      case "drafts":
+        filtered = filtered.filter((email) => 
+          email.is_draft && 
+          email.sender === currentUser?.email
+        );
+        break;
+      case "archived":
+        filtered = filtered.filter((email) => 
+          email.is_archived || 
+          email.status === "archived"
+        );
+        break;
+      case "flagged":
+        filtered = filtered.filter((email) => email.isFlagged);
+        break;
+      default:
+        // For threads tab or any other tab, show all emails
+        break;
+    }
+
+    // Apply search term filter
+    if (searchTerm.trim()) {
+      const searchLower = searchTerm.toLowerCase();
+      filtered = filtered.filter((email) =>
+        email.subject.toLowerCase().includes(searchLower) ||
+        email.snippet.toLowerCase().includes(searchLower) ||
+        email.sender.toLowerCase().includes(searchLower) ||
+        email.recipient.toLowerCase().includes(searchLower)
+      );
+    }
+
+    // Apply status filter
+    if (statusFilter !== "all") {
+      filtered = filtered.filter((email) => email.status === statusFilter);
+    }
+
+    // Apply attachment filter
+    if (attachmentFilter !== "all") {
+      if (attachmentFilter === "with") {
+        filtered = filtered.filter((email) => email.hasAttachments);
+      } else if (attachmentFilter === "without") {
+        filtered = filtered.filter((email) => !email.hasAttachments);
+      }
+    }
+
+    return filtered;
   };
 
   const filteredEmails = getFilteredEmails();

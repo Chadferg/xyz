@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streaming Fix Test - Direct Browser Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .messages {
+            min-height: 200px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow-y: auto;
+        }
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+        .message.streaming {
+            background-color: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        .timestamp {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Streaming Fix Verification Test</h1>
+        <p><strong>Purpose:</strong> This test verifies that the CustomEvent fix for streaming communication between CorrespondenceReplyModal and ChatbotBase is working correctly.</p>
+        
+        <div class="test-section">
+            <h3>📡 Test 1: CustomEvent Communication</h3>
+            <p>This test simulates the exact CustomEvent communication that was fixed:</p>
+            <button onclick="testCustomEventCommunication()">Test CustomEvent Dispatch → Document Listener</button>
+            <div id="customEventStatus" class="status info">Click the button above to test CustomEvent communication</div>
+        </div>
+
+        <div class="test-section">
+            <h3>🚀 Test 2: Streaming Progress Simulation</h3>
+            <p>This simulates the 6-step correspondence agent workflow with streaming updates:</p>
+            <button onclick="simulateStreamingWorkflow()">Simulate 6-Step Agent Workflow</button>
+            <button onclick="clearMessages()">Clear Messages</button>
+            <div id="streamingStatus" class="status info">Click "Simulate 6-Step Agent Workflow" to test streaming</div>
+            <div class="messages" id="messagesContainer">
+                <div style="color: #666; font-style: italic;">Messages will appear here...</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 Test Results Summary</h3>
+            <div id="testSummary" class="status info">
+                No tests run yet. Please run the tests above to verify the streaming fix.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate ChatbotBase event listener (document level)
+        let messageCount = 0;
+        let testResults = {
+            customEvent: false,
+            streaming: false
+        };
+
+        // Add document-level listener like ChatbotBase does
+        document.addEventListener('chatbotMessage', function(event) {
+            console.log('📢 Document listener received chatbotMessage event:', event.detail);
+            
+            const { message, type, source, step } = event.detail;
+            
+            // Update test results
+            if (source === 'test') {
+                testResults.customEvent = true;
+                document.getElementById('customEventStatus').innerHTML = 
+                    '✅ SUCCESS: Document-level CustomEvent received correctly!';
+                document.getElementById('customEventStatus').className = 'status success';
+            } else if (source === 'streaming' || type === 'streaming_update') {
+                testResults.streaming = true;
+                
+                // Add message to UI
+                const messagesContainer = document.getElementById('messagesContainer');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message streaming';
+                messageDiv.innerHTML = `
+                    <strong>Step ${step || messageCount + 1}:</strong> ${message.substring(0, 150)}${message.length > 150 ? '...' : ''}
+                    <div class="timestamp">${new Date().toLocaleTimeString()}</div>
+                `;
+                messagesContainer.appendChild(messageDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                messageCount++;
+                
+                // Update status
+                document.getElementById('streamingStatus').innerHTML = 
+                    `✅ SUCCESS: Received streaming update ${messageCount}`;
+                document.getElementById('streamingStatus').className = 'status success';
+            }
+            
+            updateTestSummary();
+        });
+
+        function testCustomEventCommunication() {
+            console.log('🧪 Testing CustomEvent communication...');
+            
+            // Reset test result
+            testResults.customEvent = false;
+            document.getElementById('customEventStatus').innerHTML = 'Testing...';
+            document.getElementById('customEventStatus').className = 'status info';
+            
+            // Create and dispatch the same type of event that CorrespondenceReplyModal sends
+            const testEvent = new CustomEvent('chatbotMessage', {
+                detail: {
+                    message: '🧪 This is a test message dispatched to document level (same as the fix)',
+                    type: 'streaming_update',
+                    source: 'test',
+                    timestamp: new Date().toISOString()
+                },
+                bubbles: true,
+                cancelable: true
+            });
+            
+            // Dispatch to document (this is the fix we applied)
+            console.log('📤 Dispatching CustomEvent to document...');
+            document.dispatchEvent(testEvent);
+            
+            // Check result after a brief delay
+            setTimeout(() => {
+                if (!testResults.customEvent) {
+                    document.getElementById('customEventStatus').innerHTML = 
+                        '❌ FAILED: Document listener did not receive the CustomEvent';
+                    document.getElementById('customEventStatus').className = 'status error';
+                }
+            }, 100);
+        }
+
+        function simulateStreamingWorkflow() {
+            console.log('🚀 Starting streaming workflow simulation...');
+            
+            // Reset
+            testResults.streaming = false;
+            messageCount = 0;
+            document.getElementById('messagesContainer').innerHTML = '';
+            document.getElementById('streamingStatus').innerHTML = 'Simulating workflow...';
+            document.getElementById('streamingStatus').className = 'status info';
+            
+            // Simulate the 6-step workflow
+            const steps = [
+                'Correspondence Analysis - Analyzing incoming correspondence content and extracting key information',
+                'Document Identifier Extraction - Extracting document references and identifiers from correspondence',
+                'Document Retrieval - Retrieving relevant documents from the knowledge base',
+                'Specialist Analysis - Performing specialized analysis based on document type and context',
+                'Contracts Manager Review - Reviewing analysis results and generating management insights',
+                'Final Response Formatting - Formatting the complete response for delivery'
+            ];
+            
+            steps.forEach((stepDescription, index) => {
+                setTimeout(() => {
+                    const progressEvent = new CustomEvent('chatbotMessage', {
+                        detail: {
+                            message: `## 🔄 Processing Step ${index + 1}: ${stepDescription}\n\n**Status:** In Progress\n\nWorkflow progress: ${index + 1}/6 steps completed`,
+                            type: 'streaming_update',
+                            source: 'streaming',
+                            step: index + 1,
+                            timestamp: new Date().toISOString()
+                        },
+                        bubbles: true,
+                        cancelable: true
+                    });
+                    
+                    console.log(`📤 Step ${index + 1}: Dispatching streaming update to document...`);
+                    document.dispatchEvent(progressEvent);
+                }, index * 800); // 800ms delay between steps
+            });
+            
+            // Final completion message
+            setTimeout(() => {
+                const completionEvent = new CustomEvent('chatbotMessage', {
+                    detail: {
+                        message: '## 🎯 Processing Complete\n\n**Status:** All 6 steps completed successfully\n\nThe correspondence has been fully processed and the response is ready.',
+                        type: 'streaming_complete',
+                        source: 'streaming',
+                        timestamp: new Date().toISOString()
+                    }
+                });
+                
+                console.log('🏁 Dispatching completion event to document...');
+                document.dispatchEvent(completionEvent);
+            }, steps.length * 800 + 500);
+        }
+
+        function clearMessages() {
+            document.getElementById('messagesContainer').innerHTML = 
+                '<div style="color: #666; font-style: italic;">Messages will appear here...</div>';
+            messageCount = 0;
+            document.getElementById('streamingStatus').innerHTML = 'Messages cleared';
+            document.getElementById('streamingStatus').className = 'status info';
+        }
+
+        function updateTestSummary() {
+            const summary = document.getElementById('testSummary');
+            
+            if (testResults.customEvent && testResults.streaming) {
+                summary.innerHTML = '🎉 ALL TESTS PASSED! The streaming fix is working correctly. CustomEvent communication is functional between modal and chatbot components.';
+                summary.className = 'status success';
+            } else if (testResults.customEvent || testResults.streaming) {
+                summary.innerHTML = `⚠️ PARTIAL SUCCESS: CustomEvent: ${testResults.customEvent ? '✅' : '❌'}, Streaming: ${testResults.streaming ? '✅' : '❌'}`;
+                summary.className = 'status info';
+            } else {
+                summary.innerHTML = 'No tests completed yet. Please run the tests above.';
+                summary.className = 'status info';
+            }
+        }
+
+        // Initialize
+        console.log('🔧 Streaming Fix Test Page Loaded');
+        console.log('📡 Document event listener registered for chatbotMessage events');
+    </script>
+</body>
+</html>

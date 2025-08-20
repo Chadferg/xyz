@@ -22,9 +22,15 @@ const publicPaths = [
 
 // Check if a path is public - DISABLED AUTH FOR TESTING
 const isPublic = (path = window.location.pathname) => {
-    // --- TESTING MODE: All paths are public ---
-    console.warn(`[Auth Config] TESTING MODE: Treating ${path} as public - AUTH DISABLED`);
-    return true;
+    // Development/testing mode bypass for travel arrangements only
+    if ((process.env.NODE_ENV === 'development' || window.location.hostname === 'localhost') && 
+        path.includes('/travel-arrangements')) {
+        console.warn(`[Auth Config] TESTING MODE: Treating ${path} as public - AUTH DISABLED`);
+        return true;
+    }
+    
+    // Normal public path check
+    return publicPaths.some(publicPath => path.startsWith(publicPath));
 };
 
 // Get redirect URL for auth (needs to be absolute)

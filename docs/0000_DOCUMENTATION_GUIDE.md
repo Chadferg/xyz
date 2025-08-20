@@ -89,11 +89,15 @@ This guide provides an overview of the project's documentation, including its st
 - [0810_I18NEXT_CONFIGURATION_FIX.md](0810_I18NEXT_CONFIGURATION_FIX.md) - i18next Configuration Fix
 
 ### 0900-0949 Range - Chatbot & Components
-- [0900_CHATBOT_IMPLEMENTATION.md](0900_CHATBOT_IMPLEMENTATION.md) - Chatbot Implementation
-- [0900_METADATA_STRATEGY.md](0900_METADATA_STRATEGY.md) - Metadata Strategy
-- [CHATBOT_ARCHITECTURE_OPTIMIZATION.md](CHATBOT_ARCHITECTURE_OPTIMIZATION.md) - **NEW** Chatbot Architecture Optimization (November 2025)
-- [CHATBOT_MODERNIZATION_COMPLETE.md](CHATBOT_MODERNIZATION_COMPLETE.md) - **NEW** Chatbot System Modernization (November 2025)
-- [DOCUMENT_CHATBOT_IMPLEMENTATION.md](DOCUMENT_CHATBOT_IMPLEMENTATION.md) - Document Chatbot Implementation with LangChain Integration
+- [chatbot/0900_CHATBOT_IMPLEMENTATION.md](chatbot/0900_CHATBOT_IMPLEMENTATION.md) - Chatbot Implementation
+- [chatbot/0900_CHATBOT_ARCHITECTURE_DECISION.md](chatbot/0900_CHATBOT_ARCHITECTURE_DECISION.md) - Architecture Decisions
+- [chatbot/0900_CHATBOT_SYSTEM_CONSOLIDATED.md](chatbot/0900_CHATBOT_SYSTEM_CONSOLIDATED.md) - Consolidated Chatbot System
+- [chatbot/0900_CHATBOT_MODERNIZATION_COMPLETE.md](chatbot/0900_CHATBOT_MODERNIZATION_COMPLETE.md) - Modernization Complete
+- [chatbot/0900_DOCUMENT_CHATBOT_IMPLEMENTATION.md](chatbot/0900_DOCUMENT_CHATBOT_IMPLEMENTATION.md) - Document Chatbot Implementation
+
+### Chatbot Documentation Directory
+- [chatbot/0910_METADATA_STRATEGY.md](chatbot/0910_METADATA_STRATEGY.md) - Metadata Management
+- [chatbot/0975_ACCORDION_GLOBAL_FILTERING_FIX.md](chatbot/0975_ACCORDION_GLOBAL_FILTERING_FIX.md) - Accordion Integration
 
 #### Hybrid Architecture Implementation (November 2025)
 - **Multi-Integration Platform**: Successfully implemented hybrid architecture supporting LangChain, Flowise, and future n8n integrations
@@ -458,7 +462,9 @@ The following environment variables are used in the project:
 - `LLAMA_PARSER_ENDPOINT`: The API endpoint for the Llama Parser service (e.g., `https://cloud.llamaindex.ai`).
 - `LLAMA_CLOUD_API_KEY`: The API key for accessing the Llama Parser service.
 
-### Documentation Standards (v2.0)
+### Documentation Standards (v2.1)
+- Added organizational subdirectories for major components (e.g. `/chatbot`)
+- Standardized prefix-based directory naming conventions
 
 #### Review Cycles & Maintenance
 - Documentation should be reviewed:
@@ -867,37 +873,3 @@ To guide the decision between monolithic and micro-frontend architectures, consi
 
 *   **Monolithic:** Technical debt accumulates in a single codebase, affecting all tenants. Refactoring can be a large, risky undertaking.
 *   **Micro-Frontend:** Technical debt can be isolated within individual micro-frontends, allowing for more targeted refactoring. However, there's a risk of duplicating technical debt across multiple micro-frontends if not managed with shared libraries and clear guidelines.
-
-</file_content>
-
-Now that you have the latest state of the file, try the operation again with fewer, more precise SEARCH blocks. For large files especially, it may be prudent to try to limit yourself to <5 SEARCH/REPLACE blocks at a time, then wait for the user to respond with the result of the operation before following up with another replace_in_file call to make additional edits.
-(If you run into this error 3 times in a row, you may use the write_to_file tool as a fallback.)
-</error><environment_details>
-# VSCode Visible Files
-docs/0000_DOCUMENTATION_GUIDE.md
-
-# VSCode Open Tabs
-docs/1300_01900_PROCUREMENT_PAGE.md
-docs/1300_02050_INFORMATION_TECHNOLOGY_PAGE.md
-docs/0700_UI_SETTINGS.md
-docs/0750_IMAGE_THEME_SETTINGS.md
-docs/0950_ACCORDION_MANAGEMENT.md
-docs/0950_SECTOR_MANAGEMENT.md
-client/src/common/js/config/00200-sector-config.js
-docs/0200_SYSTEM_ARCHITECTURE.md
-docs/0000_DOCUMENTATION_GUIDE.md
-docs/0100_GETTING_STARTED.md
-docs/0250_UTILITIES_ARCHITECTURE.md
-client/src/App.js
-scripts/generateAccordionConfig.js
-docs/0950_ACCORDION_MANAGEMENT_AUDIT.md
-
-# Current Time
-14/06/2025, 10:19:03 am (Africa/Johannesburg, UTC+2:00)
-
-# Context Window Usage
-587,525 / 1,048.576K tokens used (56%)
-
-# Current Mode
-ACT MODE
-</environment_details>

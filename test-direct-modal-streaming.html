@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Direct Modal Streaming Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      .container {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      .test-button {
+        background: #007bff;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 10px;
+      }
+      .test-button:hover {
+        background: #0056b3;
+      }
+      .status {
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+      .success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+      .warning {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+      }
+      .info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      #console-output {
+        background: #000;
+        color: #00ff00;
+        padding: 15px;
+        border-radius: 4px;
+        height: 300px;
+        overflow-y: auto;
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        white-space: pre-wrap;
+        margin-top: 20px;
+      }
+
+      /* Modal styles */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        max-width: 800px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      .chatbot-container {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        background: #fafafa;
+        min-height: 200px;
+      }
+
+      .messages-container {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #eee;
+        padding: 10px;
+        margin: 10px 0;
+        background: white;
+      }
+
+      .message {
+        margin: 10px 0;
+        padding: 8px 12px;
+        border-radius: 4px;
+      }
+
+      .message.system {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+      }
+
+      .message.streaming {
+        background: #f3e5f5;
+        border-left: 4px solid #9c27b0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧪 Direct Modal Streaming Test</h1>
+      <p>
+        This test directly opens the correspondence modal and tests streaming
+        functionality.
+      </p>
+
+      <div class="test-controls">
+        <button class="test-button" onclick="loadScriptsAndOpenModal()">
+          📧 Open Correspondence Modal
+        </button>
+        <button class="test-button" onclick="testWebSocketConnection()">
+          🔌 Test WebSocket Connection
+        </button>
+        <button class="test-button" onclick="simulateStreamingUpdate()">
+          📡 Simulate Streaming Update
+        </button>
+        <button class="test-button" onclick="clearConsole()">
+          🧹 Clear Console
+        </button>
+      </div>
+
+      <div id="status-container"></div>
+      <div id="console-output"></div>
+    </div>
+
+    <!-- Modal HTML -->
+    <div id="modal-overlay" class="modal-overlay">
+      <div class="modal-content">
+        <h2>📧 Correspondence Agent Modal</h2>
+        <div class="chatbot-container">
+          <h3>ChatBot Component</h3>
+          <div id="messages-container" class="messages-container">
+            <div class="message system">
+              System: Chatbot initialized and ready for streaming updates
+            </div>
+          </div>
+          <button class="test-button" onclick="startCorrespondenceProcessing()">
+            🚀 Start Processing (Test Streaming)
+          </button>
+          <button class="test-button" onclick="closeModal()">
+            ❌ Close Modal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let wsConnection = null;
+      let messageCount = 0;
+
+      function log(message, type = "info") {
+        const timestamp = new Date().toLocaleTimeString();
+        const consoleOutput = document.getElementById("console-output");
+        const colorMap = {
+          info: "#00ff00",
+          warning: "#ffff00",
+          error: "#ff0000",
+          success: "#00ff88",
+        };
+
+        const color = colorMap[type] || "#00ff00";
+        consoleOutput.innerHTML += `<span style="color: ${color}">[${timestamp}] ${message}</span>\n`;
+        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        console.log(`[${timestamp}] ${message}`);
+      }
+
+      function showStatus(message, type = "info") {
+        const container = document.getElementById("status-container");
+        const statusDiv = document.createElement("div");
+        statusDiv.className = `status ${type}`;
+        statusDiv.textContent = message;
+        container.appendChild(statusDiv);
+
+        setTimeout(() => {
+          statusDiv.remove();
+        }, 5000);
+      }
+
+      function clearConsole() {
+        document.getElementById("console-output").innerHTML = "";
+        log("Console cleared", "info");
+      }
+
+      async function loadScriptsAndOpenModal() {
+        log("📦 Loading application scripts...", "info");
+        showStatus("Loading scripts and opening modal...", "info");
+
+        try {
+          // Load WebSocket service
+          await loadScript("/client/dist2/lib/streaming/websocketService.js");
+
+          // Load ChatbotBase
+          await loadScript(
+            "/client/dist2/components/chatbots/base/ChatbotBase.js"
+          );
+
+          // Load correspondence agent
+          await loadScript(
+            "/client/dist2/pages/00435-contracts-post-award/components/agents/00435-03-generic-correspondence-agent.js"
+          );
+
+          // Load correspondence modal
+          await loadScript(
+            "/client/dist2/pages/00435-contracts-post-award/components/modals/00435-03-CorrespondenceReplyModal.js"
+          );
+
+          log("✅ All scripts loaded successfully", "success");
+          openModal();
+        } catch (error) {
+          log(`❌ Error loading scripts: ${error.message}`, "error");
+          showStatus("Error loading scripts", "error");
+
+          // Try alternative approach - direct modal opening
+          log("🔄 Trying direct modal opening...", "warning");
+          openModal();
+        }
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.onload = () => {
+            log(`✅ Loaded: ${src}`, "success");
+            resolve();
+          };
+          script.onerror = () => {
+            log(`❌ Failed to load: ${src}`, "error");
+            reject(new Error(`Failed to load ${src}`));
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      function openModal() {
+        log("🔓 Opening correspondence modal...", "info");
+        const modal = document.getElementById("modal-overlay");
+        modal.style.display = "flex";
+        showStatus("Modal opened successfully!", "success");
+
+        // Initialize WebSocket connection
+        testWebSocketConnection();
+      }
+
+      function closeModal() {
+        log("🔒 Closing modal...", "info");
+        const modal = document.getElementById("modal-overlay");
+        modal.style.display = "none";
+
+        if (wsConnection) {
+          wsConnection.close();
+          wsConnection = null;
+          log("🔌 WebSocket connection closed", "info");
+        }
+      }
+
+      function testWebSocketConnection() {
+        log("🔌 Testing WebSocket connection...", "info");
+        showStatus("Connecting to WebSocket...", "info");
+
+        try {
+          const sessionId = `test-session-${Date.now()}`;
+          const wsUrl = `ws://localhost:3060/api/ws/streaming/${sessionId}`;
+          log(`📡 Connecting to: ${wsUrl} with session: ${sessionId}`, "info");
+
+          wsConnection = new WebSocket(wsUrl);
+
+          wsConnection.onopen = (event) => {
+            log("✅ WebSocket connection opened!", "success");
+            showStatus("WebSocket connected successfully!", "success");
+
+            // The server will send a welcome message automatically
+            log(`📡 WebSocket ready for streaming messages`, "info");
+          };
+
+          wsConnection.onmessage = (event) => {
+            log("📨 WebSocket message received!", "success");
+
+            let messageData;
+            if (event.data instanceof Blob) {
+              log("📦 Received Blob data, converting to text...", "info");
+              event.data.text().then((text) => {
+                messageData = JSON.parse(text);
+                handleStreamingMessage(messageData);
+              });
+            } else {
+              messageData = JSON.parse(event.data);
+              handleStreamingMessage(messageData);
+            }
+          };
+
+          wsConnection.onerror = (error) => {
+            log(`❌ WebSocket error: ${error}`, "error");
+            showStatus("WebSocket connection error", "error");
+          };
+
+          wsConnection.onclose = (event) => {
+            log(
+              `🔒 WebSocket connection closed. Code: ${event.code}, Reason: ${event.reason}`,
+              "warning"
+            );
+            showStatus("WebSocket connection closed", "warning");
+          };
+        } catch (error) {
+          log(`❌ WebSocket connection failed: ${error.message}`, "error");
+          showStatus("WebSocket connection failed", "error");
+        }
+      }
+
+      function handleStreamingMessage(messageData) {
+        log(
+          `📨 Processing streaming message: ${JSON.stringify(messageData)}`,
+          "info"
+        );
+
+        const messagesContainer = document.getElementById("messages-container");
+        const messageDiv = document.createElement("div");
+        messageDiv.className = "message streaming";
+        messageDiv.innerHTML = `
+                <strong>Streaming Update:</strong><br>
+                Type: ${messageData.type || "Unknown"}<br>
+                Content: ${
+                  messageData.message || messageData.content || "No content"
+                }<br>
+                Step: ${messageData.step || "N/A"}<br>
+                Timestamp: ${new Date().toLocaleTimeString()}
+            `;
+
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        // Trigger CustomEvent (like the real ChatbotBase would)
+        const customEvent = new CustomEvent("chatbotMessage", {
+          detail: {
+            message: messageData.message || messageData.content,
+            type: "streaming_update",
+            source: "streaming",
+            data: messageData,
+          },
+        });
+
+        document.dispatchEvent(customEvent);
+        log("🎯 CustomEvent dispatched successfully", "success");
+      }
+
+      function startCorrespondenceProcessing() {
+        log("🚀 Starting correspondence processing...", "info");
+        showStatus("Starting correspondence processing...", "info");
+
+        if (!wsConnection || wsConnection.readyState !== WebSocket.OPEN) {
+          log("❌ WebSocket not connected. Connecting first...", "warning");
+          testWebSocketConnection();
+          setTimeout(startCorrespondenceProcessing, 2000);
+          return;
+        }
+
+        // Simulate the 6-step correspondence agent workflow
+        const steps = [
+          "Step 1: Analyzing correspondence content...",
+          "Step 2: Extracting contract identifiers...",
+          "Step 3: Retrieving relevant documents...",
+          "Step 4: Consulting specialist agents...",
+          "Step 5: Coordinating with contracts manager...",
+          "Step 6: Formatting final response...",
+        ];
+
+        steps.forEach((step, index) => {
+          setTimeout(() => {
+            const stepMessage = {
+              type: "agent_progress",
+              step: index + 1,
+              message: step,
+              stepName: step,
+              progress: Math.round(((index + 1) / steps.length) * 100),
+            };
+
+            // Always simulate the message directly since we're testing the display
+            handleStreamingMessage(stepMessage);
+            log(`📤 Simulated step ${index + 1}: ${step}`, "info");
+          }, index * 2000);
+        });
+
+        // Final completion message
+        setTimeout(() => {
+          const completionMessage = {
+            type: "agent_complete",
+            message: "✅ Correspondence processing completed successfully!",
+            final_response:
+              "This is the final correspondence response generated by the agent.",
+          };
+
+          handleStreamingMessage(completionMessage);
+          log("🎉 Correspondence processing completed!", "success");
+          showStatus("Correspondence processing completed!", "success");
+        }, steps.length * 2000 + 1000);
+      }
+
+      function simulateStreamingUpdate() {
+        log("📡 Simulating streaming update...", "info");
+
+        const testUpdate = {
+          type: "streaming_update",
+          message: `Test streaming message #${++messageCount}`,
+          timestamp: new Date().toISOString(),
+          step: Math.floor(Math.random() * 6) + 1,
+        };
+
+        handleStreamingMessage(testUpdate);
+        showStatus("Streaming update simulated", "success");
+      }
+
+      // Initialize on page load
+      document.addEventListener("DOMContentLoaded", () => {
+        log("🔄 Direct Modal Streaming Test initialized", "success");
+        showStatus(
+          'Test page loaded. Click "Open Correspondence Modal" to begin testing.',
+          "info"
+        );
+      });
+
+      // Listen for CustomEvents (like ChatbotBase would)
+      document.addEventListener("chatbotMessage", (event) => {
+        log(
+          `🎯 CustomEvent received: ${JSON.stringify(event.detail)}`,
+          "success"
+        );
+      });
+
+      // Close modal when clicking outside
+      document
+        .getElementById("modal-overlay")
+        .addEventListener("click", (event) => {
+          if (event.target === event.currentTarget) {
+            closeModal();
+          }
+        });
+    </script>
+  </body>
+</html>

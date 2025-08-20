@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser Streaming Test</title>
+    <style>
+        body { font-family: monospace; background: #1a1a1a; color: #00ff00; padding: 20px; }
+        .log { margin: 5px 0; }
+        .error { color: #ff0000; }
+        .success { color: #00ff00; }
+        .warning { color: #ffff00; }
+        .info { color: #00aaff; }
+        #results { max-height: 600px; overflow-y: auto; border: 1px solid #333; padding: 10px; }
+        button { padding: 10px 20px; margin: 10px; background: #333; color: #fff; border: none; cursor: pointer; }
+        button:hover { background: #555; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Browser WebSocket Streaming Test</h1>
+    <p>This test simulates the exact CorrespondenceReplyModal → ChatbotBase → WebSocket flow</p>
+    
+    <button onclick="runStreamingTest()">🚀 Run Streaming Test</button>
+    <button onclick="clearResults()">🗑️ Clear Results</button>
+    
+    <div id="results"></div>
+
+    <script>
+        // Simplified WebSocket service for testing
+        class TestWebSocketService {
+            constructor() {
+                this.ws = null;
+                this.isConnected = false;
+                this.sessionId = null;
+            }
+
+            async connect(sessionId) {
+                return new Promise((resolve, reject) => {
+                    try {
+                        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                        // Handle file:// protocol by defaulting to localhost
+                        const hostname = window.location.hostname || 'localhost';
+                        const apiPort = 3060;
+                        const wsUrl = `${protocol}//${hostname}:${apiPort}/api/ws/streaming/${sessionId}`;
+                        
+                        log(`🔗 Connecting to: ${wsUrl}`, 'info');
+                        
+                        this.ws = new WebSocket(wsUrl);
+                        this.sessionId = sessionId;
+
+                        this.ws.onopen = () => {
+                            log('✅ WebSocket connected successfully', 'success');
+                            this.isConnected = true;
+                            resolve(true);
+                        };
+
+                        this.ws.onmessage = async (event) => {
+                            try {
+                                let messageText;
+                                
+                                // Handle different data types
+                                if (event.data instanceof Blob) {
+                                    log(`📨 Received Blob data (${event.data.size} bytes) - converting to text...`, 'warning');
+                                    messageText = await event.data.text();
+                                } else if (typeof event.data === 'string') {
+                                    messageText = event.data;
+                                } else {
+                                    log(`📨 Received unknown data type: ${typeof event.data}`, 'error');
+                                    messageText = event.data.toString();
+                                }
+                                
+                                const message = JSON.parse(messageText);
+                                const connectionType = this === modalService ? 'Modal' : 'ChatbotBase';
+                                log(`📨 [${connectionType}] Received: ${message.type}`, message.type === 'streaming_update' ? 'success' : 'info');
+                                
+                                // Track messages by connection
+                                if (this === modalService) {
+                                    modalMessages.push(message);
+                                } else {
+                                    chatbotMessages.push(message);
+                                }
+                            } catch (error) {
+                                log(`📨 ❌ Error parsing message: ${error.message}`, 'error');
+                                log(`📨 Raw data: ${event.data}`, 'error');
+                            }
+                        };
+
+                        this.ws.onerror = (error) => {
+                            log(`❌ WebSocket error: ${error}`, 'error');
+                            reject(error);
+                        };
+
+                        this.ws.onclose = (event) => {
+                            log(`🔌 WebSocket closed: ${event.code} ${event.reason}`, 'warning');
+                            this.isConnected = false;
+                        };
+                    } catch (error) {
+                        log(`💥 Connection failed: ${error.message}`, 'error');
+                        reject(error);
+                    }
+                });
+            }
+
+            send(message) {
+                if (this.isConnected && this.ws) {
+                    this.ws.send(JSON.stringify(message));
+                    log(`📤 Sent: ${message.type}`, 'success');
+                    return true;
+                } else {
+                    log(`⚠️ Cannot send - not connected`, 'warning');
+                    return false;
+                }
+            }
+
+            getStatus() {
+                return {
+                    isConnected: this.isConnected,
+                    sessionId: this.sessionId
+                };
+            }
+
+            disconnect() {
+                if (this.ws) {
+                    this.ws.close();
+                    this.ws = null;
+                    this.isConnected = false;
+                    this.sessionId = null;
+                }
+            }
+        }
+
+        // Create service instances with tracking
+        const modalService = new TestWebSocketService();
+        const chatbotService = new TestWebSocketService();
+        
+        // Message tracking
+        let modalMessages = [];
+        let chatbotMessages = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.innerHTML = `[${timestamp}] ${message}`;
+            document.getElementById('results').appendChild(div);
+            document.getElementById('results').scrollTop = document.getElementById('results').scrollHeight;
+            console.log(message);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        async function runStreamingTest() {
+            clearResults();
+            log('🧪 Starting Browser Streaming Test', 'info');
+            log('========================================', 'info');
+            
+            try {
+                // Step 1: Create session (like CorrespondenceReplyModal)
+                const sessionId = 'stream-' + Date.now();
+                log(`📋 Created session: ${sessionId}`, 'info');
+                
+                // Step 2: Modal connects first
+                log('📱 Modal connecting...', 'info');
+                await modalService.connect(sessionId);
+                
+                // Step 3: Small delay then ChatbotBase connects
+                log('⏳ Waiting 200ms for ChatbotBase connection...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                log('🤖 ChatbotBase connecting...', 'info');
+                await chatbotService.connect(sessionId);
+                
+                // Step 4: Wait for both connections to stabilize
+                log('⏳ Waiting for connections to stabilize...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // Step 5: Start sending messages (like agent progress)
+                log('🚀 Starting message sequence...', 'info');
+                
+                const messages = [
+                    { step: 1, name: 'Correspondence Analysis' },
+                    { step: 2, name: 'Identifier Extraction' },
+                    { step: 3, name: 'Document Retrieval' },
+                    { step: 4, name: 'Specialist Agents' },
+                    { step: 5, name: 'Contracts Manager' },
+                    { step: 6, name: 'Response Formatting' }
+                ];
+                
+                for (let i = 0; i < messages.length; i++) {
+                    const msg = messages[i];
+                    
+                    // Check connection status before sending
+                    const modalStatus = modalService.getStatus();
+                    log(`🔍 Modal connection status: ${modalStatus.isConnected}`, 'info');
+                    
+                    const streamingMessage = {
+                        type: 'streaming_update',
+                        content: `## 🔄 Processing Step ${msg.step}: ${msg.name}\n\nWorkflow progress: ${msg.step}/6 steps completed`,
+                        step: msg.step,
+                        stepName: msg.name,
+                        sessionId: sessionId
+                    };
+                    
+                    const sent = modalService.send(streamingMessage);
+                    if (!sent) {
+                        log(`❌ Failed to send message ${msg.step}`, 'error');
+                    }
+                    
+                    // Wait between messages
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                }
+                
+                // Step 6: Wait and then check final status
+                log('⏳ Waiting for final results...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                log('📊 Test completed!', 'success');
+                log('========================================', 'info');
+                log('📊 FINAL MESSAGE SUMMARY:', 'warning');
+                log(`📱 Modal received: ${modalMessages.length} messages`, modalMessages.length > 1 ? 'success' : 'error');
+                log(`🤖 ChatbotBase received: ${chatbotMessages.length} messages`, chatbotMessages.length > 6 ? 'success' : 'error');
+                log('', 'info');
+                log('📱 Modal messages:', 'info');
+                modalMessages.forEach((msg, i) => log(`  ${i+1}. ${msg.type}`, 'info'));
+                log('🤖 ChatbotBase messages:', 'info');
+                chatbotMessages.forEach((msg, i) => log(`  ${i+1}. ${msg.type}`, 'info'));
+                log('', 'info');
+                
+                if (chatbotMessages.filter(m => m.type === 'streaming_update').length === 0) {
+                    log('❌ ISSUE CONFIRMED: ChatbotBase not receiving streaming_update messages!', 'error');
+                    log('💡 This confirms the server broadcasting design issue', 'warning');
+                } else {
+                    log('✅ SUCCESS: ChatbotBase receiving streaming messages correctly!', 'success');
+                }
+                
+                log('========================================', 'info');
+                log('🔍 Check browser console and server logs for WebSocket traffic', 'info');
+                
+            } catch (error) {
+                log(`💥 Test failed: ${error.message}`, 'error');
+                console.error('Full error:', error);
+            } finally {
+                // Cleanup
+                setTimeout(() => {
+                    modalService.disconnect();
+                    chatbotService.disconnect();
+                    log('🧹 Connections cleaned up', 'info');
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1370,7 +1370,105 @@ const ModernAllDocumentsPage = () => {
         show={showBulkAIToolsModal}
         onHide={() => setShowBulkAIToolsModal(false)}
         size="lg"
+        className="bulk-ai-tools-modal"
       >
+        <style>{`
+          .bulk-ai-tools-modal .modal-content {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+          }
+          
+          .bulk-ai-tools-modal .modal-header,
+          .bulk-ai-tools-modal .modal-body,
+          .bulk-ai-tools-modal .modal-footer {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+          }
+          
+          .bulk-ai-tools-modal .modal-title {
+            color: #000000 !important;
+          }
+          
+          /* Light orange buttons with black text */
+          .bulk-ai-tools-modal .btn-primary,
+          .bulk-ai-tools-modal .btn-secondary {
+            background: #ffa500 !important; /* Light orange */
+            border-color: #ffa500 !important;
+            color: #000000 !important; /* Black text */
+            font-weight: 600 !important;
+          }
+          
+          .bulk-ai-tools-modal .btn-primary:hover,
+          .bulk-ai-tools-modal .btn-secondary:hover {
+            background: #ffb733 !important; /* Slightly lighter orange on hover */
+            border-color: #ffa500 !important;
+            color: #000000 !important;
+            box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3) !important;
+            transform: translateY(-1px);
+          }
+          
+          .bulk-ai-tools-modal .btn:disabled {
+            background: #d1d5db !important;
+            border-color: #d1d5db !important;
+            color: #6b7280 !important;
+            opacity: 0.6;
+          }
+          
+          /* Ensure all text in modal is black */
+          .bulk-ai-tools-modal * {
+            color: #000000 !important;
+          }
+          
+          /* Specific overrides for muted text */
+          .bulk-ai-tools-modal .text-muted {
+            color: #6c757d !important;
+          }
+          
+          .bulk-ai-tools-modal .text-info {
+            color: #17a2b8 !important;
+          }
+          
+          /* Form elements */
+          .bulk-ai-tools-modal .form-control,
+          .bulk-ai-tools-modal .form-select {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+            border-color: #dee2e6 !important;
+          }
+          
+          .bulk-ai-tools-modal .form-control:focus,
+          .bulk-ai-tools-modal .form-select:focus {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+            border-color: #ffa500 !important;
+            box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25) !important;
+          }
+          
+          /* Card styling */
+          .bulk-ai-tools-modal .card {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+            border-color: #dee2e6 !important;
+          }
+          
+          .bulk-ai-tools-modal .card-title {
+            color: #000000 !important;
+          }
+          
+          .bulk-ai-tools-modal .card-text {
+            color: #000000 !important;
+          }
+          
+          /* Badge styling */
+          .bulk-ai-tools-modal .badge {
+            color: #000000 !important;
+          }
+          
+          .bulk-ai-tools-modal .badge.bg-secondary {
+            background-color: #6c757d !important;
+            color: #ffffff !important;
+          }
+        `}</style>
         <Modal.Header closeButton>
           <Modal.Title>
             <i className="bi bi-robot me-2"></i>Bulk AI Tools & Agents
@@ -1438,7 +1536,7 @@ const ModernAllDocumentsPage = () => {
                     </Badge>
                     <br />
                     <Button
-                      variant={tool.enabled ? "primary" : "secondary"}
+                      variant="primary"
                       size="sm"
                       disabled={!tool.enabled}
                       onClick={(e) => {

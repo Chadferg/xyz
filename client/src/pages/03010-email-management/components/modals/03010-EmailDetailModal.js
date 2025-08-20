@@ -47,9 +47,141 @@ const EmailDetailModal = ({ show, onHide, email, onReply, onForward, onActivateA
   };
 
   return (
-    <Modal show={show} onHide={onHide} size="lg">
-      <Modal.Header closeButton className="bg-email-primary text-white">
-        <Modal.Title>
+    <Modal show={show} onHide={onHide} size="lg" className="email-details-modal">
+      <style>{`
+        /* Email Details Modal - Black text and light orange buttons */
+        .email-details-modal .modal-content {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border: none;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+          border-radius: 12px;
+        }
+        
+        .email-details-modal .modal-header,
+        .email-details-modal .modal-body,
+        .email-details-modal .modal-footer {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+        }
+        
+        .email-details-modal .modal-title {
+          color: #000000 !important;
+        }
+        
+        /* All buttons get light orange background with black text */
+        .email-details-modal .btn {
+          background: #ffa500 !important; /* Light orange */
+          border-color: #ffa500 !important;
+          color: #000000 !important; /* Black text */
+          font-weight: 600 !important;
+        }
+        
+        .email-details-modal .btn:hover {
+          background: #ffb733 !important; /* Slightly lighter orange on hover */
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+          box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3) !important;
+          transform: translateY(-1px);
+        }
+        
+        .email-details-modal .btn:disabled {
+          background: #d1d5db !important;
+          border-color: #d1d5db !important;
+          color: #6b7280 !important;
+          opacity: 0.6;
+        }
+        
+        /* Secondary buttons (like close) */
+        .email-details-modal .btn-secondary {
+          background: rgba(255, 255, 255, 0.9) !important;
+          border: 1px solid #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        .email-details-modal .btn-secondary:hover {
+          background: #fff0e6 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        /* Ensure all text in modal is black */
+        .email-details-modal * {
+          color: #000000 !important;
+        }
+        
+        /* Icon colors - use orange for primary icons */
+        .email-details-modal .bi-envelope-open {
+          color: #ffa500 !important;
+        }
+        
+        /* Form elements */
+        .email-details-modal .form-control,
+        .email-details-modal .form-select {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #dee2e6 !important;
+        }
+        
+        .email-details-modal .form-control:focus,
+        .email-details-modal .form-select:focus {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #ffa500 !important;
+          box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25) !important;
+        }
+        
+        /* Text elements */
+        .email-details-modal .text-muted {
+          color: #6b7280 !important;
+        }
+        
+        .email-details-modal .fw-medium {
+          color: #000000 !important;
+        }
+        
+        /* Badges */
+        .email-details-modal .badge {
+          color: #ffffff !important;
+        }
+        
+        /* Alert styling */
+        .email-details-modal .alert {
+          color: #000000 !important;
+        }
+        
+        /* Dropdown styling */
+        .email-details-modal .dropdown-menu {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+        }
+        
+        .email-details-modal .dropdown-item {
+          color: #000000 !important;
+        }
+        
+        .email-details-modal .dropdown-item:hover {
+          background-color: #fff0e6 !important;
+          color: #000000 !important;
+        }
+        
+        /* Modal sections */
+        .email-details-modal .modal-header {
+          background: white;
+          border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .email-details-modal .modal-body {
+          background: white;
+        }
+        
+        .email-details-modal .modal-footer {
+          background: white;
+          border-top: 1px solid #e5e7eb;
+        }
+      `}</style>
+      <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+        <Modal.Title style={{ color: '#000000' }}>
           <i className="bi bi-envelope-open me-2"></i>
           Email Details
         </Modal.Title>

@@ -170,8 +170,171 @@ const EmailComposeModal = ({ show, onHide, onSend, replyTo = null, forwardEmail 
       className="compose-modal"
       backdrop="static"
     >
-      <Modal.Header closeButton className="bg-email-primary text-white">
-        <Modal.Title>
+      <style>{`
+        /* Compose Modal - Black text and light orange buttons */
+        .compose-modal .modal-content {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border: none;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+          border-radius: 12px;
+        }
+        
+        .compose-modal .modal-header,
+        .compose-modal .modal-body,
+        .compose-modal .modal-footer {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+        }
+        
+        .compose-modal .modal-title {
+          color: #000000 !important;
+        }
+        
+        /* All buttons get light orange background with black text */
+        .compose-modal .btn {
+          background: #ffa500 !important; /* Light orange */
+          border-color: #ffa500 !important;
+          color: #000000 !important; /* Black text */
+          font-weight: 600 !important;
+        }
+        
+        .compose-modal .btn:hover {
+          background: #ffb733 !important; /* Slightly lighter orange on hover */
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+          box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3) !important;
+          transform: translateY(-1px);
+        }
+        
+        .compose-modal .btn:disabled {
+          background: #d1d5db !important;
+          border-color: #d1d5db !important;
+          color: #6b7280 !important;
+          opacity: 0.6;
+        }
+        
+        /* Secondary buttons (like cancel) */
+        .compose-modal .btn-secondary {
+          background: rgba(255, 255, 255, 0.9) !important;
+          border: 1px solid #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        .compose-modal .btn-secondary:hover {
+          background: #fff0e6 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        /* Link buttons (toolbar) */
+        .compose-modal .btn-link {
+          color: #000000 !important;
+          background: transparent !important;
+          border: none !important;
+        }
+        
+        .compose-modal .btn-link:hover {
+          color: #ffa500 !important;
+          background: rgba(255, 165, 0, 0.1) !important;
+        }
+        
+        /* Ensure all text in modal is black */
+        .compose-modal * {
+          color: #000000 !important;
+        }
+        
+        /* Icon colors - use orange for primary icons */
+        .compose-modal .bi-pencil-square {
+          color: #ffa500 !important;
+        }
+        
+        /* Form elements */
+        .compose-modal .form-control,
+        .compose-modal .form-select {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #dee2e6 !important;
+        }
+        
+        .compose-modal .form-control:focus,
+        .compose-modal .form-select:focus {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+          border-color: #ffa500 !important;
+          box-shadow: 0 0 0 0.2rem rgba(255, 165, 0, 0.25) !important;
+        }
+        
+        /* Text elements */
+        .compose-modal .text-muted {
+          color: #6b7280 !important;
+        }
+        
+        .compose-modal .fw-medium {
+          color: #000000 !important;
+        }
+        
+        .compose-modal .form-label {
+          color: #000000 !important;
+        }
+        
+        /* Alert styling */
+        .compose-modal .alert {
+          color: #000000 !important;
+        }
+        
+        /* Dropdown styling */
+        .compose-modal .dropdown-menu {
+          color: #000000 !important;
+          background-color: #ffffff !important;
+        }
+        
+        .compose-modal .dropdown-item {
+          color: #000000 !important;
+        }
+        
+        .compose-modal .dropdown-item:hover {
+          background-color: #fff0e6 !important;
+          color: #000000 !important;
+        }
+        
+        .compose-modal .dropdown-toggle {
+          background: #ffa500 !important;
+          border-color: #ffa500 !important;
+          color: #000000 !important;
+        }
+        
+        /* Attachment styling */
+        .compose-modal .attachments-list {
+          color: #000000 !important;
+        }
+        
+        .compose-modal .attachment-item {
+          color: #000000 !important;
+        }
+        
+        .compose-modal .attachment-name,
+        .compose-modal .attachment-size {
+          color: #000000 !important;
+        }
+        
+        /* Modal sections */
+        .compose-modal .modal-header {
+          background: white;
+          border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .compose-modal .modal-body {
+          background: white;
+        }
+        
+        .compose-modal .modal-footer {
+          background: white;
+          border-top: 1px solid #e5e7eb;
+        }
+      `}</style>
+      <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+        <Modal.Title style={{ color: '#000000' }}>
           <i className="bi bi-pencil-square me-2"></i>
           {replyTo ? 'Reply' : forwardEmail ? 'Forward' : 'Compose Email'}
         </Modal.Title>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streaming Test Monitor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+        .header {
+            background-color: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .instructions {
+            background-color: #2a4a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+        .log-container {
+            background-color: #000000;
+            padding: 15px;
+            border-radius: 8px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border: 1px solid #333;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+        .log-success { color: #4CAF50; }
+        .log-error { color: #f44336; }
+        .log-info { color: #2196F3; }
+        .log-warning { color: #ff9800; }
+        .log-stream { color: #9C27B0; }
+        .control-panel {
+            background-color: #2d2d2d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.ready { background-color: #4CAF50; }
+        .status.testing { background-color: #ff9800; }
+        .status.error { background-color: #f44336; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 WebSocket Streaming Test Monitor</h1>
+        <p>This page monitors the streaming functionality between the correspondence modal and chatbot.</p>
+        <div class="control-panel">
+            <button onclick="openMainApp()">Open Main App</button>
+            <button onclick="clearLogs()">Clear Logs</button>
+            <button onclick="testConnection()">Test WebSocket</button>
+            <span id="status" class="status ready">Ready</span>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h3>📋 Test Instructions</h3>
+        <ol>
+            <li><strong>Click "Open Main App"</strong> button above (opens in new tab)</li>
+            <li>Navigate to <strong>Contracts Post-Award</strong> page</li>
+            <li>Click the <strong>"Agents"</strong> tab</li>
+            <li>Click <strong>"Correspondence Reply"</strong> button</li>
+            <li>Enter test correspondence text</li>
+            <li>Scroll down and click <strong>"Process with Agent"</strong></li>
+            <li>Watch the logs below for streaming activity</li>
+        </ol>
+    </div>
+
+    <div class="log-container" id="logContainer">
+        <div class="log-entry log-info">🔧 Test monitor initialized - waiting for streaming events...</div>
+    </div>
+
+    <script>
+        // Log display functions
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = 
+                '<div class="log-entry log-info">🔧 Logs cleared - waiting for streaming events...</div>';
+        }
+
+        function openMainApp() {
+            window.open('http://localhost:3001/#/contracts-post-award', '_blank');
+            addLog('🌐 Main application opened in new tab', 'info');
+        }
+
+        function testConnection() {
+            addLog('🔍 Testing connection to localhost:3001...', 'info');
+            fetch('http://localhost:3001/api/organizations')
+                .then(response => {
+                    if (response.ok) {
+                        addLog('✅ Server is running and responsive', 'success');
+                    } else {
+                        addLog('⚠️ Server responded with status: ' + response.status, 'warning');
+                    }
+                })
+                .catch(error => {
+                    addLog('❌ Cannot connect to server: ' + error.message, 'error');
+                });
+        }
+
+        // Set up monitoring for the main application
+        function setupCrossWindowMonitoring() {
+            addLog('🔧 Setting up cross-window streaming monitors...', 'info');
+
+            // Check if main app window is available
+            const mainAppUrl = 'http://localhost:3001';
+            
+            // Monitor for messages from the main app
+            window.addEventListener('message', function(event) {
+                if (event.origin !== 'http://localhost:3001') return;
+                
+                const data = event.data;
+                if (data.type === 'streaming-test') {
+                    switch(data.event) {
+                        case 'websocket-connect':
+                            addLog('🔌 WebSocket connect: ' + data.sessionId, 'info');
+                            break;
+                        case 'websocket-connected':
+                            addLog('✅ WebSocket connected successfully', 'success');
+                            break;
+                        case 'websocket-error':
+                            addLog('❌ WebSocket error: ' + data.error, 'error');
+                            break;
+                        case 'agent-start':
+                            addLog('🔧 Agent processing started', 'info');
+                            break;
+                        case 'streaming-update':
+                            addLog('🔄 Streaming update: ' + data.message, 'stream');
+                            break;
+                        case 'streaming-complete':
+                            addLog('🎯 Streaming completed', 'success');
+                            break;
+                        case 'modal-opened':
+                            addLog('🚪 Correspondence modal opened', 'info');
+                            break;
+                        case 'form-submitted':
+                            addLog('📝 Form submitted with text length: ' + data.textLength, 'info');
+                            break;
+                        case 'chatbot-message':
+                            addLog('💬 Chatbot message: ' + data.type, 'stream');
+                            break;
+                        default:
+                            addLog('📡 ' + data.event + ': ' + JSON.stringify(data), 'info');
+                    }
+                }
+            });
+
+            addLog('✅ Cross-window monitoring setup complete', 'success');
+            addLog('📋 Ready for testing! Open the main app and trigger the correspondence workflow.', 'info');
+        }
+
+        // Alternative approach: Inject monitoring script into main app
+        function injectMonitoringScript() {
+            addLog('💉 Attempting to inject monitoring script...', 'info');
+            
+            const script = `
+                // Enable verbose logging
+                window.__CHATBOT_VERBOSE__ = true;
+                
+                console.log('🚀 Streaming monitor injected');
+                
+                // Send messages back to monitor window
+                function sendToMonitor(event, data = {}) {
+                    try {
+                        window.opener && window.opener.postMessage({
+                            type: 'streaming-test',
+                            event: event,
+                            timestamp: Date.now(),
+                            ...data
+                        }, 'http://localhost:3001');
+                    } catch(e) {
+                        console.log('Monitor message failed:', e);
+                    }
+                }
+                
+                // Monitor WebSocket connections
+                if (window.websocketService && window.websocketService.connect) {
+                    const originalConnect = window.websocketService.connect;
+                    window.websocketService.connect = function(sessionId) {
+                        sendToMonitor('websocket-connect', {sessionId});
+                        return originalConnect.call(this, sessionId).then(result => {
+                            sendToMonitor('websocket-connected');
+                            return result;
+                        }).catch(error => {
+                            sendToMonitor('websocket-error', {error: error.message});
+                            throw error;
+                        });
+                    };
+                }
+                
+                // Monitor events
+                document.addEventListener('connectToStreamingSession', function(event) {
+                    sendToMonitor('connect-to-session', {sessionId: event.detail.sessionId});
+                });
+                
+                document.addEventListener('chatbotMessage', function(event) {
+                    sendToMonitor('chatbot-message', {type: event.detail.type});
+                });
+                
+                // Monitor form submissions
+                document.addEventListener('submit', function(event) {
+                    if (event.target.id === 'correspondenceReplyForm') {
+                        const textarea = event.target.querySelector('[id="corresp-text"]');
+                        sendToMonitor('form-submitted', {
+                            textLength: textarea ? textarea.value.length : 0
+                        });
+                    }
+                });
+                
+                sendToMonitor('monitor-ready');
+            `;
+            
+            // Try to inject via a temporary script element
+            const blob = new Blob([script], { type: 'application/javascript' });
+            const scriptUrl = URL.createObjectURL(blob);
+            
+            addLog('📋 Monitoring script prepared. It will auto-inject when you open the main app.', 'success');
+            
+            // Store script for injection
+            window.monitoringScript = script;
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('🚀 Streaming Test Monitor initialized', 'success');
+            setupCrossWindowMonitoring();
+            injectMonitoringScript();
+            
+            // Test server connection on load
+            setTimeout(testConnection, 1000);
+        });
+
+        // Enhanced open main app with script injection
+        function openMainApp() {
+            const mainWindow = window.open('http://localhost:3001/#/contracts-post-award', '_blank');
+            addLog('🌐 Main application opened in new tab', 'info');
+            
+            // Try to inject monitoring script after window loads
+            if (mainWindow) {
+                const checkAndInject = () => {
+                    try {
+                        if (mainWindow.document && mainWindow.document.readyState === 'complete') {
+                            const script = mainWindow.document.createElement('script');
+                            script.textContent = window.monitoringScript;
+                            mainWindow.document.head.appendChild(script);
+                            addLog('💉 Monitoring script injected successfully', 'success');
+                        } else {
+                            setTimeout(checkAndInject, 500);
+                        }
+                    } catch (e) {
+                        addLog('⚠️ Cannot inject script (CORS): ' + e.message, 'warning');
+                        addLog('📋 Manual monitoring: Watch browser console in the main app tab', 'info');
+                    }
+                };
+                
+                setTimeout(checkAndInject, 2000);
+            }
+        }
+    </script>
+</body>
+</html>
