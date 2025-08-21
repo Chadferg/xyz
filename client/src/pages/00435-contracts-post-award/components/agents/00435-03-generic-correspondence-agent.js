@@ -125,7 +125,7 @@ class GenericCorrespondenceAgent {
     console.log('  - Function name:', onProgress?.name);
     console.log('  - Function length (params):', onProgress?.length);
     
-    // Test progress callback immediately
+    // Test progress callback immediately and dispatch CustomEvent
     if (onProgress && typeof onProgress === 'function') {
       try {
         console.log('🧪 [GenericCorrespondenceAgent] Testing progress callback with initial call...');
@@ -135,8 +135,23 @@ class GenericCorrespondenceAgent {
         console.error('❌ [GenericCorrespondenceAgent] Progress callback test failed:', testError);
         console.error('❌ [GenericCorrespondenceAgent] Test error stack:', testError.stack);
       }
-    } else {
-      console.warn('⚠️ [GenericCorrespondenceAgent] No valid progress callback available');
+    }
+
+    // Always dispatch CustomEvent to ensure chatbot auto-opens
+    console.log('📡 [GenericCorrespondenceAgent] Dispatching initial CustomEvent to trigger chatbot auto-open...');
+    try {
+      const initialEvent = new CustomEvent('chatbotMessage', {
+        detail: {
+          message: '🚀 **Agent Starting Processing...**\n\nCorrespondence agent has been activated and is beginning analysis of your request.',
+          type: 'agent_start',
+          source: 'agent'
+        },
+        bubbles: true
+      });
+      document.dispatchEvent(initialEvent);
+      console.log('✅ [GenericCorrespondenceAgent] Initial CustomEvent dispatched successfully');
+    } catch (eventError) {
+      console.error('❌ [GenericCorrespondenceAgent] Failed to dispatch initial CustomEvent:', eventError);
     }
 
     try {
@@ -147,6 +162,9 @@ class GenericCorrespondenceAgent {
         onProgress(1, 'Analyzing correspondence content...', { started: true });
       }
       
+      // Dispatch CustomEvent for step 1 start
+      this.dispatchProgressEvent('🔍 **Step 1: Analyzing Correspondence...**\n\nBreaking down the incoming correspondence and extracting key information for analysis.', 'agent_progress');
+      
       const analysisResult = await this.runCorrespondenceAnalyser();
       console.log('✅ [GenericCorrespondenceAgent] Step 1: Analysis completed, result length:', analysisResult.length);
       
@@ -155,6 +173,9 @@ class GenericCorrespondenceAgent {
         const analysisOutput = `## 📊 Step 1: Correspondence Analysis Complete\n\n${analysisResult}\n\n---`;
         onProgress(1, analysisOutput, { completed: true, fullResult: true });
       }
+      
+      // Dispatch CustomEvent for step 1 complete
+      this.dispatchProgressEvent(`✅ **Step 1: Analysis Complete**\n\n${analysisResult.substring(0, 300)}${analysisResult.length > 300 ? '...\n\n*[View full analysis above]*' : ''}`, 'agent_progress');
       
       // Step 2: Extract identifiers using generic patterns
       console.log('🔍 [GenericCorrespondenceAgent] Step 2: Starting identifier extraction');
@@ -2065,6 +2086,25 @@ Please provide additional supporting documentation as outlined in our requiremen
 • Update risk register and project controls
 
 This response represents our formal decision based on thorough analysis of all technical, commercial, and contractual considerations. Please confirm receipt and advise of any clarification requirements.`;
+  }
+
+  // Dispatch progress event to ChatbotBase
+  dispatchProgressEvent(message, type = 'agent_progress') {
+    console.log('📡 [GenericCorrespondenceAgent] Dispatching progress event:', { message: message.substring(0, 100), type });
+    try {
+      const progressEvent = new CustomEvent('chatbotMessage', {
+        detail: {
+          message,
+          type,
+          source: 'agent'
+        },
+        bubbles: true
+      });
+      document.dispatchEvent(progressEvent);
+      console.log('✅ [GenericCorrespondenceAgent] Progress event dispatched successfully');
+    } catch (error) {
+      console.error('❌ [GenericCorrespondenceAgent] Failed to dispatch progress event:', error);
+    }
   }
 
   // Get current workflow status

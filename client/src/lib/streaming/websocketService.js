@@ -22,11 +22,27 @@ class WebSocketService {
 
     try {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      // Use the API server port (3060) instead of the client dev server port (3001)
-      // Handle cases where hostname might be empty (e.g., file:// protocol)
+      
+      // Environment-aware WebSocket URL construction
       const hostname = window.location.hostname || 'localhost';
-      const apiPort = 3060;
-      const wsUrl = `${protocol}//${hostname}:${apiPort}/api/ws/streaming/${sessionId}`;
+      const isLocalEnvironment = hostname === 'localhost' || 
+                                 hostname === '127.0.0.1' ||
+                                 hostname.startsWith('192.168.') ||
+                                 hostname.startsWith('10.') ||
+                                 hostname.includes('.local');
+      
+      let wsUrl;
+      if (isLocalEnvironment) {
+        // Local development: connect to separate backend server on port 3060
+        const apiPort = 3060;
+        wsUrl = `${protocol}//${hostname}:${apiPort}/api/ws/streaming/${sessionId}`;
+        console.log('[WebSocketService] Local environment detected, connecting to separate backend:', wsUrl);
+      } else {
+        // Production (Render): connect to same domain (no separate port)
+        const currentPort = window.location.port ? `:${window.location.port}` : '';
+        wsUrl = `${protocol}//${hostname}${currentPort}/api/ws/streaming/${sessionId}`;
+        console.log('[WebSocketService] Production environment detected, connecting to same domain:', wsUrl);
+      }
       
       this.ws = new WebSocket(wsUrl);
       this.sessionId = sessionId;
