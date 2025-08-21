@@ -27,22 +27,37 @@ class VectorSearchService {
     const supabase = await getSupabase();
     
     try {
-      // Try the correct function name based on error hint
+      // First try hybrid search function if it exists
       const { data, error } = await supabase
         .rpc('hybrid_search_documents', {
           query_text: query || '',
-          similarity_threshold: 0.7,
+          similarity_threshold: filters.similarity_threshold || 0.7,
           limit: filters.limit || 100,
-          ...filters
+          user_id: filters.user_id
         });
       
       if (error) {
-        console.warn('[VectorSearchService] hybrid_search_documents failed:', error.message);
+        // Check if it's a function not found error specifically
+        if (error.message && error.message.includes('Could not find the function')) {
+          console.warn('[VectorSearchService] hybrid_search_documents function not found, using fallback');
+        } else {
+          console.warn('[VectorSearchService] hybrid_search_documents failed:', error.message);
+        }
         
-        // Fallback to basic document query if function doesn't exist
-        const { data: fallbackData, error: fallbackError } = await supabase
-          .from('doccontrol')
-          .select('*')
+        // Fallback to basic document query
+        let fallbackQuery = supabase.from('doccontrol').select('*');
+        
+        // Add basic text search if query provided
+        if (query && query.trim()) {
+          fallbackQuery = fallbackQuery.or(`title.ilike.%${query}%,description.ilike.%${query}%,content.ilike.%${query}%`);
+        }
+        
+        // Apply filters
+        if (filters.user_id) {
+          fallbackQuery = fallbackQuery.eq('user_id', filters.user_id);
+        }
+        
+        const { data: fallbackData, error: fallbackError } = await fallbackQuery
           .limit(filters.limit || 100);
         
         if (fallbackError) {
@@ -65,22 +80,37 @@ class VectorSearchService {
     const supabase = await getSupabase();
     
     try {
-      // Try the correct function name based on error hint
+      // First try hybrid search function if it exists
       const { data, error } = await supabase
         .rpc('hybrid_search_emails', {
           query_text: query || '',
-          similarity_threshold: 0.7,
+          similarity_threshold: filters.similarity_threshold || 0.7,
           limit: filters.limit || 100,
-          ...filters
+          user_id: filters.user_id
         });
       
       if (error) {
-        console.warn('[VectorSearchService] hybrid_search_emails failed:', error.message);
+        // Check if it's a function not found error specifically
+        if (error.message && error.message.includes('Could not find the function')) {
+          console.warn('[VectorSearchService] hybrid_search_emails function not found, using fallback');
+        } else {
+          console.warn('[VectorSearchService] hybrid_search_emails failed:', error.message);
+        }
         
-        // Fallback to basic email query if function doesn't exist
-        const { data: fallbackData, error: fallbackError } = await supabase
-          .from('emails')
-          .select('*')
+        // Fallback to basic email query
+        let fallbackQuery = supabase.from('emails').select('*');
+        
+        // Add basic text search if query provided
+        if (query && query.trim()) {
+          fallbackQuery = fallbackQuery.or(`subject.ilike.%${query}%,body.ilike.%${query}%,sender.ilike.%${query}%`);
+        }
+        
+        // Apply filters
+        if (filters.user_id) {
+          fallbackQuery = fallbackQuery.eq('user_id', filters.user_id);
+        }
+        
+        const { data: fallbackData, error: fallbackError } = await fallbackQuery
           .limit(filters.limit || 100);
         
         if (fallbackError) {

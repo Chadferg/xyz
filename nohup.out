@@ -1,0 +1,37 @@
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'NOT SET',
+  SUPABASE_SERVICE_ROLE_KEY: 'NOT SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: { url: 'MISSING', hasServiceKey: false }
+[supabaseClient] Missing configuration: { hasUrl: false, hasServiceKey: false, urlValue: undefined }
+[supabaseClient] Falling back to mock client due to missing configuration
+Supabase URL or Anon Key is missing in flowiseController. Supabase functionality will be limited.
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: { url: 'https://mseizswoiwyewsidknta.s...', hasServiceKey: true }
+[supabaseClient] Client created successfully
+[SectorManagementRoutes] Module loaded.
+[SectorManagementController] Instance created.
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: { url: 'https://mseizswoiwyewsidknta.s...', hasServiceKey: true }
+[supabaseClient] Client created successfully
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: { url: 'https://mseizswoiwyewsidknta.s...', hasServiceKey: true }
+[supabaseClient] Client created successfully
+Supabase client initialized successfully in pages-routes
+Warning: TT: undefined function: 32
+[supabaseClient] Connection test successful
+[supabaseClient] Connection test successful
+[supabaseClient] Connection test successful

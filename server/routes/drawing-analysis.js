@@ -3,6 +3,7 @@ import multer from 'multer';
 import { OpenAI } from 'openai';
 import fs from 'fs';
 import path from 'path';
+import pdfParse from 'pdf-parse';
 
 const router = express.Router();
 
@@ -18,7 +19,7 @@ const openai = new OpenAI({
 });
 
 // Drawing analysis endpoint
-router.post('/api/agents/drawing-analysis', upload.fields([
+router.post('/agents/drawing-analysis', upload.fields([
   { name: 'file1', maxCount: 1 },
   { name: 'file2', maxCount: 1 }
 ]), async (req, res) => {
@@ -143,16 +144,63 @@ Format your response as a professional technical report suitable for constructio
   }
 });
 
-// Helper function to extract PDF content (simplified)
+// Helper function to extract PDF content
 async function extractPDFContent(filePath) {
   try {
-    // For now, return file stats and basic info
-    // In a full implementation, you'd use pdf-parse or similar library
-    const stats = fs.statSync(filePath);
-    return `PDF file analyzed - Size: ${stats.size} bytes, Modified: ${stats.mtime}`;
+    console.log('📄 [PDF Extraction] Starting PDF content extraction for:', filePath);
+
+    // Read the PDF file
+    const dataBuffer = fs.readFileSync(filePath);
+
+    // Parse the PDF
+    const data = await pdfParse(dataBuffer);
+
+    console.log('📄 [PDF Extraction] Successfully extracted PDF content');
+    console.log('📄 [PDF Extraction] Pages:', data.numpages);
+    console.log('📄 [PDF Extraction] Content length:', data.text.length);
+
+    // Extract useful information for drawing analysis
+    const extractedInfo = {
+      pageCount: data.numpages,
+      text: data.text,
+      info: data.info,
+      metadata: data.metadata
+    };
+
+    // Format the content for analysis
+    let formattedContent = `PDF Drawing Analysis:\n`;
+    formattedContent += `- Pages: ${extractedInfo.pageCount}\n`;
+    formattedContent += `- Text Content Length: ${extractedInfo.text.length} characters\n`;
+    formattedContent += `- Title: ${extractedInfo.info?.Title || 'Not specified'}\n`;
+    formattedContent += `- Author: ${extractedInfo.info?.Author || 'Not specified'}\n`;
+    formattedContent += `- Subject: ${extractedInfo.info?.Subject || 'Not specified'}\n`;
+    formattedContent += `- Creation Date: ${extractedInfo.info?.CreationDate || 'Not specified'}\n`;
+    formattedContent += `- Modification Date: ${extractedInfo.info?.ModDate || 'Not specified'}\n\n`;
+
+    // Add first 2000 characters of text content for analysis
+    if (extractedInfo.text.length > 0) {
+      formattedContent += `Extracted Text Content (first 2000 characters):\n`;
+      formattedContent += `---\n`;
+      formattedContent += extractedInfo.text.substring(0, 2000);
+      if (extractedInfo.text.length > 2000) {
+        formattedContent += `\n[... ${extractedInfo.text.length - 2000} more characters ...]`;
+      }
+      formattedContent += `\n---\n`;
+    } else {
+      formattedContent += `No text content extracted from PDF.\n`;
+    }
+
+    return formattedContent;
   } catch (error) {
-    console.error('PDF extraction error:', error);
-    return 'PDF content extraction failed';
+    console.error('❌ [PDF Extraction] Error extracting PDF content:', error);
+    // Fallback to basic file info if PDF parsing fails
+    try {
+      const stats = fs.statSync(filePath);
+      return `PDF file (parsing failed, using fallback) - Size: ${stats.size} bytes, Modified: ${stats.mtime}. Error: ${error.message}`;
+    } catch (fallbackError) {
+      console.error('❌ [PDF Extraction] Fallback failed:', fallbackError);
+      return 'PDF content extraction failed completely';
+    }
   }
 }
 

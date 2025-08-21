@@ -16,10 +16,10 @@ let initializationPromise = null;
 // Improved singleton tracking
 const SUPABASE_INSTANCE_KEY = '__construct_ai_supabase_instance__';
 
-// Check if instance already exists globally
+// Check if instance already exists globally immediately
 if (typeof window !== 'undefined' && window[SUPABASE_INSTANCE_KEY]) {
   supabaseInstance = window[SUPABASE_INSTANCE_KEY];
-  console.log('⚠️ [Supabase Client] Reusing existing global instance to prevent multiple GoTrueClient instances');
+  console.log('✅ [Supabase Client] Reusing existing global instance to prevent multiple GoTrueClient instances');
 }
 
 // Track initialization state
@@ -403,12 +403,17 @@ async function initializeSupabase(maxRetries = 20, retryDelay = 250) {
 
         supabaseInstance = client;
         
-        // Store globally to prevent multiple instances
+        // Store globally to prevent multiple instances - CRITICAL for singleton
         if (typeof window !== 'undefined') {
           window[SUPABASE_INSTANCE_KEY] = client;
+          console.log("🔒 [Supabase Client] Global singleton instance stored successfully");
         }
         
         console.log("✅ Supabase client initialized successfully - single instance maintained");
+        
+        // Clear initialization promise only after successful completion
+        initializationPromise = null;
+        
         return client;
       } catch (error) {
         attempts++;
@@ -456,13 +461,20 @@ async function initializeSupabase(maxRetries = 20, retryDelay = 250) {
 export async function getSupabase() {
   console.log(`>>> [Supabase Client] getSupabase called. Current Path: ${window.location.pathname}`);
 
-  // Return existing instance if available (strongest check first)
-  if (supabaseInstance?.auth?.client) {
-    console.log("⚠️ Multiple GoTrueClient instances detected in the same browser context. Returning existing instance to avoid undefined behavior when used concurrently under the same storage key.");
+  // STRONGEST CHECK FIRST: Check global instance immediately
+  if (typeof window !== 'undefined' && window[SUPABASE_INSTANCE_KEY]) {
+    console.log("✅ [Supabase Client] Using global singleton instance to prevent multiple GoTrueClient instances");
+    supabaseInstance = window[SUPABASE_INSTANCE_KEY];
     return supabaseInstance;
   }
 
-  // Check if initialization is already in progress
+  // Second check: Return local instance if available and valid
+  if (supabaseInstance?.auth?.client) {
+    console.log("✅ [Supabase Client] Using existing local instance to prevent multiple GoTrueClient instances");
+    return supabaseInstance;
+  }
+
+  // Third check: If initialization is already in progress, wait for it
   if (initializationPromise) {
     console.log("⏳ Supabase initialization in progress - waiting for completion to prevent multiple instances");
     return initializationPromise;
@@ -483,9 +495,8 @@ export async function getSupabase() {
       type: error.constructor.name,
       timestamp: new Date().toISOString(),
     });
+    initializationPromise = null; // Reset on error
     throw error;
-  } finally {
-    initializationPromise = null;
   }
 }
 
@@ -504,7 +515,11 @@ export function resetSupabaseClient() {
   // Reset mutex state
   clientMutex.locked = false;
   clientMutex.queue = [];
-  console.log("🔄 Supabase client reset - cleared all singleton state");
+  // Clear global instance
+  if (typeof window !== 'undefined' && window[SUPABASE_INSTANCE_KEY]) {
+    delete window[SUPABASE_INSTANCE_KEY];
+  }
+  console.log("🔄 Supabase client reset - cleared all singleton state including global instance");
 }
 
 // Remove attachment to window, rely on ES module imports
