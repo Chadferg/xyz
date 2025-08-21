@@ -29,10 +29,15 @@ const DocumentNumberSection = ({
 
       setIsPreviewLoading(true);
       try {
+        // Ensure organization config is initialized
+        if (!organizationConfig.isInitialized) {
+          await organizationConfig.initialize();
+        }
+        
         const activeOrg = organizationConfig.getActiveOrganization();
         const organizationId = activeOrg && activeOrg.length > 0 
           ? activeOrg[0].organization_id 
-          : "";
+          : company; // Fallback to company ID if no organization config
 
         const previewResult = await documentNumberingService.previewDocumentNumber({
           disciplineCode: "00435",
@@ -64,11 +69,20 @@ const DocumentNumberSection = ({
 
     setIsGeneratingNumber(true);
     try {
+      // Ensure organization config is initialized
+      if (!organizationConfig.isInitialized) {
+        await organizationConfig.initialize();
+      }
+      
+      const activeOrg = organizationConfig.getActiveOrganization();
+      const organizationId = activeOrg && activeOrg.length > 0 
+        ? activeOrg[0].organization_id 
+        : company; // Fallback to company ID if no organization config
+
       const result = await documentNumberingService.generateDocumentNumber({
         disciplineCode: "00435",
         documentType: documentType,
-        organizationId:
-          organizationConfig.getActiveOrganization()[0]?.organization_id || "",
+        organizationId: organizationId,
         companyId: company,
         context: {
           project_id: project,

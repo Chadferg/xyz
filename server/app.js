@@ -16,6 +16,7 @@ import accordionSectionsRouter from "./src/routes/accordion-sections-routes.js";
 import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
 import pagesRouter from "./src/routes/pages-routes.js";
+import drawingAnalysisRouter from "./routes/drawing-analysis.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -84,6 +85,9 @@ app.use("/api", processRouter);
 
 // Use the approvals router (approvals workflow)
 app.use("/api", approvalsRouter);
+
+// Use the drawing analysis router
+app.use("/api", drawingAnalysisRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {

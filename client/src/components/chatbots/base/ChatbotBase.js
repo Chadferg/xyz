@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import websocketService from '../../../lib/streaming/websocketService.js';
 import ChunkedMessageRenderer from '../streaming/ChunkedMessageRenderer.jsx';
+import MarkdownRenderer from '../renderers/MarkdownRenderer.jsx';
 
 /**is
  * Base Chatbot Component
@@ -75,6 +76,7 @@ const ChatbotBase = ({
   const [conversationId, setConversationId] = useState(null);
   const [documentCount, setDocumentCount] = useState(0);
   const [error, setError] = useState(null);
+  const [showExportMenu, setShowExportMenu] = useState({});
 
   // Refs
   const messagesEndRef = useRef(null);
@@ -386,6 +388,20 @@ const ChatbotBase = ({
     }
   }, [enableDocumentCount]);
 
+  // Close export menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (!event.target.closest('.export-button') && !event.target.closest('.export-menu')) {
+        setShowExportMenu({});
+      }
+    };
+
+    if (Object.keys(showExportMenu).length > 0) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [showExportMenu]);
+
   const loadDocumentCount = async () => {
     try {
       const apiBaseUrl = (typeof window !== 'undefined' && window.location)
@@ -628,6 +644,107 @@ const ChatbotBase = ({
     });
   };
 
+  // Export functions for different formats
+  const exportAsText = (content) => {
+    navigator.clipboard.writeText(content);
+  };
+
+  const exportAsJSON = (message) => {
+    const jsonData = {
+      content: message.content,
+      role: message.role,
+      timestamp: message.timestamp,
+      citations: message.citations || []
+    };
+    const blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `message-${message.id}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportAsPDF = async (content) => {
+    // Simple PDF export using jsPDF (would need to install jsPDF)
+    // For now, we'll copy to clipboard and show instructions
+    navigator.clipboard.writeText(content);
+    alert('Content copied to clipboard. You can paste it into a document and save as PDF.');
+  };
+
+  const exportAsDOCX = async (content) => {
+    // Simple DOCX export (would need to install docx library)
+    // For now, we'll copy to clipboard and show instructions
+    navigator.clipboard.writeText(content);
+    alert('Content copied to clipboard. You can paste it into Word and save as DOCX.');
+  };
+
+  const exportAsHTML = async (content) => {
+    // Simple HTML export - wrap content in basic HTML structure
+    const htmlContent = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exported Content</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+    <pre>${content}</pre>
+</body>
+</html>`;
+    
+    // Create blob and download
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'exported-content.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const toggleExportMenu = (messageId) => {
+    setShowExportMenu(prev => ({
+      ...prev,
+      [messageId]: !prev[messageId]
+    }));
+  };
+
+  const handleExport = (message, format) => {
+    switch (format) {
+      case 'text':
+        exportAsText(message.content);
+        break;
+      case 'json':
+        exportAsJSON(message);
+        break;
+      case 'pdf':
+        exportAsPDF(message.content);
+        break;
+      case 'docx':
+        exportAsDOCX(message.content);
+        break;
+      case 'html':
+        exportAsHTML(message.content);
+        break;
+      default:
+        exportAsText(message.content);
+    }
+    // Close the export menu after selection
+    setShowExportMenu(prev => ({
+      ...prev,
+      [message.id]: false
+    }));
+  };
+
   // Generate dynamic CSS variables for theming
   const themeStyle = {
     '--chat-primary-color': defaultTheme.primary,
@@ -777,29 +894,144 @@ const ChatbotBase = ({
               >
                 <div className="message-avatar"></div>
                 <div className="message-wrapper">
-                  <div className="message-content">
-                    <div className="message-text">{message.content}</div>
+                  <div className="message-content" style={{ position: 'relative' }}>
+                    <div className="message-text">
+                      <MarkdownRenderer content={message.content} />
+                    </div>
                     {message.content && (
-                      <button 
-                        className="copy-button"
-                        onClick={() => navigator.clipboard.writeText(message.content)}
-                        style={{
-                          position: 'absolute',
-                          top: '8px',
-                          right: '8px',
-                          background: 'rgba(255, 255, 255, 0.8)',
-                          border: '1px solid #ccc',
-                          borderRadius: '4px',
-                          padding: '4px 8px',
-                          fontSize: '12px',
-                          cursor: 'pointer',
-                          opacity: 0.7,
-                        }}
-                        onMouseOver={(e) => e.target.style.opacity = 1}
-                        onMouseOut={(e) => e.target.style.opacity = 0.7}
-                      >
-                        Copy
-                      </button>
+                      <div style={{ position: 'absolute', top: '8px', right: '8px' }}>
+                        <button 
+                          className="export-button"
+                          onClick={() => toggleExportMenu(message.id)}
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.8)',
+                            border: '1px solid #ccc',
+                            borderRadius: '4px',
+                            padding: '4px 8px',
+                            fontSize: '12px',
+                            cursor: 'pointer',
+                            opacity: 0.7,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px'
+                          }}
+                          onMouseOver={(e) => e.target.style.opacity = 1}
+                          onMouseOut={(e) => e.target.style.opacity = 0.7}
+                        >
+                          Export
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 10l5 5 5-5z"/>
+                          </svg>
+                        </button>
+                        
+                        {showExportMenu[message.id] && (
+                          <div 
+                            className="export-menu"
+                            style={{
+                              position: 'absolute',
+                              top: '100%',
+                              right: '0',
+                              background: 'white',
+                              border: '1px solid #ccc',
+                              borderRadius: '4px',
+                              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                              zIndex: 1000,
+                              minWidth: '120px',
+                              marginTop: '2px'
+                            }}
+                          >
+                            <button
+                              onClick={() => handleExport(message, 'text')}
+                              style={{
+                                display: 'block',
+                                width: '100%',
+                                padding: '8px 12px',
+                                border: 'none',
+                                background: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                fontSize: '12px',
+                                borderBottom: '1px solid #eee'
+                              }}
+                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
+                              onMouseOut={(e) => e.target.style.background = 'none'}
+                            >
+                              📄 TXT
+                            </button>
+                            <button
+                              onClick={() => handleExport(message, 'json')}
+                              style={{
+                                display: 'block',
+                                width: '100%',
+                                padding: '8px 12px',
+                                border: 'none',
+                                background: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                fontSize: '12px',
+                                borderBottom: '1px solid #eee'
+                              }}
+                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
+                              onMouseOut={(e) => e.target.style.background = 'none'}
+                            >
+                              📋 JSON
+                            </button>
+                            <button
+                              onClick={() => handleExport(message, 'pdf')}
+                              style={{
+                                display: 'block',
+                                width: '100%',
+                                padding: '8px 12px',
+                                border: 'none',
+                                background: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                fontSize: '12px',
+                                borderBottom: '1px solid #eee'
+                              }}
+                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
+                              onMouseOut={(e) => e.target.style.background = 'none'}
+                            >
+                              📃 PDF
+                            </button>
+                            <button
+                              onClick={() => handleExport(message, 'docx')}
+                              style={{
+                                display: 'block',
+                                width: '100%',
+                                padding: '8px 12px',
+                                border: 'none',
+                                background: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                fontSize: '12px',
+                                borderBottom: '1px solid #eee'
+                              }}
+                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
+                              onMouseOut={(e) => e.target.style.background = 'none'}
+                            >
+                              📝 DOCX
+                            </button>
+                            <button
+                              onClick={() => handleExport(message, 'html')}
+                              style={{
+                                display: 'block',
+                                width: '100%',
+                                padding: '8px 12px',
+                                border: 'none',
+                                background: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                fontSize: '12px'
+                              }}
+                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
+                              onMouseOut={(e) => e.target.style.background = 'none'}
+                            >
+                              🌐 HTML
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     )}
                     
                     {/* Document Citations */}

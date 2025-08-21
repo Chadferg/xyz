@@ -1748,20 +1748,6 @@ const UpsertFileModal = ({ modalProps }) => {
               </p>
             </div>
 
-            {/* Document Number Generation Section */}
-            {showDocumentNumberSection && (
-              <DocumentNumberSection
-                documentType={documentType}
-                company={organisation}
-                project={project}
-                contractsTheme={contractsTheme}
-                primaryButtonStyle={primaryButtonStyle}
-                buttonStyle={buttonStyle}
-                onDocumentNumberChange={(value) => {
-                  setMetadata((prev) => ({ ...prev, documentNumber: value }));
-                }}
-              />
-            )}
 
             {/* Document Storage Path Generation Section */}
             <div style={{
@@ -1984,11 +1970,6 @@ const UpsertFileModal = ({ modalProps }) => {
                   }));
                 }}
                 initialOptions={processingOptions}
-                disciplineOptions={{
-                  legal_analysis: true,
-                  compliance_check: true,
-                  contract_clause_extraction: true
-                }}
               />
               <div style={{ marginTop: '10px', fontSize: '0.9rem', color: '#6c757d' }}>
                 💡 Configure these settings in User Settings → LangChain tab

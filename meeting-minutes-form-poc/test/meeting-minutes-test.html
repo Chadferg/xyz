@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<he
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Minutes Form Agent - Test Interface</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        
+        .section h2 {
+            margin-top: 0;
+            color: #444;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        textarea, input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #007bff;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .log-container {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+        
+        .log-entry.step-start { color: #007bff; }
+        .log-entry.step-complete { color: #28a745; }
+        .log-entry.step-error { color: #dc3545; }
+        
+        .results-container {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .tab-container {
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab-button {
+            background: #ffa500;
+            border: 1px solid #ff8c00;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-right: 5px;
+            border-radius: 4px 4px 0 0;
+            font-weight: 500;
+            color: #000;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button:hover {
+            background: #ff8c00;
+            border-color: #ff7f00;
+        }
+        
+        .tab-button.active {
+            background: #ff7f00;
+            border-bottom-color: #ff4500;
+            border-color: #ff4500;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-preview {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .validation-issues {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .validation-issue {
+            margin-bottom: 5px;
+            color: #856404;
+        }
+        
+        .sample-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .sample-button {
+            background-color: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .sample-button:hover {
+            background-color: #545b62;
+        }
+        
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .metadata-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        .metadata-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        
+        .metadata-value {
+            font-size: 16px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Meeting Minutes Form Agent</h1>
+        <p class="subtitle">AI-powered conversion of meeting notes into structured meeting minutes</p>
+        
+        <div class="section">
+            <h2>📝 Meeting Content Input</h2>
+            <div class="sample-buttons">
+                <button class="sample-button" onclick="loadSample('structured')">Load Structured Sample</button>
+                <button class="sample-button" onclick="loadSample('unstructured')">Load Unstructured Sample</button>
+                <button class="sample-button" onclick="loadSample('minimal')">Load Minimal Sample</button>
+                <button class="sample-button" onclick="clearInput()">Clear</button>
+            </div>
+            
+            <div class="input-group">
+                <label for="meetingContent">Enter meeting notes, transcript, or any meeting-related content:</label>
+                <textarea id="meetingContent" placeholder="Paste your meeting notes here...
+
+Example:
+Project Status Meeting - 2024-08-21
+Attendees: John Smith, Jane Doe, Mike Johnson
+- Discussed project progress
+- Action: John to complete design review by Friday
+- Next meeting scheduled for next week"></textarea>
+            </div>
+            
+            <div class="input-group">
+                <label for="outputFormats">Output Formats:</label>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <label><input type="checkbox" id="formatJson" checked> JSON</label>
+                    <label><input type="checkbox" id="formatHtml" checked> HTML</label>
+                    <label><input type="checkbox" id="formatPdf"> PDF (Placeholder)</label>
+                    <label><input type="checkbox" id="formatDocx"> DOCX (Placeholder)</label>
+                </div>
+            </div>
+            
+            <button id="processButton" onclick="processMeetingContent()">🚀 Process Meeting Minutes</button>
+        </div>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Ready to process...</div>
+        </div>
+        
+        <div class="section">
+            <h2>📊 Processing Log</h2>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry">Ready to process meeting content...</div>
+            </div>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <div class="section">
+                <h2>✅ Processing Results</h2>
+                
+                <div class="metadata-grid" id="metadataGrid">
+                    <!-- Metadata items will be populated here -->
+                </div>
+                
+                <div class="tab-container">
+                    <button class="tab-button active" onclick="showTab(event, 'analysis')">Content Analysis</button>
+                    <button class="tab-button" onclick="showTab(event, 'form')">Generated Form</button>
+                    <button class="tab-button" onclick="showTab(event, 'validation')">Validation Results</button>
+                    <button class="tab-button" onclick="showTab(event, 'outputs')">Output Formats</button>
+                    <button class="tab-button" onclick="showTab(event, 'logs')">Processing Logs</button>
+                </div>
+                
+                <div id="tab-analysis" class="tab-content active">
+                    <h3>Meeting Content Analysis</h3>
+                    <div id="analysisContent"></div>
+                </div>
+                
+                <div id="tab-form" class="tab-content">
+                    <h3>Generated Meeting Minutes Form</h3>
+                    <div id="formContent"></div>
+                </div>
+                
+                <div id="tab-validation" class="tab-content">
+                    <h3>Form Validation Results</h3>
+                    <div id="validationContent"></div>
+                </div>
+                
+                <div id="tab-outputs" class="tab-content">
+                    <h3>Generated Output Formats</h3>
+                    <div id="outputsContent"></div>
+                </div>
+                
+                <div id="tab-logs" class="tab-content">
+                    <h3>Detailed Processing Logs</h3>
+                    <div id="detailedLogs"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../agents/MeetingMinutesFormAgent.js"></script>
+    <script>
+        let agent = null;
+        let processingResult = null;
+        
+        // Initialize the agent
+        function initializeAgent() {
+            agent = new MeetingMinutesFormAgent({
+                pageId: '00435',
+                disciplineCode: 'MEETINGS',
+                userId: 'TEST_USER',
+                projectName: 'Test Project',
+                organizationId: 'test-org-001'
+            });
+            
+            log('Agent initialized successfully', 'step-complete');
+        }
+        
+        // Sample meeting content for testing
+        const sampleContent = {
+            structured: `Project Status Meeting - August 21, 2024
+Time: 10:00 AM
+Location: Conference Room A
+Attendees: John Smith (Project Manager), Jane Doe (Lead Developer), Mike Johnson (QA Lead)
+
+Agenda:
+1. Sprint Review
+2. Bug Status Update  
+3. Next Sprint Planning
+
+Discussion:
+- Sprint completed successfully with 85% of stories done
+- 3 critical bugs identified and need immediate attention
+- Performance improvements showing good results
+
+Action Items:
+- Action: Fix critical authentication bug - assigned to Jane Doe, due by Friday
+- Action: Prepare performance test results - Mike Johnson, due next Tuesday
+- Action: Schedule client demo - John Smith, due this week
+
+Decisions:
+- Agreed to extend current sprint by 2 days
+- Approved additional testing resources
+
+Next Meeting: August 28, 2024 at 10:00 AM`,
+            
+            unstructured: `Had our weekly sync today. John mentioned the sprint is going well but we found some bugs. Jane said she can fix the auth issue by Friday. Mike needs to get those perf test results ready. We should probably demo to the client this week. Everyone agreed we need 2 more days for the sprint. The auth bug is pretty critical so that's top priority. Next week same time same place.`,
+            
+            minimal: `Meeting today - John, Jane, Mike present. Sprint review done. Jane fixing auth bug by Friday. Next meeting next Tuesday.`
+        };
+        
+        // Load sample content
+        function loadSample(type) {
+            const textarea = document.getElementById('meetingContent');
+            textarea.value = sampleContent[type] || '';
+            log(`Loaded ${type} sample content`, 'step-complete');
+        }
+        
+        // Clear input
+        function clearInput() {
+            document.getElementById('meetingContent').value = '';
+            log('Input cleared', 'step-complete');
+        }
+        
+        // Get selected output formats
+        function getSelectedFormats() {
+            const formats = [];
+            if (document.getElementById('formatJson').checked) formats.push('json');
+            if (document.getElementById('formatHtml').checked) formats.push('html');
+            if (document.getElementById('formatPdf').checked) formats.push('pdf');
+            if (document.getElementById('formatDocx').checked) formats.push('docx');
+            return formats;
+        }
+        
+        // Main processing function
+        async function processMeetingContent() {
+            const content = document.getElementById('meetingContent').value.trim();
+            
+            if (!content) {
+                alert('Please enter some meeting content to process');
+                return;
+            }
+            
+            const button = document.getElementById('processButton');
+            const progressContainer = document.getElementById('progressContainer');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            // Reset UI
+            button.disabled = true;
+            button.textContent = '⏳ Processing...';
+            progressContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            clearLog();
+            
+            try {
+                log('Starting meeting minutes processing...', 'step-start');
+                
+                const formats = getSelectedFormats();
+                log(`Selected output formats: ${formats.join(', ')}`, 'step-start');
+                
+                // Process with progress callback
+                processingResult = await agent.processMeetingContent(content, {
+                    outputFormats: formats,
+                    onProgress: (step, message, details) => {
+                        updateProgress(step, message, details);
+                    }
+                });
+                
+                log('✅ Processing completed successfully!', 'step-complete');
+                displayResults();
+                
+            } catch (error) {
+                log(`❌ Processing failed: ${error.message}`, 'step-error');
+                console.error('Processing error:', error);
+            } finally {
+                button.disabled = false;
+                button.textContent = '🚀 Process Meeting Minutes';
+            }
+        }
+        
+        // Update progress bar and display
+        function updateProgress(step, message, details) {
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            const percentage = (step / 8) * 100;
+            progressFill.style.width = `${percentage}%`;
+            progressText.textContent = `Step ${step}/8: Processing...`;
+            
+            if (details && details.started) {
+                log(`🔄 Step ${step}: ${message}`, 'step-start');
+            } else if (details && details.completed) {
+                log(`✅ Step ${step} Complete: ${message.split('\n')[0]}`, 'step-complete');
+            }
+        }
+        
+        // Display processing results
+        function displayResults() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.style.display = 'block';
+            
+            // Populate metadata
+            populateMetadata();
+            
+            // Populate analysis tab
+            document.getElementById('analysisContent').innerHTML = 
+                `<pre style="white-space: pre-wrap; background: white; padding: 15px; border-radius: 4px;">${processingResult.metadata.processingLogs[0]?.data?.analysisLength ? 'Analysis generated successfully' : 'Analysis content available'}</pre>`;
+            
+            // Populate form tab
+            populateFormTab();
+            
+            // Populate validation tab
+            populateValidationTab();
+            
+            // Populate outputs tab
+            populateOutputsTab();
+            
+            // Populate logs tab
+            populateLogsTab();
+            
+            // Show analysis tab by default
+            showTab(null, 'analysis');
+        }
+        
+        // Populate metadata grid
+        function populateMetadata() {
+            const grid = document.getElementById('metadataGrid');
+            const metadata = processingResult.metadata;
+            
+            grid.innerHTML = `
+                <div class="metadata-item">
+                    <div class="metadata-label">Form Instance ID</div>
+                    <div class="metadata-value">${processingResult.formInstanceId}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Processing Steps</div>
+                    <div class="metadata-value">${metadata.processingSteps}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Analysis Quality</div>
+                    <div class="metadata-value">${metadata.analysisQuality.level} (${metadata.analysisQuality.score}%)</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Extraction Confidence</div>
+                    <div class="metadata-value">${metadata.extractionConfidence.level} (${metadata.extractionConfidence.percentage}%)</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Validation Status</div>
+                    <div class="metadata-value">${processingResult.validationResults.length === 0 ? 'Passed' : `${processingResult.validationResults.length} issues`}</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Output Formats</div>
+                    <div class="metadata-value">${processingResult.outputFormats.length} generated</div>
+                </div>
+            `;
+        }
+        
+        // Populate form tab
+        function populateFormTab() {
+            const formData = processingResult.formData;
+            const formHtml = `
+                <div class="form-preview">
+                    <div style="padding: 20px; background: #f8f9fa; border-bottom: 1px solid #ddd;">
+                        <h3>📋 ${formData.header.meeting_title}</h3>
+                        <p><strong>Date:</strong> ${formData.header.meeting_date}</p>
+                        <p><strong>Time:</strong> ${formData.header.meeting_time || 'Not specified'}</p>
+                        <p><strong>Location:</strong> ${formData.header.location}</p>
+                        <p><strong>Reference:</strong> ${formData.header.meeting_ref}</p>
+                    </div>
+                    
+                    <div style="padding: 20px;">
+                        <h4>👥 Attendees</h4>
+                        <p><strong>Chair:</strong> ${formData.attendees.chair_person}</p>
+                        <p><strong>Minute Taker:</strong> ${formData.attendees.minute_taker}</p>
+                        <p><strong>Participants:</strong> ${formData.attendees.attendees_list.map(a => a.name).join(', ')}</p>
+                        
+                        <h4>📋 Agenda Items (${formData.agenda_items.length})</h4>
+                        ${formData.agenda_items.map(item => 
+                            `<div style="margin-bottom: 10px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
+                                <strong>${item.item_no}.</strong> ${item.description}
+                            </div>`
+                        ).join('')}
+                        
+                        <h4>⚡ Action Items (${formData.action_items.length})</h4>
+                        ${formData.action_items.map(item => 
+                            `<div style="margin-bottom: 10px; padding: 10px; background: ${item.priority === 'High' ? '#ffebee' : item.priority === 'Medium' ? '#fff3e0' : '#e8f5e8'}; border-radius: 4px;">
+                                <strong>${item.ref_no}:</strong> ${item.description}<br>
+                                <small><strong>Responsible:</strong> ${item.responsible_person} | <strong>Due:</strong> ${item.due_date} | <strong>Priority:</strong> ${item.priority}</small>
+                            </div>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('formContent').innerHTML = formHtml;
+        }
+        
+        // Populate validation tab
+        function populateValidationTab() {
+            const issues = processingResult.validationResults;
+            
+            let validationHtml = '';
+            if (issues.length === 0) {
+                validationHtml = `
+                    <div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px; padding: 15px; color: #155724;">
+                        <strong>✅ All validations passed!</strong><br>
+                        The generated form data meets all schema requirements and validation rules.
+                    </div>
+                `;
+            } else {
+                validationHtml = `
+                    <div class="validation-issues">
+                        <strong>⚠️ ${issues.length} validation issue(s) found:</strong>
+                        ${issues.map(issue => 
+                            `<div class="validation-issue">
+                                <strong>${issue.section}.${issue.field}:</strong> ${issue.message}
+                            </div>`
+                        ).join('')}
+                    </div>
+                `;
+            }
+            
+            document.getElementById('validationContent').innerHTML = validationHtml;
+        }
+        
+        // Populate outputs tab
+        function populateOutputsTab() {
+            const outputs = processingResult.outputFormats;
+            
+            const outputsHtml = outputs.map(output => `
+                <div style="margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px;">
+                    <div style="background: #f8f9fa; padding: 10px; border-bottom: 1px solid #ddd;">
+                        <strong>📄 ${output.format.toUpperCase()} Output</strong>
+                        <span style="float: right; color: #666;">${output.filename}</span>
+                    </div>
+                    <div style="padding: 15px;">
+                        ${output.format === 'html' ? 
+                            `<iframe srcdoc="${output.content.replace(/"/g, '"')}" style="width: 100%; height: 400px; border: none; background: white;"></iframe>` :
+                            `<pre style="max-height: 300px; overflow: auto; background: #f8f9fa; padding: 10px; border-radius: 4px; font-size: 12px;">${output.content}</pre>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('outputsContent').innerHTML = outputsHtml;
+        }
+        
+        // Populate logs tab
+        function populateLogsTab() {
+            const logs = processingResult.metadata.processingLogs;
+            
+            const logsHtml = logs.map(log => `
+                <div style="margin-bottom: 15px; padding: 10px; background: white; border: 1px solid #ddd; border-radius: 4px;">
+                    <div style="font-weight: bold; color: #007bff; margin-bottom: 5px;">
+                        ${log.step} - ${log.description}
+                    </div>
+                    <div style="font-size: 12px; color: #666; margin-bottom: 10px;">
+                        ${log.timestamp}
+                    </div>
+                    ${log.data && Object.keys(log.data).length > 0 ? 
+                        `<pre style="background: #f8f9fa; padding: 8px; border-radius: 4px; font-size: 11px;">${JSON.stringify(log.data, null, 2)}</pre>` : 
+                        ''
+                    }
+                </div>
+            `).join('');
+            
+            document.getElementById('detailedLogs').innerHTML = logsHtml;
+        }
+        
+        // Show specific tab
+        function showTab(event, tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            // Activate the clicked button if event is provided, otherwise activate the first tab button
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // If no event (programmatic call), activate the corresponding tab button
+                document.querySelector(`[onclick*="${tabName}"]`).classList.add('active');
+            }
+        }
+        
+        // Logging functions
+        function log(message, type = '') {
+            const logContainer = document.getElementById('logContainer');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('logContainer').innerHTML = '';
+            log('Log cleared - ready for new processing', 'step-start');
+        }
+        
+        // Initialize when page loads
+        window.onload = function() {
+            initializeAgent();
+        };
+    </script>
+</body>
+</html>

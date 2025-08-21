@@ -25,6 +25,12 @@ import "./agents/00435-03-correspondence-agent-demo.js";
 // Import new correspondence modals
 import "./modals/00435-04-CorrespondenceInputModal.js";
 import "./modals/00435-05-CorrespondenceApprovalModal.js";
+// Import meeting minutes modal
+import "./modals/00435-03-MeetingMinutesModal.js";
+// Import drawings analysis modal
+import "./modals/00435-03-DrawingsAnalysisModal.js";
+// Import drawings analysis agent
+import "./agents/00435-03-drawings-analysis-agent.js";
 // TODO: Import 0435-specific modal handlers/system if needed
 
 const ContractsPostAwardPageComponent = () => {
@@ -232,16 +238,16 @@ const ContractsPostAwardPageComponent = () => {
             {/* Action Buttons based on state */}
             {currentState === "agents" && (
               <>
-                {/* --- Minutes Compile Button --- */}
+                {/* --- Meeting Minutes Button --- */}
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('MinutesCompileModal', { 
-                    modalTitle: "Minutes Compilation",
+                  onClick={() => handleOpenModal('MeetingMinutesModal', { 
+                    modalTitle: "Meeting Minutes Processing",
                     triggerPage: "0435-contracts-post-award"
                   })}
                 >
-                  📋 Minutes Compilation
+                  📝 Meeting Minutes
                 </button>
                 {/* --- Correspondence Reply Button --- */}
                 <button
@@ -327,6 +333,17 @@ const ContractsPostAwardPageComponent = () => {
                   })}
                 >
                   👷 Working Contractor
+                </button>
+                {/* --- Drawing Comparison Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('00435-03-DrawingsAnalysisModal', { 
+                    modalTitle: "Drawing Comparison Analysis",
+                    triggerPage: "0435-contracts-post-award"
+                  })}
+                >
+                  📐 Drawing Comparison
                 </button>
               </>
             )}

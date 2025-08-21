@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "clean": "rm -rf dist2",
-    "dev": "NODE_ENV=development webpack serve --config config/webpack.config.cjs --port 3001",
+    "dev": "NODE_ENV=development webpack serve --config config/webpack.config.cjs",
     "start:client": "NODE_ENV=development webpack serve --config config/webpack.config.cjs --port 3001",
     "start": "npm run build && node dist2/main.js",
     "serve": "lite-server --config=config/0200-bs-middleware.cjs",

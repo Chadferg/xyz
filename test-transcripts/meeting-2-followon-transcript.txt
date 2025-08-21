@@ -1,0 +1,110 @@
+Project Phoenix - Progress Meeting 2
+Date: 13 June 2025
+Time: 09:00 AM
+Location: Conference Room B / Virtual Link
+Attendees: Sarah (Project Manager - Chair), John (Health & Safety Lead), Jack (Safety Officer), Ant (Lead Engineer - Construction), Jill (Site Manager), Simon (Procurement Specialist)
+
+(Meeting Starts)
+
+Good morning everyone. Welcome to our second progress meeting for Project Phoenix. Let's review the actions from our last meeting on May 30th. We had three key actions all due June 5th. Jack, let's start with the H&S induction training scheduling.
+
+Thanks Sarah. Good news - I coordinated with Jill and got the personnel list. We've scheduled two induction sessions: June 18th for the survey team - that's 8 people, and June 20th for the site setup crew - that's 12 people. Both sessions are booked in the main training room from 9 AM to 12 PM. All invites have been sent.
+
+Excellent work Jack. So that action is closed. Jill, how did you go with the fencing and signage requisition?
+
+I raised the purchase requisition on June 4th, one day ahead of schedule. Simon received it and has already processed it. The order was placed June 6th with our usual supplier, Secure Site Solutions.
+
+Perfect. Simon, can you update us on delivery timelines and the welfare unit situation?
+
+Yes, the fencing and signage order is confirmed for delivery June 20th. Installation is scheduled for June 23rd and 24th. On welfare units, Ant provided the personnel numbers on June 3rd - 15 people for Phase 1. I placed the order for three cabin units and two toilet blocks on June 5th. Delivery is scheduled for June 25th, installation June 26th.
+
+Great, so all three actions from last meeting are effectively closed. Any issues with the delivery dates?
+
+Actually, Sarah, there's one small issue. The fencing delivery on June 20th clashes with our second induction training session. Jack, we might need to coordinate access routes that morning.
+
+Good catch Jill. Jack, can we start the training at 10 AM instead to allow the delivery trucks in first?
+
+Yes, that works. I'll send updated invites today to move the June 20th session from 9 AM to 10 AM start.
+
+Perfect. Let's make that a new action: Update June 20th training session to 10 AM start time. Action by Jack, target completion today.
+
+Done.
+
+Now, looking ahead, what are the next priorities? Ant?
+
+With site setup progressing well, we need to focus on the actual construction preparations. The geotechnical survey results came back June 10th, and we need to review them and determine if any design modifications are needed. I've scheduled a technical review meeting with the design team for June 18th.
+
+Good. Is there any action needed from our team for that?
+
+Yes, I'll need John to attend that technical review since any foundation changes might affect our safety procedures. Also, depending on the outcomes, we might need to update our construction methodology statement.
+
+Okay, so action: Attend technical review meeting on June 18th. Action by John. John, does that work for your schedule?
+
+Yes, I can attend. If there are changes needed to safety procedures, I estimate about one week to update and circulate the revised procedures.
+
+Good. Ant, anything else on the technical side?
+
+The other key item is environmental compliance. With construction starting in July, we need to submit our environmental monitoring plan to the local authority. The draft was prepared by our environmental consultant, but I need to review it and coordinate submission with Jill.
+
+Right. Jill, how long do we typically need for authority submissions?
+
+For environmental monitoring plans, they usually want 3 weeks minimum review time before construction starts. Since we're targeting early July start, we should submit by June 20th at the latest.
+
+That's tight. Ant, when can you complete your review?
+
+I can have the review done by June 16th if I prioritize it this week.
+
+Excellent. Action: Complete review of environmental monitoring plan. Action by Ant, due June 16th. And follow-up action: Submit environmental monitoring plan to local authority. Action by Jill, due June 20th, pending Ant's review.
+
+Understood.
+
+Simon, any procurement issues we should be aware of?
+
+Two things to flag. First, the main construction materials order needs to be placed soon to ensure July delivery. I need the final quantities from Ant based on any design changes from the technical review. Second, we should start thinking about the main contractor mobilization - they'll need advance notice for equipment and personnel.
+
+Good points. Let's add an action: Provide final material quantities to Simon following technical review outcomes. Action by Ant. Can we target June 23rd for this, Ant?
+
+Yes, that gives me time to incorporate any technical review outcomes.
+
+Perfect. And Simon, when do you need to engage the main contractor about mobilization?
+
+Ideally, I'd like to have that conversation by end of June. Once we know the July start date is confirmed, I can coordinate their mobilization schedule.
+
+Okay, let's add that as an action for our next meeting agenda: Coordinate main contractor mobilization schedule. Action by Simon, target end of June.
+
+Any other business?
+
+Sarah, just one item from me. With all this activity ramping up, I think we should move to weekly meetings from next week until construction starts. There's a lot of moving parts now.
+
+Good suggestion Ant. Everyone okay with weekly meetings starting next week?
+
+(General agreement)
+
+Great. So next meeting is Friday June 20th, same time. That will let us confirm the environmental plan submission and catch any issues from the technical review. Meeting after that will be June 27th.
+
+Perfect. Thanks everyone, good progress.
+
+(Meeting Ends)
+
+Action Items Summary:
+Previous Actions - CLOSED:
+1. Schedule H&S induction training sessions (Jack) - CLOSED, sessions booked June 18th & 20th
+2. Raise purchase requisition for fencing and signage (Jill) - CLOSED, delivered June 20th
+3. Finalise welfare unit order (Simon) - CLOSED, delivered June 25th
+
+New Actions:
+4. Update June 20th training session to 10 AM start (Jack, due today)
+5. Attend technical review meeting June 18th (John)
+6. Complete review of environmental monitoring plan (Ant, due June 16th)
+7. Submit environmental monitoring plan to authority (Jill, due June 20th)
+8. Provide final material quantities following technical review (Ant, due June 23rd)
+9. Coordinate main contractor mobilization schedule (Simon, target end June)
+
+Key Dates:
+- June 18th: Technical review meeting
+- June 20th: Fencing delivery + Training session (10 AM start)
+- June 25th: Welfare units delivery
+- Target July: Construction start
+
+Next meeting: Friday June 20th, 9:00 AM (weekly meetings from now on)
+Following meeting: June 27th, 9:00 AM

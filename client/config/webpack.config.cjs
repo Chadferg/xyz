@@ -121,7 +121,7 @@ module.exports = (env, argv) => {
       historyApiFallback: true,
       hot: true,
       open: false,
-      port: 3001,
+      port: process.env.PORT || 3002,
       proxy: {
         '/api': {
           target: 'http://localhost:3060',

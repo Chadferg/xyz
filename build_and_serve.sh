@@ -110,7 +110,7 @@ echo "Starting client development server on port $CLIENT_PORT..."
 if [ -d "client" ] && [ -f "client/package.json" ]; then
     # Change to client directory and start npm with proper process management
     cd client
-    nohup npm run dev > ../client-server.log 2>&1 &
+    PORT=$CLIENT_PORT nohup npm run dev > ../client-server.log 2>&1 &
     CLIENT_PID=$!
     cd ..
     echo "Client development server started with PID: $CLIENT_PID"

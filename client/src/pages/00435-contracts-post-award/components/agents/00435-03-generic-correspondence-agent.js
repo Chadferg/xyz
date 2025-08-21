@@ -7,7 +7,13 @@
 let buildGenericCorrespondenceAnalyzerPrompt = (text, config = {}) => `Analyze this correspondence: ${text}`;
 let buildGenericIdentifierExtractorPrompt = (analysis, type) => `Extract ${type} from: ${analysis}`;
 let buildGenericSpecialistAgentPrompt = (agent, input, question, config = {}) => `${agent}: Review ${input} for: ${question}`;
-let buildGenericContractsManagerPrompt = (comments, question, config = {}) => `Manager review of ${comments} for: ${question}`;
+let buildGenericContractsManagerPrompt = (comments, question, config = {}) => `Draft a formal and professional contractual response to a letter. The content and inputs have been provided by multiple agents, so the reply must synthesize and reflect a unified, consistent position. The tone should be objective, courteous, and aligned with contractual standards and obligations. Avoid informal or conversational language. Ensure clarity, legal precision, and a logical flow. Use structured formatting (e.g., numbered sections or bullet points) if helpful for readability. Refrain from referring to individual contributors; instead, use collective or organizational language (e.g., "the Company," "the undersigned," "it has been reviewed internally"). Address each point in the original letter clearly, respond appropriately, and include any necessary references to clauses, timelines, or agreed procedures as per the relevant contract or agreement.
+
+Inputs for review:
+${comments}
+
+Original correspondence for response:
+${question}`;
 let buildGenericFinalFormattingPrompt = (response) => `Format: ${response}`;
 let buildGenericMetadataFilters = (type, id) => ({ type, id });
 let extractGenericIdentifiers = (analysis) => ({
@@ -1058,13 +1064,13 @@ ${Object.entries(doc.metadata).map(([key, value]) =>
     }
   }
 
-  // Step 6: Format final response using actual extracted data
+  // Step 6: Format final response using markdown like meeting minutes agent
   async formatFinalResponse() {
-    console.log('📝 [GenericCorrespondenceAgent] Formatting final response using extracted data...');
+    console.log('📝 [GenericCorrespondenceAgent] Formatting final response using markdown...');
     
     try {
       // Generate comprehensive final response using all extracted data
-      const formattedResponse = this.generateComprehensiveFinalResponse();
+      const formattedResponse = this.generateStyledMarkdownResponse();
       
       this.state.final_response = formattedResponse;
       return formattedResponse;
@@ -2086,6 +2092,297 @@ Please provide additional supporting documentation as outlined in our requiremen
 • Update risk register and project controls
 
 This response represents our formal decision based on thorough analysis of all technical, commercial, and contractual considerations. Please confirm receipt and advise of any clarification requirements.`;
+  }
+
+  // Generate styled HTML response like meeting minutes agent
+  generateStyledHTMLResponse() {
+    console.log('📝 [GenericCorrespondenceAgent] Generating styled HTML response...');
+    
+    // Extract metadata for response header
+    const metadata = this.extractCorrespondenceMetadata(this.state.question);
+    const correspondenceType = this.detectCorrespondenceType(this.state.question);
+    const primaryIssue = this.extractPrimaryIssue(this.state.question);
+    
+    // Build detailed response body using all accumulated analysis
+    const responseBody = this.buildDetailedResponseBody();
+    
+    // Format the final official response with styled HTML
+    const finalResponse = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correspondence Response - ${metadata.subject !== "Subject not clearly specified" ? metadata.subject : primaryIssue}</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px; 
+            line-height: 1.6; 
+            color: #333;
+            background-color: #fff8f0;
+        }
+        .header { 
+            border-bottom: 3px solid #ff8c00; 
+            padding-bottom: 20px; 
+            margin-bottom: 30px; 
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section { 
+            margin-bottom: 30px; 
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section-header {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        .section h2 { 
+            color: #333; 
+            border-bottom: 1px solid #ccc; 
+            padding-bottom: 5px; 
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 10px 0; 
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 8px; 
+            text-align: left; 
+        }
+        th { 
+            background-color: #f2f2f2; 
+        }
+        .action-items .high { 
+            background-color: #ffebee; 
+        }
+        .action-items .medium { 
+            background-color: #fff3e0; 
+        }
+        .action-items .low { 
+            background-color: #e8f5e8; 
+        }
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .metadata-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #3498db;
+        }
+        .metadata-label {
+            font-weight: bold;
+            color: #555;
+            font-size: 0.9em;
+        }
+        .metadata-value {
+            color: #333;
+            margin-top: 3px;
+        }
+        .decision-box {
+            background-color: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .recommendation-box {
+            background-color: #f0f8e8;
+            border-left: 4px solid #27ae60;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .next-steps-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .next-steps-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .next-steps-list li:last-child {
+            border-bottom: none;
+        }
+        .step-number {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Official Correspondence Response</h1>
+        <div class="metadata-grid">
+            <div class="metadata-item">
+                <div class="metadata-label">TO</div>
+                <div class="metadata-value">${metadata.sender !== "Sender not clearly identified" ? metadata.sender : "Correspondence Author"}</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">FROM</div>
+                <div class="metadata-value">Contracts Department Manager</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">DATE</div>
+                <div class="metadata-value">${new Date().toLocaleDateString()}</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">RE</div>
+                <div class="metadata-value">${metadata.subject !== "Subject not clearly specified" ? metadata.subject : primaryIssue}</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">REFERENCE</div>
+                <div class="metadata-value">${this.extractMainReference()}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-header">Correspondence Analysis & Response</h2>
+        <div>
+            ${responseBody.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                          .replace(/\n\n/g, '</p><p>')
+                          .replace(/\n•/g, '</p><p>•')
+                          .replace(/\n/g, '<br>')
+                          .replace(/<p>/g, '<p style="margin-bottom: 15px;">')
+                          .replace(/•/g, '• ')}
+        </p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-header">Supporting Documentation Reviewed</h2>
+        <div class="metadata-grid">
+            <div class="metadata-item">
+                <div class="metadata-label">Variations</div>
+                <div class="metadata-value">${this.state.ref_list_variations}</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Technical Documents</div>
+                <div class="metadata-value">${this.state.ref_list_tech_docs}</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Correspondence</div>
+                <div class="metadata-value">${this.state.ref_list_corresp}</div>
+            </div>
+            <div class="metadata-item">
+                <div class="metadata-label">Contract Clauses</div>
+                <div class="metadata-value">${this.state.ref_list_clauses}</div>
+            </div>
+        </div>
+        
+        <h3>Documents Retrieved & Analyzed</h3>
+        <div>
+            ${this.formatRetrievedDocuments().replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                                            .replace(/\n\n/g, '</p><p>')
+                                            .replace(/\n•/g, '</p><p>•')
+                                            .replace(/\n/g, '<br>')
+                                            .replace(/<p>/g, '<p style="margin-bottom: 15px;">')
+                                            .replace(/•/g, '• ')}
+        </p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-header">Conclusion & Next Steps</h2>
+        <div class="decision-box">
+            <strong>DECISION:</strong> Based on our comprehensive analysis incorporating specialist technical reviews, contracts compliance assessment, and detailed examination of all referenced documentation, we conclude that ${primaryIssue} has been thoroughly evaluated.
+        </div>
+        
+        <h3>Immediate Next Steps</h3>
+        <ol class="next-steps-list">
+            <li><span class="step-number">1</span> <strong>Implementation Authorization:</strong> Proceed with approved scope as outlined above</li>
+            <li><span class="step-number">2</span> <strong>Documentation Update:</strong> All project records to be updated within 5 working days</li>
+            <li><span class="step-number">3</span> <strong>Stakeholder Communication:</strong> Project team briefing scheduled within 48 hours</li>
+            <li><span class="step-number">4</span> <strong>Progress Monitoring:</strong> Weekly progress reviews until implementation completion</li>
+        </ol>
+        
+        <h3>Follow-up Actions</h3>
+        <ul>
+            <li>Schedule site meeting with technical team (within 7 days)</li>
+            <li>Prepare updated project documentation and drawings</li>
+            <li>Process any required payment authorizations</li>
+            <li>Update risk register and project controls</li>
+        </ul>
+    </div>
+
+    <div class="section" style="background-color: #f8f9fa; border-left: 4px solid #8B4513;">
+        <h2 class="section-header">Sign-off</h2>
+        <p><strong>Best regards,</strong></p>
+        <p><strong>Contracts Department Manager</strong><br>
+        <strong>${this.projectName}</strong><br>
+        Email: contracts@company.com<br>
+        Phone: +27-XX-XXX-XXXX</p>
+        
+        <p><strong>CC:</strong> Project Manager, Technical Team, Financial Controller</p>
+        
+        <p style="font-size: 0.9em; color: #666; margin-top: 20px;">
+        <em>This response has been generated following comprehensive analysis of all referenced documentation, specialist consultation, and contracts manager review as per standard correspondence processing workflow.</em>
+        </p>
+    </div>
+</body>
+</html>`;
+
+    console.log('✅ [GenericCorrespondenceAgent] Styled HTML response generated');
+    return finalResponse;
+  }
+
+  // Generate formal contractual letter response
+  generateStyledMarkdownResponse() {
+    console.log('📝 [GenericCorrespondenceAgent] Generating formal contractual letter response...');
+    
+    // Extract metadata for letter header
+    const metadata = this.extractCorrespondenceMetadata(this.state.question);
+    const primaryIssue = this.extractPrimaryIssue(this.state.question);
+    
+    // Use the contracts manager response directly as the formal letter body
+    const formalResponse = this.state.final_response || "Following review of your correspondence, we have completed our analysis and provide our response accordingly.";
+    
+    // Format as clean, professional business letter
+    const finalResponse = `${metadata.sender !== "Sender not clearly identified" ? metadata.sender : "Dear Sir/Madam"}
+
+Re: ${metadata.subject !== "Subject not clearly specified" ? metadata.subject : primaryIssue}
+
+${formalResponse}
+
+Yours faithfully,
+
+Contracts Department Manager  
+${this.projectName}
+
+Reference: ${this.extractMainReference()}  
+Date: ${new Date().toLocaleDateString()}
+`;
+
+    console.log('✅ [GenericCorrespondenceAgent] Formal contractual letter response generated');
+    return finalResponse;
   }
 
   // Dispatch progress event to ChatbotBase

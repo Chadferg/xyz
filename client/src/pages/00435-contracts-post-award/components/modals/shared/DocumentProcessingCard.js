@@ -378,11 +378,48 @@ const DocumentProcessingCard = ({
     }
 
     try {
+      // Enhanced error handling and organization resolution
+      console.log('[DOC_NUMBERING] Starting document number generation with enhanced error handling:', {
+        fileId: file.id,
+        organizationSelected: metadata.organization,
+        projectSelected: metadata.project,
+        documentTypeSelected: metadata.documentType
+      });
+
+      // First check if document types are available for this organization
+      let availableDocumentTypes = [];
+      try {
+        console.log('[DOC_NUMBERING] Checking available document types for organization:', metadata.organization);
+        availableDocumentTypes = await documentNumberingService.getDocumentTypesForCurrentContext({
+          organizationId: metadata.organization,
+          companyId: metadata.organization
+        });
+        console.log('[DOC_NUMBERING] Available document types:', availableDocumentTypes);
+        
+        if (!availableDocumentTypes || availableDocumentTypes.length === 0) {
+          throw new Error(`No document types configured for organization ${metadata.organization} and discipline 00435. Please contact your administrator to configure document numbering for this organization.`);
+        }
+
+        // Check if the selected document type is available
+        const selectedTypeExists = availableDocumentTypes.find(type => 
+          type.document_type === metadata.documentType || 
+          type.document_type_code === metadata.documentType
+        );
+        
+        if (!selectedTypeExists) {
+          throw new Error(`Document type "${metadata.documentType}" is not configured for organization ${metadata.organization} and discipline 00435. Available types: ${availableDocumentTypes.map(t => t.document_type).join(', ')}`);
+        }
+
+      } catch (typesError) {
+        console.error('[DOC_NUMBERING] Error checking document types:', typesError);
+        throw new Error(`Document type validation failed: ${typesError.message}`);
+      }
+
       const numberingRequest = {
         disciplineCode: '00435',
         documentType: metadata.documentType,
         organizationId: metadata.organization,
-        companyId: metadata.organization,
+        companyId: metadata.organization, // Use same ID for both for consistency
         context: {
           project_id: metadata.project
         }
@@ -392,7 +429,7 @@ const DocumentProcessingCard = ({
         fileId: file.id,
         serviceEndpoint: 'documentNumberingService.generateDocumentNumber',
         request: numberingRequest,
-        expectedPattern: 'From /document-numbering configuration',
+        availableDocumentTypesCount: availableDocumentTypes.length,
         timestamp: new Date().toISOString()
       });
 
@@ -406,7 +443,16 @@ const DocumentProcessingCard = ({
         timestamp: new Date().toISOString()
       });
 
+      // Validate the generated document number
+      if (!docNumber || docNumber === null || docNumber === undefined || docNumber === '') {
+        throw new Error('Document numbering service returned an empty or invalid document number');
+      }
+
       handleMetadataChange('documentNumber', docNumber);
+
+      // Show success message
+      console.log(`[DOC_NUMBERING] SUCCESS: Generated document number ${docNumber} for ${file.name}`);
+      
     } catch (error) {
       console.error('[DOC_NUMBERING] Document number generation failed:', {
         fileId: file.id,
@@ -421,7 +467,27 @@ const DocumentProcessingCard = ({
         },
         timestamp: new Date().toISOString()
       });
-      alert('Failed to generate document number. Please try again.');
+
+      // Enhanced error message for user
+      let userMessage = 'Failed to generate document number.\n\n';
+      
+      if (error.message.includes('No document types configured')) {
+        userMessage += 'Issue: No document numbering configured for this organization.\n';
+        userMessage += 'Solution: Please contact your administrator to set up document numbering for the 00435-Contracts discipline.\n\n';
+      } else if (error.message.includes('not configured for organization')) {
+        userMessage += 'Issue: Selected document type is not available for this organization.\n';
+        userMessage += 'Solution: Please select a different document type or contact your administrator.\n\n';
+      } else if (error.message.includes('organization context')) {
+        userMessage += 'Issue: Organization configuration error.\n';
+        userMessage += 'Solution: Please ensure an organization is properly selected.\n\n';
+      } else {
+        userMessage += 'Issue: Document numbering service error.\n';
+        userMessage += 'Solution: Please try again or contact support if the problem persists.\n\n';
+      }
+      
+      userMessage += `Technical details: ${error.message}`;
+      
+      alert(userMessage);
     }
   };
 

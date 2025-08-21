@@ -1,0 +1,224 @@
+{
+  "form_template": {
+    "id": "meeting-minutes-001",
+    "name": "Project Meeting Minutes",
+    "description": "Standard template for project meeting minutes with action items tracking",
+    "version": "1.0",
+    "category": "meetings",
+    "organization_id": "00435-contracts-post-award",
+    "schema": {
+      "header": {
+        "meeting_title": {
+          "type": "text",
+          "required": true,
+          "max_length": 200,
+          "placeholder": "e.g., Weekly Project Status Meeting"
+        },
+        "meeting_date": {
+          "type": "date",
+          "required": true,
+          "format": "YYYY-MM-DD"
+        },
+        "meeting_time": {
+          "type": "time",
+          "required": false,
+          "format": "HH:MM"
+        },
+        "location": {
+          "type": "text",
+          "required": false,
+          "max_length": 100,
+          "placeholder": "e.g., Conference Room A or Teams Meeting"
+        },
+        "meeting_ref": {
+          "type": "text",
+          "required": false,
+          "max_length": 50,
+          "auto_generate": true,
+          "pattern": "MEET-{YYYY}-{sequential}"
+        }
+      },
+      "attendees": {
+        "chair_person": {
+          "type": "text",
+          "required": true,
+          "max_length": 100
+        },
+        "minute_taker": {
+          "type": "text",
+          "required": true,
+          "max_length": 100
+        },
+        "attendees_list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "text",
+                "required": true,
+                "max_length": 100
+              },
+              "role": {
+                "type": "text",
+                "required": false,
+                "max_length": 100
+              },
+              "organization": {
+                "type": "text",
+                "required": false,
+                "max_length": 100
+              }
+            }
+          }
+        },
+        "apologies": {
+          "type": "array",
+          "items": {
+            "type": "text",
+            "max_length": 100
+          }
+        }
+      },
+      "agenda_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "item_no": {
+              "type": "number",
+              "required": true
+            },
+            "description": {
+              "type": "text",
+              "required": true,
+              "max_length": 500
+            },
+            "presenter": {
+              "type": "text",
+              "required": false,
+              "max_length": 100
+            },
+            "discussion_points": {
+              "type": "array",
+              "items": {
+                "type": "text",
+                "max_length": 1000
+              }
+            },
+            "decisions_made": {
+              "type": "array",
+              "items": {
+                "type": "text",
+                "max_length": 500
+              }
+            }
+          }
+        }
+      },
+      "action_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "ref_no": {
+              "type": "text",
+              "required": true,
+              "auto_generate": true,
+              "pattern": "ACT-{meeting_ref}-{sequential}"
+            },
+            "description": {
+              "type": "text",
+              "required": true,
+              "max_length": 500
+            },
+            "responsible_person": {
+              "type": "text",
+              "required": true,
+              "max_length": 100
+            },
+            "due_date": {
+              "type": "date",
+              "required": true,
+              "format": "YYYY-MM-DD"
+            },
+            "priority": {
+              "type": "select",
+              "options": ["High", "Medium", "Low"],
+              "default": "Medium"
+            },
+            "status": {
+              "type": "select",
+              "options": ["Open", "In Progress", "Completed", "Overdue"],
+              "default": "Open"
+            },
+            "notes": {
+              "type": "text",
+              "required": false,
+              "max_length": 1000
+            }
+          }
+        }
+      },
+      "next_meeting": {
+        "date": {
+          "type": "date",
+          "required": false,
+          "format": "YYYY-MM-DD"
+        },
+        "time": {
+          "type": "time",
+          "required": false,
+          "format": "HH:MM"
+        },
+        "location": {
+          "type": "text",
+          "required": false,
+          "max_length": 100
+        },
+        "key_agenda_items": {
+          "type": "array",
+          "items": {
+            "type": "text",
+            "max_length": 200
+          }
+        }
+      }
+    },
+    "validation_rules": {
+      "meeting_date_not_future": {
+        "field": "header.meeting_date",
+        "rule": "not_future",
+        "message": "Meeting date cannot be in the future"
+      },
+      "action_items_due_date_future": {
+        "field": "action_items.*.due_date",
+        "rule": "future_or_today",
+        "message": "Action item due dates must be today or in the future"
+      },
+      "unique_action_ref": {
+        "field": "action_items.*.ref_no",
+        "rule": "unique",
+        "message": "Action item reference numbers must be unique"
+      }
+    },
+    "output_formats": {
+      "pdf": {
+        "template": "meeting-minutes-standard.pdf",
+        "styling": "corporate"
+      },
+      "docx": {
+        "template": "meeting-minutes-standard.docx",
+        "styling": "corporate"
+      },
+      "html": {
+        "template": "meeting-minutes-web.html",
+        "styling": "responsive"
+      },
+      "json": {
+        "include_metadata": true,
+        "include_timestamps": true
+      }
+    }
+  }
+}
