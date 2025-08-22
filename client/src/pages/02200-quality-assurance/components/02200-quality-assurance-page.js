@@ -10,6 +10,7 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; 
 // TODO: Import 2200-specific modal handlers/system if needed
 
 // Import chatbot components for Quality Assurance page
+import { createAgentChatbot, createUpsertChatbot, createWorkspaceChatbot } from '@components/chatbots/chatbotService.js';
 
 // Import page-specific CSS
 import "../../../common/css/pages/02200-quality-assurance/02200-pages-style.css"; // Added CSS import
@@ -254,18 +255,21 @@ const QualityAssurancePageComponent = () => {
       {/* Conditionally Render Chatbots based on state */}
       <div className="chatbot-container">
         {/* Pass pageId and state instead of flowId, use updated component name and full pageId */}
-        {currentState === "workspace" && (
-          <QAWorkspaceChatbot
-            pageId="2200-quality-assurance"
-            state="workspace"
-          />
-        )}
-        {currentState === "upsert" && (
-          <QAUpsertChatbot pageId="2200-quality-assurance" state="upsert" />
-        )}
-        {currentState === "agents" && (
-          <QAAgentChatbot pageId="2200-quality-assurance" state="agent" />
-        )}
+        {currentState === "workspace" && createWorkspaceChatbot({ 
+          pageId: "02200-quality-assurance", 
+          disciplineCode: "02200", 
+          userId: "user123" // This should come from actual user context
+        })}
+        {currentState === "upsert" && createUpsertChatbot({ 
+          pageId: "02200-quality-assurance", 
+          disciplineCode: "02200", 
+          userId: "user123" // This should come from actual user context
+        })}
+        {currentState === "agents" && createAgentChatbot({ 
+          pageId: "02200-quality-assurance", 
+          disciplineCode: "02200", 
+          userId: "user123" // This should come from actual user context
+        })}
       </div>
       {/* Modal container removed - handled by ModalProvider or similar */}
     </div>

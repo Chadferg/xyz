@@ -243,7 +243,15 @@
 
 /* Logout button specific to sales page */
 .page-0875 #logout-button {
-  background: rgba(255, 255, 255, 0.9) !important; /* White background with slight transparency */
+  /* Remove white background override to match 00435 contracts page styling */
+  background: #ffa500 !important; /* Orange background to match theme */
+  border-radius: 50% !important; /* Circular shape */
+  width: 44px !important; /* Fixed width */
+  height: 44px !important; /* Fixed height */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35) !important; /* Orange shadow */
 }
 
 /* Sales page uses same shared button styles via state-button and nav-button classes */

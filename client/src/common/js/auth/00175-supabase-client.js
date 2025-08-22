@@ -22,9 +22,11 @@ if (typeof window !== 'undefined' && window[SUPABASE_INSTANCE_KEY]) {
   console.log('✅ [Supabase Client] Reusing existing global instance to prevent multiple GoTrueClient instances');
 }
 
-// Track initialization state
+// Track initialization state with better synchronization
 let instanceCreationAttempted = false;
 let isInitializing = false;
+let initializationStartTime = 0;
+const INITIALIZATION_TIMEOUT = 30000; // 30 second timeout
 
 // Simple mutex for synchronization
 const clientMutex = {
@@ -455,7 +457,7 @@ async function initializeSupabase(maxRetries = 20, retryDelay = 250) {
 }
 
 /**
- * Get Supabase client instance
+ * Get Supabase client instance with timeout protection
  * @returns {Promise<Object>} Supabase client instance
  */
 export async function getSupabase() {
@@ -474,10 +476,31 @@ export async function getSupabase() {
     return supabaseInstance;
   }
 
-  // Third check: If initialization is already in progress, wait for it
+  // Third check: If initialization is already in progress, wait for it with timeout
   if (initializationPromise) {
     console.log("⏳ Supabase initialization in progress - waiting for completion to prevent multiple instances");
-    return initializationPromise;
+    
+    // Add timeout protection
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => {
+        reject(new Error('Supabase initialization timeout - possible circular dependency'));
+      }, INITIALIZATION_TIMEOUT);
+    });
+
+    try {
+      // Race between the existing promise and timeout
+      const client = await Promise.race([initializationPromise, timeoutPromise]);
+      console.log("✅ Supabase client obtained via getSupabase - single instance maintained");
+      return client;
+    } catch (error) {
+      console.log("❌ Timeout or error waiting for Supabase initialization:", {
+        message: error.message,
+        timestamp: new Date().toISOString(),
+      });
+      // Reset promise on timeout to allow retry
+      initializationPromise = null;
+      throw error;
+    }
   }
 
   // Initialize new instance with promise caching

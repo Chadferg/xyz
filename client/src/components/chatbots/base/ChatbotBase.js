@@ -1,77 +1,68 @@
-import React, { useState, useRef, useEffect } from 'react';
-import PropTypes from 'prop-types';
-import websocketService from '../../../lib/streaming/websocketService.js';
-import ChunkedMessageRenderer from '../streaming/ChunkedMessageRenderer.jsx';
-import MarkdownRenderer from '../renderers/MarkdownRenderer.jsx';
+import React, { useState, useRef, useEffect } from "react";
+import PropTypes from "prop-types";
+import websocketService from "../../../lib/streaming/websocketService.js";
+import ChunkedMessageRenderer from "../streaming/ChunkedMessageRenderer.jsx";
+import MarkdownRenderer from "../renderers/MarkdownRenderer.jsx";
 
 /**is
  * Base Chatbot Component
  * Provides common functionality for all custom chatbots across disciplines
  * Replaces Flowise with custom LangChain implementation
  */
-const ChatbotBase = ({ 
+const ChatbotBase = ({
   // Required props
   pageId,
   disciplineCode,
   userId,
   chatType = "document", // document, workspace, agent, upsert
-  
+
   // UI Configuration
   title,
   welcomeTitle,
   welcomeMessage,
   exampleQueries = [],
   placeholder = "Type your message...",
-  
+
   // Theme Configuration
   theme = {},
-  
+
   // API Configuration
   apiEndpoint,
-  
+
   // Behavior Configuration
   enableCitations = true,
   enableDocumentCount = true,
   enableConversationHistory = true,
   autoFocus = true,
-  
+
   // Custom handlers
   onMessageSent,
   onResponseReceived,
   onError,
-  
+
   // Children for custom content
-  children
+  children,
 }) => {
   try {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       window.__CHATBOT_VERBOSE__ = true; // enable verbose mode flag
     }
   } catch (_) {}
-  
-  // Enhanced logging for Render debugging
-  console.log('[ChatbotBase] RENDER DEBUG - Component instantiated');
-  console.log('[ChatbotBase] RENDER DEBUG - Props received:', {
-    pageId, disciplineCode, userId, chatType, hasTitle: !!title,
-    theme: !!theme,
-    apiEndpoint,
-    enableCitations,
-    enableDocumentCount,
-    enableConversationHistory
-  });
-  console.log('[ChatbotBase] RENDER DEBUG - Window object available:', typeof window !== 'undefined');
-  console.log('[ChatbotBase] RENDER DEBUG - React hooks available:', typeof useState === 'function');
+
   // Validate required props
   if (!pageId || !disciplineCode || !userId) {
-    console.error('❌ ChatbotBase: Missing required props', { pageId, disciplineCode, userId });
+    console.error("❌ ChatbotBase: Missing required props", {
+      pageId,
+      disciplineCode,
+      userId,
+    });
     return null;
   }
 
   // State management
   const [isOpen, setIsOpen] = useState(false);
-  console.log('[ChatbotBase] Initial state', { isOpenInitial: isOpen, chatType });
   const [messages, setMessages] = useState([]);
-  const [inputMessage, setInputMessage] = useState('');
+  const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [documentCount, setDocumentCount] = useState(0);
@@ -95,238 +86,356 @@ const ChatbotBase = ({
     // Avatar configuration - using CSS gradients instead of missing images
     botAvatarSrc: null, // Use CSS gradient
     userAvatarSrc: null, // Use CSS gradient
-    ...theme
+    ...theme,
   };
 
   // Handle CustomEvents for external communication and WebSocket streaming
   useEffect(() => {
     const handleChatbotMessage = (event) => {
-      console.log('📢 [ChatbotBase] ========== CUSTOM EVENT MESSAGE HANDLER START ==========');
-      console.log('📢 [ChatbotBase] Received chatbotMessage CustomEvent:', event.detail);
-      console.log('📢 [ChatbotBase] Event source:', event.target);
-      console.log('📢 [ChatbotBase] Event type:', event.type);
-      console.log('📢 [ChatbotBase] Event bubbles:', event.bubbles);
-      
+      console.log(
+        "📢 [ChatbotBase] ========== CUSTOM EVENT MESSAGE HANDLER START =========="
+      );
+      console.log(
+        "📢 [ChatbotBase] Received chatbotMessage CustomEvent:",
+        event.detail
+      );
+      console.log("📢 [ChatbotBase] Event source:", event.target);
+      console.log("📢 [ChatbotBase] Event type:", event.type);
+      console.log("📢 [ChatbotBase] Event bubbles:", event.bubbles);
+
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] Received chatbotMessage event:', event.detail);
+        console.log(
+          "[ChatbotBase] Received chatbotMessage event:",
+          event.detail
+        );
       }
-      
+
       const { message, type, source } = event.detail;
-      console.log('📢 [ChatbotBase] Extracted message details:', { message: message?.substring(0, 100), type, source });
-      
+      console.log("📢 [ChatbotBase] Extracted message details:", {
+        message: message?.substring(0, 100),
+        type,
+        source,
+      });
+
       // Check if this is a streaming message
-      if (source === 'streaming' || type === 'streaming_update') {
-        console.log('📢 [ChatbotBase] Processing streaming CustomEvent message');
-        
+      if (source === "streaming" || type === "streaming_update") {
+        console.log(
+          "📢 [ChatbotBase] Processing streaming CustomEvent message"
+        );
+
         // ✅ FIX: Create separate message for each streaming step instead of overwriting
-        setMessages(prev => {
-          console.log('📢 [ChatbotBase] CustomEvent setMessages updater called, prev length:', prev.length);
-          console.log('📢 [ChatbotBase] ✅ Creating NEW streaming message for each step (no overwriting)');
-          
+        setMessages((prev) => {
+          console.log(
+            "📢 [ChatbotBase] CustomEvent setMessages updater called, prev length:",
+            prev.length
+          );
+          console.log(
+            "📢 [ChatbotBase] ✅ Creating NEW streaming message for each step (no overwriting)"
+          );
+
           // Always create a new streaming message for each step
           const newMessage = {
             id: Date.now() + Math.random(), // Ensure unique ID
-            role: 'assistant',
+            role: "assistant",
             content: message,
             isStreaming: false, // Mark as complete immediately since each step is final
-            timestamp: new Date().toISOString()
+            timestamp: new Date().toISOString(),
           };
-          
+
           return [...prev, newMessage];
         });
       } else {
-        console.log('📢 [ChatbotBase] Processing regular CustomEvent message');
-        
+        console.log("📢 [ChatbotBase] Processing regular CustomEvent message");
+
         // Handle regular messages
         const newMessage = {
           id: Date.now(),
-          role: type === 'agent_result' ? 'assistant' : 'user',
+          role: type === "agent_result" ? "assistant" : "user",
           content: message,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         };
-        
-        console.log('📢 [ChatbotBase] Adding regular message:', newMessage);
-        setMessages(prev => {
-          console.log('📢 [ChatbotBase] Regular message setMessages updater called, prev length:', prev.length);
+
+        console.log("📢 [ChatbotBase] Adding regular message:", newMessage);
+        setMessages((prev) => {
+          console.log(
+            "📢 [ChatbotBase] Regular message setMessages updater called, prev length:",
+            prev.length
+          );
           return [...prev, newMessage];
         });
       }
-      
+
       // Auto-open chat if it's closed
       if (!isOpen) {
-        console.log('📢 [ChatbotBase] Auto-opening chat for CustomEvent message');
+        console.log(
+          "📢 [ChatbotBase] Auto-opening chat for CustomEvent message"
+        );
         setIsOpen(true);
       }
-      
-      console.log('📢 [ChatbotBase] ========== CUSTOM EVENT MESSAGE HANDLER END ==========');
+
+      console.log(
+        "📢 [ChatbotBase] ========== CUSTOM EVENT MESSAGE HANDLER END =========="
+      );
     };
 
     const handleToggleChat = (event) => {
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] Received toggleChat event');
+        console.log("[ChatbotBase] Received toggleChat event");
       }
-      setIsOpen(prev => !prev);
+      setIsOpen((prev) => !prev);
     };
 
     const handleConnectToStreamingSession = async (event) => {
       const { sessionId } = event.detail;
-      console.log('🎯 [ChatbotBase] ========== STREAMING SESSION CONNECTION ==========');
-      console.log('🎯 [ChatbotBase] Received connectToStreamingSession event:', sessionId);
-      console.log('🎯 [ChatbotBase] Event source:', event.target);
-      console.log('🎯 [ChatbotBase] Event type:', event.type);
-      console.log('🎯 [ChatbotBase] Event detail:', event.detail);
-      
+      console.log(
+        "🎯 [ChatbotBase] ========== STREAMING SESSION CONNECTION =========="
+      );
+      console.log(
+        "🎯 [ChatbotBase] Received connectToStreamingSession event:",
+        sessionId
+      );
+      console.log("🎯 [ChatbotBase] Event source:", event.target);
+      console.log("🎯 [ChatbotBase] Event type:", event.type);
+      console.log("🎯 [ChatbotBase] Event detail:", event.detail);
+
       try {
-        console.log('🎯 [ChatbotBase] Attempting WebSocket connection to session:', sessionId);
+        console.log(
+          "🎯 [ChatbotBase] Attempting WebSocket connection to session:",
+          sessionId
+        );
         await websocketService.connect(sessionId);
-        console.log('✅ [ChatbotBase] ✅ Successfully connected to streaming session:', sessionId);
-        
+        console.log(
+          "✅ [ChatbotBase] ✅ Successfully connected to streaming session:",
+          sessionId
+        );
+
         const status = websocketService.getStatus();
-        console.log('✅ [ChatbotBase] WebSocket status after connection:', status);
+        console.log(
+          "✅ [ChatbotBase] WebSocket status after connection:",
+          status
+        );
       } catch (error) {
-        console.error('❌ [ChatbotBase] ❌ Failed to connect to streaming session:', error);
-        console.error('❌ [ChatbotBase] Connection error details:', error.stack);
+        console.error(
+          "❌ [ChatbotBase] ❌ Failed to connect to streaming session:",
+          error
+        );
+        console.error(
+          "❌ [ChatbotBase] Connection error details:",
+          error.stack
+        );
       }
-      
-      console.log('🎯 [ChatbotBase] ========== STREAMING SESSION CONNECTION END ==========');
+
+      console.log(
+        "🎯 [ChatbotBase] ========== STREAMING SESSION CONNECTION END =========="
+      );
     };
 
     // WebSocket streaming message handler
     const handleWebSocketMessage = (message) => {
-      console.log('🔌 [ChatbotBase] ========== WEBSOCKET MESSAGE HANDLER START ==========');
-      console.log('🔌 [ChatbotBase] handleWebSocketMessage called with message:', JSON.stringify(message, null, 2));
-      console.log('🔌 [ChatbotBase] Message type:', message.type);
-      console.log('🔌 [ChatbotBase] Current execution stack:');
-      console.trace('WebSocket message handler call stack');
-      
+      console.log(
+        "🔌 [ChatbotBase] ========== WEBSOCKET MESSAGE HANDLER START =========="
+      );
+      console.log(
+        "🔌 [ChatbotBase] handleWebSocketMessage called with message:",
+        JSON.stringify(message, null, 2)
+      );
+      console.log("🔌 [ChatbotBase] Message type:", message.type);
+      console.log("🔌 [ChatbotBase] Current execution stack:");
+      console.trace("WebSocket message handler call stack");
+
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] Received WebSocket streaming message:', message);
+        console.log(
+          "[ChatbotBase] Received WebSocket streaming message:",
+          message
+        );
       }
-      
+
       try {
         // Handle different types of WebSocket messages
-        if (message.type === 'streaming_update') {
-          console.log('📡 [ChatbotBase] Processing streaming_update message');
-          console.log('📡 [ChatbotBase] Message content length:', message.content?.length);
-          console.log('📡 [ChatbotBase] Message content preview:', message.content?.substring(0, 100) + '...');
-          
+        if (message.type === "streaming_update") {
+          console.log("📡 [ChatbotBase] Processing streaming_update message");
+          console.log(
+            "📡 [ChatbotBase] Message content length:",
+            message.content?.length
+          );
+          console.log(
+            "📡 [ChatbotBase] Message content preview:",
+            message.content?.substring(0, 100) + "..."
+          );
+
           // Handle streaming updates by updating the last assistant message
-          setMessages(prev => {
-            console.log('📝 [ChatbotBase] Current messages before update:');
+          setMessages((prev) => {
+            console.log("📝 [ChatbotBase] Current messages before update:");
             prev.forEach((msg, idx) => {
-              console.log(`  ${idx}: ${msg.role} - ${msg.content?.substring(0, 50)}... [streaming: ${msg.isStreaming}]`);
+              console.log(
+                `  ${idx}: ${msg.role} - ${msg.content?.substring(
+                  0,
+                  50
+                )}... [streaming: ${msg.isStreaming}]`
+              );
             });
-            
+
             // ✅ FIX: Handle undefined/null content properly
-            const cleanContent = message.content || '';
+            const cleanContent = message.content || "";
             if (!cleanContent) {
-              console.log('⚠️ [ChatbotBase] WARNING: Message content is empty/undefined, skipping update');
+              console.log(
+                "⚠️ [ChatbotBase] WARNING: Message content is empty/undefined, skipping update"
+              );
               return prev; // Don't update if content is empty
             }
-            
+
             const lastMessage = prev[prev.length - 1];
-            console.log('📝 [ChatbotBase] Last message analysis:', {
+            console.log("📝 [ChatbotBase] Last message analysis:", {
               exists: !!lastMessage,
               role: lastMessage?.role,
               isStreaming: lastMessage?.isStreaming,
               contentLength: lastMessage?.content?.length,
-              newContentLength: cleanContent.length
+              newContentLength: cleanContent.length,
             });
-            
-            if (lastMessage && lastMessage.role === 'assistant' && lastMessage.isStreaming) {
-              console.log('📝 [ChatbotBase] ✅ Updating existing streaming message');
+
+            if (
+              lastMessage &&
+              lastMessage.role === "assistant" &&
+              lastMessage.isStreaming
+            ) {
+              console.log(
+                "📝 [ChatbotBase] ✅ Updating existing streaming message"
+              );
               // Update the streaming message content
               const updatedMessages = [...prev];
               updatedMessages[updatedMessages.length - 1] = {
                 ...lastMessage,
                 content: cleanContent, // Use cleaned content
-                timestamp: new Date().toISOString()
+                timestamp: new Date().toISOString(),
               };
-              console.log('📝 [ChatbotBase] Updated message content preview:', updatedMessages[updatedMessages.length - 1].content?.substring(0, 100) + '...');
+              console.log(
+                "📝 [ChatbotBase] Updated message content preview:",
+                updatedMessages[updatedMessages.length - 1].content?.substring(
+                  0,
+                  100
+                ) + "..."
+              );
               return updatedMessages;
             } else {
-              console.log('📝 [ChatbotBase] ✅ Creating new streaming message');
+              console.log("📝 [ChatbotBase] ✅ Creating new streaming message");
               // Create new streaming message
               const newMessage = {
                 id: Date.now(),
-                role: 'assistant',
+                role: "assistant",
                 content: cleanContent, // Use cleaned content
                 isStreaming: true,
-                timestamp: new Date().toISOString()
+                timestamp: new Date().toISOString(),
               };
-              console.log('📝 [ChatbotBase] New message created:', {
+              console.log("📝 [ChatbotBase] New message created:", {
                 id: newMessage.id,
                 role: newMessage.role,
                 contentLength: newMessage.content?.length,
-                isStreaming: newMessage.isStreaming
+                isStreaming: newMessage.isStreaming,
               });
               return [...prev, newMessage];
             }
           });
-          
+
           // Auto-open chat if it's closed
           if (!isOpen) {
-            console.log('🔓 [ChatbotBase] Auto-opening chat for streaming update');
+            console.log(
+              "🔓 [ChatbotBase] Auto-opening chat for streaming update"
+            );
             setIsOpen(true);
           } else {
-            console.log('🔓 [ChatbotBase] Chat already open');
+            console.log("🔓 [ChatbotBase] Chat already open");
           }
-        } else if (message.type === 'streaming_complete') {
-          console.log('✅ [ChatbotBase] Processing streaming_complete message');
-          
+        } else if (message.type === "streaming_complete") {
+          console.log("✅ [ChatbotBase] Processing streaming_complete message");
+
           // Mark the last streaming message as complete
-          setMessages(prev => {
-            console.log('✅ [ChatbotBase] Completing streaming - current messages:', prev.length);
+          setMessages((prev) => {
+            console.log(
+              "✅ [ChatbotBase] Completing streaming - current messages:",
+              prev.length
+            );
             const lastMessage = prev[prev.length - 1];
-            
+
             if (lastMessage && lastMessage.isStreaming) {
-              console.log('✅ [ChatbotBase] ✅ Marking streaming message as complete');
+              console.log(
+                "✅ [ChatbotBase] ✅ Marking streaming message as complete"
+              );
               const updatedMessages = [...prev];
               updatedMessages[updatedMessages.length - 1] = {
                 ...lastMessage,
                 isStreaming: false,
-                timestamp: new Date().toISOString()
+                timestamp: new Date().toISOString(),
               };
               return updatedMessages;
             }
-            console.log('⚠️ [ChatbotBase] ⚠️ No streaming message found to mark as complete');
+            console.log(
+              "⚠️ [ChatbotBase] ⚠️ No streaming message found to mark as complete"
+            );
             return prev;
           });
-        } else if (message.type === 'connection_established') {
-          console.log('🔌 [ChatbotBase] ✅ WebSocket streaming connection established');
-          console.log('🔌 [ChatbotBase] Connection details:', {
+        } else if (message.type === "connection_established") {
+          console.log(
+            "🔌 [ChatbotBase] ✅ WebSocket streaming connection established"
+          );
+          console.log("🔌 [ChatbotBase] Connection details:", {
             sessionId: message.sessionId,
             timestamp: message.timestamp,
-            message: message.message
+            message: message.message,
           });
         } else {
-          console.log('❓ [ChatbotBase] ⚠️ Unknown message type:', message.type);
-          console.log('❓ [ChatbotBase] Full unknown message:', message);
+          console.log(
+            "❓ [ChatbotBase] ⚠️ Unknown message type:",
+            message.type
+          );
+          console.log("❓ [ChatbotBase] Full unknown message:", message);
         }
       } catch (handlerError) {
-        console.error('💥 [ChatbotBase] ❌ WebSocket message handler error:', handlerError);
-        console.error('💥 [ChatbotBase] Handler error stack:', handlerError.stack);
+        console.error(
+          "💥 [ChatbotBase] ❌ WebSocket message handler error:",
+          handlerError
+        );
+        console.error(
+          "💥 [ChatbotBase] Handler error stack:",
+          handlerError.stack
+        );
       }
-      
-      console.log('🔌 [ChatbotBase] ========== WEBSOCKET MESSAGE HANDLER END ==========');
+
+      console.log(
+        "🔌 [ChatbotBase] ========== WEBSOCKET MESSAGE HANDLER END =========="
+      );
     };
 
     // Subscribe to WebSocket streaming messages
-    const unsubscribeStreaming = websocketService.subscribe('streaming_update', handleWebSocketMessage);
-    const unsubscribeComplete = websocketService.subscribe('streaming_complete', handleWebSocketMessage);
-    const unsubscribeConnection = websocketService.subscribe('connection_established', handleWebSocketMessage);
-    
+    const unsubscribeStreaming = websocketService.subscribe(
+      "streaming_update",
+      handleWebSocketMessage
+    );
+    const unsubscribeComplete = websocketService.subscribe(
+      "streaming_complete",
+      handleWebSocketMessage
+    );
+    const unsubscribeConnection = websocketService.subscribe(
+      "connection_established",
+      handleWebSocketMessage
+    );
+
     // Add event listeners
-    document.addEventListener('chatbotMessage', handleChatbotMessage);
-    document.addEventListener('toggleChat', handleToggleChat);
-    document.addEventListener('connectToStreamingSession', handleConnectToStreamingSession);
+    document.addEventListener("chatbotMessage", handleChatbotMessage);
+    document.addEventListener("toggleChat", handleToggleChat);
+    document.addEventListener(
+      "connectToStreamingSession",
+      handleConnectToStreamingSession
+    );
 
     // Cleanup event listeners and WebSocket subscriptions
     return () => {
-      document.removeEventListener('chatbotMessage', handleChatbotMessage);
-      document.removeEventListener('toggleChat', handleToggleChat);
-      document.removeEventListener('connectToStreamingSession', handleConnectToStreamingSession);
-      
+      document.removeEventListener("chatbotMessage", handleChatbotMessage);
+      document.removeEventListener("toggleChat", handleToggleChat);
+      document.removeEventListener(
+        "connectToStreamingSession",
+        handleConnectToStreamingSession
+      );
+
       // Unsubscribe from WebSocket messages
       if (unsubscribeStreaming) unsubscribeStreaming();
       if (unsubscribeComplete) unsubscribeComplete();
@@ -336,9 +445,9 @@ const ChatbotBase = ({
 
   // Force enable verbose logging in all environments for debugging
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       window.__CHATBOT_VERBOSE__ = true;
-      console.log('[ChatbotBase] FORCED VERBOSE LOGGING ENABLED');
+      console.log("[ChatbotBase] FORCED VERBOSE LOGGING ENABLED");
     }
   }, []);
 
@@ -363,7 +472,10 @@ const ChatbotBase = ({
 
   useEffect(() => {
     if (window.__CHATBOT_VERBOSE__) {
-      console.log('[ChatbotBase] messages updated', { count: messages.length, last: messages[messages.length - 1] });
+      console.log("[ChatbotBase] messages updated", {
+        count: messages.length,
+        last: messages[messages.length - 1],
+      });
     }
     scrollToBottom();
   }, [messages]);
@@ -371,7 +483,7 @@ const ChatbotBase = ({
   // Focus input when chat opens
   useEffect(() => {
     if (window.__CHATBOT_VERBOSE__) {
-      console.log('[ChatbotBase] isOpen changed', { isOpen, autoFocus });
+      console.log("[ChatbotBase] isOpen changed", { isOpen, autoFocus });
     }
     if (isOpen && autoFocus && inputRef.current) {
       inputRef.current.focus();
@@ -381,7 +493,10 @@ const ChatbotBase = ({
   // Load accessible documents count when component mounts
   useEffect(() => {
     if (window.__CHATBOT_VERBOSE__) {
-      console.log('[ChatbotBase] mount/useEffect documentCount check', { enableDocumentCount, chatType });
+      console.log("[ChatbotBase] mount/useEffect documentCount check", {
+        enableDocumentCount,
+        chatType,
+      });
     }
     if (enableDocumentCount) {
       loadDocumentCount();
@@ -391,63 +506,80 @@ const ChatbotBase = ({
   // Close export menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!event.target.closest('.export-button') && !event.target.closest('.export-menu')) {
+      if (
+        !event.target.closest(".export-button") &&
+        !event.target.closest(".export-menu")
+      ) {
         setShowExportMenu({});
       }
     };
 
     if (Object.keys(showExportMenu).length > 0) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
+      return () =>
+        document.removeEventListener("mousedown", handleClickOutside);
     }
   }, [showExportMenu]);
 
   const loadDocumentCount = async () => {
     try {
-      const apiBaseUrl = (typeof window !== 'undefined' && window.location)
+      const apiBaseUrl =
+        typeof window !== "undefined" && window.location
           ? `${window.location.protocol}//${window.location.host}`
-          : (process.env.REACT_APP_API_BASE_URL || '');
-      
+          : process.env.REACT_APP_API_BASE_URL || "";
+
       // Skip if no valid API base URL is configured
-      if (!apiBaseUrl || apiBaseUrl === '') {
-        console.info('ChatbotBase: No API base URL configured, disabling document count');
+      if (!apiBaseUrl || apiBaseUrl === "") {
+        console.info(
+          "ChatbotBase: No API base URL configured, disabling document count"
+        );
         setDocumentCount(0);
         return;
       }
-      
+
       // Skip document count for non-document chat types
-      if (chatType !== 'document') {
-        console.info(`ChatbotBase: Skipping document count for chatType: ${chatType}`);
+      if (chatType !== "document") {
+        console.info(
+          `ChatbotBase: Skipping document count for chatType: ${chatType}`
+        );
         setDocumentCount(0);
         return;
       }
 
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] Fetching document count', { apiBaseUrl, disciplineCode, userId });
+        console.log("[ChatbotBase] Fetching document count", {
+          apiBaseUrl,
+          disciplineCode,
+          userId,
+        });
       }
       const response = await fetch(
         `${apiBaseUrl}/api/chat/document/accessible/${disciplineCode}?userId=${userId}`,
         {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('jwt')}`
-          }
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("jwt")}`,
+          },
         }
       );
-      
+
       if (response.ok) {
         const data = await response.json();
         setDocumentCount(data.data?.documentCount || 0);
       } else {
-        console.info(`ChatbotBase: Document count API returned ${response.status}, disabling count`);
+        console.info(
+          `ChatbotBase: Document count API returned ${response.status}, disabling count`
+        );
         setDocumentCount(0);
       }
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] Document count resolved', { documentCount });
+        console.log("[ChatbotBase] Document count resolved", { documentCount });
       }
     } catch (error) {
-      console.info('ChatbotBase: Document count API not available, disabling count');
+      console.info(
+        "ChatbotBase: Document count API not available, disabling count"
+      );
       setDocumentCount(0);
     }
   };
@@ -455,25 +587,28 @@ const ChatbotBase = ({
   const sendMessage = async () => {
     if (!inputMessage.trim() || isLoading) {
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] sendMessage early return', { inputMessage, isLoading });
+        console.log("[ChatbotBase] sendMessage early return", {
+          inputMessage,
+          isLoading,
+        });
       }
       return;
     }
 
     const userMessage = inputMessage.trim();
-    setInputMessage('');
+    setInputMessage("");
     setIsLoading(true);
     setError(null);
 
     // Add user message to chat
     const newUserMessage = {
       id: Date.now(),
-      role: 'user',
+      role: "user",
       content: userMessage,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
-    setMessages(prev => [...prev, newUserMessage]);
+    setMessages((prev) => [...prev, newUserMessage]);
 
     // Call custom handler if provided
     if (onMessageSent) {
@@ -481,19 +616,28 @@ const ChatbotBase = ({
     }
 
     try {
-      const apiBaseUrl = (typeof window !== 'undefined' && window.location)
+      const apiBaseUrl =
+        typeof window !== "undefined" && window.location
           ? `${window.location.protocol}//${window.location.host}`
-          : (process.env.REACT_APP_API_BASE_URL || '');
+          : process.env.REACT_APP_API_BASE_URL || "";
       const endpoint = apiEndpoint || `/api/chat/${chatType}/message`;
-      
+
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] sending message', { endpoint, apiBaseUrl, chatType, userId, disciplineCode, pageId, conversationId });
+        console.log("[ChatbotBase] sending message", {
+          endpoint,
+          apiBaseUrl,
+          chatType,
+          userId,
+          disciplineCode,
+          pageId,
+          conversationId,
+        });
       }
       const response = await fetch(`${apiBaseUrl}${endpoint}`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('jwt')}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("jwt")}`,
         },
         body: JSON.stringify({
           message: userMessage,
@@ -501,33 +645,40 @@ const ChatbotBase = ({
           disciplineCode,
           pageId,
           conversationId,
-          chatType
+          chatType,
         }),
       });
 
       if (!response.ok) {
-        console.error('[ChatbotBase] HTTP error', { status: response.status });
-        
+        console.error("[ChatbotBase] HTTP error", { status: response.status });
+
         // Handle authentication errors
         if (response.status === 401) {
-          console.warn('[ChatbotBase] Authentication failed, clearing session');
-          localStorage.removeItem('jwt');
+          console.warn("[ChatbotBase] Authentication failed, clearing session");
+          localStorage.removeItem("jwt");
           sessionStorage.clear();
           // Optionally redirect to login or show auth error
-          throw new Error('Authentication failed. Please log in again.');
+          throw new Error("Authentication failed. Please log in again.");
         }
-        
+
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
-      
+
       if (window.__CHATBOT_VERBOSE__) {
-        console.log('[ChatbotBase] response received', { success: data.success, hasCitations: !!data.data?.citations?.length });
+        console.log("[ChatbotBase] response received", {
+          success: data.success,
+          hasCitations: !!data.data?.citations?.length,
+        });
       }
       if (data.success) {
-        const { response: aiResponse, citations, conversationId: newConversationId } = data.data;
-        
+        const {
+          response: aiResponse,
+          citations,
+          conversationId: newConversationId,
+        } = data.data;
+
         // Update conversation ID if new
         if (newConversationId && !conversationId) {
           setConversationId(newConversationId);
@@ -536,36 +687,37 @@ const ChatbotBase = ({
         // Add AI response to chat
         const aiMessage = {
           id: Date.now() + 1,
-          role: 'assistant',
+          role: "assistant",
           content: aiResponse,
-          citations: enableCitations ? (citations || []) : [],
-          timestamp: new Date().toISOString()
+          citations: enableCitations ? citations || [] : [],
+          timestamp: new Date().toISOString(),
         };
 
-        setMessages(prev => [...prev, aiMessage]);
+        setMessages((prev) => [...prev, aiMessage]);
 
         // Call custom handler if provided
         if (onResponseReceived) {
           onResponseReceived(aiResponse, citations);
         }
       } else {
-        throw new Error(data.error || 'Unknown error occurred');
+        throw new Error(data.error || "Unknown error occurred");
       }
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error("Error sending message:", error);
       setError(error.message);
-      
+
       // Handle session recovery for auth errors
-      if (error.message.includes('Authentication failed')) {
+      if (error.message.includes("Authentication failed")) {
         const errorMessage = {
           id: Date.now() + 1,
-          role: 'assistant',
-          content: 'Your session has expired. Please refresh the page and log in again.',
+          role: "assistant",
+          content:
+            "Your session has expired. Please refresh the page and log in again.",
           isError: true,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         };
-        setMessages(prev => [...prev, errorMessage]);
-        
+        setMessages((prev) => [...prev, errorMessage]);
+
         // Auto-refresh after 3 seconds
         setTimeout(() => {
           window.location.reload();
@@ -574,12 +726,13 @@ const ChatbotBase = ({
         // Add generic error message to chat
         const errorMessage = {
           id: Date.now() + 1,
-          role: 'assistant',
-          content: 'I apologize, but I encountered an error while processing your request. Please try again.',
+          role: "assistant",
+          content:
+            "I apologize, but I encountered an error while processing your request. Please try again.",
           isError: true,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         };
-        setMessages(prev => [...prev, errorMessage]);
+        setMessages((prev) => [...prev, errorMessage]);
       }
 
       // Call custom error handler if provided
@@ -592,7 +745,7 @@ const ChatbotBase = ({
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
     }
@@ -610,37 +763,41 @@ const ChatbotBase = ({
     }
 
     try {
-      const apiBaseUrl = (typeof window !== 'undefined' && window.location)
+      const apiBaseUrl =
+        typeof window !== "undefined" && window.location
           ? `${window.location.protocol}//${window.location.host}`
-          : (process.env.REACT_APP_API_BASE_URL || '');
-      await fetch(`${apiBaseUrl}/api/chat/${chatType}/conversation/${conversationId}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('jwt')}`
-        },
-        body: JSON.stringify({ userId }),
-      });
+          : process.env.REACT_APP_API_BASE_URL || "";
+      await fetch(
+        `${apiBaseUrl}/api/chat/${chatType}/conversation/${conversationId}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("jwt")}`,
+          },
+          body: JSON.stringify({ userId }),
+        }
+      );
 
       setMessages([]);
       setConversationId(null);
     } catch (error) {
-      console.error('Error clearing conversation:', error);
+      console.error("Error clearing conversation:", error);
     }
   };
 
   const toggleChat = () => {
     const next = !isOpen;
     if (window.__CHATBOT_VERBOSE__) {
-      console.log('[ChatbotBase] toggleChat', { from: isOpen, to: next });
+      console.log("[ChatbotBase] toggleChat", { from: isOpen, to: next });
     }
     setIsOpen(next);
   };
 
   const formatTimestamp = (timestamp) => {
-    return new Date(timestamp).toLocaleTimeString([], { 
-      hour: '2-digit', 
-      minute: '2-digit' 
+    return new Date(timestamp).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -654,11 +811,13 @@ const ChatbotBase = ({
       content: message.content,
       role: message.role,
       timestamp: message.timestamp,
-      citations: message.citations || []
+      citations: message.citations || [],
     };
-    const blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(jsonData, null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
     a.download = `message-${message.id}.json`;
     document.body.appendChild(a);
@@ -671,14 +830,18 @@ const ChatbotBase = ({
     // Simple PDF export using jsPDF (would need to install jsPDF)
     // For now, we'll copy to clipboard and show instructions
     navigator.clipboard.writeText(content);
-    alert('Content copied to clipboard. You can paste it into a document and save as PDF.');
+    alert(
+      "Content copied to clipboard. You can paste it into a document and save as PDF."
+    );
   };
 
   const exportAsDOCX = async (content) => {
     // Simple DOCX export (would need to install docx library)
     // For now, we'll copy to clipboard and show instructions
     navigator.clipboard.writeText(content);
-    alert('Content copied to clipboard. You can paste it into Word and save as DOCX.');
+    alert(
+      "Content copied to clipboard. You can paste it into Word and save as DOCX."
+    );
   };
 
   const exportAsHTML = async (content) => {
@@ -698,13 +861,13 @@ const ChatbotBase = ({
     <pre>${content}</pre>
 </body>
 </html>`;
-    
+
     // Create blob and download
-    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const blob = new Blob([htmlContent], { type: "text/html" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'exported-content.html';
+    a.download = "exported-content.html";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -712,74 +875,80 @@ const ChatbotBase = ({
   };
 
   const toggleExportMenu = (messageId) => {
-    setShowExportMenu(prev => ({
+    setShowExportMenu((prev) => ({
       ...prev,
-      [messageId]: !prev[messageId]
+      [messageId]: !prev[messageId],
     }));
   };
 
   const handleExport = (message, format) => {
     switch (format) {
-      case 'text':
+      case "text":
         exportAsText(message.content);
         break;
-      case 'json':
+      case "json":
         exportAsJSON(message);
         break;
-      case 'pdf':
+      case "pdf":
         exportAsPDF(message.content);
         break;
-      case 'docx':
+      case "docx":
         exportAsDOCX(message.content);
         break;
-      case 'html':
+      case "html":
         exportAsHTML(message.content);
         break;
       default:
         exportAsText(message.content);
     }
     // Close the export menu after selection
-    setShowExportMenu(prev => ({
+    setShowExportMenu((prev) => ({
       ...prev,
-      [message.id]: false
+      [message.id]: false,
     }));
   };
 
   // Generate dynamic CSS variables for theming
   const themeStyle = {
-    '--chat-primary-color': defaultTheme.primary,
-    '--chat-secondary-color': defaultTheme.secondary,
-    '--chat-accent-color': defaultTheme.accent,
-    '--chat-bg-color': defaultTheme.background,
-    '--chat-border-color': defaultTheme.border,
-    '--chat-text-color': defaultTheme.text,
-    '--chat-welcome-color': defaultTheme.welcome,
+    "--chat-primary-color": defaultTheme.primary,
+    "--chat-secondary-color": defaultTheme.secondary,
+    "--chat-accent-color": defaultTheme.accent,
+    "--chat-bg-color": defaultTheme.background,
+    "--chat-border-color": defaultTheme.border,
+    "--chat-text-color": defaultTheme.text,
+    "--chat-welcome-color": defaultTheme.welcome,
   };
 
   if (window.__CHATBOT_VERBOSE__) {
-    console.log('[ChatbotBase] render() invoked', {
-      pageId, chatType, hasWindow: typeof window !== 'undefined'
+    console.log("[ChatbotBase] render() invoked", {
+      pageId,
+      chatType,
+      hasWindow: typeof window !== "undefined",
     });
   }
-  console.log('[ChatbotBase] RENDER DEBUG - About to render JSX');
-  console.log('[ChatbotBase] RENDER DEBUG - Theme style:', themeStyle);
-  console.log('[ChatbotBase] RENDER DEBUG - Document count:', documentCount);
-  console.log('[ChatbotBase] RENDER DEBUG - Is open:', isOpen);
-  
+  console.log("[ChatbotBase] RENDER DEBUG - About to render JSX");
+  console.log("[ChatbotBase] RENDER DEBUG - Theme style:", themeStyle);
+  console.log("[ChatbotBase] RENDER DEBUG - Document count:", documentCount);
+  console.log("[ChatbotBase] RENDER DEBUG - Is open:", isOpen);
+
   return (
     <div className="document-chatbot-container" style={themeStyle}>
       {/* Chat Toggle Button */}
       <button
         className="document-chat-toggle-button"
         onClick={toggleChat}
-        title={`${title || 'Chat'} ${enableDocumentCount ? `(${documentCount} documents available)` : ''}`}
+        title={`${title || "Chat"} ${
+          enableDocumentCount ? `(${documentCount} documents available)` : ""
+        }`}
       >
         <div className="chat-icon">
           <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z" />
           </svg>
         </div>
-        {enableDocumentCount && <div className="document-count-badge">{documentCount}</div>}
+        {enableDocumentCount && (
+          <div className="document-count-badge">{documentCount}</div>
+        )}
       </button>
 
       {/* Chat Window */}
@@ -788,30 +957,37 @@ const ChatbotBase = ({
           {/* Chat Header */}
           <div className="document-chat-header">
             <div className="chat-title">
-              <h3>{title || `${chatType.charAt(0).toUpperCase() + chatType.slice(1)} Chat`}</h3>
+              <h3>
+                {title ||
+                  `${
+                    chatType.charAt(0).toUpperCase() + chatType.slice(1)
+                  } Chat`}
+              </h3>
               {enableDocumentCount && (
-                <span className="document-count">{documentCount} documents available</span>
+                <span className="document-count">
+                  {documentCount} documents available
+                </span>
               )}
             </div>
             <div className="chat-controls">
               {enableConversationHistory && (
-                <button 
+                <button
                   className="clear-button"
                   onClick={clearConversation}
                   title="Clear conversation"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
                 </button>
               )}
-              <button 
+              <button
                 className="close-button"
                 onClick={toggleChat}
                 title="Close chat"
               >
                 <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M6 18L18 6M6 6l12 12"/>
+                  <path d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
@@ -822,38 +998,65 @@ const ChatbotBase = ({
             {messages.length === 0 && (
               <div className="welcome-message">
                 <div className="welcome-icon">
-                  {chatType === 'document' && '📄'}
-                  {chatType === 'workspace' && '🏢'}
-                  {chatType === 'agent' && '🤖'}
-                  {chatType === 'upsert' && '📝'}
+                  {chatType === "document" && "📄"}
+                  {chatType === "workspace" && "🏢"}
+                  {chatType === "agent" && "🤖"}
+                  {chatType === "upsert" && "📝"}
                 </div>
-                <h4>{welcomeTitle || `Welcome to ${chatType.charAt(0).toUpperCase() + chatType.slice(1)} Chat!`}</h4>
-                  <p>{welcomeMessage || `Ask me anything about your ${chatType === 'document' ? 'documents' : chatType === 'workspace' ? 'workspace' : chatType === 'agent' ? 'tasks' : 'data'}. I'm here to help! I can assist with finding information, answering questions, and providing insights based on the available data.`}</p>
-                {exampleQueries.length === 0 && chatType === 'agent' && (
+                <h4>
+                  {welcomeTitle ||
+                    `Welcome to ${
+                      chatType.charAt(0).toUpperCase() + chatType.slice(1)
+                    } Chat!`}
+                </h4>
+                <p>
+                  {welcomeMessage ||
+                    `Ask me anything about your ${
+                      chatType === "document"
+                        ? "documents"
+                        : chatType === "workspace"
+                        ? "workspace"
+                        : chatType === "agent"
+                        ? "tasks"
+                        : "data"
+                    }. I'm here to help! I can assist with finding information, answering questions, and providing insights based on the available data.`}
+                </p>
+                {exampleQueries.length === 0 && chatType === "agent" && (
                   <div className="example-queries">
-                    <p><strong>Try asking:</strong></p>
+                    <p>
+                      <strong>Try asking:</strong>
+                    </p>
                     <ul>
                       <li>"What tasks are due this week?"</li>
                       <li>"Summarize the latest project updates"</li>
                       <li>"Create a task list for the upcoming milestone"</li>
-                      <li>"What are the key action items from the last meeting?"</li>
+                      <li>
+                        "What are the key action items from the last meeting?"
+                      </li>
                     </ul>
                   </div>
                 )}
-                {exampleQueries.length === 0 && chatType === 'upsert' && (
+                {exampleQueries.length === 0 && chatType === "upsert" && (
                   <div className="example-queries">
-                    <p><strong>Try asking:</strong></p>
+                    <p>
+                      <strong>Try asking:</strong>
+                    </p>
                     <ul>
                       <li>"Upload the new contract documents"</li>
                       <li>"Import files from the shared folder"</li>
                       <li>"Process the latest correspondence"</li>
-                      <li>"Add these technical specifications to the knowledge base"</li>
+                      <li>
+                        "Add these technical specifications to the knowledge
+                        base"
+                      </li>
                     </ul>
                   </div>
                 )}
-                {exampleQueries.length === 0 && chatType === 'workspace' && (
+                {exampleQueries.length === 0 && chatType === "workspace" && (
                   <div className="example-queries">
-                    <p><strong>Try asking:</strong></p>
+                    <p>
+                      <strong>Try asking:</strong>
+                    </p>
                     <ul>
                       <li>"Show me the current project status"</li>
                       <li>"What are the upcoming deadlines?"</li>
@@ -862,9 +1065,11 @@ const ChatbotBase = ({
                     </ul>
                   </div>
                 )}
-                {exampleQueries.length === 0 && chatType === 'document' && (
+                {exampleQueries.length === 0 && chatType === "document" && (
                   <div className="example-queries">
-                    <p><strong>Try asking:</strong></p>
+                    <p>
+                      <strong>Try asking:</strong>
+                    </p>
                     <ul>
                       <li>"Find contracts related to payment terms"</li>
                       <li>"Summarize the latest correspondence"</li>
@@ -875,7 +1080,9 @@ const ChatbotBase = ({
                 )}
                 {exampleQueries.length > 0 && (
                   <div className="example-queries">
-                    <p><strong>Try asking:</strong></p>
+                    <p>
+                      <strong>Try asking:</strong>
+                    </p>
                     <ul>
                       {exampleQueries.map((query, i) => (
                         <li key={i}>"{query}"</li>
@@ -888,144 +1095,180 @@ const ChatbotBase = ({
             )}
 
             {messages.map((message) => (
-              <div 
-                key={message.id} 
-                className={`message ${message.role} ${message.isError ? 'error' : ''}`}
+              <div
+                key={message.id}
+                className={`message ${message.role} ${
+                  message.isError ? "error" : ""
+                }`}
               >
                 <div className="message-avatar"></div>
                 <div className="message-wrapper">
-                  <div className="message-content" style={{ position: 'relative' }}>
+                  <div
+                    className="message-content"
+                    style={{ position: "relative" }}
+                  >
                     <div className="message-text">
                       <MarkdownRenderer content={message.content} />
                     </div>
                     {message.content && (
-                      <div style={{ position: 'absolute', top: '8px', right: '8px' }}>
-                        <button 
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "8px",
+                          right: "8px",
+                        }}
+                      >
+                        <button
                           className="export-button"
                           onClick={() => toggleExportMenu(message.id)}
                           style={{
-                            background: 'rgba(255, 255, 255, 0.8)',
-                            border: '1px solid #ccc',
-                            borderRadius: '4px',
-                            padding: '4px 8px',
-                            fontSize: '12px',
-                            cursor: 'pointer',
+                            background: "rgba(255, 255, 255, 0.8)",
+                            border: "1px solid #ccc",
+                            borderRadius: "4px",
+                            padding: "4px 8px",
+                            fontSize: "12px",
+                            cursor: "pointer",
                             opacity: 0.7,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '4px'
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
                           }}
-                          onMouseOver={(e) => e.target.style.opacity = 1}
-                          onMouseOut={(e) => e.target.style.opacity = 0.7}
+                          onMouseOver={(e) => (e.target.style.opacity = 1)}
+                          onMouseOut={(e) => (e.target.style.opacity = 0.7)}
                         >
                           Export
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M7 10l5 5 5-5z"/>
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                          >
+                            <path d="M7 10l5 5 5-5z" />
                           </svg>
                         </button>
-                        
+
                         {showExportMenu[message.id] && (
-                          <div 
+                          <div
                             className="export-menu"
                             style={{
-                              position: 'absolute',
-                              top: '100%',
-                              right: '0',
-                              background: 'white',
-                              border: '1px solid #ccc',
-                              borderRadius: '4px',
-                              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                              position: "absolute",
+                              top: "100%",
+                              right: "0",
+                              background: "white",
+                              border: "1px solid #ccc",
+                              borderRadius: "4px",
+                              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
                               zIndex: 1000,
-                              minWidth: '120px',
-                              marginTop: '2px'
+                              minWidth: "120px",
+                              marginTop: "2px",
                             }}
                           >
                             <button
-                              onClick={() => handleExport(message, 'text')}
+                              onClick={() => handleExport(message, "text")}
                               style={{
-                                display: 'block',
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'none',
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                fontSize: '12px',
-                                borderBottom: '1px solid #eee'
+                                display: "block",
+                                width: "100%",
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "none",
+                                textAlign: "left",
+                                cursor: "pointer",
+                                fontSize: "12px",
+                                borderBottom: "1px solid #eee",
                               }}
-                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
-                              onMouseOut={(e) => e.target.style.background = 'none'}
+                              onMouseOver={(e) =>
+                                (e.target.style.background = "#f5f5f5")
+                              }
+                              onMouseOut={(e) =>
+                                (e.target.style.background = "none")
+                              }
                             >
                               📄 TXT
                             </button>
                             <button
-                              onClick={() => handleExport(message, 'json')}
+                              onClick={() => handleExport(message, "json")}
                               style={{
-                                display: 'block',
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'none',
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                fontSize: '12px',
-                                borderBottom: '1px solid #eee'
+                                display: "block",
+                                width: "100%",
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "none",
+                                textAlign: "left",
+                                cursor: "pointer",
+                                fontSize: "12px",
+                                borderBottom: "1px solid #eee",
                               }}
-                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
-                              onMouseOut={(e) => e.target.style.background = 'none'}
+                              onMouseOver={(e) =>
+                                (e.target.style.background = "#f5f5f5")
+                              }
+                              onMouseOut={(e) =>
+                                (e.target.style.background = "none")
+                              }
                             >
                               📋 JSON
                             </button>
                             <button
-                              onClick={() => handleExport(message, 'pdf')}
+                              onClick={() => handleExport(message, "pdf")}
                               style={{
-                                display: 'block',
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'none',
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                fontSize: '12px',
-                                borderBottom: '1px solid #eee'
+                                display: "block",
+                                width: "100%",
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "none",
+                                textAlign: "left",
+                                cursor: "pointer",
+                                fontSize: "12px",
+                                borderBottom: "1px solid #eee",
                               }}
-                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
-                              onMouseOut={(e) => e.target.style.background = 'none'}
+                              onMouseOver={(e) =>
+                                (e.target.style.background = "#f5f5f5")
+                              }
+                              onMouseOut={(e) =>
+                                (e.target.style.background = "none")
+                              }
                             >
                               📃 PDF
                             </button>
                             <button
-                              onClick={() => handleExport(message, 'docx')}
+                              onClick={() => handleExport(message, "docx")}
                               style={{
-                                display: 'block',
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'none',
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                fontSize: '12px',
-                                borderBottom: '1px solid #eee'
+                                display: "block",
+                                width: "100%",
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "none",
+                                textAlign: "left",
+                                cursor: "pointer",
+                                fontSize: "12px",
+                                borderBottom: "1px solid #eee",
                               }}
-                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
-                              onMouseOut={(e) => e.target.style.background = 'none'}
+                              onMouseOver={(e) =>
+                                (e.target.style.background = "#f5f5f5")
+                              }
+                              onMouseOut={(e) =>
+                                (e.target.style.background = "none")
+                              }
                             >
                               📝 DOCX
                             </button>
                             <button
-                              onClick={() => handleExport(message, 'html')}
+                              onClick={() => handleExport(message, "html")}
                               style={{
-                                display: 'block',
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'none',
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                fontSize: '12px'
+                                display: "block",
+                                width: "100%",
+                                padding: "8px 12px",
+                                border: "none",
+                                background: "none",
+                                textAlign: "left",
+                                cursor: "pointer",
+                                fontSize: "12px",
                               }}
-                              onMouseOver={(e) => e.target.style.background = '#f5f5f5'}
-                              onMouseOut={(e) => e.target.style.background = 'none'}
+                              onMouseOver={(e) =>
+                                (e.target.style.background = "#f5f5f5")
+                              }
+                              onMouseOut={(e) =>
+                                (e.target.style.background = "none")
+                              }
                             >
                               🌐 HTML
                             </button>
@@ -1033,34 +1276,40 @@ const ChatbotBase = ({
                         )}
                       </div>
                     )}
-                    
+
                     {/* Document Citations */}
-                    {enableCitations && message.citations && message.citations.length > 0 && (
-                      <div className="message-citations">
-                        <h5>Referenced Documents:</h5>
-                        <div className="citations-list">
-                          {message.citations.map((citation, index) => (
-                            <div key={index} className="citation-item">
-                              <div className="citation-icon">📄</div>
-                              <div className="citation-details">
-                                <div className="citation-title">{citation.title}</div>
-                                <div className="citation-filename">{citation.file_name}</div>
-                                {citation.url && (
-                                  <a 
-                                    href={citation.url} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="citation-link"
-                                  >
-                                    View Document
-                                  </a>
-                                )}
+                    {enableCitations &&
+                      message.citations &&
+                      message.citations.length > 0 && (
+                        <div className="message-citations">
+                          <h5>Referenced Documents:</h5>
+                          <div className="citations-list">
+                            {message.citations.map((citation, index) => (
+                              <div key={index} className="citation-item">
+                                <div className="citation-icon">📄</div>
+                                <div className="citation-details">
+                                  <div className="citation-title">
+                                    {citation.title}
+                                  </div>
+                                  <div className="citation-filename">
+                                    {citation.file_name}
+                                  </div>
+                                  {citation.url && (
+                                    <a
+                                      href={citation.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="citation-link"
+                                    >
+                                      View Document
+                                    </a>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
                   </div>
                   <div className="message-timestamp">
                     {formatTimestamp(message.timestamp)}
@@ -1100,13 +1349,13 @@ const ChatbotBase = ({
                 rows="1"
                 disabled={isLoading}
               />
-              <button 
+              <button
                 className="send-button"
                 onClick={sendMessage}
                 disabled={!inputMessage.trim() || isLoading}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                 </svg>
               </button>
             </div>
@@ -1122,34 +1371,34 @@ ChatbotBase.propTypes = {
   pageId: PropTypes.string.isRequired,
   disciplineCode: PropTypes.string.isRequired,
   userId: PropTypes.string.isRequired,
-  
+
   // Configuration
-  chatType: PropTypes.oneOf(['document', 'workspace', 'agent', 'upsert']),
+  chatType: PropTypes.oneOf(["document", "workspace", "agent", "upsert"]),
   title: PropTypes.string,
   welcomeTitle: PropTypes.string,
   welcomeMessage: PropTypes.string,
   exampleQueries: PropTypes.arrayOf(PropTypes.string),
   placeholder: PropTypes.string,
-  
+
   // Theme
   theme: PropTypes.object,
-  
+
   // API
   apiEndpoint: PropTypes.string,
-  
+
   // Features
   enableCitations: PropTypes.bool,
   enableDocumentCount: PropTypes.bool,
   enableConversationHistory: PropTypes.bool,
   autoFocus: PropTypes.bool,
-  
+
   // Handlers
   onMessageSent: PropTypes.func,
   onResponseReceived: PropTypes.func,
   onError: PropTypes.func,
-  
+
   // Custom content
-  children: PropTypes.node
+  children: PropTypes.node,
 };
 
 export default ChatbotBase;
