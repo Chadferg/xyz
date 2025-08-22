@@ -43,22 +43,53 @@ All documentation must include:
 
 This guide provides an overview of the project's documentation, including its structure, standards, and key areas of focus.
 
-## Documentation Index
+## Documentation Index Structure
 
-### 0000-0099 Range - Core Documentation
-- [0000_DOCUMENTATION_GUIDE.md](0000_DOCUMENTATION_GUIDE.md) - This guide
-- [0000_README.md](0000_README.md) - Project README
-- [0000_BUILD_ERROR_ANALYSIS.md](0000_BUILD_ERROR_ANALYSIS.md) - Build Error Analysis (Troubleshooting Guide)
-- [00950_ACCORDION_GLOBAL_FILTERING_FIX.md](00950_ACCORDION_GLOBAL_FILTERING_FIX.md) - Accordion Global Filtering Fix
-- [00960_GLOBAL_TO_SHARED_MIGRATION.md](00960_GLOBAL_TO_SHARED_MIGRATION.md) - Global to Shared Migration
-- [00435_CONTRACTS_POST_AWARD_IMAGE_DEBUGGING.md](00435_CONTRACTS_POST_AWARD_IMAGE_DEBUGGING.md) - Contracts Post-Award Image Debugging
+All documentation is organized in subdirectories with 4-digit category prefixes:
 
-### 0100-0199 Range - Getting Started
-- [0100_GETTING_STARTED.md](0100_GETTING_STARTED.md) - Getting Started
+### /core (0000-0099)
+- Core documentation and project fundamentals
+- `0000_DOCUMENTATION_GUIDE.md` - This guide
+- `0000_README.md` - Project README
+- `0000_BUILD_ERROR_ANALYSIS.md` - Build error troubleshooting
+- Subcategories:
+  - /core/automation (0090-0099) - Scripts and automation guides
+  - /core/validation (0080-0089) - Quality assurance processes
 
-### 0200-0299 Range - System Architecture
-- [0200_SYSTEM_ARCHITECTURE.md](0200_SYSTEM_ARCHITECTURE.md) - System Architecture
-- [0250_UTILITIES_ARCHITECTURE.md](0250_UTILITIES_ARCHITECTURE.md) - Utilities Architecture
+### /system (0200-0299) 
+- System architecture and infrastructure
+- `0200_SYSTEM_ARCHITECTURE.md` - Overall system design
+- `0250_UTILITIES_ARCHITECTURE.md` - Shared utilities structure
+
+### /database (0300-0399)
+- Database schemas and management
+- `0300_DATABASE_SCHEMA.md` - Main database structure
+- Subcategories:
+  - /database/migrations (0350-0359) - Schema migration guides
+  - /database/optimization (0360-0369) - Performance tuning
+
+### /modules (1000-1999)
+- Component and module documentation
+- `1000_CORE_COMPONENTS.md` - Reusable component library
+- Subcategories:
+  - /modules/accordion (0950-0969) - Accordion management system
+  - /modules/vector-search (1350-1369) - AI document search
+
+### /deployment (1100-1199)
+- Deployment strategies and environments
+- `1100_CUSTOMER_DEPLOYMENT.md` - Production deployment guide
+
+### /processes (2000-2999)
+- Operational processes and workflows
+- `2000_DOCUMENT_REVIEW_WORKFLOW.md` - Content approval process
+
+### /api (4000-4099)
+- API documentation and integration
+- `4000_REST_API_REFERENCE.md` - Endpoint documentation
+
+### /compliance (5000-5099)
+- Security and compliance documentation
+- `5000_SECURITY_POLICY.md` - Data protection standards
 
 ### 0300-0399 Range - Database & Schema
 - [0300_DATABASE_SCHEMA.md](0300_DATABASE_SCHEMA.md) - Database Schema
