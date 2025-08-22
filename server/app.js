@@ -5,12 +5,12 @@ import { fileURLToPath } from "url";
 
 // Import all routers
 import deletePageRouter from "./src/routes/delete-page.js";
-import documentRouter from "./src/routes/document-routes.js";
+import documentRouter from "./src/routes/document-management-routes.js";
 import flowiseDocumentsRouter from "./src/routes/flowise-documents-routes.js";
 import chatbotRouter from "./src/routes/chatbot-routes.js";
 import documentNumberingRouter from "./src/routes/document-numbering-routes.js";
-import sectorsRouter from "./src/routes/sectors-routes.js";
-import organizationsRouter from "./src/routes/organizations-routes.js";
+import sectorsRouter from "./src/routes/sectors.js";
+import organizationsRouter from "./src/routes/organizations.js";
 import sectorManagementRouter from "./src/routes/sector-management-routes.js";
 import pagesRouter from "./src/routes/pages-routes.js";
 import pathConfigurationsRouter from "./src/routes/path-configurations-routes.js";
@@ -19,7 +19,7 @@ import accordionSectionsRouter from "./src/routes/accordion-sections-routes.js";
 import emailSendRoutes from "./src/routes/email-send-routes.js";
 import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
-import drawingAnalysisRouter from "./src/routes/drawing-analysis-routes.js";
+import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
