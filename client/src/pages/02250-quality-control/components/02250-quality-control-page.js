@@ -10,6 +10,7 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; 
 import { useModal } from '@components/modal/hooks/00170-useModal'; // Import useModal using alias
 
 // Import chatbot components
+import { createAgentChatbot, createUpsertChatbot, createWorkspaceChatbot } from '@components/chatbots/chatbotService.js';
 
 // Import CSS
 import "../../../common/css/pages/02250-quality-control/02250-pages-style.css"; // Added CSS import
@@ -238,9 +239,21 @@ const QualityControlPageComponent = () => {
 
       {/* Conditionally Render Chatbots based on state */}
       <div className="chatbot-container">
-        {currentState === "workspace" && <WorkspaceChatbot />}
-        {currentState === "upsert" && <UpsertChatbot />}
-        {currentState === "agents" && <AgentChatbot />}
+        {currentState === "workspace" && createWorkspaceChatbot({ 
+          pageId: "02250-quality-control", 
+          disciplineCode: "02250", 
+          userId: "user123" // This should come from actual user context
+        })}
+        {currentState === "upsert" && createUpsertChatbot({ 
+          pageId: "02250-quality-control", 
+          disciplineCode: "02250", 
+          userId: "user123" // This should come from actual user context
+        })}
+        {currentState === "agents" && createAgentChatbot({ 
+          pageId: "02250-quality-control", 
+          disciplineCode: "02250", 
+          userId: "user123" // This should come from actual user context
+        })}
       </div>
 
     </div>

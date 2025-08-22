@@ -54,6 +54,7 @@ import DirectorProjectsPage from "./pages/00890-director-projects/components/008
 import DeveloperPage from "./pages/00872-developer/components/00872-developer-page.js";
 import SalesPage from "./pages/00875-sales/components/00875-sales-page.js";
 import SundryPage from "./pages/00877-sundry/components/00877-sundry-page.js";
+import { ProcessEngineeringPage } from "./pages/00871-process-engineering/00871-index.js";
 
 // Import All Documents and Email Management pages
 import { ModernAllDocumentsPage } from "./pages/0200-all-documents/0200-index.js";
@@ -210,6 +211,7 @@ function App() {
             <Route path="/civil-engineering" element={<CivilEngineeringPage />} />
             <Route path="/electrical-engineering" element={<ElectricalEngineeringPage />} />
             <Route path="/mechanical-engineering" element={<MechanicalEngineeringPage />} />
+            <Route path="/process-engineering" element={<ProcessEngineeringPage />} />
             <Route path="/sales" element={<SalesPage />} />
             <Route path="/sundry" element={<SundryPage />} />
             <Route path="/board-of-directors" element={<BoardOfDirectorsPage />} />
