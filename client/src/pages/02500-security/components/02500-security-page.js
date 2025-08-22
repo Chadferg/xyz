@@ -10,6 +10,7 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import { useModal } from '@components/modal/hooks/00170-useModal'; // Import useModal using alias
 
 // Import chatbot components
+import ChatbotBase from "@components/chatbots/base/ChatbotBase.js";
 
 // Import CSS
 import "../../../common/css/pages/02500-security/02500-pages-style.css";
@@ -238,9 +239,19 @@ const SecurityPageComponent = () => {
 
       {/* Conditionally Render Chatbots based on state */}
       <div className="chatbot-container">
-        {currentState === "workspace" && <WorkspaceChatbot />}
-        {currentState === "upsert" && <UpsertChatbot />}
-        {currentState === "agents" && <AgentChatbot />}
+        {/* Use ChatbotBase for all states */}
+        {currentState && (
+          <ChatbotBase 
+            pageId="02500-security"
+            disciplineCode="02500"
+            userId="user-placeholder" // TODO: Replace with actual user ID from auth context
+            chatType={
+              currentState === "agents" ? "agent" :
+              currentState === "upsert" ? "upsert" :
+              currentState === "workspace" ? "workspace" : "document"
+            }
+          />
+        )}
       </div>
 
     </div> 

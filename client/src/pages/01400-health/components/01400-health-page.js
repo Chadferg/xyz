@@ -10,6 +10,7 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 // Import CSS
 import "../../../common/css/pages/01400-health/01400-pages-style.css"; // Added CSS import
 // Import Chatbots
+import ChatbotBase from "@components/chatbots/base/ChatbotBase.js";
 // TODO: Import 1400-health specific modal handlers/system if needed
 
 const HealthPageComponent = () => {
@@ -232,9 +233,19 @@ const HealthPageComponent = () => {
 
       {/* Chatbot Container - Renders based on currentState */}
       <div id="chatbot-container">
-        {currentState === "workspace" && <FlowiseChatbot140001 />}
-        {currentState === "upsert" && <FlowiseChatbot140002 />}
-        {currentState === "agents" && <FlowiseChatbot140003 />}
+        {/* Use ChatbotBase for all states */}
+        {currentState && (
+          <ChatbotBase 
+            pageId="01400-health"
+            disciplineCode="01400"
+            userId="user-placeholder" // TODO: Replace with actual user ID from auth context
+            chatType={
+              currentState === "agents" ? "agent" :
+              currentState === "upsert" ? "upsert" :
+              currentState === "workspace" ? "workspace" : "document"
+            }
+          />
+        )}
       </div>
 
       <div id="A-1400-modal-container" className="modal-container-root">

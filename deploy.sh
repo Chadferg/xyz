@@ -19,7 +19,7 @@ fi
 # Commit and push changes
 echo "Committing and pushing changes..."
 git add .
-git commit -m "Deploy updated 00435 Contracts Post-Award page - aligned with 00425 structure"
+git commit -m "Deploy build - $(date '+%Y-%m-%d %H:%M:%S')"
 git push origin main
 
 echo "Deployment completed successfully!"
