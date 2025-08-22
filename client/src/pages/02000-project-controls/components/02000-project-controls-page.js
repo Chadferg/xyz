@@ -7,7 +7,7 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
-import { useModal } from '@components/modal/hooks/00170-useModal.js';
+import { useModal } from "@components/modal/hooks/00170-useModal.js";
 
 import ChatbotBase from "@components/chatbots/base/ChatbotBase";
 
@@ -16,7 +16,8 @@ import "../../../common/css/pages/02000-project-controls/02000-pages-style.css";
 
 const ProjectControlsPageComponent = () => {
   const [currentState, setCurrentState] = useState(null);
-  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
+  const [isButtonContainerVisible, setIsButtonContainerVisible] =
+    useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const { openModal } = useModal();
 
@@ -25,16 +26,30 @@ const ProjectControlsPageComponent = () => {
     const init = async () => {
       console.log("[ProjectControlsPage DEBUG] useEffect init started.");
       try {
-        console.log("[ProjectControlsPage DEBUG] BEFORE settingsManager.initialize()");
+        console.log(
+          "[ProjectControlsPage DEBUG] BEFORE settingsManager.initialize()"
+        );
         await settingsManager.initialize();
-        console.log("[ProjectControlsPage DEBUG] AFTER settingsManager.initialize()");
-        console.log("[ProjectControlsPage DEBUG] BEFORE setIsSettingsInitialized(true)");
+        console.log(
+          "[ProjectControlsPage DEBUG] AFTER settingsManager.initialize()"
+        );
+        console.log(
+          "[ProjectControlsPage DEBUG] BEFORE setIsSettingsInitialized(true)"
+        );
         setIsSettingsInitialized(true);
-        console.log("[ProjectControlsPage DEBUG] AFTER setIsSettingsInitialized(true)");
+        console.log(
+          "[ProjectControlsPage DEBUG] AFTER setIsSettingsInitialized(true)"
+        );
       } catch (error) {
-        console.error("[ProjectControlsPage DEBUG] Error during settings initialization:", error);
+        console.error(
+          "[ProjectControlsPage DEBUG] Error during settings initialization:",
+          error
+        );
         console.error("[ProjectControlsPage DEBUG] Error Name:", error?.name);
-        console.error("[ProjectControlsPage DEBUG] Error Message:", error?.message);
+        console.error(
+          "[ProjectControlsPage DEBUG] Error Message:",
+          error?.message
+        );
         console.error("[ProjectControlsPage DEBUG] Error Stack:", error?.stack);
       }
     };
@@ -76,29 +91,20 @@ const ProjectControlsPageComponent = () => {
   };
 
   // Get the themed background image path
-  const backgroundImagePath = getThemedImagePath('02000.png', 'mining');
-
-  // Inline style for background image
-  const pageBackgroundStyle = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100vh",
-    backgroundImage: `url(${backgroundImagePath})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center bottom",
-    backgroundRepeat: "no-repeat",
-    backgroundAttachment: 'fixed',
-    minHeight: '100vh',
-    width: '100%',
-    zIndex: -1,
-  };
+  const backgroundImagePath = getThemedImagePath("02000.png", "mining");
 
   return (
     <div
       className="project-controls-page page-background"
-      style={pageBackgroundStyle}
+      style={{
+        backgroundImage: `url(${backgroundImagePath})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center bottom",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "fixed",
+        minHeight: "100vh",
+        width: "100%",
+      }}
     >
       {/* Main Layout Structure */}
       <div className="content-wrapper">
@@ -142,10 +148,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('MinutesCompileModal', { 
-                    modalTitle: "Minutes Compilation",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("MinutesCompileModal", {
+                      modalTitle: "Minutes Compilation",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px" }}
                 >
                   📋 Minutes Compilation
@@ -153,10 +161,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('CorrespondenceReplyModal', { 
-                    modalTitle: "Correspondence Reply",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("CorrespondenceReplyModal", {
+                      modalTitle: "Correspondence Reply",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ✉️ Correspondence Reply
@@ -168,10 +178,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertFileModal', {
-                    modalTitle: "Upload Files",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertFileModal", {
+                      modalTitle: "Upload Files",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px" }}
                 >
                   📄 Upload Files
@@ -179,10 +191,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertUrlModal', { 
-                    modalTitle: "Import from URL",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertUrlModal", {
+                      modalTitle: "Import from URL",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   🌐 Import from URL
@@ -190,10 +204,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertCloudModal', { 
-                    modalTitle: "Cloud Import",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertCloudModal", {
+                      modalTitle: "Cloud Import",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ☁️ Cloud Import
@@ -201,10 +217,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
-                    modalTitle: "Advanced/Bulk Processing",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertUnstructuredModal", {
+                      modalTitle: "Advanced/Bulk Processing",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ⚙️ Advanced/Bulk
@@ -216,10 +234,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('ContractSetupModal', { 
-                    modalTitle: "Contractor Setup",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("ContractSetupModal", {
+                      modalTitle: "Contractor Setup",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px" }}
                 >
                   📝 Contractor Setup
@@ -227,10 +247,12 @@ const ProjectControlsPageComponent = () => {
                 <button
                   type="button"
                   className="A-2000-modal-trigger-button"
-                  onClick={() => handleOpenModal('WorkingContractorDetailsModal', { 
-                    modalTitle: "Working Contractor Details",
-                    triggerPage: "2000-project-controls"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("WorkingContractorDetailsModal", {
+                      modalTitle: "Working Contractor Details",
+                      triggerPage: "2000-project-controls",
+                    })
+                  }
                   style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   👷 Working Contractor
@@ -240,21 +262,26 @@ const ProjectControlsPageComponent = () => {
           </div>
         </div>
       </div>
-      
+
       {/* Chatbot Container */}
       <div className="chatbot-container">
         {currentState && (
-          <ChatbotBase 
+          <ChatbotBase
             pageId="2000-project-controls"
             disciplineCode="02000"
-            userId={window.currentUser?.id || 'guest'}
-            chatType={currentState === 'agents' ? 'agent' : 
-                     currentState === 'upserts' ? 'upsert' : 'workspace'}
+            userId={window.currentUser?.id || "guest"}
+            chatType={
+              currentState === "agents"
+                ? "agent"
+                : currentState === "upserts"
+                  ? "upsert"
+                  : "workspace"
+            }
             title={`Project Controls ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
           />
         )}
       </div>
-      
+
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>
@@ -265,7 +292,7 @@ const ProjectControlsPageComponent = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
-      
+
       {/* Logout Button - Bottom left viewport */}
       <button
         id="logout-button"

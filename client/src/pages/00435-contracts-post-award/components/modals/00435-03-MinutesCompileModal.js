@@ -117,8 +117,7 @@ const MinutesCompileModal = ({ modalProps }) => {
   const [contractor, setContractor] = useState("");
   const [contract, setContract] = useState("");
   const [supabaseClient, setSupabaseClient] = useState(null); // State for the client instance
-  const [previousMinutesFile, setPreviousMinutesFile] = useState(null); // State for Previous Minutes file
-  const [transcriptFile, setTranscriptFile] = useState(null); // Renamed from selectedFile
+  
 
   // Placeholder state for NEW dropdown options (fetched from Supabase)
   const [companyOptions, setCompanyOptions] = useState([]);
@@ -267,14 +266,7 @@ const MinutesCompileModal = ({ modalProps }) => {
   }, [supabaseClient]);
 
   // --- File Input Handlers (Adapted from 2400) ---
-  const handlePreviousMinutesChange = (event) => {
-    setPreviousMinutesFile(event.target.files[0]);
-  };
-
-  const handleTranscriptChange = (event) => {
-    // Renamed from handleFileChange
-    setTranscriptFile(event.target.files[0]);
-  };
+  
 
   // --- LOCAL Dropdown Handlers (Retained from 0435 - Meeting Type Only) ---
   const handleMeetingTypeChange = (newValue) =>
@@ -368,12 +360,7 @@ const MinutesCompileModal = ({ modalProps }) => {
       project,
       contractType,
       contractor,
-      contract,
-      // identifier, // REMOVED
-      previousMinutesFile: previousMinutesFile
-        ? previousMinutesFile.name
-        : null,
-      transcriptFile: transcriptFile ? transcriptFile.name : null,
+      contract
     });
     // TODO: Implement actual submission logic including file uploads and Supabase interactions
     alert("Submit logic placeholder - check console for combined data.");
@@ -390,8 +377,7 @@ const MinutesCompileModal = ({ modalProps }) => {
     contractType,
     contractor,
     contract, // identifier, // REMOVED from dependencies
-    previousMinutesFile,
-    transcriptFile, // New file state
+    
   ]);
 
   return (
@@ -589,31 +575,6 @@ const MinutesCompileModal = ({ modalProps }) => {
         </div>
 
         {/* --- File Inputs (Applying inline styles) --- */}
-        {/* Previous Minutes File Input */}
-        <div>
-          <label htmlFor="minutes-previousMinutes" style={labelStyle}>
-            Previous Minutes
-          </label>
-          <input
-            type="file"
-            id="minutes-previousMinutes"
-            style={fileInputStyle}
-            onChange={handlePreviousMinutesChange}
-          />
-        </div>
-
-        {/* Transcript File Input */}
-        <div>
-          <label htmlFor="minutes-transcript" style={labelStyle}>
-            Transcript
-          </label>
-          <input
-            type="file"
-            id="minutes-transcript"
-            style={fileInputStyle}
-            onChange={handleTranscriptChange}
-          />
-        </div>
         {/* --- End File Inputs --- */}
 
         {/* Basepath Textarea */}

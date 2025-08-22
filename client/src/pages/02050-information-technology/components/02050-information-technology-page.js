@@ -10,6 +10,7 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 // Import CSS
 import "../../../common/css/pages/02050-information-technology/02050-pages-style.css"; // Added CSS import
 // Import Chatbots
+import ChatbotBase from "@components/chatbots/base/ChatbotBase.js";
 // Import Organization and Sector Management Component
 import OrganizationAndSectorManagementPage from "../organization-and-sector-management/02050-organization-and-sector-management-page.js";
 // Import Accordion Template Management Component
@@ -399,15 +400,25 @@ const InformationTechnologyPageComponent = () => {
           strokeWidth="2"
         >
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-          <polyline points="16 17 21 12 16 7" />
+          <polyline points="16,17 21,12 16,7" />
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
-      {/* Chatbot Container - Renders all chatbots */}
+      {/* Chatbot Container - Renders based on currentState */}
       <div id="chatbot-container">
-        <FlowiseChatbot205001 />
-        <FlowiseChatbot205002 />
-        <FlowiseChatbot205003 />
+        {/* Use ChatbotBase for all states */}
+        {currentState && (
+          <ChatbotBase 
+            pageId="02050-information-technology"
+            disciplineCode="02050"
+            userId="user-placeholder" // TODO: Replace with actual user ID from auth context
+            chatType={
+              currentState === "agents" ? "agent" :
+              currentState === "upsert" ? "upsert" :
+              currentState === "workspace" ? "workspace" : "document"
+            }
+          />
+        )}
       </div>
       {/* Modal container */}
       <div id="A-2050-modal-container" className="modal-container-root">

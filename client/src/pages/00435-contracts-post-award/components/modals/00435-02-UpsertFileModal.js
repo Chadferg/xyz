@@ -6,8 +6,12 @@ import documentNumberingService from "@services/documentNumberingService.js";
 import DocumentNumberSection from "@components/modals/base/DocumentNumberSection.js";
 import { validateDocumentUpload } from "@common/js/utils/validate_document_uploads.js";
 import organizationConfig from "@common/js/config/00200-organization-config.js";
-import { generatePath, loadPathConfiguration, listPathConfigurations } from "@services/pathGenerationService.js";
-import { v4 as uuidv4 } from 'uuid';
+import {
+  generatePath,
+  loadPathConfiguration,
+  listPathConfigurations,
+} from "@services/pathGenerationService.js";
+import { v4 as uuidv4 } from "uuid";
 import activeEntitiesService from "@services/activeEntitiesService.js";
 
 // Import shared components
@@ -17,90 +21,94 @@ import ProcessingStatus from "./shared/ProcessingStatus.js";
 import MetadataCapture from "./shared/MetadataCapture.js";
 import DocumentProcessingCard from "./shared/DocumentProcessingCard.js";
 import UserAccessSelector from "@components/user-access/UserAccessSelector.js";
-import ProcessingOptions from "@components/shared/00200-processing-options.js";
 import langchainSettingsService from "@services/langchainSettingsService.js";
 
 // Enhanced OCR Toggle Component
-const OCRToggleSection = React.memo(({ 
-  hasPDFFiles, 
-  ocrEnabled, 
-  onOCRToggle, 
-  contractsTheme 
-}) => {
-  if (!hasPDFFiles) return null;
+const OCRToggleSection = React.memo(
+  ({ hasPDFFiles, ocrEnabled, onOCRToggle, contractsTheme }) => {
+    if (!hasPDFFiles) return null;
 
-  return (
-    <div style={{
-      marginBottom: "20px",
-      padding: "15px",
-      backgroundColor: "#fff3cd",
-      border: "1px solid #ffeaa7",
-      borderRadius: "8px",
-      borderLeft: `4px solid ${contractsTheme.orange}`
-    }}>
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "12px",
-        marginBottom: "10px"
-      }}>
-        <span style={{ fontSize: "1.5rem" }}>🔍</span>
-        <div>
-          <h4 style={{ 
-            margin: "0 0 5px 0", 
-            color: contractsTheme.primary,
-            fontSize: "1rem"
-          }}>
-            PDF Text Extraction & OCR
-          </h4>
-          <label style={{
+    return (
+      <div
+        style={{
+          marginBottom: "20px",
+          padding: "15px",
+          backgroundColor: "#fff3cd",
+          border: "1px solid #ffeaa7",
+          borderRadius: "8px",
+          borderLeft: `4px solid ${contractsTheme.orange}`,
+        }}
+      >
+        <div
+          style={{
             display: "flex",
             alignItems: "center",
-            gap: "8px",
-            cursor: "pointer",
-            fontSize: "0.9rem"
-          }}>
-            <input
-              type="checkbox"
-              checked={ocrEnabled}
-              onChange={(e) => onOCRToggle(e.target.checked)}
-              style={{ transform: "scale(1.2)" }}
-            />
-            <span>Enable OCR for scanned PDF documents</span>
-          </label>
+            gap: "12px",
+            marginBottom: "10px",
+          }}
+        >
+          <span style={{ fontSize: "1.5rem" }}>🔍</span>
+          <div>
+            <h4
+              style={{
+                margin: "0 0 5px 0",
+                color: contractsTheme.primary,
+                fontSize: "1rem",
+              }}
+            >
+              PDF Text Extraction & OCR
+            </h4>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                cursor: "pointer",
+                fontSize: "0.9rem",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={ocrEnabled}
+                onChange={(e) => onOCRToggle(e.target.checked)}
+                style={{ transform: "scale(1.2)" }}
+              />
+              <span>Enable OCR for scanned PDF documents</span>
+            </label>
+          </div>
+        </div>
+        <div
+          style={{
+            fontSize: "0.8rem",
+            color: "#856404",
+            lineHeight: "1.4",
+          }}
+        >
+          {ocrEnabled ? (
+            <>
+              ✅ <strong>OCR Enabled:</strong> Text will be extracted from
+              searchable PDFs first. If no text is found, OCR will be used to
+              extract text from scanned pages. This may take additional
+              processing time.
+            </>
+          ) : (
+            <>
+              ⚠️ <strong>OCR Disabled:</strong> Only text from searchable PDFs
+              will be extracted. Scanned documents may not have their text
+              content indexed for search.
+            </>
+          )}
         </div>
       </div>
-      <div style={{ 
-        fontSize: "0.8rem", 
-        color: "#856404",
-        lineHeight: "1.4"
-      }}>
-        {ocrEnabled ? (
-          <>
-            ✅ <strong>OCR Enabled:</strong> Text will be extracted from searchable PDFs first. 
-            If no text is found, OCR will be used to extract text from scanned pages.
-            This may take additional processing time.
-          </>
-        ) : (
-          <>
-            ⚠️ <strong>OCR Disabled:</strong> Only text from searchable PDFs will be extracted. 
-            Scanned documents may not have their text content indexed for search.
-          </>
-        )}
-      </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
 OCRToggleSection.displayName = "OCRToggleSection";
 
-  // Data Source Validation Component
-  const DataSourceSync = React.memo(({ 
-    organizationConfig,
-    supabaseData,
-    activeEntities,
-    contractsTheme
-  }) => {
+// Data Source Validation Component
+const DataSourceSync = React.memo(
+  ({ organizationConfig, supabaseData, activeEntities, contractsTheme }) => {
     const [lastSync, setLastSync] = useState(new Date());
     const [isSyncing, setIsSyncing] = useState(false);
     const [syncError, setSyncError] = useState(null);
@@ -111,25 +119,38 @@ OCRToggleSection.displayName = "OCRToggleSection";
     // Check data source consistency
     const checkConsistency = useCallback(() => {
       const issues = [];
-      
+
       // Check organization consistency
-      if (activeOrgId && supabaseData.organizations) {
-        const orgMatch = supabaseData.organizations.some(org => org.id === activeOrgId);
+      if (activeOrgId && supabaseData.organisations) {
+        const orgMatch = supabaseData.organisations.some(
+          (org) => org.id === activeOrgId
+        );
         if (!orgMatch) {
-          issues.push(`Organization config ID (${activeOrgId}) not found in Supabase organizations`);
+          issues.push(
+            `Organization config ID (${activeOrgId}) not found in Supabase organisations`
+          );
         }
       }
 
       // Check active entities consistency
-      if (activeEntities?.organisation_id && activeOrgId !== activeEntities.organisation_id) {
-        issues.push(`Active entities org ID (${activeEntities.organisation_id}) ≠ config org ID (${activeOrgId})`);
+      if (
+        activeEntities?.organisation_id &&
+        activeOrgId !== activeEntities.organisation_id
+      ) {
+        issues.push(
+          `Active entities org ID (${activeEntities.organisation_id}) ≠ config org ID (${activeOrgId})`
+        );
       }
 
       // Check if active entities org exists in Supabase
-      if (activeEntities?.organisation_id && supabaseData.organizations) {
-        const activeEntityOrgMatch = supabaseData.organizations.some(org => org.id === activeEntities.organisation_id);
+      if (activeEntities?.organisation_id && supabaseData.organisations) {
+        const activeEntityOrgMatch = supabaseData.organisations.some(
+          (org) => org.id === activeEntities.organisation_id
+        );
         if (!activeEntityOrgMatch) {
-          issues.push(`Active entities org ID (${activeEntities.organisation_id}) not found in Supabase organizations`);
+          issues.push(
+            `Active entities org ID (${activeEntities.organisation_id}) not found in Supabase organisations`
+          );
         }
       }
 
@@ -143,7 +164,7 @@ OCRToggleSection.displayName = "OCRToggleSection";
         setIsSyncing(true);
         setSyncError(null);
         // Simulate refresh - in real implementation would refetch data
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
         setLastSync(new Date());
       } catch (error) {
         setSyncError(error.message);
@@ -154,12 +175,14 @@ OCRToggleSection.displayName = "OCRToggleSection";
 
     return (
       <div style={{ marginBottom: "15px" }}>
-        <div style={{ 
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "10px"
-        }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "10px",
+          }}
+        >
           <div style={{ fontWeight: "bold" }}>Data Source Sync</div>
           <button
             onClick={handleRefresh}
@@ -171,7 +194,7 @@ OCRToggleSection.displayName = "OCRToggleSection";
               color: "white",
               border: "none",
               borderRadius: "3px",
-              cursor: "pointer"
+              cursor: "pointer",
             }}
           >
             {isSyncing ? "Syncing..." : "Refresh Data"}
@@ -179,16 +202,22 @@ OCRToggleSection.displayName = "OCRToggleSection";
         </div>
 
         {consistencyIssues.length > 0 && (
-          <div style={{
-            padding: "10px",
-            backgroundColor: "#fff3cd",
-            borderLeft: `4px solid ${contractsTheme.orange}`,
-            marginBottom: "10px"
-          }}>
-            <div style={{ fontWeight: "bold", marginBottom: "5px" }}>⚠️ Data Inconsistencies Detected</div>
+          <div
+            style={{
+              padding: "10px",
+              backgroundColor: "#fff3cd",
+              borderLeft: `4px solid ${contractsTheme.orange}`,
+              marginBottom: "10px",
+            }}
+          >
+            <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+              ⚠️ Data Inconsistencies Detected
+            </div>
             <ul style={{ margin: 0, paddingLeft: "15px" }}>
               {consistencyIssues.map((issue, i) => (
-                <li key={i} style={{ fontSize: "0.8rem" }}>{issue}</li>
+                <li key={i} style={{ fontSize: "0.8rem" }}>
+                  {issue}
+                </li>
               ))}
             </ul>
           </div>
@@ -204,41 +233,47 @@ OCRToggleSection.displayName = "OCRToggleSection";
         </div>
       </div>
     );
-  });
+  }
+);
 
-  // Enhanced Dropdown Debug Component
-  const DropdownDebugPanel = React.memo(({ 
-    organisationOptions, 
-    projectOptions, 
+// Enhanced Dropdown Debug Component
+const DropdownDebugPanel = React.memo(
+  ({
+    organisationOptions,
+    projectOptions,
     projectPhaseOptions,
     documentTypes,
     loadingStates,
     errors,
     contractsTheme,
-    activeEntities
+    activeEntities,
   }) => {
     const [showDebug, setShowDebug] = useState(false);
 
-    if (process.env.NODE_ENV === 'production') return null;
+    if (process.env.NODE_ENV === "production") return null;
 
     const activeOrg = organizationConfig.getActiveOrganization()?.[0];
     const activeOrgId = activeOrg?.organization_id;
     const activeOrgName = activeOrg?.organization_name;
 
     return (
-      <div style={{
-        marginBottom: "20px",
-        padding: "15px",
-        backgroundColor: "#f8f9fa",
-        border: "1px solid #dee2e6",
-        borderRadius: "8px"
-      }}>
-        <div style={{ 
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "10px"
-        }}>
+      <div
+        style={{
+          marginBottom: "20px",
+          padding: "15px",
+          backgroundColor: "#f8f9fa",
+          border: "1px solid #dee2e6",
+          borderRadius: "8px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "10px",
+          }}
+        >
           <button
             type="button"
             onClick={() => setShowDebug(!showDebug)}
@@ -249,7 +284,7 @@ OCRToggleSection.displayName = "OCRToggleSection";
               padding: "5px 10px",
               borderRadius: "4px",
               cursor: "pointer",
-              fontSize: "0.8rem"
+              fontSize: "0.8rem",
             }}
           >
             {showDebug ? "▼" : "▶"} Debug: Data Sources
@@ -264,45 +299,64 @@ OCRToggleSection.displayName = "OCRToggleSection";
             <DataSourceSync
               organizationConfig={organizationConfig}
               supabaseData={{
-                organizations: organisationOptions,
+                organisations: organisationOptions,
                 projects: projectOptions,
-                projectPhases: projectPhaseOptions
+                projectPhases: projectPhaseOptions,
               }}
               activeEntities={activeEntities}
               contractsTheme={contractsTheme}
             />
 
-            <div style={{ 
-              marginBottom: "15px",
-              padding: "10px",
-              backgroundColor: "#e3f2fd",
-              borderRadius: "4px"
-            }}>
+            <div
+              style={{
+                marginBottom: "15px",
+                padding: "10px",
+                backgroundColor: "#e3f2fd",
+                borderRadius: "4px",
+              }}
+            >
               <strong>Primary Data Source (organizationConfig):</strong>
-              <div>Initialized: {organizationConfig.isInitialized ? "✅" : "❌"}</div>
+              <div>
+                Initialized: {organizationConfig.isInitialized ? "✅" : "❌"}
+              </div>
               <div>Active Org: {activeOrgName || "None"}</div>
               <div>Active Org ID: {activeOrgId || "None"}</div>
-              <div style={{ fontSize: "0.7rem", color: "#6c757d", marginTop: "5px" }}>
+              <div
+                style={{
+                  fontSize: "0.7rem",
+                  color: "#6c757d",
+                  marginTop: "5px",
+                }}
+              >
                 Last accessed: {new Date().toLocaleTimeString()}
               </div>
             </div>
 
-            <div style={{ 
-              marginBottom: "15px",
-              padding: "10px",
-              backgroundColor: "#fff3cd",
-              borderRadius: "4px"
-            }}>
+            <div
+              style={{
+                marginBottom: "15px",
+                padding: "10px",
+                backgroundColor: "#fff3cd",
+                borderRadius: "4px",
+              }}
+            >
               <strong>Supabase Query Data (for reference only):</strong>
-              <div style={{ fontSize: "0.7rem", color: "#6c757d", marginBottom: "5px" }}>
+              <div
+                style={{
+                  fontSize: "0.7rem",
+                  color: "#6c757d",
+                  marginBottom: "5px",
+                }}
+              >
                 Last fetched: {new Date().toLocaleTimeString()}
               </div>
               <div style={{ marginTop: "5px" }}>
-                <strong>Organisations:</strong> {organisationOptions.length} items
-                {loadingStates.organizations && " (Loading...)"}
-                {errors.organizations && (
+                <strong>Organisations:</strong> {organisationOptions.length}{" "}
+                items
+                {loadingStates.organisations && " (Loading...)"}
+                {errors.organisations && (
                   <div style={{ color: "#dc3545", marginTop: "5px" }}>
-                    Error: {errors.organizations}
+                    Error: {errors.organisations}
                   </div>
                 )}
               </div>
@@ -318,69 +372,110 @@ OCRToggleSection.displayName = "OCRToggleSection";
             </div>
 
             {activeEntities && (
-              <div style={{ 
-                marginTop: "15px",
-                padding: "10px",
-                backgroundColor: "#e9ecef",
-                borderRadius: "4px"
-              }}>
+              <div
+                style={{
+                  marginTop: "15px",
+                  padding: "10px",
+                  backgroundColor: "#e9ecef",
+                  borderRadius: "4px",
+                }}
+              >
                 <strong>Data Source Comparison:</strong>
-                <div style={{ fontSize: "0.8rem", color: "#6c757d", marginBottom: "10px" }}>
-                  This shows what organization is saved in your Active Entities vs what the system config expects
+                <div
+                  style={{
+                    fontSize: "0.8rem",
+                    color: "#6c757d",
+                    marginBottom: "10px",
+                  }}
+                >
+                  This shows what organization is saved in your Active Entities
+                  vs what the system config expects
                 </div>
-                
+
                 {(() => {
-                  const activeEntityOrg = organisationOptions.find(org => org.id === activeEntities.organisation_id);
-                  const configOrg = organisationOptions.find(org => org.id === activeOrgId);
-                  const isMatch = activeEntities.organisation_id === activeOrgId;
-                  
+                  const activeEntityOrg = organisationOptions.find(
+                    (org) => org.id === activeEntities.organisation_id
+                  );
+                  const configOrg = organisationOptions.find(
+                    (org) => org.id === activeOrgId
+                  );
+                  const isMatch =
+                    activeEntities.organisation_id === activeOrgId;
+
                   return (
                     <div style={{ marginBottom: "15px" }}>
-                      <div style={{ 
-                        padding: "8px", 
-                        backgroundColor: isMatch ? "#d4edda" : "#f8d7da",
-                        borderRadius: "4px",
-                        marginBottom: "8px"
-                      }}>
-                        <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
-                          {isMatch ? "✅ Organizations Match" : "❌ Organization Mismatch Detected"}
+                      <div
+                        style={{
+                          padding: "8px",
+                          backgroundColor: isMatch ? "#d4edda" : "#f8d7da",
+                          borderRadius: "4px",
+                          marginBottom: "8px",
+                        }}
+                      >
+                        <div
+                          style={{ fontWeight: "bold", marginBottom: "5px" }}
+                        >
+                          {isMatch
+                            ? "✅ Organizations Match"
+                            : "❌ Organization Mismatch Detected"}
                         </div>
-                        
+
                         <div style={{ fontSize: "0.9rem" }}>
-                          <div>📋 <strong>Saved in Active Entities:</strong> <span style={{ color: "#007bff" }}>{activeEntityOrg?.name || 'Unknown Organization'}</span></div>
-                          <div>⚙️ <strong>System Config Expects:</strong> <span style={{ color: "#28a745" }}>{configOrg?.name || 'No organization set'}</span></div>
+                          <div>
+                            📋 <strong>Saved in Active Entities:</strong>{" "}
+                            <span style={{ color: "#007bff" }}>
+                              {activeEntityOrg?.name || "Unknown Organization"}
+                            </span>
+                          </div>
+                          <div>
+                            ⚙️ <strong>System Config Expects:</strong>{" "}
+                            <span style={{ color: "#28a745" }}>
+                              {configOrg?.name || "No organization set"}
+                            </span>
+                          </div>
                         </div>
-                        
+
                         {!isMatch && (
-                          <div style={{ 
-                            marginTop: "8px", 
-                            padding: "8px", 
-                            backgroundColor: "#fff3cd",
-                            borderRadius: "3px",
-                            fontSize: "0.8rem"
-                          }}>
-                            <div style={{ marginBottom: "8px" }}>
-                              <strong>What this means:</strong> Your saved preferences point to "{activeEntityOrg?.name || 'Unknown'}" 
-                              but the system configuration is {activeOrgId ? `set to "${configOrg?.name}"` : 'not set to any organization'}.
-                              This may cause issues with document uploads and permissions.
-                            </div>
-                            
-                            <div style={{ 
-                              padding: "6px", 
-                              backgroundColor: "#e3f2fd", 
+                          <div
+                            style={{
+                              marginTop: "8px",
+                              padding: "8px",
+                              backgroundColor: "#fff3cd",
                               borderRadius: "3px",
-                              marginTop: "6px"
-                            }}>
+                              fontSize: "0.8rem",
+                            }}
+                          >
+                            <div style={{ marginBottom: "8px" }}>
+                              <strong>What this means:</strong> Your saved
+                              preferences point to "
+                              {activeEntityOrg?.name || "Unknown"}" but the
+                              system configuration is{" "}
+                              {activeOrgId
+                                ? `set to "${configOrg?.name}"`
+                                : "not set to any organization"}
+                              . This may cause issues with document uploads and
+                              permissions.
+                            </div>
+
+                            <div
+                              style={{
+                                padding: "6px",
+                                backgroundColor: "#e3f2fd",
+                                borderRadius: "3px",
+                                marginTop: "6px",
+                              }}
+                            >
                               <strong>Where this is managed:</strong>
                               <div style={{ marginTop: "4px" }}>
-                                • <strong>System Config:</strong> Stored in browser localStorage + fetched from /api/organizations/active
-                                <br />
-                                • <strong>Active Entities:</strong> Saved in Supabase 'active_entities' table
-                                <br />
-                                • <strong>To fix:</strong> {activeOrgId ? 
-                                  'Update your Active Entities to match the system config, or change the system organization setting' : 
-                                  'Set an active organization in the system, or update your Active Entities preferences'
-                                }
+                                • <strong>System Config:</strong> Stored in
+                                browser localStorage + fetched from
+                                /api/organisations/active
+                                <br />• <strong>Active Entities:</strong> Saved
+                                in Supabase 'active_entities' table
+                                <br />• <strong>To fix:</strong>{" "}
+                                {activeOrgId
+                                  ? "Update your Active Entities to match the system config, or change the system organization setting"
+                                  : "Set an active organization in the system, or update your Active Entities preferences"}
                               </div>
                             </div>
                           </div>
@@ -391,10 +486,25 @@ OCRToggleSection.displayName = "OCRToggleSection";
                 })()}
 
                 <div style={{ fontSize: "0.8rem", color: "#6c757d" }}>
-                  <div><strong>Other Active Entities:</strong></div>
-                  <div>• Project: {projectOptions.find(proj => proj.id === activeEntities.project_id)?.name || 'Unknown'}</div>
-                  <div>• Phase: {projectPhaseOptions.find(phase => phase.id === activeEntities.project_phase_id)?.name || 'Unknown'}</div>
-                  <div>• Last Updated: {new Date(activeEntities.updated_at).toLocaleString()}</div>
+                  <div>
+                    <strong>Other Active Entities:</strong>
+                  </div>
+                  <div>
+                    • Project:{" "}
+                    {projectOptions.find(
+                      (proj) => proj.id === activeEntities.project_id
+                    )?.name || "Unknown"}
+                  </div>
+                  <div>
+                    • Phase:{" "}
+                    {projectPhaseOptions.find(
+                      (phase) => phase.id === activeEntities.project_phase_id
+                    )?.name || "Unknown"}
+                  </div>
+                  <div>
+                    • Last Updated:{" "}
+                    {new Date(activeEntities.updated_at).toLocaleString()}
+                  </div>
                 </div>
               </div>
             )}
@@ -402,10 +512,10 @@ OCRToggleSection.displayName = "OCRToggleSection";
         )}
       </div>
     );
-  });
+  }
+);
 
 DropdownDebugPanel.displayName = "DropdownDebugPanel";
-
 
 const UpsertFileModal = ({ modalProps }) => {
   const { closeModal } = useModal();
@@ -420,7 +530,7 @@ const UpsertFileModal = ({ modalProps }) => {
 
   // Per-document metadata state
   const [documentMetadata, setDocumentMetadata] = useState({});
-  
+
   // Global metadata state (for backward compatibility)
   const [metadata, setMetadata] = useState({});
   const [processingOptions, setProcessingOptions] = useState({
@@ -444,18 +554,18 @@ const UpsertFileModal = ({ modalProps }) => {
 
   // Enhanced loading and error states
   const [loadingStates, setLoadingStates] = useState({
-    organizations: false,
+    organisations: false,
     projects: false,
     projectPhases: false,
     documentTypes: false,
-    activeEntities: false
+    activeEntities: false,
   });
   const [errors, setErrors] = useState({
-    organizations: null,
+    organisations: null,
     projects: null,
     projectPhases: null,
     documentTypes: null,
-    activeEntities: null
+    activeEntities: null,
   });
 
   // Active entities state
@@ -482,14 +592,13 @@ const UpsertFileModal = ({ modalProps }) => {
 
   // Styles following the design plan
   const contractsTheme = {
-    primary: "#000000", // Black
+    primary: "#000000", // Changed from blue to black
     secondary: "#F0F8FF",
     success: "#155724",
     danger: "#721c24",
     warning: "#856404",
-    orange: "#FF8C00", // Dark Orange
-    lightOrange: "#FFA500", // Bright Orange
-    darkOrange: "#FF4500", // Reddish Orange
+    orange: "#FF8C00", // Orange color
+    lightOrange: "#FFE4B5", // Light orange color
   };
 
   const dropZoneStyle = {
@@ -511,32 +620,25 @@ const UpsertFileModal = ({ modalProps }) => {
 
   const buttonStyle = {
     padding: "10px 20px",
-    border: "1px solid rgba(0,0,0,0.1)",
+    border: "none",
     borderRadius: "4px",
     cursor: "pointer",
     fontWeight: "bold",
     fontSize: "0.9rem",
     transition: "all 0.2s ease",
-    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
   };
 
   const primaryButtonStyle = {
     ...buttonStyle,
-    backgroundColor: contractsTheme.orange,
-    color: "#000000",
-    "&:hover": {
-      backgroundColor: contractsTheme.darkOrange,
-    }
+    backgroundColor: contractsTheme.primary,
+    color: "#ffffff",
   };
 
   const secondaryButtonStyle = {
     ...buttonStyle,
-    backgroundColor: contractsTheme.lightOrange,
-    color: "#000000",
+    backgroundColor: "#6c757d",
+    color: "#ffffff",
     marginRight: "10px",
-    "&:hover": {
-      backgroundColor: contractsTheme.orange,
-    }
   };
 
   const sectionStyle = {
@@ -585,11 +687,11 @@ const UpsertFileModal = ({ modalProps }) => {
   useEffect(() => {
     const loadActiveEntities = async () => {
       if (activeEntitiesLoaded) return; // Prevent multiple loads
-      
+
       try {
         console.log("[UpsertFileModal] Loading active entities...");
-        setLoadingStates(prev => ({ ...prev, activeEntities: true }));
-        setErrors(prev => ({ ...prev, activeEntities: null }));
+        setLoadingStates((prev) => ({ ...prev, activeEntities: true }));
+        setErrors((prev) => ({ ...prev, activeEntities: null }));
 
         // Ensure organization config is initialized first
         if (!organizationConfig.isInitialized) {
@@ -597,25 +699,29 @@ const UpsertFileModal = ({ modalProps }) => {
         }
 
         const entities = await activeEntitiesService.loadActiveEntities();
-        
+
         if (entities) {
           console.log("[UpsertFileModal] Active entities loaded:", entities);
           setActiveEntities(entities);
-          
+
           // Note: We don't sync organizationConfig here because it expects organization names, not UUIDs
           // The organizationConfig and activeEntities serve different purposes and use different data formats
-          console.log("[UpsertFileModal] Active entities loaded successfully, skipping organizationConfig sync");
+          console.log(
+            "[UpsertFileModal] Active entities loaded successfully, skipping organizationConfig sync"
+          );
         } else {
           console.log("[UpsertFileModal] No active entities found");
         }
-        
+
         setActiveEntitiesLoaded(true);
-        
       } catch (error) {
-        console.error("[UpsertFileModal] Error loading active entities:", error);
-        setErrors(prev => ({ ...prev, activeEntities: error.message }));
+        console.error(
+          "[UpsertFileModal] Error loading active entities:",
+          error
+        );
+        setErrors((prev) => ({ ...prev, activeEntities: error.message }));
       } finally {
-        setLoadingStates(prev => ({ ...prev, activeEntities: false }));
+        setLoadingStates((prev) => ({ ...prev, activeEntities: false }));
       }
     };
 
@@ -624,145 +730,191 @@ const UpsertFileModal = ({ modalProps }) => {
 
   // Pre-fill dropdowns when active entities are loaded AND dropdown options are available
   useEffect(() => {
-    console.log('[PHASE_SYNC] UpsertFileModal pre-fill check:', {
+    console.log("[PHASE_SYNC] UpsertFileModal pre-fill check:", {
       activeEntitiesLoaded,
       hasActiveEntities: !!activeEntities,
       activeEntities,
       dropdownOptionsLoaded: {
-        organizations: organisationOptions.length,
+        organisations: organisationOptions.length,
         projects: projectOptions.length,
-        projectPhases: projectPhaseOptions.length
+        projectPhases: projectPhaseOptions.length,
       },
       currentState: {
         organisation,
         project,
-        projectPhase
+        projectPhase,
       },
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     if (!activeEntities || !activeEntitiesLoaded) {
-      console.log('[PHASE_SYNC] Skipping pre-fill - active entities not ready:', {
-        activeEntitiesLoaded,
-        hasActiveEntities: !!activeEntities
-      });
+      console.log(
+        "[PHASE_SYNC] Skipping pre-fill - active entities not ready:",
+        {
+          activeEntitiesLoaded,
+          hasActiveEntities: !!activeEntities,
+        }
+      );
       return;
     }
-    
+
     console.log("[PHASE_SYNC] Pre-filling dropdowns with active entities:", {
       activeEntities,
       willAttemptPrefill: {
-        organisation: !!(activeEntities.organisation_id && !organisation && organisationOptions.length > 0),
-        project: !!(activeEntities.project_id && !project && projectOptions.length > 0),
-        projectPhase: !!(activeEntities.project_phase_id && !projectPhase && projectPhaseOptions.length > 0)
-      }
+        organisation: !!(
+          activeEntities.organisation_id &&
+          !organisation &&
+          organisationOptions.length > 0
+        ),
+        project: !!(
+          activeEntities.project_id &&
+          !project &&
+          projectOptions.length > 0
+        ),
+        projectPhase: !!(
+          activeEntities.project_phase_id &&
+          !projectPhase &&
+          projectPhaseOptions.length > 0
+        ),
+      },
     });
-    
+
     // Pre-fill organisation if available and not already set
-    if (activeEntities.organisation_id && !organisation && organisationOptions.length > 0) {
+    if (
+      activeEntities.organisation_id &&
+      !organisation &&
+      organisationOptions.length > 0
+    ) {
       // Verify the organisation exists in the options
-      const orgExists = organisationOptions.find(opt => opt.id === activeEntities.organisation_id);
+      const orgExists = organisationOptions.find(
+        (opt) => opt.id === activeEntities.organisation_id
+      );
       if (orgExists) {
         console.log("[PHASE_SYNC] Pre-filling organisation:", {
           fromActiveEntities: activeEntities.organisation_id,
           toOrganisation: orgExists.name,
-          willSetState: true
+          willSetState: true,
         });
         setOrganisation(activeEntities.organisation_id);
       } else {
         console.warn("[PHASE_SYNC] Active organisation not found in options:", {
           activeOrgId: activeEntities.organisation_id,
-          availableOrgIds: organisationOptions.map(o => o.id),
-          availableOrgNames: organisationOptions.map(o => o.name)
+          availableOrgIds: organisationOptions.map((o) => o.id),
+          availableOrgNames: organisationOptions.map((o) => o.name),
         });
       }
     }
-    
+
     // Pre-fill project if available and not already set
     if (activeEntities.project_id && !project && projectOptions.length > 0) {
       // Verify the project exists in the options
-      const projectExists = projectOptions.find(opt => opt.id === activeEntities.project_id);
+      const projectExists = projectOptions.find(
+        (opt) => opt.id === activeEntities.project_id
+      );
       if (projectExists) {
         console.log("[PHASE_SYNC] Pre-filling project:", {
           fromActiveEntities: activeEntities.project_id,
           toProject: projectExists.name,
-          willSetState: true
+          willSetState: true,
         });
         setProject(activeEntities.project_id);
       } else {
         console.warn("[PHASE_SYNC] Active project not found in options:", {
           activeProjectId: activeEntities.project_id,
-          availableProjectIds: projectOptions.map(p => p.id),
-          availableProjectNames: projectOptions.map(p => p.name)
+          availableProjectIds: projectOptions.map((p) => p.id),
+          availableProjectNames: projectOptions.map((p) => p.name),
         });
       }
     }
-    
+
     // Pre-fill project phase if available and not already set
-    if (activeEntities.project_phase_id && !projectPhase && projectPhaseOptions.length > 0) {
-      console.log('[PHASE_SYNC] Attempting to pre-fill project phase from active entities:', {
-        activePhaseId: activeEntities.project_phase_id,
-        currentProjectPhase: projectPhase,
-        availablePhases: projectPhaseOptions.map(p => ({ id: p.id, name: p.name })),
-        phaseOptionsCount: projectPhaseOptions.length
-      });
-      
+    if (
+      activeEntities.project_phase_id &&
+      !projectPhase &&
+      projectPhaseOptions.length > 0
+    ) {
+      console.log(
+        "[PHASE_SYNC] Attempting to pre-fill project phase from active entities:",
+        {
+          activePhaseId: activeEntities.project_phase_id,
+          currentProjectPhase: projectPhase,
+          availablePhases: projectPhaseOptions.map((p) => ({
+            id: p.id,
+            name: p.name,
+          })),
+          phaseOptionsCount: projectPhaseOptions.length,
+        }
+      );
+
       // Verify the project phase exists in the options
-      const phaseExists = projectPhaseOptions.find(opt => opt.id === activeEntities.project_phase_id);
+      const phaseExists = projectPhaseOptions.find(
+        (opt) => opt.id === activeEntities.project_phase_id
+      );
       if (phaseExists) {
         console.log("[PHASE_SYNC] Pre-filling project phase - SUCCESS:", {
           phaseId: activeEntities.project_phase_id,
           phaseName: phaseExists.name,
-          source: 'active_entities',
+          source: "active_entities",
           willSetProjectPhaseState: true,
-          willUpdateGlobalMetadata: true
+          willUpdateGlobalMetadata: true,
         });
-        
+
         setProjectPhase(activeEntities.project_phase_id);
-        
+
         // Also update the global metadata to ensure consistency
-        setMetadata(prev => {
+        setMetadata((prev) => {
           const updatedMetadata = {
             ...prev,
             projectPhase: activeEntities.project_phase_id,
-            projectPhaseName: phaseExists.name
+            projectPhaseName: phaseExists.name,
           };
           console.log("[PHASE_SYNC] Updated global metadata with phase:", {
             previousMetadata: prev,
             updatedMetadata,
             phaseUpdate: {
               id: activeEntities.project_phase_id,
-              name: phaseExists.name
-            }
+              name: phaseExists.name,
+            },
           });
           return updatedMetadata;
         });
       } else {
-        console.warn("[PHASE_SYNC] Active project phase not found in options - FAILED:", {
-          activePhaseId: activeEntities.project_phase_id,
-          availablePhaseIds: projectPhaseOptions.map(p => p.id),
-          availablePhaseNames: projectPhaseOptions.map(p => p.name),
-          phaseOptionsCount: projectPhaseOptions.length,
-          possibleIssues: [
-            'Phase ID mismatch',
-            'Phase not loaded yet',
-            'Phase inactive or deleted',
-            'Data type mismatch'
-          ]
-        });
+        console.warn(
+          "[PHASE_SYNC] Active project phase not found in options - FAILED:",
+          {
+            activePhaseId: activeEntities.project_phase_id,
+            availablePhaseIds: projectPhaseOptions.map((p) => p.id),
+            availablePhaseNames: projectPhaseOptions.map((p) => p.name),
+            phaseOptionsCount: projectPhaseOptions.length,
+            possibleIssues: [
+              "Phase ID mismatch",
+              "Phase not loaded yet",
+              "Phase inactive or deleted",
+              "Data type mismatch",
+            ],
+          }
+        );
       }
     } else {
-      console.log('[PHASE_SYNC] Project phase pre-fill conditions not met:', {
+      console.log("[PHASE_SYNC] Project phase pre-fill conditions not met:", {
         hasActivePhaseId: !!activeEntities.project_phase_id,
         currentProjectPhaseEmpty: !projectPhase,
         hasPhaseOptions: projectPhaseOptions.length > 0,
         activePhaseId: activeEntities.project_phase_id,
         currentProjectPhase: projectPhase,
-        phaseOptionsCount: projectPhaseOptions.length
+        phaseOptionsCount: projectPhaseOptions.length,
       });
     }
-    
-  }, [activeEntities, activeEntitiesLoaded, organisationOptions, projectOptions, projectPhaseOptions, organisation, project, projectPhase]);
+  }, [
+    activeEntities,
+    activeEntitiesLoaded,
+    organisationOptions,
+    projectOptions,
+    projectPhaseOptions,
+    organisation,
+    project,
+    projectPhase,
+  ]);
 
   // Enhanced dropdown options fetching with better error handling
   useEffect(() => {
@@ -773,57 +925,85 @@ const UpsertFileModal = ({ modalProps }) => {
         console.log("[UpsertFileModal] Fetching dropdown options...");
 
         // Set loading states
-        setLoadingStates(prev => ({
+        setLoadingStates((prev) => ({
           ...prev,
-          organizations: true,
+          organisations: true,
           projects: true,
           projectPhases: true,
-          documentTypes: false
+          documentTypes: false,
         }));
 
         // Clear previous errors
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          organizations: null,
+          organisations: null,
           projects: null,
           projectPhases: null,
-          documentTypes: null
+          documentTypes: null,
         }));
 
-        const [organizationsRes, projectsRes, projectStagesRes] = await Promise.allSettled([
-          supabaseClient.from("organizations").select("id, name"),
-          supabaseClient.from("projects").select("id, name"),
-          supabaseClient.from("project_phases").select("id, name").eq('is_active', true)
-        ]);
+        const [organisationsRes, projectsRes, projectStagesRes] =
+          await Promise.allSettled([
+            supabaseClient.from("organisations").select("id, name"),
+            supabaseClient.from("projects").select("id, name"),
+            supabaseClient
+              .from("project_phases")
+              .select("id, name")
+              .eq("is_active", true),
+          ]);
 
         // Convert Promise.allSettled results to the expected format
-        const organizationsResult = organizationsRes.status === 'fulfilled' ? organizationsRes.value : { error: organizationsRes.reason };
-        const projectsResult = projectsRes.status === 'fulfilled' ? projectsRes.value : { error: projectsRes.reason };
-        const projectStagesResult = projectStagesRes.status === 'fulfilled' ? projectStagesRes.value : { error: projectStagesRes.reason };
+        const organisationsResult =
+          organisationsRes.status === "fulfilled"
+            ? organisationsRes.value
+            : { error: organisationsRes.reason };
+        const projectsResult =
+          projectsRes.status === "fulfilled"
+            ? projectsRes.value
+            : { error: projectsRes.reason };
+        const projectStagesResult =
+          projectStagesRes.status === "fulfilled"
+            ? projectStagesRes.value
+            : { error: projectStagesRes.reason };
 
         console.log("[UpsertFileModal] API Responses:", {
-          organizations: organizationsRes,
+          organisations: organisationsRes,
           projects: projectsRes,
-          projectStages: projectStagesRes
+          projectStages: projectStagesRes,
         });
 
-        // Handle organizations
-        if (organizationsResult.error) {
-          console.error("[UpsertFileModal] Organisations error:", organizationsResult.error);
-          setErrors(prev => ({ ...prev, organizations: organizationsResult.error.message || organizationsResult.error.toString() }));
-        } else if (organizationsResult.data) {
-          const mappedOrgs = organizationsResult.data.map((item) => ({
+        // Handle organisations
+        if (organisationsResult.error) {
+          console.error(
+            "[UpsertFileModal] Organisations error:",
+            organisationsResult.error
+          );
+          setErrors((prev) => ({
+            ...prev,
+            organisations:
+              organisationsResult.error.message ||
+              organisationsResult.error.toString(),
+          }));
+        } else if (organisationsResult.data) {
+          const mappedOrgs = organisationsResult.data.map((item) => ({
             id: item.id,
             name: item.name,
           }));
-          console.log("[UpsertFileModal] Mapped organizations:", mappedOrgs);
+          console.log("[UpsertFileModal] Mapped organisations:", mappedOrgs);
           setOrganisationOptions(mappedOrgs);
         }
 
         // Handle projects
         if (projectsResult.error) {
-          console.error("[UpsertFileModal] Projects error:", projectsResult.error);
-          setErrors(prev => ({ ...prev, projects: projectsResult.error.message || projectsResult.error.toString() }));
+          console.error(
+            "[UpsertFileModal] Projects error:",
+            projectsResult.error
+          );
+          setErrors((prev) => ({
+            ...prev,
+            projects:
+              projectsResult.error.message || projectsResult.error.toString(),
+          }));
         } else if (projectsResult.data) {
           const mappedProjects = projectsResult.data.map((item) => ({
             id: item.id,
@@ -835,34 +1015,44 @@ const UpsertFileModal = ({ modalProps }) => {
 
         // Handle project stages
         if (projectStagesResult.error) {
-          console.error("[UpsertFileModal] Project stages error:", projectStagesResult.error);
-          setErrors(prev => ({ ...prev, projectPhases: projectStagesResult.error.message || projectStagesResult.error.toString() }));
+          console.error(
+            "[UpsertFileModal] Project stages error:",
+            projectStagesResult.error
+          );
+          setErrors((prev) => ({
+            ...prev,
+            projectPhases:
+              projectStagesResult.error.message ||
+              projectStagesResult.error.toString(),
+          }));
         } else if (projectStagesResult.data) {
           const mappedStages = projectStagesResult.data.map((item) => ({
             id: item.id,
             name: item.name,
           }));
-          console.log('[UpsertFileModal] Project phases loaded:', mappedStages);
+          console.log("[UpsertFileModal] Project phases loaded:", mappedStages);
           console.log("[UpsertFileModal] Mapped project stages:", mappedStages);
           setProjectPhaseOptions(mappedStages);
         }
-
       } catch (error) {
-        console.error("[UpsertFileModal] Error fetching dropdown options:", error);
-        setErrors(prev => ({
+        console.error(
+          "[UpsertFileModal] Error fetching dropdown options:",
+          error
+        );
+        setErrors((prev) => ({
           ...prev,
-          organizations: "Failed to load organizations",
-          projects: "Failed to load projects", 
+          organisations: "Failed to load organisations",
+          projects: "Failed to load projects",
           projectPhases: "Failed to load project phases",
-          documentTypes: null
+          documentTypes: null,
         }));
       } finally {
-        setLoadingStates(prev => ({
+        setLoadingStates((prev) => ({
           ...prev,
-          organizations: false,
+          organisations: false,
           projects: false,
           projectPhases: false,
-          documentTypes: false
+          documentTypes: false,
         }));
       }
     };
@@ -872,7 +1062,9 @@ const UpsertFileModal = ({ modalProps }) => {
 
   // Check for PDF files when selectedFiles changes
   useEffect(() => {
-    const pdfCount = selectedFiles.filter(file => file.type === 'application/pdf').length;
+    const pdfCount = selectedFiles.filter(
+      (file) => file.type === "application/pdf"
+    ).length;
     setHasPDFFiles(pdfCount > 0);
   }, [selectedFiles]);
 
@@ -1053,14 +1245,14 @@ const UpsertFileModal = ({ modalProps }) => {
 
   // Handle per-document metadata changes
   const handleDocumentMetadataChange = (fileId, metadata) => {
-    console.log('[LLM_DEBUG] Metadata changed for file:', fileId, {
+    console.log("[LLM_DEBUG] Metadata changed for file:", fileId, {
       newMetadata: metadata,
-      previousMetadata: documentMetadata[fileId]
+      previousMetadata: documentMetadata[fileId],
     });
-    
+
     setDocumentMetadata((prev) => ({
       ...prev,
-      [fileId]: metadata
+      [fileId]: metadata,
     }));
   };
 
@@ -1099,7 +1291,7 @@ const UpsertFileModal = ({ modalProps }) => {
     const validationErrors = [];
     for (const file of selectedFiles) {
       const fileMetadata = documentMetadata[file.id] || {};
-      
+
       if (!fileMetadata.title) {
         validationErrors.push(`${file.name}: Document title is required`);
       }
@@ -1112,7 +1304,7 @@ const UpsertFileModal = ({ modalProps }) => {
     }
 
     if (validationErrors.length > 0) {
-      alert(`Validation failed:\n${validationErrors.join('\n')}`);
+      alert(`Validation failed:\n${validationErrors.join("\n")}`);
       return;
     }
 
@@ -1120,7 +1312,7 @@ const UpsertFileModal = ({ modalProps }) => {
     const validFiles = selectedFiles.filter(
       (f) => validation[f.id]?.status === "valid" && documentMetadata[f.id]
     );
-    
+
     if (validFiles.length === 0) {
       alert("No valid files to process.");
       return;
@@ -1169,37 +1361,43 @@ const UpsertFileModal = ({ modalProps }) => {
           if (activeOrg && activeOrg.length > 0) {
             organizationId = activeOrg[0].organization_id;
           }
-          
+
           // Fallback to the selected organisation from the modal if organizationConfig fails
           if (!organizationId && organisation) {
             organizationId = organisation;
-            console.log("[UpsertFileModal] Using modal organisation as fallback:", organizationId);
+            console.log(
+              "[UpsertFileModal] Using modal organisation as fallback:",
+              organizationId
+            );
           }
-          
         } catch (error) {
           console.warn(
             "[UpsertFileModal] Could not get organization ID from config:",
             error.message
           );
-          
+
           // Fallback to the selected organisation from the modal
           if (organisation) {
             organizationId = organisation;
-            console.log("[UpsertFileModal] Using modal organisation as fallback after error:", organizationId);
+            console.log(
+              "[UpsertFileModal] Using modal organisation as fallback after error:",
+              organizationId
+            );
           }
         }
 
         if (!organizationId) {
           throw new Error(
             "No organization selected. Please select an organization before uploading. Current state: " +
-            JSON.stringify({ 
-              organisation, 
-              organizationConfigActive: organizationConfig.getActiveOrganization(),
-              organizationConfigInitialized: organizationConfig.isInitialized 
-            })
+              JSON.stringify({
+                organisation,
+                organizationConfigActive:
+                  organizationConfig.getActiveOrganization(),
+                organizationConfigInitialized: organizationConfig.isInitialized,
+              })
           );
         }
-        
+
         console.log("[UpsertFileModal] Using organization ID:", organizationId);
 
         // Use per-document metadata
@@ -1208,189 +1406,243 @@ const UpsertFileModal = ({ modalProps }) => {
         const fileProject = fileMetadata.project || project;
 
         // Get BOTH company name AND organization name for path construction
-        let companyName = 'unknown-company';
-        let organizationName = 'unknown-organization';
-        let projectName = 'unknown-project';
-        
+        let companyName = "unknown-company";
+        let organizationName = "unknown-organization";
+        let projectName = "unknown-project";
+
         // Get organization name from the selected organization
-        const orgOption = organisationOptions.find(org => org.id === fileOrganization);
+        const orgOption = organisationOptions.find(
+          (org) => org.id === fileOrganization
+        );
         if (orgOption) {
           organizationName = orgOption.name;
         }
-        
+
         try {
           // Fetch company name from companies table
-          const { data: companyData, error: companyError } = await supabaseClient
-            .from('companies')
-            .select('name')
-            .eq('id', fileOrganization)
-            .single();
+          const { data: companyData, error: companyError } =
+            await supabaseClient
+              .from("companies")
+              .select("name")
+              .eq("id", fileOrganization)
+              .single();
 
           if (!companyError && companyData) {
             companyName = companyData.name;
           } else {
-            console.warn('Company not found, using organization as fallback for company name');
+            console.warn(
+              "Company not found, using organization as fallback for company name"
+            );
             // Fallback to organization name if company not found
-            if (organizationName !== 'unknown-organization') {
+            if (organizationName !== "unknown-organization") {
               companyName = organizationName;
             }
           }
         } catch (error) {
-          console.error('Error fetching company name:', error);
+          console.error("Error fetching company name:", error);
           // Fallback to organization name
-          if (organizationName !== 'unknown-organization') {
+          if (organizationName !== "unknown-organization") {
             companyName = organizationName;
           }
         }
 
         // Get project name
-        const projectOption = projectOptions.find(proj => proj.id === fileProject);
+        const projectOption = projectOptions.find(
+          (proj) => proj.id === fileProject
+        );
         if (projectOption) {
           projectName = projectOption.name;
         }
-        
+
         // Fetch the discipline name for this organization (without 5-digit prefix)
-        let disciplineName = 'contracts'; // Default fallback based on current page
+        let disciplineName = "contracts"; // Default fallback based on current page
         try {
-          const { data: disciplineData, error: disciplineError } = await supabaseClient
-            .from('disciplines')
-            .select('name')
-            .eq('organization_id', fileOrganization)
-            .single();
+          const { data: disciplineData, error: disciplineError } =
+            await supabaseClient
+              .from("disciplines")
+              .select("name")
+              .eq("organization_id", fileOrganization)
+              .single();
 
           if (!disciplineError && disciplineData) {
             // Remove 5-digit prefix if present (e.g., "00435-contracts" -> "contracts")
-            disciplineName = disciplineData.name.replace(/^\d{5}-?/, '').toLowerCase();
+            disciplineName = disciplineData.name
+              .replace(/^\d{5}-?/, "")
+              .toLowerCase();
           } else {
             // Fallback to pages table if not found in disciplines
             const { data: pageData, error: pageError } = await supabaseClient
-              .from('pages')
-              .select('discipline_name')
-              .eq('organization_id', fileOrganization)
+              .from("pages")
+              .select("discipline_name")
+              .eq("organization_id", fileOrganization)
               .single();
 
             if (!pageError && pageData && pageData.discipline_name) {
               // Remove 5-digit prefix if present
-              disciplineName = pageData.discipline_name.replace(/^\d{5}-?/, '').toLowerCase();
+              disciplineName = pageData.discipline_name
+                .replace(/^\d{5}-?/, "")
+                .toLowerCase();
             }
           }
         } catch (error) {
-          console.error('Error fetching discipline name:', error);
+          console.error("Error fetching discipline name:", error);
         }
 
         // Get project phase name (clean, without prefixes)
-        let phaseName = 'general';
+        let phaseName = "general";
         if (fileMetadata.projectPhase) {
-          const phaseOption = projectPhaseOptions.find(p => p.id === fileMetadata.projectPhase);
+          const phaseOption = projectPhaseOptions.find(
+            (p) => p.id === fileMetadata.projectPhase
+          );
           if (phaseOption) {
             phaseName = phaseOption.name.toLowerCase();
           }
         }
 
         // Get document type (clean, without prefixes)
-        let docTypeName = 'general';
+        let docTypeName = "general";
         if (fileMetadata.documentType) {
           docTypeName = fileMetadata.documentType.toLowerCase();
         }
 
         // Load path configuration from path builder (dynamic, not hardcoded)
         let pathComponents = [];
-        let basePath = 'documents'; // Fallback
-        
+        let basePath = "documents"; // Fallback
+
         try {
           // Try to load the current path configuration
           const pathConfigs = await listPathConfigurations();
           let activeConfig = null;
-          
+
           if (pathConfigs && pathConfigs.length > 0) {
             // Use the first/default configuration
             activeConfig = pathConfigs[0];
           }
-          
+
           if (activeConfig && activeConfig.components) {
             // Map the configured components to actual values
-            pathComponents = activeConfig.components.map(component => {
+            pathComponents = activeConfig.components.map((component) => {
               const mappedComponent = { ...component };
-              
+
               // Map component types to actual values
-              switch(component.type) {
-                case 'company-name':
-                  mappedComponent.type = 'folder';
-                  mappedComponent.config = { name: companyName.replace(/[^a-zA-Z0-9-_]/g, '') };
+              switch (component.type) {
+                case "company-name":
+                  mappedComponent.type = "folder";
+                  mappedComponent.config = {
+                    name: companyName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                  };
                   break;
-                case 'organization-name':
-                  mappedComponent.type = 'folder';
-                  mappedComponent.config = { name: organizationName.replace(/[^a-zA-Z0-9-_]/g, '') };
+                case "organization-name":
+                  mappedComponent.type = "folder";
+                  mappedComponent.config = {
+                    name: organizationName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                  };
                   break;
-                case 'project-name':
-                  mappedComponent.type = 'folder';
-                  mappedComponent.config = { name: projectName.replace(/[^a-zA-Z0-9-_]/g, '') };
+                case "project-name":
+                  mappedComponent.type = "folder";
+                  mappedComponent.config = {
+                    name: projectName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                  };
                   break;
-                case 'project-stage':
-                  mappedComponent.type = 'folder';
-                  mappedComponent.config = { name: phaseName.replace(/[^a-zA-Z0-9-_]/g, '') };
+                case "project-stage":
+                  mappedComponent.type = "folder";
+                  mappedComponent.config = {
+                    name: phaseName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                  };
                   break;
-                case 'discipline-name':
-                  mappedComponent.type = 'folder';
-                  mappedComponent.config = { name: disciplineName.replace(/[^a-zA-Z0-9-_]/g, '') };
+                case "discipline-name":
+                  mappedComponent.type = "folder";
+                  mappedComponent.config = {
+                    name: disciplineName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                  };
                   break;
-                case 'document-type':
-                  mappedComponent.type = 'folder';
-                  mappedComponent.config = { name: docTypeName.replace(/[^a-zA-Z0-9-_]/g, '') };
+                case "document-type":
+                  mappedComponent.type = "folder";
+                  mappedComponent.config = {
+                    name: docTypeName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                  };
                   break;
-                case 'separator':
+                case "separator":
                   // Keep separator as-is
                   break;
                 default:
                   // For other component types, keep the original config
                   break;
               }
-              
+
               return mappedComponent;
             });
-            
+
             // Generate the base path using the configured components
             basePath = generatePath(pathComponents);
-            
-            console.log('[PATH_GENERATION] Using dynamic path configuration:', {
+
+            console.log("[PATH_GENERATION] Using dynamic path configuration:", {
               configName: activeConfig.name,
               originalComponents: activeConfig.components,
               mappedComponents: pathComponents,
-              generatedPath: basePath
+              generatedPath: basePath,
             });
           } else {
-            console.warn('[PATH_GENERATION] No path configuration found, using fallback');
+            console.warn(
+              "[PATH_GENERATION] No path configuration found, using fallback"
+            );
             // Fallback to a simple structure if no configuration is available
             pathComponents = [
-              { type: 'folder', config: { name: 'documents' } },
-              { type: 'separator' },
-              { type: 'folder', config: { name: companyName.replace(/[^a-zA-Z0-9-_]/g, '') } },
-              { type: 'separator' },
-              { type: 'folder', config: { name: organizationName.replace(/[^a-zA-Z0-9-_]/g, '') } },
-              { type: 'separator' },
-              { type: 'folder', config: { name: projectName.replace(/[^a-zA-Z0-9-_]/g, '') } },
-              { type: 'separator' },
-              { type: 'folder', config: { name: disciplineName.replace(/[^a-zA-Z0-9-_]/g, '') } }
+              { type: "folder", config: { name: "documents" } },
+              { type: "separator" },
+              {
+                type: "folder",
+                config: { name: companyName.replace(/[^a-zA-Z0-9-_]/g, "") },
+              },
+              { type: "separator" },
+              {
+                type: "folder",
+                config: {
+                  name: organizationName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                },
+              },
+              { type: "separator" },
+              {
+                type: "folder",
+                config: { name: projectName.replace(/[^a-zA-Z0-9-_]/g, "") },
+              },
+              { type: "separator" },
+              {
+                type: "folder",
+                config: { name: disciplineName.replace(/[^a-zA-Z0-9-_]/g, "") },
+              },
             ];
             basePath = generatePath(pathComponents);
           }
         } catch (error) {
-          console.error('[PATH_GENERATION] Error loading path configuration:', error);
+          console.error(
+            "[PATH_GENERATION] Error loading path configuration:",
+            error
+          );
           // Fallback to basic structure
           pathComponents = [
-            { type: 'folder', config: { name: 'documents' } },
-            { type: 'separator' },
-            { type: 'folder', config: { name: companyName.replace(/[^a-zA-Z0-9-_]/g, '') } },
-            { type: 'separator' },
-            { type: 'folder', config: { name: projectName.replace(/[^a-zA-Z0-9-_]/g, '') } }
+            { type: "folder", config: { name: "documents" } },
+            { type: "separator" },
+            {
+              type: "folder",
+              config: { name: companyName.replace(/[^a-zA-Z0-9-_]/g, "") },
+            },
+            { type: "separator" },
+            {
+              type: "folder",
+              config: { name: projectName.replace(/[^a-zA-Z0-9-_]/g, "") },
+            },
           ];
           basePath = generatePath(pathComponents);
         }
-        
+
         // Create filename with document number if available (no timestamp prefix)
-        const sanitizedFilename = file.file.name.replace(/[^a-zA-Z0-9-_.]/g, '');
+        const sanitizedFilename = file.file.name.replace(
+          /[^a-zA-Z0-9-_.]/g,
+          ""
+        );
         const documentNumber = fileMetadata.documentNumber;
-        
+
         let finalFilename;
         if (documentNumber) {
           // Include document number in filename: [DOC_NUMBER]_[ORIGINAL_NAME]
@@ -1399,92 +1651,101 @@ const UpsertFileModal = ({ modalProps }) => {
           // Use original filename without timestamp prefix
           finalFilename = sanitizedFilename;
         }
-        
+
         const fullStoragePath = `${basePath}/${finalFilename}`;
 
-        console.log('=== PER-DOCUMENT PATH GENERATION DEBUG ===');
-        console.log('File:', file.name);
-        console.log('File Metadata:', fileMetadata);
-        console.log('Company:', companyName);
-        console.log('Project:', projectName);
-        console.log('Discipline:', disciplineName);
-        console.log('Phase:', phaseName);
-        console.log('Document Type:', docTypeName);
-        console.log('Document Number:', documentNumber);
-        console.log('Generated path components:', pathComponents);
-        console.log('Base path:', basePath);
-        console.log('Final storage path:', fullStoragePath);
+        console.log("=== PER-DOCUMENT PATH GENERATION DEBUG ===");
+        console.log("File:", file.name);
+        console.log("File Metadata:", fileMetadata);
+        console.log("Company:", companyName);
+        console.log("Project:", projectName);
+        console.log("Discipline:", disciplineName);
+        console.log("Phase:", phaseName);
+        console.log("Document Type:", docTypeName);
+        console.log("Document Number:", documentNumber);
+        console.log("Generated path components:", pathComponents);
+        console.log("Base path:", basePath);
+        console.log("Final storage path:", fullStoragePath);
 
         // Enhanced processing options with OCR support
         const enhancedProcessingOptions = {
           ...processingOptions,
-          ocrEnabled: ocrEnabled && file.file.type === 'application/pdf',
+          ocrEnabled: ocrEnabled && file.file.type === "application/pdf",
           extractText: true,
-          extractMetadata: true
+          extractMetadata: true,
         };
 
-  // Prepare unified metadata schema for LangChain processing
-  const unifiedMetadata = {
-    // Base metadata
-    id: uuidv4(),
-    source: 'ui',
-    timestamp: new Date().toISOString(),
-    content_type: file.file.type,
-    original_filename: file.file.name,
-    size_bytes: file.file.size,
-    
-    // Storage path information
-    storage_path: fullStoragePath,
-    path_components: pathComponents,
-    
-    // Processing context with OCR support
-    processing_options: enhancedProcessingOptions,
-    
-    // LangChain integration
-    langchain: {
-      loader_type: file.file.type === 'application/pdf' ? 'PyPDFLoader' :
-                  file.file.type?.includes('docx') ? 'Docx2txtLoader' :
-                  file.file.type === 'text/csv' ? 'CSVLoader' :
-                  file.file.type === 'text/plain' ? 'TextLoader' :
-                  file.file.type === 'application/json' ? 'JSONLoader' :
-                  file.file.type === 'text/html' ? 'UnstructuredHTMLLoader' :
-                  'UnstructuredFileLoader',
-      chunking_strategy: 'recursive_character_text_splitter',
-      embedding_model: 'text-embedding-3-small',
-      ocr_enabled: enhancedProcessingOptions.ocrEnabled
-    },
-    
-    // System tracking
-    trace_id: traceId,
-    status: 'pending',
-    
-    // UI-specific metadata (per-document)
-    ui: {
-      upload_session_id: uploadSessionId,
-      user_id: 'current_user', // TODO: Get from auth context
-      department: 'Contracts',
-      discipline_code: '00435',
-      title: fileTitle,
-      documentType: fileMetadata.documentType,
-      projectPhase: fileMetadata.projectPhase,
-      description: fileMetadata.description || 
-        `${companyName} ${projectName} Contract Document: ${fileTitle}`,
-      documentNumber: documentNumber,
-      organization_name: companyName,
-      project_name: projectName,
-      ocr_enabled: enhancedProcessingOptions.ocrEnabled,
-      ...fileMetadata // Include all per-document metadata
-    }
-  };
+        // Prepare unified metadata schema for LangChain processing
+        const unifiedMetadata = {
+          // Base metadata
+          id: uuidv4(),
+          source: "ui",
+          timestamp: new Date().toISOString(),
+          content_type: file.file.type,
+          original_filename: file.file.name,
+          size_bytes: file.file.size,
+
+          // Storage path information
+          storage_path: fullStoragePath,
+          path_components: pathComponents,
+
+          // Processing context with OCR support
+          processing_options: enhancedProcessingOptions,
+
+          // LangChain integration
+          langchain: {
+            loader_type:
+              file.file.type === "application/pdf"
+                ? "PyPDFLoader"
+                : file.file.type?.includes("docx")
+                  ? "Docx2txtLoader"
+                  : file.file.type === "text/csv"
+                    ? "CSVLoader"
+                    : file.file.type === "text/plain"
+                      ? "TextLoader"
+                      : file.file.type === "application/json"
+                        ? "JSONLoader"
+                        : file.file.type === "text/html"
+                          ? "UnstructuredHTMLLoader"
+                          : "UnstructuredFileLoader",
+            chunking_strategy: "recursive_character_text_splitter",
+            embedding_model: "text-embedding-3-small",
+            ocr_enabled: enhancedProcessingOptions.ocrEnabled,
+          },
+
+          // System tracking
+          trace_id: traceId,
+          status: "pending",
+
+          // UI-specific metadata (per-document)
+          ui: {
+            upload_session_id: uploadSessionId,
+            user_id: "current_user", // TODO: Get from auth context
+            department: "Contracts",
+            discipline_code: "00435",
+            title: fileTitle,
+            documentType: fileMetadata.documentType,
+            projectPhase: fileMetadata.projectPhase,
+            description: fileMetadata.description,
+            documentNumber: documentNumber,
+            organization_name: companyName,
+            project_name: projectName,
+            ocr_enabled: enhancedProcessingOptions.ocrEnabled,
+            ...fileMetadata, // Include all per-document metadata
+          },
+        };
 
         // Add media-specific metadata for video/audio files
-        if (file.file.type.startsWith('video/') || file.file.type.startsWith('audio/')) {
+        if (
+          file.file.type.startsWith("video/") ||
+          file.file.type.startsWith("audio/")
+        ) {
           unifiedMetadata.media = {
             duration_seconds: null, // Will be populated during processing
-            frame_rate: file.file.type.startsWith('video/') ? null : undefined,
+            frame_rate: file.file.type.startsWith("video/") ? null : undefined,
             audio_transcribed: processingOptions.transcribe_audio || false,
             keyframes_extracted: processingOptions.extract_frames || false,
-            transcription_confidence: null
+            transcription_confidence: null,
           };
         }
 
@@ -1493,7 +1754,11 @@ const UpsertFileModal = ({ modalProps }) => {
         uploadFormData.append("companyId", fileOrganization);
         uploadFormData.append("organizationId", organizationId);
         uploadFormData.append("projectId", fileProject);
-        uploadFormData.append("projectName", projectOptions.find(p => p.id === fileProject)?.name || 'Unknown Project');
+        uploadFormData.append(
+          "projectName",
+          projectOptions.find((p) => p.id === fileProject)?.name ||
+            "Unknown Project"
+        );
         uploadFormData.append("discipline", "00435");
         uploadFormData.append("department", "Contracts");
         uploadFormData.append("metadata", JSON.stringify(unifiedMetadata));
@@ -1509,27 +1774,36 @@ const UpsertFileModal = ({ modalProps }) => {
           );
         }
 
-        console.log('=== PER-DOCUMENT LANGCHAIN UPLOAD DEBUG ===');
-        console.log('File:', file.name);
-        console.log('Using unified processing endpoint: /api/process');
-        console.log('LangChain loader type:', unifiedMetadata.langchain.loader_type);
-        console.log('Processing options:', enhancedProcessingOptions);
-        console.log('OCR enabled:', enhancedProcessingOptions.ocrEnabled);
-        console.log('Trace ID:', traceId);
-        console.log('Per-document metadata:', fileMetadata);
+        console.log("=== PER-DOCUMENT LANGCHAIN UPLOAD DEBUG ===");
+        console.log("File:", file.name);
+        console.log("Using unified processing endpoint: /api/process");
+        console.log(
+          "LangChain loader type:",
+          unifiedMetadata.langchain.loader_type
+        );
+        console.log("Processing options:", enhancedProcessingOptions);
+        console.log("OCR enabled:", enhancedProcessingOptions.ocrEnabled);
+        console.log("Trace ID:", traceId);
+        console.log("Per-document metadata:", fileMetadata);
 
-        console.log('[LLM_DEBUG] Starting document processing for file:', file.name);
-        console.log('[LLM_DEBUG] Processing options:', enhancedProcessingOptions);
-        console.log('[LLM_DEBUG] Unified metadata:', unifiedMetadata);
-        
+        console.log(
+          "[LLM_DEBUG] Starting document processing for file:",
+          file.name
+        );
+        console.log(
+          "[LLM_DEBUG] Processing options:",
+          enhancedProcessingOptions
+        );
+        console.log("[LLM_DEBUG] Unified metadata:", unifiedMetadata);
+
         const uploadResponse = await fetch("/api/process", {
           method: "POST",
           body: uploadFormData,
         });
 
-        console.log('[LLM_DEBUG] Received response from /api/process:', {
+        console.log("[LLM_DEBUG] Received response from /api/process:", {
           status: uploadResponse.status,
-          statusText: uploadResponse.statusText
+          statusText: uploadResponse.statusText,
         });
 
         if (!uploadResponse.ok) {
@@ -1552,25 +1826,29 @@ const UpsertFileModal = ({ modalProps }) => {
           throw new Error(errorMessage);
         }
         console.log(`File ${file.name} uploaded to bucket successfully.`);
-        
+
         // Get the full processing result including LLM-generated metadata
         const result = await uploadResponse.json();
-        console.log('[LLM_DEBUG] Full processing result:', result);
-        
+        console.log("[LLM_DEBUG] Full processing result:", result);
+
         // Update metadata with LLM-generated title/description if available
         if (result.metadata?.ai_generated) {
-          console.log('[LLM_DEBUG] Updating metadata with AI-generated content:', {
-            title: result.metadata.title,
-            description: result.metadata.description
-          });
-          
-          setDocumentMetadata(prev => ({
+          console.log(
+            "[LLM_DEBUG] Updating metadata with AI-generated content:",
+            {
+              title: result.metadata.title,
+              description: result.metadata.description,
+            }
+          );
+
+          setDocumentMetadata((prev) => ({
             ...prev,
             [file.id]: {
               ...prev[file.id],
               title: result.metadata.title || prev[file.id]?.title || file.name,
-              description: result.metadata.description || prev[file.id]?.description || ''
-            }
+              description:
+                result.metadata.description || prev[file.id]?.description || "",
+            },
           }));
         }
 
@@ -1641,7 +1919,7 @@ const UpsertFileModal = ({ modalProps }) => {
         />
 
         {/* Debug Panel (Development Only) */}
-        {process.env.NODE_ENV !== 'production' && (
+        {process.env.NODE_ENV !== "production" && (
           <DropdownDebugPanel
             organisationOptions={organisationOptions}
             projectOptions={projectOptions}
@@ -1696,7 +1974,8 @@ const UpsertFileModal = ({ modalProps }) => {
           {selectedFiles.length > 0 && (
             <div>
               <div style={sectionHeaderStyle}>
-                🤖 AI-Enhanced Document Processing ({selectedFiles.length} files)
+                🤖 AI-Enhanced Document Processing ({selectedFiles.length}{" "}
+                files)
               </div>
               {selectedFiles.map((file) => (
                 <DocumentProcessingCard
@@ -1706,19 +1985,22 @@ const UpsertFileModal = ({ modalProps }) => {
                   onMetadataChange={(fileId, metadata) => {
                     // Update per-document metadata
                     handleDocumentMetadataChange(fileId, metadata);
-                    
-                    // Sync global organization, project, and document type if they change
-                    if (metadata.organization && metadata.organization !== organisation) {
+
+                    // Sync global organization and project if they change
+                    if (
+                      metadata.organization &&
+                      metadata.organization !== organisation
+                    ) {
                       setOrganisation(metadata.organization);
                     }
                     if (metadata.project && metadata.project !== project) {
                       setProject(metadata.project);
                     }
-                    if (metadata.projectPhase && metadata.projectPhase !== projectPhase) {
+                    if (
+                      metadata.projectPhase &&
+                      metadata.projectPhase !== projectPhase
+                    ) {
                       setProjectPhase(metadata.projectPhase);
-                    }
-                    if (metadata.documentType && metadata.documentType !== documentType) {
-                      setDocumentType(metadata.documentType);
                     }
                   }}
                   onRemove={removeFile}
@@ -1736,273 +2018,335 @@ const UpsertFileModal = ({ modalProps }) => {
           )}
         </div>
 
+        {/* Document Details */}
+        <div style={sectionStyle}>
+          <div style={sectionHeaderStyle}>📝 Document Details</div>
 
-          {/* Document Details */}
-          <div style={sectionStyle}>
-            <div style={sectionHeaderStyle}>📝 Document Details</div>
-            
-            <div style={{ marginBottom: "15px" }}>
-              <p style={{ fontSize: "0.9rem", color: "#6c757d" }}>
-                Please provide document details for proper classification and retrieval.
-                Metadata is required for all documents.
-              </p>
-            </div>
+          <div style={{ marginBottom: "15px" }}>
+            <p style={{ fontSize: "0.9rem", color: "#6c757d" }}>
+              Please provide document details for proper classification and
+              retrieval. Metadata is required for all documents.
+            </p>
+          </div>
 
+          {/* Document Number Generation Section */}
+          {showDocumentNumberSection && (
+            <DocumentNumberSection
+              documentType={documentType}
+              company={organisation}
+              project={project}
+              contractsTheme={contractsTheme}
+              primaryButtonStyle={primaryButtonStyle}
+              buttonStyle={buttonStyle}
+              onDocumentNumberChange={(value) => {
+                setMetadata((prev) => ({ ...prev, documentNumber: value }));
+              }}
+            />
+          )}
 
-            {/* Document Storage Path Generation Section */}
-            <div style={{
+          {/* Document Storage Path Generation Section */}
+          <div
+            style={{
               marginTop: "20px",
               padding: "15px",
               backgroundColor: "#f8f9fa",
               border: "1px solid #dee2e6",
               borderRadius: "8px",
-            }}>
-              <div style={{
+            }}
+          >
+            <div
+              style={{
                 fontSize: "1rem",
                 fontWeight: "bold",
                 color: contractsTheme.primary,
                 marginBottom: "15px",
                 borderLeft: `4px solid ${contractsTheme.orange}`,
                 paddingLeft: "12px",
-              }}>
-                📁 Document Storage Path
-              </div>
+              }}
+            >
+              📁 Document Storage Path
+            </div>
 
-              {/* Generate Path Button */}
-              <button
-                type="button"
-                style={{
-                  ...primaryButtonStyle,
-                  marginBottom: "15px",
-                  opacity: (!organisation || !project) ? 0.6 : 1,
-                  cursor: (!organisation || !project) ? "not-allowed" : "pointer",
-                }}
-                onClick={async () => {
-                  if (!organisation || !project) {
-                    alert("Please select Organisation and Project first");
-                    return;
+            {/* Generate Path Button */}
+            <button
+              type="button"
+              style={{
+                ...primaryButtonStyle,
+                marginBottom: "15px",
+                opacity: !organisation || !project ? 0.6 : 1,
+                cursor: !organisation || !project ? "not-allowed" : "pointer",
+              }}
+              onClick={async () => {
+                if (!organisation || !project) {
+                  alert("Please select Organisation and Project first");
+                  return;
+                }
+
+                try {
+                  // Get organization and project names for path construction
+                  const orgName =
+                    organisationOptions.find((org) => org.id === organisation)
+                      ?.name || "unknown-org";
+                  const projectName =
+                    projectOptions.find((proj) => proj.id === project)?.name ||
+                    "unknown-project";
+
+                  // Get actual phase and document type from the modal state
+                  // Check if we have files with metadata, use the first file's metadata as example
+                  let actualPhase = "[phase]";
+                  let actualDocumentType = "[document-type]";
+
+                  if (selectedFiles.length > 0) {
+                    const firstFileMetadata =
+                      documentMetadata[selectedFiles[0].id];
+                    if (firstFileMetadata) {
+                      // Get phase name from project phase options
+                      if (firstFileMetadata.projectPhase) {
+                        const phaseOption = projectPhaseOptions.find(
+                          (p) => p.id === firstFileMetadata.projectPhase
+                        );
+                        actualPhase = phaseOption
+                          ? phaseOption.name.replace(/[^a-zA-Z0-9-_]/g, "")
+                          : "[phase]";
+                      } else if (projectPhase) {
+                        // Fallback to global project phase
+                        const phaseOption = projectPhaseOptions.find(
+                          (p) => p.id === projectPhase
+                        );
+                        actualPhase = phaseOption
+                          ? phaseOption.name.replace(/[^a-zA-Z0-9-_]/g, "")
+                          : "[phase]";
+                      }
+
+                      // Get document type
+                      if (firstFileMetadata.documentType) {
+                        actualDocumentType =
+                          firstFileMetadata.documentType.replace(
+                            /[^a-zA-Z0-9-_]/g,
+                            ""
+                          );
+                      }
+                    }
                   }
+
+                  // If no file metadata available, check global metadata
+                  if (actualPhase === "[phase]" && projectPhase) {
+                    const phaseOption = projectPhaseOptions.find(
+                      (p) => p.id === projectPhase
+                    );
+                    actualPhase = phaseOption
+                      ? phaseOption.name.replace(/[^a-zA-Z0-9-_]/g, "")
+                      : "[phase]";
+                  }
+
+                  if (
+                    actualDocumentType === "[document-type]" &&
+                    metadata.documentType
+                  ) {
+                    actualDocumentType = metadata.documentType.replace(
+                      /[^a-zA-Z0-9-_]/g,
+                      ""
+                    );
+                  }
+
+                  // Determine discipline fallback based on page context
+                  let disciplineFallback = "unknown";
+
+                  // Try to determine discipline from current page context
+                  if (triggerPage && triggerPage.includes("contracts")) {
+                    disciplineFallback = "contracts";
+                  } else if (
+                    triggerPage &&
+                    triggerPage.includes("information-technology")
+                  ) {
+                    disciplineFallback = "information-technology";
+                  } else if (window.location.pathname.includes("00435")) {
+                    disciplineFallback = "contracts";
+                  } else if (window.location.pathname.includes("02050")) {
+                    disciplineFallback = "information-technology";
+                  }
+
+                  let disciplineName = disciplineFallback; // Use context-based fallback
 
                   try {
-                    // Get organization and project names for path construction
-                    const orgName = organisationOptions.find(org => org.id === organisation)?.name || 'unknown-org';
-                    const projectName = projectOptions.find(proj => proj.id === project)?.name || 'unknown-project';
-                    
-                    // Get actual phase and document type from the modal state
-                    // Check if we have files with metadata, use the first file's metadata as example
-                    let actualPhase = '[phase]';
-                    let actualDocumentType = '[document-type]';
-                    
-                    if (selectedFiles.length > 0) {
-                      const firstFileMetadata = documentMetadata[selectedFiles[0].id];
-                      if (firstFileMetadata) {
-                        // Get phase name from project phase options
-                        if (firstFileMetadata.projectPhase) {
-                          const phaseOption = projectPhaseOptions.find(p => p.id === firstFileMetadata.projectPhase);
-                          actualPhase = phaseOption ? phaseOption.name.replace(/[^a-zA-Z0-9-_]/g, '') : '[phase]';
-                        } else if (projectPhase) {
-                          // Fallback to global project phase
-                          const phaseOption = projectPhaseOptions.find(p => p.id === projectPhase);
-                          actualPhase = phaseOption ? phaseOption.name.replace(/[^a-zA-Z0-9-_]/g, '') : '[phase]';
-                        }
-                        
-                        // Get document type
-                        if (firstFileMetadata.documentType) {
-                          actualDocumentType = firstFileMetadata.documentType.replace(/[^a-zA-Z0-9-_]/g, '');
-                        }
-                      }
-                    }
-                    
-                    // If no file metadata available, check global metadata
-                    if (actualPhase === '[phase]' && projectPhase) {
-                      const phaseOption = projectPhaseOptions.find(p => p.id === projectPhase);
-                      actualPhase = phaseOption ? phaseOption.name.replace(/[^a-zA-Z0-9-_]/g, '') : '[phase]';
-                    }
-                    
-                    if (actualDocumentType === '[document-type]' && metadata.documentType) {
-                      actualDocumentType = metadata.documentType.replace(/[^a-zA-Z0-9-_]/g, '');
-                    }
-                    
-                    // Determine discipline fallback based on page context
-                    let disciplineFallback = 'unknown';
-                    
-                    // Try to determine discipline from current page context
-                    if (triggerPage && triggerPage.includes('contracts')) {
-                      disciplineFallback = 'contracts';
-                    } else if (triggerPage && triggerPage.includes('information-technology')) {
-                      disciplineFallback = 'information-technology';
-                    } else if (window.location.pathname.includes('00435')) {
-                      disciplineFallback = 'contracts';
-                    } else if (window.location.pathname.includes('02050')) {
-                      disciplineFallback = 'information-technology';
-                    }
-                    
-                    let disciplineName = disciplineFallback; // Use context-based fallback
-                    
-                    try {
-                      console.log('Fetching discipline for organization:', organisation);
-                      
-                      // Try disciplines table first
-                      const { data: disciplineData, error: disciplineError } = await supabaseClient
-                        .from('disciplines')
-                        .select('name')
-                        .eq('organization_id', organisation)
+                    console.log(
+                      "Fetching discipline for organization:",
+                      organisation
+                    );
+
+                    // Try disciplines table first
+                    const { data: disciplineData, error: disciplineError } =
+                      await supabaseClient
+                        .from("disciplines")
+                        .select("name")
+                        .eq("organization_id", organisation)
                         .single();
 
-                      console.log('Disciplines query result:', { disciplineData, disciplineError });
+                    console.log("Disciplines query result:", {
+                      disciplineData,
+                      disciplineError,
+                    });
 
-                      if (!disciplineError && disciplineData) {
-                        disciplineName = disciplineData.name.toLowerCase().replace(/[^a-zA-Z0-9-_]/g, '');
-                        console.log('Found discipline in disciplines table:', disciplineName);
-                      } else {
-                        // Fallback to pages table
-                        const { data: pageData, error: pageError } = await supabaseClient
-                          .from('pages')
-                          .select('discipline_name, page_name')
-                          .eq('organization_id', organisation)
-                          .like('page_name', '%contracts%')
+                    if (!disciplineError && disciplineData) {
+                      disciplineName = disciplineData.name
+                        .toLowerCase()
+                        .replace(/[^a-zA-Z0-9-_]/g, "");
+                      console.log(
+                        "Found discipline in disciplines table:",
+                        disciplineName
+                      );
+                    } else {
+                      // Fallback to pages table
+                      const { data: pageData, error: pageError } =
+                        await supabaseClient
+                          .from("pages")
+                          .select("discipline_name, page_name")
+                          .eq("organization_id", organisation)
+                          .like("page_name", "%contracts%")
                           .single();
 
-                        console.log('Pages query result:', { pageData, pageError });
+                      console.log("Pages query result:", {
+                        pageData,
+                        pageError,
+                      });
 
-                        if (!pageError && pageData && pageData.discipline_name) {
-                          disciplineName = pageData.discipline_name.toLowerCase().replace(/[^a-zA-Z0-9-_]/g, '');
-                          console.log('Found discipline in pages table:', disciplineName);
-                        } else {
-                          console.log('No discipline found in database, using default "contracts"');
-                        }
+                      if (!pageError && pageData && pageData.discipline_name) {
+                        disciplineName = pageData.discipline_name
+                          .toLowerCase()
+                          .replace(/[^a-zA-Z0-9-_]/g, "");
+                        console.log(
+                          "Found discipline in pages table:",
+                          disciplineName
+                        );
+                      } else {
+                        console.log(
+                          'No discipline found in database, using default "contracts"'
+                        );
                       }
-                    } catch (error) {
-                      console.error('Error fetching discipline name:', error);
-                      console.log('Using default discipline name: contracts');
                     }
-
-                    // Generate path components with actual values
-                    const pathComponents = [
-                      { type: 'folder', config: { name: 'documents' } },
-                      { type: 'separator' },
-                      { type: 'folder', config: { name: orgName.replace(/[^a-zA-Z0-9-_]/g, '') } },
-                      { type: 'separator' },
-                      { type: 'folder', config: { name: projectName.replace(/[^a-zA-Z0-9-_]/g, '') } },
-                      { type: 'separator' },
-                      { type: 'folder', config: { name: disciplineName.replace(/[^a-zA-Z0-9-_]/g, '') } },
-                      { type: 'separator' },
-                      { type: 'folder', config: { name: actualPhase } },
-                      { type: 'separator' },
-                      { type: 'folder', config: { name: actualDocumentType } }
-                    ];
-
-                    // Generate the path
-                    const generatedPath = generatePath(pathComponents);
-                    
-                    console.log('=== PATH GENERATION DEBUG ===');
-                    console.log('Organization:', orgName);
-                    console.log('Project:', projectName);
-                    console.log('Discipline:', disciplineName);
-                    console.log('Phase:', actualPhase);
-                    console.log('Document Type:', actualDocumentType);
-                    console.log('Generated Path:', generatedPath);
-                    
-                    // Store the generated path in state
-                    setMetadata(prev => ({ ...prev, generatedStoragePath: generatedPath }));
-                    
                   } catch (error) {
-                    console.error('Error generating storage path:', error);
-                    alert('Failed to generate storage path. Please try again.');
+                    console.error("Error fetching discipline name:", error);
+                    console.log("Using default discipline name: contracts");
                   }
-                }}
-                disabled={!organisation || !project}
-              >
-                Generate Storage Path
-              </button>
 
-              {/* Generated Path Display */}
-              {metadata.generatedStoragePath && (
-                <div style={{ marginBottom: "15px" }}>
-                  <div style={{ fontSize: "0.9rem", color: "#666", marginBottom: "5px" }}>
-                    Generated storage path:
-                  </div>
-                  <div style={{ 
+                  // Generate path components with actual values
+                  const pathComponents = [
+                    { type: "folder", config: { name: "documents" } },
+                    { type: "separator" },
+                    {
+                      type: "folder",
+                      config: { name: orgName.replace(/[^a-zA-Z0-9-_]/g, "") },
+                    },
+                    { type: "separator" },
+                    {
+                      type: "folder",
+                      config: {
+                        name: projectName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                      },
+                    },
+                    { type: "separator" },
+                    {
+                      type: "folder",
+                      config: {
+                        name: disciplineName.replace(/[^a-zA-Z0-9-_]/g, ""),
+                      },
+                    },
+                    { type: "separator" },
+                    { type: "folder", config: { name: actualPhase } },
+                    { type: "separator" },
+                    { type: "folder", config: { name: actualDocumentType } },
+                  ];
+
+                  // Generate the path
+                  const generatedPath = generatePath(pathComponents);
+
+                  console.log("=== PATH GENERATION DEBUG ===");
+                  console.log("Organization:", orgName);
+                  console.log("Project:", projectName);
+                  console.log("Discipline:", disciplineName);
+                  console.log("Phase:", actualPhase);
+                  console.log("Document Type:", actualDocumentType);
+                  console.log("Generated Path:", generatedPath);
+
+                  // Store the generated path in state
+                  setMetadata((prev) => ({
+                    ...prev,
+                    generatedStoragePath: generatedPath,
+                  }));
+                } catch (error) {
+                  console.error("Error generating storage path:", error);
+                  alert("Failed to generate storage path. Please try again.");
+                }
+              }}
+              disabled={!organisation || !project}
+            >
+              Generate Storage Path
+            </button>
+
+            {/* Generated Path Display */}
+            {metadata.generatedStoragePath && (
+              <div style={{ marginBottom: "15px" }}>
+                <div
+                  style={{
+                    fontSize: "0.9rem",
+                    color: "#666",
+                    marginBottom: "5px",
+                  }}
+                >
+                  Generated storage path:
+                </div>
+                <div
+                  style={{
                     fontSize: "1rem",
                     fontWeight: "bold",
                     color: contractsTheme.primary,
                     backgroundColor: "#e9ecef",
                     padding: "10px",
                     borderRadius: "4px",
-                    fontFamily: "monospace"
-                  }}>
-                    📁 {metadata.generatedStoragePath}
-                  </div>
+                    fontFamily: "monospace",
+                  }}
+                >
+                  📁 {metadata.generatedStoragePath}
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Information about path components */}
-              <div style={{ 
-                fontSize: "0.8rem", 
+            {/* Information about path components */}
+            <div
+              style={{
+                fontSize: "0.8rem",
                 color: "#6c757d",
                 backgroundColor: "#f8f9fa",
                 padding: "10px",
                 borderRadius: "4px",
-                border: "1px solid #e9ecef"
-              }}>
-                <div style={{ fontWeight: "bold", marginBottom: "5px" }}>Path Structure:</div>
-                <div>• <strong>Organization:</strong> {organisation ? organisationOptions.find(o => o.id === organisation)?.name : 'Not selected'}</div>
-                <div>• <strong>Project:</strong> {project ? projectOptions.find(p => p.id === project)?.name : 'Not selected'}</div>
-                <div>• <strong>Discipline:</strong> Fetched from database based on organization</div>
-                <div>• <strong>Phase & Document Type:</strong> Will be determined per individual file</div>
+                border: "1px solid #e9ecef",
+              }}
+            >
+              <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+                Path Structure:
+              </div>
+              <div>
+                • <strong>Organization:</strong>{" "}
+                {organisation
+                  ? organisationOptions.find((o) => o.id === organisation)?.name
+                  : "Not selected"}
+              </div>
+              <div>
+                • <strong>Project:</strong>{" "}
+                {project
+                  ? projectOptions.find((p) => p.id === project)?.name
+                  : "Not selected"}
+              </div>
+              <div>
+                • <strong>Discipline:</strong> Fetched from database based on
+                organization
+              </div>
+              <div>
+                • <strong>Phase & Document Type:</strong> Will be determined per
+                individual file
               </div>
             </div>
           </div>
-
-        {/* LangChain Processing Options */}
-        <div style={sectionStyle}>
-          <div style={sectionHeaderStyle}>🔗 LangChain Processing Options</div>
-          
-          {selectedFiles.length > 0 && (
-            <div>
-              <ProcessingOptions
-                fileType={selectedFiles[0]?.type}
-                fileName={selectedFiles[0]?.name}
-                onOptionsChange={(newOptions) => {
-                  setProcessingOptions(prev => ({
-                    ...prev,
-                    ...newOptions
-                  }));
-                }}
-                initialOptions={processingOptions}
-              />
-              <div style={{ marginTop: '10px', fontSize: '0.9rem', color: '#6c757d' }}>
-                💡 Configure these settings in User Settings → LangChain tab
-                <button
-                  onClick={() => window.location.href = '/ui-settings?tab=langchain'}
-                  style={{
-                    ...buttonStyle,
-                    marginLeft: '10px',
-                    padding: '5px 10px',
-                    fontSize: '0.8rem',
-                    backgroundColor: contractsTheme.primary,
-                    color: 'white'
-                  }}
-                >
-                  Go to Settings
-                </button>
-              </div>
-            </div>
-          )}
-
-          {selectedFiles.length === 0 && (
-            <div style={{
-              padding: '20px',
-              textAlign: 'center',
-              color: '#6c757d',
-              backgroundColor: '#f8f9fa',
-              borderRadius: '8px',
-              border: '1px dashed #dee2e6'
-            }}>
-              <div style={{ fontSize: '2rem', marginBottom: '10px' }}>📄</div>
-              <div>Select files to see processing options</div>
-            </div>
-          )}
         </div>
 
         {/* User Access Control */}
@@ -2080,68 +2424,70 @@ const UpsertFileModal = ({ modalProps }) => {
           />
         )}
 
-          {/* Validation Messages */}
-          {(() => {
-            const missingItems = [];
-            if (selectedFiles.length === 0) {
-              missingItems.push("Select at least one file");
-            } else {
-              // Check per-file metadata requirements
-              selectedFiles.forEach(file => {
-                const fileMetadata = documentMetadata[file.id] || {};
-                if (!fileMetadata.title) missingItems.push(`${file.name}: Document title is required`);
-                if (!fileMetadata.documentType) missingItems.push(`${file.name}: Document type is required`);
-              });
-            }
+        {/* Validation Messages */}
+        {(() => {
+          const missingItems = [];
+          if (selectedFiles.length === 0) {
+            missingItems.push("Select at least one file");
+          } else {
+            // Check per-file metadata requirements
+            selectedFiles.forEach((file) => {
+              const fileMetadata = documentMetadata[file.id] || {};
+              if (!fileMetadata.title)
+                missingItems.push(`${file.name}: Document title is required`);
+              if (!fileMetadata.documentType)
+                missingItems.push(`${file.name}: Document type is required`);
+            });
+          }
 
-            // Only show global requirements if files are selected
-            if (selectedFiles.length > 0) {
-              if (!organisation) missingItems.push("Select an organisation");
-              if (!project) missingItems.push("Select a project");
-            }
+          // Only show global requirements if files are selected
+          if (selectedFiles.length > 0) {
+            if (!organisation) missingItems.push("Select an organisation");
+            if (!project) missingItems.push("Select a project");
+          }
 
-            const isDisabled = missingItems.length > 0;
+          const isDisabled = missingItems.length > 0;
 
-            return isDisabled ? (
+          return isDisabled ? (
+            <div
+              style={{
+                marginTop: "20px",
+                padding: "15px",
+                backgroundColor: "#fff3cd",
+                border: "1px solid #ffeaa7",
+                borderRadius: "8px",
+                marginBottom: "15px",
+              }}
+            >
               <div
                 style={{
-                  marginTop: "20px",
-                  padding: "15px",
-                  backgroundColor: "#fff3cd",
-                  border: "1px solid #ffeaa7",
-                  borderRadius: "8px",
-                  marginBottom: "15px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  marginBottom: "10px",
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginBottom: "10px",
-                  }}
-                >
-                  <span style={{ fontSize: "1.2rem" }}>⚠️</span>
-                  <strong style={{ color: "#856404" }}>
-                    Please complete the following to enable upload:
-                  </strong>
-                </div>
-                <ul
-                  style={{
-                    margin: "0",
-                    paddingLeft: "20px",
-                    color: "#856404",
-                  }}
-                >
-                  {missingItems.map((item, index) => (
-                    <li key={index} style={{ marginBottom: "4px" }}>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                <span style={{ fontSize: "1.2rem" }}>⚠️</span>
+                <strong style={{ color: "#856404" }}>
+                  Please complete the following to enable upload:
+                </strong>
               </div>
-            ) : null;
-          })()}
+              <ul
+                style={{
+                  margin: "0",
+                  paddingLeft: "20px",
+                  color: "#856404",
+                }}
+              >
+                {missingItems.map((item, index) => (
+                  <li key={index} style={{ marginBottom: "4px" }}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null;
+        })()}
 
         {/* Footer */}
         <div style={{ marginTop: "30px", textAlign: "right" }}>
@@ -2160,7 +2506,7 @@ const UpsertFileModal = ({ modalProps }) => {
               if (selectedFiles.length === 0 || !organisation || !project) {
                 return true;
               }
-              
+
               // Check per-file metadata requirements
               for (const file of selectedFiles) {
                 const fileMetadata = documentMetadata[file.id] || {};
@@ -2171,7 +2517,7 @@ const UpsertFileModal = ({ modalProps }) => {
                   return true;
                 }
               }
-              
+
               return false;
             })()}
           >

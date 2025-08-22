@@ -78,27 +78,18 @@ const DesignPageComponent = () => {
   // Get the themed background image path
   const backgroundImagePath = getThemedImagePath('00800.png', 'mining');
 
-  // Inline style for background image
-  const pageBackgroundStyle = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100vh",
-    backgroundImage: `url(${backgroundImagePath})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center bottom",
-    backgroundRepeat: "no-repeat",
-    backgroundAttachment: 'fixed',
-    minHeight: '100vh',
-    width: '100%',
-    zIndex: -1,
-  };
-
   return (
     <div
       className="design-page page-background"
-      style={pageBackgroundStyle}
+      style={{
+        backgroundImage: `url(${backgroundImagePath})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center bottom',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed',
+        minHeight: '100vh',
+        width: '100%'
+      }}
     >
       {/* Main Layout Structure */}
       <div className="content-wrapper">
