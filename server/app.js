@@ -4,22 +4,22 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 // Import all routers
-import { router as deletePageRouter } from "./src/routes/delete-page-routes.js";
-import { router as documentRouter } from "./src/routes/document-routes.js";
-import { router as flowiseDocumentsRouter } from "./src/routes/flowise-documents-routes.js";
-import { router as chatbotRouter } from "./src/routes/chatbot-routes.js";
-import { router as documentNumberingRouter } from "./src/routes/document-numbering-routes.js";
-import { router as sectorsRouter } from "./src/routes/sectors-routes.js";
-import { router as organizationsRouter } from "./src/routes/organizations-routes.js";
-import { router as sectorManagementRouter } from "./src/routes/sector-management-routes.js";
-import { router as pagesRouter } from "./src/routes/pages-routes.js";
-import { router as pathConfigurationsRouter } from "./src/routes/path-configurations-routes.js";
-import { router as disciplineDocumentPathsRouter } from "./src/routes/discipline-document-paths-routes.js";
-import { router as accordionSectionsRouter } from "./src/routes/accordion-sections-routes.js";
+import deletePageRouter from "./src/routes/delete-page.js";
+import documentRouter from "./src/routes/document-routes.js";
+import flowiseDocumentsRouter from "./src/routes/flowise-documents-routes.js";
+import chatbotRouter from "./src/routes/chatbot-routes.js";
+import documentNumberingRouter from "./src/routes/document-numbering-routes.js";
+import sectorsRouter from "./src/routes/sectors-routes.js";
+import organizationsRouter from "./src/routes/organizations-routes.js";
+import sectorManagementRouter from "./src/routes/sector-management-routes.js";
+import pagesRouter from "./src/routes/pages-routes.js";
+import pathConfigurationsRouter from "./src/routes/path-configurations-routes.js";
+import disciplineDocumentPathsRouter from "./src/routes/discipline-document-paths-routes.js";
+import accordionSectionsRouter from "./src/routes/accordion-sections-routes.js";
 import emailSendRoutes from "./src/routes/email-send-routes.js";
-import { router as processRouter } from "./src/routes/process-routes.js";
-import { router as approvalsRouter } from "./src/routes/approvals-routes.js";
-import { router as drawingAnalysisRouter } from "./src/routes/drawing-analysis-routes.js";
+import processRouter from "./src/routes/process-routes.js";
+import approvalsRouter from "./src/routes/approvals-routes.js";
+import drawingAnalysisRouter from "./src/routes/drawing-analysis-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
