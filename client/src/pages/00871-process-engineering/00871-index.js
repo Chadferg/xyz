@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-// 00871-process-engineering index file
-import ProcessEngineeringPage from './components/00871-process-engineering-page.js';
-
-// Export the component
-export default ProcessEngineeringPage;
-=======
 /**
  * Process Engineering Page Entry Point (Post-Migration)
  */
@@ -28,4 +21,3 @@ import '@common-css/pages/00871-process-engineering/00871-pages-style.css'; // P
 // The main App component will handle rendering and routing.
 
 // Any remaining code here should be reviewed to see if it's still necessary in the SPA context.
->>>>>>> contrib-chadferg-epcm-00102-administration-general
