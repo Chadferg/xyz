@@ -33,7 +33,7 @@ import {
   ReloadOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
-import '../../../common/css/pages/02050-information-technology/02050-prompts-management.css';
+import '../../../../common/css/pages/02050-information-technology/02050-prompts-management.css';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
