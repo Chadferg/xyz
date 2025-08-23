@@ -49,7 +49,7 @@
 }
 
 .dev-settings-tabs .ant-tabs-tab-active {
-  color: #4a89dc !important;
+  color: #FF8C00 !important;
   font-weight: 600 !important;
 }
 
@@ -100,16 +100,17 @@
 }
 
 .prompts-management-wrapper .ant-btn-primary {
-  background: #4a89dc !important;
-  border-color: #4a89dc !important;
-  box-shadow: 0 2px 8px rgba(74, 137, 220, 0.3) !important;
+  background: #FF8C00 !important;
+  border-color: #FF8C00 !important;
+  box-shadow: 0 2px 8px rgba(255, 140, 0, 0.3) !important;
+  color: #000000 !important;
 }
 
 .prompts-management-wrapper .ant-btn-primary:hover {
-  background: #357abd !important;
-  border-color: #357abd !important;
+  background: #FF6600 !important;
+  border-color: #FF6600 !important;
   transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(74, 137, 220, 0.4) !important;
+  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.4) !important;
 }
 
 .prompts-management-wrapper .ant-input {
@@ -120,14 +121,19 @@
 
 .prompts-management-wrapper .ant-input:focus,
 .prompts-management-wrapper .ant-input-focused {
-  border-color: #4a89dc !important;
-  box-shadow: 0 0 0 2px rgba(74, 137, 220, 0.2) !important;
+  border-color: #FF8C00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2) !important;
 }
 
 .prompts-management-wrapper .ant-select-selector {
   background: rgba(255, 255, 255, 0.9) !important;
   border: 1px solid rgba(0, 0, 0, 0.2) !important;
   color: #000000 !important;
+}
+
+.prompts-management-wrapper .ant-select-focused .ant-select-selector {
+  border-color: #FF8C00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2) !important;
 }
 
 .prompts-management-wrapper .ant-modal-content {

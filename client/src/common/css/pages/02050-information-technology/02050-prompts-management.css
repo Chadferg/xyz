@@ -1,4 +1,4 @@
-/* Prompts Management page styling to match timesheet page structure - ENHANCED SOLUTION */
+/* Prompts Management page styling with black text and orange buttons */
 
 /* Root container with centering */
 .prompts-management-page {
@@ -131,26 +131,28 @@
 }
 
 .prompts-management-page .ant-btn-primary {
-  background: linear-gradient(135deg, #4a89dc, #357abd) !important;
-  border-color: #357abd !important;
-  box-shadow: 0 2px 8px rgba(74, 137, 220, 0.3) !important;
+  background: linear-gradient(135deg, #FF8C00, #FF6600) !important;
+  border-color: #FF6600 !important;
+  box-shadow: 0 2px 8px rgba(255, 140, 0, 0.3) !important;
+  color: #000000 !important;
 }
 
 .prompts-management-page .ant-btn-primary:hover {
-  background: linear-gradient(135deg, #357abd, #2a629c) !important;
-  border-color: #2a629c !important;
+  background: linear-gradient(135deg, #FF6600, #CC5500) !important;
+  border-color: #CC5500 !important;
   transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(74, 137, 220, 0.4) !important;
+  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.4) !important;
 }
 
 .prompts-management-page .ant-btn-default {
   border-color: rgba(0, 0, 0, 0.2) !important;
   background: rgba(255, 255, 255, 0.9) !important;
+  color: #000000 !important;
 }
 
 .prompts-management-page .ant-btn-default:hover {
-  border-color: #4a89dc !important;
-  background: rgba(74, 137, 220, 0.1) !important;
+  border-color: #FF8C00 !important;
+  background: rgba(255, 140, 0, 0.1) !important;
 }
 
 /* Input styling */
@@ -308,7 +310,7 @@
 }
 
 .prompts-management-page .ant-switch-checked {
-  background: #4a89dc !important;
+  background: #FF8C00 !important;
 }
 
 /* Divider styling */
@@ -339,12 +341,12 @@
 }
 
 .prompts-management-page .ant-pagination-item-active {
-  border-color: #4a89dc !important;
-  background: #4a89dc !important;
+  border-color: #FF8C00 !important;
+  background: #FF8C00 !important;
 }
 
 .prompts-management-page .ant-pagination-item-active a {
-  color: #ffffff !important;
+  color: #000000 !important;
 }
 
 /* Responsive design */
