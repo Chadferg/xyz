@@ -1,38 +1,43 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { Button, Container, Row, Col } from "react-bootstrap";
 
 const FinanceStateNavigation = ({ activeState, setActiveState }) => {
   return (
-    <div className="state-navigation">
-      {/* Navigation Container - matches 00435 structure */}
-      <div className="finance-navigation-container">
-        <div className="finance-nav-row">
-          {/* State Buttons */}
-          <button
-            type="button"
-            className={`state-button ${activeState === "agents" ? "active" : ""}`}
+    <Container fluid className="state-navigation py-3">
+      <Row className="justify-content-center">
+        <Col xs="auto">
+          <Button
+            variant={activeState === "agents" ? "primary" : "outline-primary"}
             onClick={() => setActiveState("agents")}
+            className="state-button me-2"
           >
+            <i className="bi bi-cpu me-2"></i>
             Agents
-          </button>
-          <button
-            type="button"
-            className={`state-button ${activeState === "upsert" ? "active" : ""}`}
+          </Button>
+        </Col>
+        <Col xs="auto">
+          <Button
+            variant={activeState === "upsert" ? "primary" : "outline-primary"}
             onClick={() => setActiveState("upsert")}
+            className="state-button me-2"
           >
-            Upserts
-          </button>
-          <button
-            type="button"
-            className={`state-button ${activeState === "workspace" ? "active" : ""}`}
+            <i className="bi bi-cloud-arrow-up me-2"></i>
+            Upload
+          </Button>
+        </Col>
+        <Col xs="auto">
+          <Button
+            variant={activeState === "workspace" ? "primary" : "outline-primary"}
             onClick={() => setActiveState("workspace")}
+            className="state-button"
           >
+            <i className="bi bi-briefcase me-2"></i>
             Workspace
-          </button>
-        </div>
-        <button className="nav-button primary">Finance</button>
-      </div>
-    </div>
+          </Button>
+        </Col>
+      </Row>
+    </Container>
   );
 };
 

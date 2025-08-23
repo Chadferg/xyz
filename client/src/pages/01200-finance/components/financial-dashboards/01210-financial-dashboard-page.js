@@ -15,8 +15,13 @@ const FinancialDashboardPage = () => {
     processedInvoices: 0,
     pendingInvoices: 0,
     totalAmount: 0,
+    monthlySpending: 0,
+    pendingPayments: 0,
     recentInvoices: []
   });
+  
+  // Enhanced transactions data
+  const [transactions, setTransactions] = useState([]);
 
   // Effect to set page title and reset state on mount
   useEffect(() => {
@@ -92,18 +97,115 @@ const FinancialDashboardPage = () => {
       // TODO: Implement actual data loading from Supabase
       // This is placeholder data for demonstration
       setFinancialData({
-        totalInvoices: 24,
-        processedInvoices: 21,
-        pendingInvoices: 3,
-        totalAmount: 1250000,
+        totalInvoices: 156,
+        processedInvoices: 142,
+        pendingInvoices: 14,
+        totalAmount: 2450000,
+        monthlySpending: 485000,
+        pendingPayments: 125000,
         recentInvoices: [
           { id: 1, number: 'INV-202508210629', amount: 615969.90, status: 'Processed', date: '2025-08-21' },
           { id: 2, number: 'INV-202508200528', amount: 425000.00, status: 'Processed', date: '2025-08-20' },
           { id: 3, number: 'INV-202508190427', amount: 209030.10, status: 'Pending', date: '2025-08-19' }
         ]
       });
+      
+      // Load transactions data
+      loadTransactionsData();
     } catch (error) {
       console.error("Error loading financial data:", error);
+    }
+  };
+  
+  const loadTransactionsData = async () => {
+    try {
+      // TODO: Replace with actual Supabase data loading
+      const sampleTransactions = [
+        {
+          id: 1,
+          date: '2025-08-21',
+          invoiceNo: 'INV-202508210629',
+          description: 'Electrical supplies and installation services',
+          projectAllocation: 'Project Alpha - Phase 1',
+          supplierDetails: {
+            name: 'ElectroTech Solutions',
+            contact: 'john.doe@electrotech.co.za',
+            phone: '+27 11 123 4567'
+          },
+          rate: 850.00,
+          quantity: 120,
+          totalAmount: 102000.00,
+          status: 'Processed'
+        },
+        {
+          id: 2,
+          date: '2025-08-20',
+          invoiceNo: 'INV-202508200528',
+          description: 'Construction materials - concrete and steel',
+          projectAllocation: 'Project Beta - Foundation',
+          supplierDetails: {
+            name: 'BuildMaster Supplies',
+            contact: 'supplies@buildmaster.co.za',
+            phone: '+27 21 987 6543'
+          },
+          rate: 2500.00,
+          quantity: 45,
+          totalAmount: 112500.00,
+          status: 'Processed'
+        },
+        {
+          id: 3,
+          date: '2025-08-19',
+          invoiceNo: 'INV-202508190427',
+          description: 'Engineering consultation services',
+          projectAllocation: 'Project Gamma - Design',
+          supplierDetails: {
+            name: 'Expert Engineers Ltd',
+            contact: 'info@experteng.co.za',
+            phone: '+27 11 555 0123'
+          },
+          rate: 1200.00,
+          quantity: 80,
+          totalAmount: 96000.00,
+          status: 'Pending'
+        },
+        {
+          id: 4,
+          date: '2025-08-18',
+          invoiceNo: 'INV-202508180326',
+          description: 'Safety equipment and training materials',
+          projectAllocation: 'Project Alpha - Safety',
+          supplierDetails: {
+            name: 'SafeWork Solutions',
+            contact: 'safety@safework.co.za',
+            phone: '+27 31 444 7890'
+          },
+          rate: 450.00,
+          quantity: 200,
+          totalAmount: 90000.00,
+          status: 'Processed'
+        },
+        {
+          id: 5,
+          date: '2025-08-17',
+          invoiceNo: 'INV-202508170225',
+          description: 'IT infrastructure and networking equipment',
+          projectAllocation: 'Project Beta - IT Setup',
+          supplierDetails: {
+            name: 'TechConnect Systems',
+            contact: 'orders@techconnect.co.za',
+            phone: '+27 11 333 2468'
+          },
+          rate: 3200.00,
+          quantity: 25,
+          totalAmount: 80000.00,
+          status: 'Processed'
+        }
+      ];
+      
+      setTransactions(sampleTransactions);
+    } catch (error) {
+      console.error("Error loading transactions data:", error);
     }
   };
 
@@ -298,42 +400,104 @@ const FinancialDashboardPage = () => {
             )}
           </div>
 
-          {/* Recent Invoices Table */}
-          <div className="recent-invoices-container">
-            <h3>Recent Invoices</h3>
-            <table className="invoices-table">
-              <thead>
-                <tr>
-                  <th>Invoice Number</th>
-                  <th>Date</th>
-                  <th>Amount (ZAR)</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {financialData.recentInvoices.map((invoice) => (
-                  <tr key={invoice.id}>
-                    <td>{invoice.number}</td>
-                    <td>{invoice.date}</td>
-                    <td>R{invoice.amount.toLocaleString()}</td>
-                    <td>
-                      <span className={`status-badge ${invoice.status.toLowerCase()}`}>
-                        {invoice.status}
-                      </span>
-                    </td>
-                    <td>
-                      <button 
-                        className="action-button view"
-                        onClick={() => handleModalClick(`view-invoice-${invoice.id}`)}
-                      >
-                        View
-                      </button>
-                    </td>
+          {/* Enhanced Transactions Table */}
+          <div className="transactions-container">
+            <h3>Financial Transactions</h3>
+            <div className="table-responsive">
+              <table className="transactions-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Invoice No</th>
+                    <th>Description</th>
+                    <th>Project Allocation</th>
+                    <th>Supplier Details</th>
+                    <th>Rate (ZAR)</th>
+                    <th>Quantity</th>
+                    <th>Total Amount (ZAR)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {transactions.map((transaction) => (
+                    <tr key={transaction.id}>
+                      <td>{transaction.date}</td>
+                      <td>{transaction.invoiceNo}</td>
+                      <td className="description-cell">
+                        <div className="description-text" title={transaction.description}>
+                          {transaction.description}
+                        </div>
+                      </td>
+                      <td className="project-cell">
+                        <div className="project-text" title={transaction.projectAllocation}>
+                          {transaction.projectAllocation}
+                        </div>
+                      </td>
+                      <td className="supplier-cell">
+                        <div className="supplier-details">
+                          <div className="supplier-name">{transaction.supplierDetails.name}</div>
+                          <div className="supplier-contact">{transaction.supplierDetails.contact}</div>
+                          <div className="supplier-phone">{transaction.supplierDetails.phone}</div>
+                        </div>
+                      </td>
+                      <td className="rate-cell">R{transaction.rate.toLocaleString()}</td>
+                      <td className="quantity-cell">{transaction.quantity}</td>
+                      <td className="amount-cell">R{transaction.totalAmount.toLocaleString()}</td>
+                      <td>
+                        <span className={`status-badge ${transaction.status.toLowerCase()}`}>
+                          {transaction.status}
+                        </span>
+                      </td>
+                      <td className="actions-cell">
+                        <div className="action-buttons">
+                          <button 
+                            className="action-button view"
+                            onClick={() => handleModalClick(`view-transaction-${transaction.id}`)}
+                            title="View transaction details"
+                          >
+                            View
+                          </button>
+                          <button 
+                            className="action-button edit"
+                            onClick={() => handleModalClick(`edit-transaction-${transaction.id}`)}
+                            title="Edit transaction"
+                          >
+                            Edit
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            
+            {/* Table Summary */}
+            <div className="transactions-summary">
+              <div className="summary-row">
+                <span className="summary-label">Total Transactions:</span>
+                <span className="summary-value">{transactions.length}</span>
+              </div>
+              <div className="summary-row">
+                <span className="summary-label">Total Value:</span>
+                <span className="summary-value">
+                  R{transactions.reduce((sum, t) => sum + t.totalAmount, 0).toLocaleString()}
+                </span>
+              </div>
+              <div className="summary-row">
+                <span className="summary-label">Processed:</span>
+                <span className="summary-value">
+                  {transactions.filter(t => t.status === 'Processed').length}
+                </span>
+              </div>
+              <div className="summary-row">
+                <span className="summary-label">Pending:</span>
+                <span className="summary-value">
+                  {transactions.filter(t => t.status === 'Pending').length}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

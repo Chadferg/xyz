@@ -295,19 +295,20 @@ const FinancePageComponent = () => {
     <div className="upsert-content">
       <Row className="mb-4">
         <Col>
-          <h4 className="mb-3">Document Management</h4>
-          <p className="text-muted">Upload and process financial documents</p>
+          <h4 className="mb-3">Document Upload & Management</h4>
+          <p className="text-muted">Upload and process financial documents using various methods</p>
         </Col>
       </Row>
       
-      <Row>
-        <Col md={6}>
-          <Card className="upsert-card mb-4">
-            <Card.Body className="text-center">
-              <i className="bi bi-cloud-upload fs-1 text-primary mb-3"></i>
-              <h5>Upload Invoice</h5>
-              <p className="text-muted">Upload PDF invoices for automated processing</p>
-              <Button variant="primary" size="lg">
+      {/* 00435-style Upload Buttons */}
+      <Row className="mb-4">
+        <Col md={3}>
+          <Card className="upload-method-card h-100">
+            <Card.Body className="text-center d-flex flex-column">
+              <i className="bi bi-file-earmark-arrow-up fs-1 text-primary mb-3"></i>
+              <h5>Upload Files</h5>
+              <p className="text-muted flex-grow-1">Upload PDF invoices and financial documents directly</p>
+              <Button variant="primary" className="mt-auto">
                 <i className="bi bi-upload me-2"></i>
                 Select Files
               </Button>
@@ -315,15 +316,43 @@ const FinancePageComponent = () => {
           </Card>
         </Col>
         
-        <Col md={6}>
-          <Card className="upsert-card mb-4">
-            <Card.Body className="text-center">
+        <Col md={3}>
+          <Card className="upload-method-card h-100">
+            <Card.Body className="text-center d-flex flex-column">
               <i className="bi bi-link-45deg fs-1 text-success mb-3"></i>
               <h5>Import from URL</h5>
-              <p className="text-muted">Import financial data from external sources</p>
-              <Button variant="success" size="lg">
+              <p className="text-muted flex-grow-1">Import financial data from external URLs and sources</p>
+              <Button variant="success" className="mt-auto">
                 <i className="bi bi-globe me-2"></i>
                 Add URL
+              </Button>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col md={3}>
+          <Card className="upload-method-card h-100">
+            <Card.Body className="text-center d-flex flex-column">
+              <i className="bi bi-cloud-arrow-up fs-1 text-info mb-3"></i>
+              <h5>Cloud Import</h5>
+              <p className="text-muted flex-grow-1">Import documents from cloud storage services</p>
+              <Button variant="info" className="mt-auto">
+                <i className="bi bi-cloud me-2"></i>
+                Cloud Import
+              </Button>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col md={3}>
+          <Card className="upload-method-card h-100">
+            <Card.Body className="text-center d-flex flex-column">
+              <i className="bi bi-gear fs-1 text-warning mb-3"></i>
+              <h5>Advanced/Bulk</h5>
+              <p className="text-muted flex-grow-1">Advanced processing and bulk document operations</p>
+              <Button variant="warning" className="mt-auto">
+                <i className="bi bi-tools me-2"></i>
+                Advanced
               </Button>
             </Card.Body>
           </Card>
@@ -383,90 +412,85 @@ const FinancePageComponent = () => {
       <Row className="mb-4">
         <Col>
           <h4 className="mb-3">Financial Workspace</h4>
-          <p className="text-muted">Dashboard and financial data overview</p>
+          <p className="text-muted">Manage your financial documents and processes</p>
         </Col>
       </Row>
 
-      {/* Financial Summary Cards */}
+      {/* Workspace Tools */}
       <Row className="mb-4">
-        <Col md={3}>
-          <Card className="summary-card text-center">
-            <Card.Body>
-              <i className="bi bi-file-earmark-text fs-1 text-primary mb-2"></i>
-              <h3 className="text-primary">{financialSummary.totalInvoices}</h3>
-              <p className="mb-0 text-muted">Total Invoices</p>
+        <Col md={4}>
+          <Card className="workspace-tool-card h-100">
+            <Card.Body className="text-center d-flex flex-column">
+              <i className="bi bi-folder-plus fs-1 text-primary mb-3"></i>
+              <h5>Document Organization</h5>
+              <p className="text-muted flex-grow-1">Organize and categorize your financial documents</p>
+              <Button variant="outline-primary" className="mt-auto">
+                <i className="bi bi-folder me-2"></i>
+                Manage Documents
+              </Button>
             </Card.Body>
           </Card>
         </Col>
-        <Col md={3}>
-          <Card className="summary-card text-center">
-            <Card.Body>
-              <i className="bi bi-check-circle fs-1 text-success mb-2"></i>
-              <h3 className="text-success">{financialSummary.processedInvoices}</h3>
-              <p className="mb-0 text-muted">Processed</p>
+        
+        <Col md={4}>
+          <Card className="workspace-tool-card h-100">
+            <Card.Body className="text-center d-flex flex-column">
+              <i className="bi bi-calculator fs-1 text-success mb-3"></i>
+              <h5>Financial Calculator</h5>
+              <p className="text-muted flex-grow-1">Perform financial calculations and analysis</p>
+              <Button variant="outline-success" className="mt-auto">
+                <i className="bi bi-calculator me-2"></i>
+                Open Calculator
+              </Button>
             </Card.Body>
           </Card>
         </Col>
-        <Col md={3}>
-          <Card className="summary-card text-center">
-            <Card.Body>
-              <i className="bi bi-clock fs-1 text-warning mb-2"></i>
-              <h3 className="text-warning">{financialSummary.pendingInvoices}</h3>
-              <p className="mb-0 text-muted">Pending</p>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col md={3}>
-          <Card className="summary-card text-center">
-            <Card.Body>
-              <i className="bi bi-currency-dollar fs-1 text-info mb-2"></i>
-              <h3 className="text-info">R{financialSummary.totalAmount.toLocaleString()}</h3>
-              <p className="mb-0 text-muted">Total Amount</p>
+
+        <Col md={4}>
+          <Card className="workspace-tool-card h-100">
+            <Card.Body className="text-center d-flex flex-column">
+              <i className="bi bi-file-earmark-spreadsheet fs-1 text-info mb-3"></i>
+              <h5>Export Tools</h5>
+              <p className="text-muted flex-grow-1">Export financial data in various formats</p>
+              <Button variant="outline-info" className="mt-auto">
+                <i className="bi bi-download me-2"></i>
+                Export Data
+              </Button>
             </Card.Body>
           </Card>
         </Col>
       </Row>
 
-      {/* Charts and Analytics */}
-      <Row>
-        <Col md={8}>
-          <Card>
-            <Card.Header>
-              <h5 className="mb-0">Monthly Spending Analysis</h5>
-            </Card.Header>
-            <Card.Body>
-              <div className="chart-placeholder text-center py-5 text-muted">
-                <i className="bi bi-bar-chart-line fs-1 mb-3"></i>
-                <p>Chart visualization would be implemented here</p>
-                <p className="small">Integration with Chart.js or similar library</p>
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col md={4}>
-          <Card>
-            <Card.Header>
-              <h5 className="mb-0">Quick Actions</h5>
-            </Card.Header>
-            <Card.Body>
+      {/* Quick Actions */}
+      <Card>
+        <Card.Header>
+          <h5 className="mb-0">Quick Actions</h5>
+        </Card.Header>
+        <Card.Body>
+          <Row>
+            <Col md={6}>
               <div className="d-grid gap-2">
                 <Button variant="outline-primary">
-                  <i className="bi bi-file-plus me-2"></i>New Invoice
+                  <i className="bi bi-file-plus me-2"></i>Create New Invoice
                 </Button>
                 <Button variant="outline-success">
-                  <i className="bi bi-download me-2"></i>Export Report
-                </Button>
-                <Button variant="outline-info">
-                  <i className="bi bi-calculator me-2"></i>Run Reconciliation
-                </Button>
-                <Button variant="outline-warning">
-                  <i className="bi bi-exclamation-triangle me-2"></i>Review Pending
+                  <i className="bi bi-journal-check me-2"></i>Review Pending Items
                 </Button>
               </div>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+            </Col>
+            <Col md={6}>
+              <div className="d-grid gap-2">
+                <Button variant="outline-info">
+                  <i className="bi bi-graph-up me-2"></i>Generate Reports
+                </Button>
+                <Button variant="outline-warning">
+                  <i className="bi bi-exclamation-triangle me-2"></i>Review Alerts
+                </Button>
+              </div>
+            </Col>
+          </Row>
+        </Card.Body>
+      </Card>
     </div>
   );
 
