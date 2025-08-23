@@ -69,7 +69,7 @@
               const params = new URLSearchParams({
                 provider: 'google',
                 redirect_to: isProd 
-                  ? 'https://construct-ai.onrender.com/auth/v1/callback'
+                  ? `${window.location.origin}/auth/v1/callback`
                   : `${baseUrl}/auth/v1/callback`,
                 apikey: supabaseKey
               });
@@ -78,7 +78,7 @@
               if (options.state) {
                 const state = {
                   returnTo: isProd 
-                    ? 'https://construct-ai.onrender.com/pages/0100-home/00100-home.html' // Updated home path
+                    ? `${window.location.origin}/pages/0100-home/00100-home.html` // Updated home path
                     : `${baseUrl}/pages/0100-home/00100-home.html`, // Updated home path
                   nonce: options.state // Include the random nonce for security
                 };
@@ -91,8 +91,12 @@
               // Log for debugging (once)
               console.log('[Auth] Starting OAuth flow:', {
                 provider: 'google',
-                redirectTo: 'https://construct-ai.onrender.com/auth/v1/callback',
-                returnTo: 'https://construct-ai.onrender.com/pages/0100-home/00100-home.html', // Updated home path
+                redirectTo: isProd 
+                  ? `${window.location.origin}/auth/v1/callback`
+                  : `${baseUrl}/auth/v1/callback`,
+                returnTo: isProd 
+                  ? `${window.location.origin}/pages/0100-home/00100-home.html` // Updated home path
+                  : `${baseUrl}/pages/0100-home/00100-home.html`, // Updated home path
                 hasState: !!options.state
               });
 

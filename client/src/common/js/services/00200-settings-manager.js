@@ -28,10 +28,16 @@ export class SettingsManager {
         if (type === VectorStoreAdapter.STORES.SUPABASE) {
             // Set default Supabase configuration if not provided
             if (!config.supabaseUrl) {
-                updates.supabaseUrl = 'https://construct-ai.onrender.com';
+                // Use environment-aware URL or localhost for development
+                updates.supabaseUrl = typeof window !== 'undefined' && window.location.hostname !== 'localhost' 
+                    ? window.location.origin 
+                    : 'http://localhost:3060';
             }
             if (!config.vectorStoreEndpoint) {
-                updates.vectorStoreEndpoint = 'https://construct-ai.onrender.com/api/vector/upsert';
+                // Use environment-aware endpoint
+                updates.vectorStoreEndpoint = typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+                    ? `${window.location.origin}/api/vector/upsert`
+                    : 'http://localhost:3060/api/vector/upsert';
             }
         }
 
