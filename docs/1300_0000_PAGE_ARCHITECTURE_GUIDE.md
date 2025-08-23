@@ -1,0 +1,541 @@
+# Page Architecture Guide
+
+## Overview
+This document provides a comprehensive guide to the page architecture patterns used in the ConstructAI system. It covers both complex accordion-based pages (like 00435) and simpler link-based pages (like timesheet, travel, all documents), establishing standards for consistent implementation across the platform.
+
+## Page Classification System
+
+### Complex Accordion Pages (00435-style)
+These pages represent the most sophisticated implementation pattern in ConstructAI:
+
+**Characteristics:**
+- Three-state button navigation (Agents, Upsert, Workspace)
+- Dynamic background image theming based on current state
+- Advanced modal systems with complex workflows
+- Animated grid layouts with sophisticated interactions
+- Comprehensive state management
+- AI-powered agent systems as core functionality
+
+**Examples:**
+- 00435-contracts-post-award
+- Other department-specific complex pages
+
+### Simpler Link-Based Pages
+These pages are accessed through direct links and represent streamlined implementations:
+
+**Characteristics:**
+- Tab-based or simple menu navigation
+- May or may not have background images (varies by page)
+- Standard modal systems with basic workflows
+- Standard grid or form layouts
+- Focus on single primary function
+- Standard accordion integration
+
+**Examples:**
+- 00106-timesheet
+- 00105-travel-arrangements  
+- 0200-all-documents
+- 03010-email-management
+
+## Common Architecture Elements
+
+### 1. Settings Manager Integration
+All pages must integrate with the settings manager for consistent UI behavior:
+
+```javascript
+useEffect(() => {
+  const initSettings = async () => {
+    try {
+      console.log("[PagePrefix] Initializing settings manager...");
+      if (!settingsManager) {
+        console.warn("[PagePrefix] Settings manager is not available");
+        setIsSettingsInitialized(true);
+        return;
+      }
+      await settingsManager.initialize();
+      console.log("[PagePrefix] Settings manager initialized");
+      try {
+        await settingsManager.applySettings();
+        console.log("[PagePrefix] Settings applied successfully");
+      } catch (applyError) {
+        console.warn(
+          "[PagePrefix] Could not apply settings, using defaults:",
+          applyError
+        );
+      }
+      setIsSettingsInitialized(true);
+    } catch (err) {
+      console.error("[PagePrefix] Error initializing settings:", {
+        message: err.message,
+        stack: err.stack,
+        name: err.name,
+      });
+      setIsSettingsInitialized(true);
+    }
+  };
+  initSettings();
+}, []);
+```
+
+### 2. Accordion System Integration
+All pages integrate with the accordion system, though with different levels of complexity:
+
+**Complex Pages:**
+```javascript
+{isSettingsInitialized && (
+  <AccordionProvider>
+    <AccordionComponent settingsManager={settingsManager} />
+  </AccordionProvider>
+)}
+```
+
+**Simpler Pages:**
+```javascript
+{isSettingsInitialized && (
+  <AccordionProvider>
+    <AccordionComponent settingsManager={settingsManager} />
+  </AccordionProvider>
+)}
+```
+
+### 3. Logout Button Standardization
+All pages must include the standardized logout button in the same position:
+
+```css
+.logout-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 6000;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+```
+
+## Implementation Standards
+
+### Directory Structure Standards
+```
+client/src/pages/page-prefix/
+├── page-prefix-index.js                    # Entry point
+├── components/
+│   ├── page-prefix-page.js                 # Main page component
+│   ├── page-prefix-grid.js                 # Grid/data display component
+│   ├── modals/                             # Modal components
+│   │   ├── page-prefix-entry-modal.js
+│   │   └── page-prefix-management-modal.js
+│   └── css/
+│       └── page-prefix-style.css           # Page-specific styles
+└── assets/                                 # Optional assets
+    └── page-prefix.png                     # Background images, icons, etc.
+```
+
+### Component Architecture Standards
+
+#### Main Page Component Structure
+```javascript
+import React, { useState, useEffect } from "react";
+import { Card, Button, Spinner, Alert } from "react-bootstrap";
+
+// Core imports
+import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
+import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
+import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
+
+// Page-specific imports
+import "./css/page-prefix-style.css";
+
+const PageComponent = () => {
+  const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  // Initialize settings manager
+  useEffect(() => {
+    // Settings initialization logic
+  }, []);
+
+  return (
+    <div className="page-wrapper">
+      {/* Background handling (varies by page type) */}
+      
+      {/* Accordion Integration */}
+      {isSettingsInitialized && (
+        <AccordionProvider>
+          <AccordionComponent settingsManager={settingsManager} />
+        </AccordionProvider>
+      )}
+      
+      {/* Main Content */}
+      <div className="content-wrapper">
+        <Card className="page-card">
+          <Card.Header>
+            <h3>Page Title</h3>
+          </Card.Header>
+          <Card.Body>
+            {/* Page Content */}
+          </Card.Body>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default PageComponent;
+```
+
+### Background Image Handling Standards
+
+#### Complex Pages (00435-style)
+```javascript
+// Dynamic background theming based on state
+const backgroundImagePath = getThemedImagePath(`page-prefix-bg-${activeState}.png`);
+
+<div 
+  className="page-background" 
+  style={{
+    backgroundImage: `url(${backgroundImagePath})`,
+    backgroundAttachment: 'fixed',
+    minHeight: '100vh'
+  }}
+>
+```
+
+#### Simpler Pages
+```javascript
+// Optional background image - varies by page requirements
+const backgroundImagePath = "/assets/default/page-prefix.png"; // Optional
+
+{backgroundImagePath && (
+  <div
+    className="page-background"
+    style={{
+      backgroundImage: `url(${backgroundImagePath})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center bottom',
+      backgroundRepeat: 'no-repeat',
+      backgroundAttachment: 'fixed',
+      minHeight: '100vh',
+      width: '100%',
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      zIndex: -1
+    }}
+  />
+)}
+```
+
+## Navigation System Standards
+
+### Three-State Navigation (Complex Pages)
+```javascript
+const StateNavigation = ({ activeState, setActiveState }) => {
+  return (
+    <Container fluid className="state-navigation py-3">
+      <Row className="justify-content-center">
+        <Col xs="auto">
+          <Button
+            variant={activeState === "agents" ? "primary" : "outline-primary"}
+            onClick={() => setActiveState("agents")}
+            className="state-button me-2"
+          >
+            <i className="bi bi-robot me-2"></i>
+            Agents
+          </Button>
+        </Col>
+        <Col xs="auto">
+          <Button
+            variant={activeState === "upsert" ? "primary" : "outline-primary"}
+            onClick={() => setActiveState("upsert")}
+            className="state-button me-2"
+          >
+            <i className="bi bi-file-earmark-arrow-up me-2"></i>
+            Upsert
+          </Button>
+        </Col>
+        <Col xs="auto">
+          <Button
+            variant={activeState === "workspace" ? "primary" : "outline-primary"}
+            onClick={() => setActiveState("workspace")}
+            className="state-button"
+          >
+            <i className="bi bi-folder me-2"></i>
+            Workspace
+          </Button>
+        </Col>
+      </Row>
+    </Container>
+  );
+};
+```
+
+### Tab-Based Navigation (Simpler Pages)
+```javascript
+<Tabs activeKey={activeTab} onSelect={setActiveTab} className="mb-3">
+  <Tab eventKey="current" title="Current">
+    {/* Tab content */}
+  </Tab>
+  <Tab eventKey="history" title="History">
+    {/* Tab content */}
+  </Tab>
+  <Tab eventKey="templates" title="Templates">
+    {/* Tab content */}
+  </Tab>
+</Tabs>
+```
+
+## Modal System Standards
+
+### Standard Modal Pattern
+```javascript
+const [showModal, setShowModal] = useState(false);
+const [modalData, setModalData] = useState(null);
+
+<Modal show={showModal} onHide={() => setShowModal(false)}>
+  <Modal.Header closeButton>
+    <Modal.Title>Modal Title</Modal.Title>
+  </Modal.Header>
+  <Modal.Body>
+    {/* Modal content */}
+  </Modal.Body>
+  <Modal.Footer>
+    <Button variant="secondary" onClick={() => setShowModal(false)}>
+      Cancel
+    </Button>
+    <Button variant="primary" onClick={handleSave}>
+      Save
+    </Button>
+  </Modal.Footer>
+</Modal>
+```
+
+### Advanced Modal Pattern (Complex Pages)
+```javascript
+const [modalConfig, setModalConfig] = useState({
+  show: false,
+  type: null,
+  data: null,
+  workflow: null
+});
+
+// Complex modal with multiple steps and AI integration
+<AdvancedModal 
+  show={modalConfig.show}
+  type={modalConfig.type}
+  data={modalConfig.data}
+  workflow={modalConfig.workflow}
+  onClose={() => setModalConfig({ show: false, type: null, data: null })}
+  onSave={handleModalSave}
+  onAiProcess={handleAiProcess}
+/>
+```
+
+## CSS and Styling Standards
+
+### Common CSS Structure
+```css
+/* Page wrapper and background */
+.page-wrapper {
+  position: relative;
+  color: var(--text-color) !important;
+}
+
+.page-wrapper * {
+  color: var(--text-color) !important;
+}
+
+.page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Card styling */
+.page-card {
+  margin: 2rem;
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+}
+
+/* Grid layouts */
+.document-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .page-card {
+    margin: 1rem;
+    padding: 1rem;
+  }
+  
+  .document-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+```
+
+## AI Integration Standards
+
+### Agent System Configuration
+```javascript
+const aiToolsConfig = [
+  {
+    id: "document-analyzer",
+    name: "Document Analyzer",
+    description: "AI-powered document content analysis",
+    icon: "bi-file-earmark-text",
+    category: "analysis",
+    enabled: true,
+  },
+  {
+    id: "legal-review",
+    name: "Legal Review Agent",
+    description: "Automated legal compliance checking",
+    icon: "bi-shield-check",
+    category: "legal",
+    enabled: true,
+  }
+];
+
+const handleActivateAITool = (toolId, item) => {
+  const newProcess = {
+    id: Date.now(),
+    toolId,
+    itemId: item.id,
+    status: "processing",
+    progress: 0,
+    startTime: new Date(),
+  };
+
+  setActiveAIProcesses((prev) => [...prev, newProcess]);
+};
+```
+
+## Performance and Best Practices
+
+### 1. State Management Optimization
+```javascript
+// Memoization for expensive computations
+const filteredItems = useMemo(() => {
+  return items.filter(item => {
+    // Filtering logic
+  });
+}, [items, filters]);
+
+// Callback optimization
+const handleItemAction = useCallback((item) => {
+  // Action logic
+}, [dependencies]);
+```
+
+### 2. Error Handling Patterns
+```javascript
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const data = await fetchFromDatabase();
+      setData(data);
+    } catch (dbError) {
+      console.error("Database error:", dbError);
+      const mockData = generateMockData();
+      setData(mockData);
+      setError("Using mock data - database unavailable");
+    }
+  };
+  
+  fetchData();
+}, []);
+```
+
+### 3. Loading State Management
+```javascript
+{isLoading ? (
+  <div className="text-center py-4">
+    <Spinner animation="border" role="status" className="mb-3" />
+    <div>Loading...</div>
+  </div>
+) : error ? (
+  <Alert variant="danger">{error}</Alert>
+) : (
+  // Content
+)}
+```
+
+## Implementation Checklist
+
+### New Page Setup
+- [ ] Create page directory structure following standards
+- [ ] Set up index.js with component import
+- [ ] Create main component file with proper structure
+- [ ] Add CSS file with standardized styling
+- [ ] Register page in UI display mappings
+- [ ] Add route to App.js
+- [ ] Create required assets (background images, icons)
+- [ ] Test accordion integration
+- [ ] Verify settings manager integration
+- [ ] Implement core functionality
+- [ ] Add error handling and fallbacks
+- [ ] Test responsive design
+- [ ] Document page-specific features
+
+### Quality Assurance
+- [ ] Consistent logout button implementation
+- [ ] Proper background image handling
+- [ ] Standardized navigation system
+- [ ] Proper modal system integration
+- [ ] Responsive design for all screen sizes
+- [ ] Accessibility compliance
+- [ ] Performance optimization
+- [ ] Error handling and user feedback
+- [ ] Security considerations
+- [ ] Documentation completeness
+
+## Page Type Comparison Matrix
+
+| Feature | Complex Pages (00435) | Simpler Pages (Timesheet/Travel) |
+|---------|----------------------|----------------------------------|
+| Navigation | Three-state buttons | Tab-based or simple menus |
+| Background | Dynamic theming | Fixed or optional |
+| Modals | Advanced workflows | Standard patterns |
+| Grid Layout | Animated, complex | Standard, simple |
+| AI Integration | Core functionality | Optional features |
+| State Management | Comprehensive | Basic tab states |
+| Component Architecture | Modular, state-specific | Standard, reusable |
+| Performance | High optimization | Standard optimization |
+
+## Related Documentation
+
+- [1300_00435_SAMPLE_PAGE_STRUCTURE.md](1300_00435_SAMPLE_PAGE_STRUCTURE.md) - Complex page example
+- [1300_00106_TIMESHEET_PAGE_EXAMPLE.md](1300_00106_TIMESHEET_PAGE_EXAMPLE.md) - Simpler page example
+- [1300_0000_SIMPLER_PAGE_IMPLEMENTATION_GUIDE.md](1300_0000_SIMPLER_PAGE_IMPLEMENTATION_GUIDE.md) - Simpler page implementation
+- [1300_0000_DETAILED_PAGE_ACCESS_DOCUMENTATION.md](1300_0000_DETAILED_PAGE_ACCESS_DOCUMENTATION.md) - Page access patterns
+- [1300_0000_PAGE_LIST.md](1300_0000_PAGE_LIST.md) - Complete page documentation
+- [0975_ACCORDION_MASTER_DOCUMENTATION.md](0975_ACCORDION_MASTER_DOCUMENTATION.md) - Accordion system
+- [0700_UI_SETTINGS.md](0700_UI_SETTINGS.md) - UI settings and configuration
+
+This architecture guide provides the foundation for consistent, scalable page development across the ConstructAI system, ensuring that both complex and simpler pages maintain quality standards while serving their specific purposes effectively.

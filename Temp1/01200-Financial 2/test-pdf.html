@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF.js Test</title>
+    <script src="lib/pdf.min.js"></script>
+</head>
+<body>
+    <h1>PDF.js Test</h1>
+    <input type="file" id="pdfFile" accept=".pdf">
+    <div id="output"></div>
+
+    <script>
+        document.getElementById('pdfFile').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                // Set worker source
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+                
+                // Read file as ArrayBuffer
+                const arrayBuffer = await file.arrayBuffer();
+                
+                // Load PDF
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                
+                let text = '';
+                // Extract text from each page
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    text += `Page ${i}: ${pageText}\n\n`;
+                }
+                
+                document.getElementById('output').innerHTML = '<pre>' + text + '</pre>';
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('output').innerHTML = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -8,7 +8,7 @@ console.log("[1200-index.js] Entry point script started execution."); // Updated
 // Its content and initialization logic have been moved or will be handled by the main App component and individual page components.
 
 // Keep necessary imports if they are still used elsewhere or will be moved to components.
-import { FinancePage } from './components/01200-finance-page.js'; // Keep if used in App component for routing
+import { FinancialDashboardPage } from './components/financial-dashboards/01210-financial-dashboard-page.js'; // Keep if used in App component for routing
 
 // Keep style imports if they are specific to this page and not covered by global styles.
 import '@common-css/components/00200-all-accordion.css';

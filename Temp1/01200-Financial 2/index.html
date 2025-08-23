@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Invoice Processing</title>
+    <link rel="stylesheet" href="styles/financial-agent.css">
+    <script src="lib/pdf.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Financial Invoice Processing</h1>
+        
+        <!-- Activation Button -->
+        <button id="openModalBtn" class="activation-btn">Process Invoice</button>
+        
+        <!-- Modal Interface -->
+        <div id="invoiceModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Invoice Processing</h2>
+                
+                <!-- API Key Setup -->
+                <div class="form-group" style="background-color: #fff3cd; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+                    <label for="openaiApiKey" style="color: #856404;">OpenAI API Key (required):</label>
+                    <input type="password" id="openaiApiKey" name="openaiApiKey" placeholder="Enter your OpenAI API key" style="width: 100%;">
+                    <small style="color: #856404;">Your API key is stored locally and never sent to any server.</small>
+                </div>
+                
+                <form id="invoiceForm">
+                    <div class="form-group">
+                        <label for="invoiceFile">Invoice File (PDF/Image):</label>
+                        <input type="file" id="invoiceFile" name="invoiceFile" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="organizationName">Organization Name:</label>
+                        <input type="text" id="organizationName" name="organizationName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectName">Project Name:</label>
+                        <input type="text" id="projectName" name="projectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectNumber">Project Number:</label>
+                        <input type="text" id="projectNumber" name="projectNumber" required>
+                    </div>
+                    <button type="submit" class="activation-btn">Process Invoice</button>
+                </form>
+                <div class="modal-footer">
+                    <button id="viewOutputBtn" class="activation-btn" style="margin-top: 10px; display: none;">View Output</button>
+                </div>
+                <div id="resultsSection" style="display: none; margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 4px; background-color: #f9f9f9; max-height: 50vh; overflow-y: auto;">
+                    <h3>Processing Results</h3>
+                    <div id="resultsContent"></div>
+                    <button id="closeResultsBtn" class="activation-btn" style="margin-top: 10px;">Close Results</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chatbot Interface -->
+        <div id="chatbotContainer" class="chatbot-container">
+            <div class="chatbot-header">
+                <h3>Processing Results</h3>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="message system-message">
+                    <div class="message-content">Welcome to the Invoice Processing System. Upload an invoice file to begin processing.</div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Type a message..." disabled>
+                <button id="sendChatBtn" disabled>Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="components/agents/financial-agent.js"></script>
+    <script src="chatbots/financial-chatbot.js"></script>
+    <script src="modals/InvoiceModal.js"></script>
+    <script>
+        // Initialize components
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeInvoiceModal();
+            initializeFinancialAgent();
+            initializeChatbot();
+        });
+    </script>
+</body>
+</html>

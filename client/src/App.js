@@ -80,6 +80,9 @@ import AdministrationPage from "./pages/00102-administration/components/00102-ad
 import TimesheetPage from "./pages/00106-timesheet/00106-index.js";
 import TravelArrangementsPage from "./pages/00105-travel-arrangements/00105-index.js";
 
+// Import Financial Dashboard page
+import FinancialDashboardPage from "./pages/01200-finance/components/financial-dashboards/01210-financial-dashboard-page.js";
+
 // Import Legal page
 import { LegalPage } from "./pages/01750-legal/01750-index.js";
 
@@ -239,6 +242,8 @@ function App() {
             <Route path="/accordion-management" element={<AccordionManagementPage />} />
             <Route path="/timesheet" element={<TimesheetPage />} />
             <Route path="/travel-arrangements" element={<TravelArrangementsPage />} />
+            <Route path="/financial-dashboard" element={<FinancialDashboardPage />} />
+            <Route path="/01210-financial-dashboard" element={<FinancialDashboardPage />} />
             <Route path="/pages/02050-page-management" element={<PageManagement />} />
             <Route path="*" element={<PlaceholderPage pageName="Page Not Found" />} />
           </Routes>

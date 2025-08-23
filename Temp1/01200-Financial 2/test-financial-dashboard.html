@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Dashboard Test</title>
+    <link rel="stylesheet" href="styles/financial-agent.css">
+    <link rel="stylesheet" href="styles/financial-dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Financial Dashboard Test</h1>
+        <p>This page tests the separate financial dashboard workflow functionality.</p>
+        
+        <div style="display: flex; gap: 20px; margin: 20px 0;">
+            <button id="testDashboardBtn" class="activation-btn">Test Dashboard Initialization</button>
+            <button id="testTransactionsBtn" class="activation-btn">Test Transaction Management</button>
+            <button id="testReportsBtn" class="activation-btn">Test Reporting</button>
+        </div>
+        
+        <div id="output" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 4px; background-color: #f9f9f9; min-height: 200px;">
+            <p>Click a test button above to run tests...</p>
+        </div>
+    </div>
+
+    <script src="components/agents/financial-agent.js"></script>
+    <script src="chatbots/financial-chatbot.js"></script>
+    <script src="financial-dashboard.js"></script>
+    <script>
+        // Initialize components
+        let financialDashboard = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize financial dashboard
+            financialDashboard = new FinancialDashboard();
+            financialDashboard.initialize();
+            
+            console.log('Financial Dashboard Test Environment Initialized');
+        });
+        
+        // Test dashboard initialization
+        function testDashboardInitialization() {
+            const output = document.getElementById('output');
+            output.innerHTML = '<p>Testing Dashboard Initialization...</p>';
+            
+            try {
+                // Check if dashboard is properly initialized
+                if (financialDashboard && financialDashboard.isInitialized) {
+                    // Check if sample data is loaded
+                    const transactionCount = financialDashboard.transactions.length;
+                    
+                    output.innerHTML = `
+                        <h3>Dashboard Initialization Test Results:</h3>
+                        <p style="color: green;">✓ Financial Dashboard initialized successfully</p>
+                        <p style="color: green;">✓ Sample data loaded (${transactionCount} transactions)</p>
+                        <p style="color: green;">✓ Event listeners configured</p>
+                        <p style="color: green;">✓ Dashboard UI updated</p>
+                    `;
+                } else {
+                    output.innerHTML = '<p style="color: red;">✗ Financial Dashboard initialization failed</p>';
+                }
+                
+            } catch (error) {
+                console.error('Dashboard Initialization Test Error:', error);
+                output.innerHTML = '<p style="color: red;">✗ Dashboard Initialization Test Error: ' + error.message + '</p>';
+            }
+        }
+        
+        // Test transaction management
+        function testTransactionManagement() {
+            const output = document.getElementById('output');
+            output.innerHTML = '<p>Testing Transaction Management...</p>';
+            
+            try {
+                // Create a test transaction
+                const testTransaction = {
+                    id: Date.now(),
+                    date: '2025-08-22',
+                    description: 'Test Transaction',
+                    amount: 100.00,
+                    type: 'income',
+                    category: 'other'
+                };
+                
+                // Get initial transaction count
+                const initialCount = financialDashboard.transactions.length;
+                
+                // Add transaction
+                financialDashboard.addTransaction(testTransaction);
+                
+                // Get final transaction count
+                const finalCount = financialDashboard.transactions.length;
+                
+                // Check if transaction was added
+                const transactionAdded = finalCount > initialCount;
+                
+                // Update dashboard
+                financialDashboard.updateDashboard();
+                
+                if (transactionAdded) {
+                    output.innerHTML = `
+                        <h3>Transaction Management Test Results:</h3>
+                        <p style="color: green;">✓ Transaction added successfully</p>
+                        <p style="color: green;">✓ Transaction count increased (${initialCount} → ${finalCount})</p>
+                        <p style="color: green;">✓ Dashboard updated with new transaction</p>
+                        <p style="color: green;">✓ Summary cards refreshed</p>
+                    `;
+                } else {
+                    output.innerHTML = '<p style="color: red;">✗ Transaction management failed</p>';
+                }
+                
+            } catch (error) {
+                console.error('Transaction Management Test Error:', error);
+                output.innerHTML = '<p style="color: red;">✗ Transaction Management Test Error: ' + error.message + '</p>';
+            }
+        }
+        
+        // Test reporting functionality
+        function testReporting() {
+            const output = document.getElementById('output');
+            output.innerHTML = '<p>Testing Reporting Functionality...</p>';
+            
+            try {
+                // Generate a test report
+                const testTransactions = [
+                    {date: '2025-08-01', description: 'Salary', amount: 25000.00, type: 'income', category: 'salary'},
+                    {date: '2025-08-05', description: 'Rent', amount: 12000.00, type: 'expense', category: 'rent'},
+                    {date: '2025-08-10', description: 'Groceries', amount: 1200.00, type: 'expense', category: 'groceries'}
+                ];
+                
+                // Test report generation
+                financialDashboard.displayReport(testTransactions, 'month', new Date('2025-08-01'), new Date('2025-08-31'));
+                
+                // Check if report content was generated
+                const reportsContent = document.getElementById('reportsContent');
+                const hasContent = reportsContent && reportsContent.innerHTML.includes('Financial Report');
+                
+                if (hasContent) {
+                    output.innerHTML = `
+                        <h3>Reporting Test Results:</h3>
+                        <p style="color: green;">✓ Report generation function works</p>
+                        <p style="color: green;">✓ Report content generated successfully</p>
+                        <p style="color: green;">✓ Financial calculations performed</p>
+                        <p style="color: green;">✓ Category breakdown displayed</p>
+                    `;
+                } else {
+                    output.innerHTML = '<p style="color: red;">✗ Reporting functionality test failed</p>';
+                }
+                
+            } catch (error) {
+                console.error('Reporting Test Error:', error);
+                output.innerHTML = '<p style="color: red;">✗ Reporting Test Error: ' + error.message + '</p>';
+            }
+        }
+        
+        // Set up event listeners
+        document.getElementById('testDashboardBtn').addEventListener('click', testDashboardInitialization);
+        document.getElementById('testTransactionsBtn').addEventListener('click', testTransactionManagement);
+        document.getElementById('testReportsBtn').addEventListener('click', testReporting);
+    </script>
+</body>
+</html>

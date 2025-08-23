@@ -9,7 +9,7 @@ import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 // Import the background image directly
 // Import CSS
-import "../../../common/css/pages/01200-finance/01200-pages-style.css"; // Corrected CSS import path
+import "../../../common/css/pages/01200-finance/01200-pages-style.css";
 // Import Chatbots
 // TODO: Import 1200-finance specific modal handlers/system if needed
 
@@ -252,13 +252,6 @@ const FinancePageComponent = () => { // Renamed component
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
-
-      {/* Chatbot Container - Renders based on currentState */}
-      <div id="chatbot-container">
-        {currentState === "workspace" && <FlowiseChatbot120001 />}
-        {currentState === "upsert" && <FlowiseChatbot120002 />}
-        {currentState === "agents" && <FlowiseChatbot120003 />}
-      </div>
 
       {/* Modal container */}
       <div id="A-1200-modal-container" className="modal-container-root">

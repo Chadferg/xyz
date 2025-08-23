@@ -1,11 +1,31 @@
 export const sectionMappings = {
   // Define sectors and their numerical ranges
   sectors: {
-    global: { id: 'global', title: 'Global', rangeStart: 0, rangeEnd: 199 },
-    epcm: { id: 'epcm', title: 'Engineering Procurement Construction Management', rangeStart: 200, rangeEnd: 9999 },
-    epc: { id: 'epc', title: 'Engineering Procurement Construction', rangeStart: 10000, rangeEnd: 19999 },
-    contractor: { id: 'contractor', title: 'Contractor', rangeStart: 20000, rangeEnd: 29999 },
-    judicial: { id: 'judicial', title: 'Judicial', rangeStart: 30000, rangeEnd: 39999 },
+    global: { id: "global", title: "Global", rangeStart: 0, rangeEnd: 199 },
+    epcm: {
+      id: "epcm",
+      title: "Engineering Procurement Construction Management",
+      rangeStart: 200,
+      rangeEnd: 9999,
+    },
+    epc: {
+      id: "epc",
+      title: "Engineering Procurement Construction",
+      rangeStart: 10000,
+      rangeEnd: 19999,
+    },
+    contractor: {
+      id: "contractor",
+      title: "Contractor",
+      rangeStart: 20000,
+      rangeEnd: 29999,
+    },
+    judicial: {
+      id: "judicial",
+      title: "Judicial",
+      rangeStart: 30000,
+      rangeEnd: 39999,
+    },
   },
 
   // Home section (Global range: 00000-00199) - Always first
@@ -332,6 +352,21 @@ export const sectionMappings = {
     allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
+  // Finance section (EPCM range: 00200-09999)
+  "accordion-button-01200": {
+    title: "Finance",
+    optionId: 9,
+    links: [
+      "01200-finance.html",
+      "/financial-dashboard", // New financial dashboard page
+      "0200-all-documents.html",
+      "03010-email-management.html",
+    ],
+    subsections: {},
+    sector: "epcm",
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
+  },
+
   // Information Technology section (Contractor range: 20000-29999)
   "accordion-button-02050": {
     title: "Information Technology",
@@ -351,7 +386,7 @@ export const sectionMappings = {
           "02050-image-theme-settings.html",
           "information-technology/sector-management",
           "00165-ui-settings.html",
-          "02050-information-technology" // Updated to use the main IT page which now includes Page Management
+          "02050-information-technology", // Updated to use the main IT page which now includes Page Management
         ],
         sector: "global",
         allowedOrganizations: ["Simandou", "PropAI", "Organisations - EPCM"],
@@ -373,165 +408,163 @@ export const sectionMappings = {
   },
 
   // Settings section (Global)
-  'accordion-settings': {
-    title: 'Settings',
+  "accordion-settings": {
+    title: "Settings",
     optionId: 165,
     order: 400,
-    sector: 'global',
+    sector: "global",
     allowedOrganizations: ["Simandou", "PropAI", "Organisations - EPCM"],
-    links: [
-      '00165-user-settings.html'
-    ],
+    links: ["00165-user-settings.html"],
     subsections: {
-      'accordion-personal-preferences': {
-        title: 'Personal Preferences',
+      "accordion-personal-preferences": {
+        title: "Personal Preferences",
         optionId: 167,
         order: 167,
-        links: ['00165-settings/partials/00165-01-personal-preferences.html']
+        links: ["00165-settings/partials/00165-01-personal-preferences.html"],
       },
-      'accordion-display-settings': {
-        title: 'Display Settings',
+      "accordion-display-settings": {
+        title: "Display Settings",
         optionId: 168,
         order: 168,
-        links: ['00165-settings/partials/00165-02-display-settings.html']
+        links: ["00165-settings/partials/00165-02-display-settings.html"],
       },
-      'accordion-notification-settings': {
-        title: 'Notifications',
+      "accordion-notification-settings": {
+        title: "Notifications",
         optionId: 169,
         order: 169,
-        links: ['00165-settings/partials/00165-03-notifications.html']
-      }
-    }
+        links: ["00165-settings/partials/00165-03-notifications.html"],
+      },
+    },
   },
 };
 
 // LLM Document Type Mappings
 export const llmDocumentTypeMappings = {
   contract: {
-    analysisTypes: ['ocr', 'document_analysis', 'metadata_extraction'],
-    defaultAnalysisType: 'document_analysis',
-    supportedFormats: ['pdf', 'docx'],
-    defaultLoader: 'pdf'
+    analysisTypes: ["ocr", "document_analysis", "metadata_extraction"],
+    defaultAnalysisType: "document_analysis",
+    supportedFormats: ["pdf", "docx"],
+    defaultLoader: "pdf",
   },
   invoice: {
-    analysisTypes: ['ocr', 'data_extraction'],
-    defaultAnalysisType: 'ocr',
-    supportedFormats: ['pdf', 'jpg', 'png'],
-    defaultLoader: 'pdf'
+    analysisTypes: ["ocr", "data_extraction"],
+    defaultAnalysisType: "ocr",
+    supportedFormats: ["pdf", "jpg", "png"],
+    defaultLoader: "pdf",
   },
   report: {
-    analysisTypes: ['document_analysis', 'summarization'],
-    defaultAnalysisType: 'document_analysis',
-    supportedFormats: ['pdf', 'docx', 'pptx'],
-    defaultLoader: 'docx'
+    analysisTypes: ["document_analysis", "summarization"],
+    defaultAnalysisType: "document_analysis",
+    supportedFormats: ["pdf", "docx", "pptx"],
+    defaultLoader: "docx",
   },
   specification: {
-    analysisTypes: ['document_analysis', 'metadata_extraction'],
-    defaultAnalysisType: 'document_analysis',
-    supportedFormats: ['pdf', 'docx', 'json'],
-    defaultLoader: 'pdf'
+    analysisTypes: ["document_analysis", "metadata_extraction"],
+    defaultAnalysisType: "document_analysis",
+    supportedFormats: ["pdf", "docx", "json"],
+    defaultLoader: "pdf",
   },
   drawing: {
-    analysisTypes: ['ocr', 'image_analysis'],
-    defaultAnalysisType: 'ocr',
-    supportedFormats: ['pdf', 'jpg', 'png', 'dwg'],
-    defaultLoader: 'pdf'
+    analysisTypes: ["ocr", "image_analysis"],
+    defaultAnalysisType: "ocr",
+    supportedFormats: ["pdf", "jpg", "png", "dwg"],
+    defaultLoader: "pdf",
   },
   email: {
-    analysisTypes: ['document_analysis', 'classification'],
-    defaultAnalysisType: 'document_analysis',
-    supportedFormats: ['eml', 'msg', 'json'],
-    defaultLoader: 'json'
+    analysisTypes: ["document_analysis", "classification"],
+    defaultAnalysisType: "document_analysis",
+    supportedFormats: ["eml", "msg", "json"],
+    defaultLoader: "json",
   },
   presentation: {
-    analysisTypes: ['document_analysis', 'summarization'],
-    defaultAnalysisType: 'document_analysis',
-    supportedFormats: ['pptx', 'pdf'],
-    defaultLoader: 'pptx'
+    analysisTypes: ["document_analysis", "summarization"],
+    defaultAnalysisType: "document_analysis",
+    supportedFormats: ["pptx", "pdf"],
+    defaultLoader: "pptx",
   },
   json_data: {
-    analysisTypes: ['data_extraction', 'validation'],
-    defaultAnalysisType: 'data_extraction',
-    supportedFormats: ['json'],
-    defaultLoader: 'json'
-  }
+    analysisTypes: ["data_extraction", "validation"],
+    defaultAnalysisType: "data_extraction",
+    supportedFormats: ["json"],
+    defaultLoader: "json",
+  },
 };
 
 // Default LLM Configurations
 export const defaultLLMConfigurations = [
   {
-    id: 'default-openai',
-    name: 'Primary OpenAI',
-    provider: 'OpenAI',
-    model: 'gpt-4-turbo',
-    status: 'active',
-    purposes: ['general', 'document-analysis', 'content-generation'],
+    id: "default-openai",
+    name: "Primary OpenAI",
+    provider: "OpenAI",
+    model: "gpt-4-turbo",
+    status: "active",
+    purposes: ["general", "document-analysis", "content-generation"],
     documentTypes: [
-      { document_type: 'contract', analysis_type: 'document_analysis' },
-      { document_type: 'invoice', analysis_type: 'ocr' }
+      { document_type: "contract", analysis_type: "document_analysis" },
+      { document_type: "invoice", analysis_type: "ocr" },
     ],
-    usage: '1,200 requests',
-    lastUsed: '2025-10-06'
+    usage: "1,200 requests",
+    lastUsed: "2025-10-06",
   },
   {
-    id: 'backup-anthropic',
-    name: 'Backup Claude',
-    provider: 'Anthropic',
-    model: 'claude-3-sonnet',
-    status: 'standby',
-    purposes: ['general', 'backup'],
+    id: "backup-anthropic",
+    name: "Backup Claude",
+    provider: "Anthropic",
+    model: "claude-3-sonnet",
+    status: "standby",
+    purposes: ["general", "backup"],
     documentTypes: [],
-    usage: '490 requests',
-    lastUsed: '2025-10-01'
+    usage: "490 requests",
+    lastUsed: "2025-10-01",
   },
   {
-    id: 'mistral-large',
-    name: 'Mistral Large',
-    provider: 'Mistral',
-    model: 'mistral-large',
-    status: 'active',
-    purposes: ['translation', 'summarization'],
+    id: "mistral-large",
+    name: "Mistral Large",
+    provider: "Mistral",
+    model: "mistral-large",
+    status: "active",
+    purposes: ["translation", "summarization"],
     documentTypes: [
-      { document_type: 'report', analysis_type: 'document_analysis' },
-      { document_type: 'presentation', analysis_type: 'document_analysis' }
+      { document_type: "report", analysis_type: "document_analysis" },
+      { document_type: "presentation", analysis_type: "document_analysis" },
     ],
-    usage: '850 requests',
-    lastUsed: '2025-10-05'
+    usage: "850 requests",
+    lastUsed: "2025-10-05",
   },
   {
-    id: 'google-gemini',
-    name: 'Google Gemini Pro',
-    provider: 'Google',
-    model: 'gemini-pro',
-    status: 'active',
-    purposes: ['data-extraction', 'code-assistance'],
+    id: "google-gemini",
+    name: "Google Gemini Pro",
+    provider: "Google",
+    model: "gemini-pro",
+    status: "active",
+    purposes: ["data-extraction", "code-assistance"],
     documentTypes: [
-      { document_type: 'specification', analysis_type: 'document_analysis' },
-      { document_type: 'email', analysis_type: 'document_analysis' }
+      { document_type: "specification", analysis_type: "document_analysis" },
+      { document_type: "email", analysis_type: "document_analysis" },
     ],
-    usage: '620 requests',
-    lastUsed: '2025-10-04'
+    usage: "620 requests",
+    lastUsed: "2025-10-04",
   },
   {
-    id: 'llama-enterprise',
-    name: 'Llama 2 Enterprise',
-    provider: 'Meta',
-    model: 'llama-2-70b',
-    status: 'standby',
-    purposes: ['general', 'backup'],
+    id: "llama-enterprise",
+    name: "Llama 2 Enterprise",
+    provider: "Meta",
+    model: "llama-2-70b",
+    status: "standby",
+    purposes: ["general", "backup"],
     documentTypes: [],
-    usage: '320 requests',
-    lastUsed: '2025-09-28'
+    usage: "320 requests",
+    lastUsed: "2025-09-28",
   },
   {
-    id: 'cohere-command',
-    name: 'Cohere Command',
-    provider: 'Cohere',
-    model: 'command-r-plus',
-    status: 'active',
-    purposes: ['chatbot', 'customer-support'],
+    id: "cohere-command",
+    name: "Cohere Command",
+    provider: "Cohere",
+    model: "command-r-plus",
+    status: "active",
+    purposes: ["chatbot", "customer-support"],
     documentTypes: [],
-    usage: '1,050 requests',
-    lastUsed: '2025-10-06'
-  }
+    usage: "1,050 requests",
+    lastUsed: "2025-10-06",
+  },
 ];

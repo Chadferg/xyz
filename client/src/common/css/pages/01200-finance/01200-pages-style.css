@@ -1,154 +1,447 @@
-@import "../../base/00200-all-base.css";
-@import "../../components/00200-all-components.css";
-
-/* Finance page styles - Adapted from 0102-administration */
-html,
-body {
-  margin: 0;
-  padding: 0;
-  height: 100vh;
-  /* overflow: hidden; */ /* Keep consistent */
-}
+/* Financial Dashboard Page Styles - Minimal Layout */
 
 .finance-page {
-  /* Match the component's class */
-  width: 100vw;
-  height: 100vh;
-  position: fixed;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  /* overflow: hidden; */ /* Keep consistent */
-}
-
-.page-background {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  min-height: 100vh;
+  background-color: #ffffff;
+  padding: 10px;
+  position: relative;
 }
 
 .content-wrapper {
-  position: relative;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px;
 }
 
 .main-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #ddd;
   padding: 20px;
+  margin-bottom: 20px;
 }
 
-/* Use the 1200 class names */
+/* Navigation Container */
 .A-1200-navigation-container {
-  position: fixed;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  text-align: center;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
 }
 
 .A-1200-nav-row {
-  position: fixed;
-  left: 50%;
-  bottom: calc(
-    10px + 1.5em + 10px
-  ); /* 10px from bottom + title height + 10px spacing */
-  transform: translateX(-50%);
   display: flex;
   gap: 10px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  flex-wrap: wrap;
 }
 
-/* State button styles (shared class, should be fine) */
 .state-button {
-  background: white;
-  border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px;
-  color: black;
   padding: 8px 16px;
+  border: 1px solid #007bff;
+  background-color: #ffffff;
+  color: #007bff;
   cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.state-button:hover {
+  background-color: #007bff;
+  color: white;
 }
 
 .state-button.active {
-  background: #ffa500; /* Orange background when active */
+  background-color: #007bff;
   color: white;
 }
 
-/* Nav button primary style (shared class, should be fine) */
+.nav-button {
+  padding: 8px 16px;
+  border: 1px solid #333;
+  cursor: pointer;
+  font-size: 16px;
+  background-color: #ffffff;
+  color: #333;
+}
+
+.nav-button:hover {
+  background-color: #f0f0f0;
+}
+
 .nav-button.primary {
-  color: #ffa500; /* Orange text */
-  background: none;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1.2em;
+  background-color: #333;
+  color: white;
 }
 
-/* Use the 1200 class names */
-.A-1200-button-container {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
+/* Financial Summary Cards */
+.financial-summary-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 15px;
-  padding: 20px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
-  opacity: 0; /* Start hidden for transition */
-  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+  margin-bottom: 20px;
 }
 
-.A-1200-button-container.visible {
-  opacity: 1; /* Make visible */
-}
-
-/* Use the 1200 class names */
-.A-1200-modal-trigger-button {
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-  min-width: 200px;
+.summary-card {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  padding: 15px;
   text-align: center;
 }
 
-.A-1200-modal-trigger-button:hover {
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.summary-card h3 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  color: #333;
 }
 
-/* Chatbot container styling */
-#chatbot-container {
-  /* Target the ID used in the component */
-  position: fixed;
-  bottom: 80px; /* Position above bottom nav */
-  right: 20px;
-  z-index: 900; /* Below modals, above background */
+.summary-value {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 5px 0;
+  color: #333;
+}
+
+.summary-label {
+  font-size: 12px;
+  color: #666;
+}
+
+/* Button Container */
+.A-1200-button-container {
   display: flex;
-  flex-direction: column;
-  gap: 10px; /* Space between multiple chatbots if ever needed */
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 15px;
+  border: 1px solid #ddd;
 }
 
-/* Ensure accordion menu appears above other elements (likely global, but good to include) */
-.menu-container {
-  z-index: 2100;
+.A-1200-button-container.visible {
+  opacity: 1;
 }
 
-#toggle-accordion {
-  z-index: 2101;
+.A-1200-modal-trigger-button {
+  padding: 8px 16px;
+  border: 1px solid #333;
+  background-color: #ffffff;
+  color: #333;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.A-1200-modal-trigger-button:hover {
+  background-color: #f0f0f0;
+}
+
+/* Recent Invoices Table */
+.recent-invoices-container {
+  background: white;
+  border: 1px solid #ddd;
+  padding: 15px;
+}
+
+.recent-invoices-container h3 {
+  margin: 0 0 15px 0;
+  color: #333;
+  font-size: 18px;
+}
+
+.invoices-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.invoices-table th {
+  background: #f0f0f0;
+  color: #333;
+  padding: 10px;
+  text-align: left;
+  font-size: 14px;
+  border: 1px solid #ddd;
+}
+
+.invoices-table td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.invoices-table tr:hover {
+  background-color: #f8f8f8;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  border: 1px solid #ddd;
+}
+
+.status-badge.processed {
+  background-color: #e6ffe6;
+  color: #006600;
+}
+
+.status-badge.pending {
+  background-color: #fff5e6;
+  color: #cc6600;
+}
+
+.status-badge.rejected {
+  background-color: #ffe6e6;
+  color: #cc0000;
+}
+
+.action-button {
+  padding: 6px 12px;
+  border: 1px solid #333;
+  cursor: pointer;
+  font-size: 12px;
+  background-color: #ffffff;
+  color: #333;
+}
+
+.action-button.view {
+  background-color: #ffffff;
+  color: #333;
+}
+
+.action-button.view:hover {
+  background-color: #f0f0f0;
+}
+
+/* Logout Button */
+.A-1200-logout-button {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  background-color: #dc3545;
+  color: white;
+  border: 1px solid #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.A-1200-logout-button:hover {
+  background-color: #c82333;
+}
+
+.A-1200-logout-button .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: #333;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #333;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .finance-page {
+    padding: 10px;
+  }
+  
+  .content-wrapper {
+    padding: 10px;
+  }
+  
+  .main-content {
+    padding: 20px;
+  }
+  
+  .financial-summary-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .A-1200-nav-row {
+    flex-direction: column;
+  }
+  
+  .A-1200-button-container {
+    flex-direction: column;
+  }
+  
+  .invoices-table {
+    font-size: 12px;
+  }
+  
+  .invoices-table th,
+  .invoices-table td {
+    padding: 10px 8px;
+  }
+  
+  .summary-card {
+    padding: 20px 15px;
+  }
+  
+  .summary-value {
+    font-size: 24px;
+  }
+}
+
+/* Loading States */
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Error States */
+.error-message {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #f5c6cb;
+  margin-bottom: 20px;
+}
+
+.success-message {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #c3e6cb;
+  margin-bottom: 20px;
+}
+
+/* Accordion Styles */
+.accordion-container {
+  margin-top: 30px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Animation Transitions */
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Focus States for Accessibility */
+button:focus,
+input:focus,
+select:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+/* Print Styles */
+@media print {
+  .finance-page {
+    background: white !important;
+  }
+  
+  .A-1200-logout-button,
+  .A-1200-button-container,
+  .state-button {
+    display: none !important;
+  }
+  
+  .main-content {
+    box-shadow: none;
+    background: white;
+  }
 }
