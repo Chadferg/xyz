@@ -101,6 +101,9 @@ import AccordionManagementPage from "./pages/02050-information-technology/compon
 // Import Page Management page
 import PageManagement from "./pages/02050-information-technology/components/02050-page-management.js";
 
+// Import Prompts Management component
+import PromptsManagementComponent from "./pages/02050-information-technology/components/DevSettings/PromptsManagement.jsx";
+
 // Fallback component for pages that don't exist yet
 const PlaceholderPage = ({ pageName }) => (
   <div style={{ 
@@ -245,6 +248,7 @@ function App() {
             <Route path="/financial-dashboard" element={<FinancialDashboardPage />} />
             <Route path="/01210-financial-dashboard" element={<FinancialDashboardPage />} />
             <Route path="/pages/02050-page-management" element={<PageManagement />} />
+            <Route path="/information-technology/prompts-management" element={<PromptsManagementComponent />} />
             <Route path="*" element={<PlaceholderPage pageName="Page Not Found" />} />
           </Routes>
         </Layout>

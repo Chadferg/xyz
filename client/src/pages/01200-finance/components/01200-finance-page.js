@@ -1,103 +1,476 @@
-/**
- * Finance Page Component - Based on 0300-construction structure
- */
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  Card,
+  Button,
+  Alert,
+  Row,
+  Col,
+  Badge,
+  Spinner,
+  Modal,
+  Form,
+  Accordion,
+  Table,
+  InputGroup,
+  Dropdown,
+  ProgressBar,
+  Tabs,
+  Tab,
+  OverlayTrigger,
+  Popover,
+} from "react-bootstrap";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
-// Import the background image directly
+
+// Import page-specific components
+import FinancialChatbot from "./chatbots/01210-financial-chatbot.js";
+import FinanceStateNavigation from "./01200-state-navigation.js";
+
 // Import CSS
 import "../../../common/css/pages/01200-finance/01200-pages-style.css";
-// Import Chatbots
-// TODO: Import 1200-finance specific modal handlers/system if needed
 
-const FinancePageComponent = () => { // Renamed component
-  const [currentState, setCurrentState] = useState(null);
-  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
+const FinancePageComponent = () => {
+  // Core state management
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  // TODO: Add state for modal management if needed
+  const [activeState, setActiveState] = useState("agents"); // Default to agents
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  // Financial document states
+  const [documents, setDocuments] = useState([]);
+  const [invoices, setInvoices] = useState([]);
+  const [selectedDocument, setSelectedDocument] = useState(null);
+  const [showDocumentModal, setShowDocumentModal] = useState(false);
+  
+  // AI processing states
+  const [aiProcesses, setAiProcesses] = useState([]);
+  const [activeAIProcesses, setActiveAIProcesses] = useState([]);
+  
+  // Financial data states
+  const [financialSummary, setFinancialSummary] = useState({
+    totalInvoices: 0,
+    processedInvoices: 0,
+    pendingInvoices: 0,
+    totalAmount: 0,
+    monthlySpending: 0,
+    pendingPayments: 0
+  });
+  
+  // Toast notifications
+  const [toasts, setToasts] = useState([]);
 
-  // Effect to set page title and reset state on mount
+  // Initialize settings manager
   useEffect(() => {
-    console.log("[FinancePageComponent] Component mounting - setting title and resetting state");
-    document.title = "Finance Page";
-    
-    // Reset state when component mounts (ensures clean state on navigation)
-    setCurrentState(null);
-    setIsButtonContainerVisible(false);
-    
-    // Cleanup function to reset title when component unmounts
-    return () => {
-      console.log("[FinancePageComponent] Component unmounting");
-    };
-  }, []); // Empty dependency array ensures this runs only on mount/unmount
-
-  // Effect for initialization
-  useEffect(() => {
-    const init = async () => {
-      console.log("[FinancePage DEBUG] useEffect init started."); // Updated log
+    const initSettings = async () => {
       try {
-        console.log(
-          "[FinancePage DEBUG] BEFORE settingsManager.initialize()" // Updated log
-        );
+        console.log("[01200-Finance] Initializing settings manager...");
+        if (!settingsManager) {
+          console.warn("[01200-Finance] Settings manager is not available");
+          setIsSettingsInitialized(true);
+          return;
+        }
         await settingsManager.initialize();
-        console.log(
-          "[FinancePage DEBUG] AFTER settingsManager.initialize()" // Updated log
-        );
-        console.log(
-          "[FinancePage DEBUG] BEFORE setIsSettingsInitialized(true)" // Updated log
-        );
+        console.log("[01200-Finance] Settings manager initialized");
+        try {
+          await settingsManager.applySettings();
+          console.log("[01200-Finance] Settings applied successfully");
+        } catch (applyError) {
+          console.warn(
+            "[01200-Finance] Could not apply settings, using defaults:",
+            applyError
+          );
+        }
         setIsSettingsInitialized(true);
-        console.log(
-          "[FinancePage DEBUG] AFTER setIsSettingsInitialized(true)" // Updated log
-        );
-      } catch (error) {
-        console.error(
-          "[FinancePage DEBUG] Error during settings initialization:", // Updated log
-          error
-        );
-        console.error("[FinancePage DEBUG] Error Name:", error?.name); // Updated log
-        console.error(
-          "[FinancePage DEBUG] Error Message:", // Updated log
-          error?.message
-        );
-        console.error("[FinancePage DEBUG] Error Stack:", error?.stack); // Updated log
+      } catch (err) {
+        console.error("[01200-Finance] Error initializing settings:", {
+          message: err.message,
+          stack: err.stack,
+          name: err.name,
+        });
+        setIsSettingsInitialized(true);
       }
     };
-    console.log("[FinancePage DEBUG] Calling init() function..."); // Updated log
-    init();
-    console.log("[FinancePage DEBUG] Called init() function."); // Updated log
+    initSettings();
+  }, []);
 
-    // TODO: Add Auth listener setup if needed for this page
+  // Load financial data
+  useEffect(() => {
+    const loadFinancialData = async () => {
+      try {
+        setIsLoading(true);
+        // TODO: Replace with actual Supabase calls
+        // Mock data for demonstration
+        const mockSummary = {
+          totalInvoices: 156,
+          processedInvoices: 142,
+          pendingInvoices: 14,
+          totalAmount: 2450000,
+          monthlySpending: 485000,
+          pendingPayments: 125000
+        };
+        
+        setFinancialSummary(mockSummary);
+        setIsLoading(false);
+      } catch (error) {
+        console.error("[01200-Finance] Error loading financial data:", error);
+        setError("Failed to load financial data");
+        setIsLoading(false);
+      }
+    };
 
-    // Cleanup function
+    if (isSettingsInitialized) {
+      loadFinancialData();
+    }
+  }, [isSettingsInitialized]);
+
+  // Set page title
+  useEffect(() => {
+    document.title = "Finance Management - ConstructAI";
     return () => {
-      // Cleanup logic if needed
+      console.log("[01200-Finance] Component unmounting");
     };
   }, []);
 
-  // Effect for button visibility animation
-  useEffect(() => {
-    setIsButtonContainerVisible(false);
-    const timer = setTimeout(() => {
-      setIsButtonContainerVisible(true);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [currentState]);
+  // AI Tools Configuration for Financial Analysis
+  const aiToolsConfig = [
+    {
+      id: "invoice-analyzer",
+      name: "Invoice Analyzer",
+      description: "AI-powered invoice processing and data extraction",
+      icon: "bi-file-earmark-text",
+      category: "analysis",
+      enabled: true,
+    },
+    {
+      id: "expense-tracker",
+      name: "Expense Tracker",
+      description: "Automated expense categorization and analysis",
+      icon: "bi-graph-up",
+      category: "tracking",
+      enabled: true,
+    },
+    {
+      id: "payment-reconciler",
+      name: "Payment Reconciler",
+      description: "Automated payment matching and reconciliation",
+      icon: "bi-check2-circle",
+      category: "reconciliation",
+      enabled: true,
+    },
+    {
+      id: "financial-reporter",
+      name: "Financial Reporter",
+      description: "Generate comprehensive financial reports",
+      icon: "bi-file-earmark-bar-graph",
+      category: "reporting",
+      enabled: true,
+    }
+  ];
 
-  const handleStateChange = (newState) => {
-    setCurrentState(newState);
-  };
+  const handleActivateAITool = useCallback((toolId, item) => {
+    const newProcess = {
+      id: Date.now(),
+      toolId,
+      itemId: item?.id || 'general',
+      status: "processing",
+      progress: 0,
+      startTime: new Date(),
+    };
 
-  // Placeholder for modal click handler
-  const handleModalClick = (modalTarget) => {
-    console.log("TODO: Open 1200 Finance modal:", modalTarget); // Updated log
-    // Add logic to handle 1200 modals later
-  };
+    setActiveAIProcesses((prev) => [...prev, newProcess]);
+    
+    // Add toast notification
+    addToast({
+      variant: 'info',
+      message: `Started ${aiToolsConfig.find(t => t.id === toolId)?.name || toolId}`
+    });
 
-  // Logout handler using the global function (assuming it's available)
+    // Simulate progress
+    const interval = setInterval(() => {
+      setActiveAIProcesses(prev => 
+        prev.map(process => 
+          process.id === newProcess.id 
+            ? { ...process, progress: Math.min(process.progress + 10, 100) }
+            : process
+        )
+      );
+    }, 500);
+
+    // Complete after 5 seconds
+    setTimeout(() => {
+      clearInterval(interval);
+      setActiveAIProcesses(prev => prev.filter(p => p.id !== newProcess.id));
+      addToast({
+        variant: 'success',
+        message: `Completed ${aiToolsConfig.find(t => t.id === toolId)?.name || toolId}`
+      });
+    }, 5000);
+  }, []);
+
+  // Toast management
+  const addToast = useCallback((toast) => {
+    const newToast = {
+      id: Date.now(),
+      ...toast
+    };
+    setToasts(prev => [...prev, newToast]);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== newToast.id));
+    }, 5000);
+  }, []);
+
+  // Get themed background image based on current state
+  const backgroundImagePath = getThemedImagePath(`01200-bg-${activeState}.png`);
+
+  // State-specific content rendering
+  const renderAgentsContent = () => (
+    <div className="agents-content">
+      <Row className="mb-4">
+        <Col>
+          <h4 className="mb-3">Financial AI Agents</h4>
+          <p className="text-muted">Activate AI-powered financial analysis and processing tools</p>
+        </Col>
+      </Row>
+      
+      <div className="agents-grid">
+        {aiToolsConfig.map((tool) => (
+          <Card key={tool.id} className="agent-card h-100">
+            <Card.Body className="d-flex flex-column">
+              <div className="d-flex align-items-center mb-3">
+                <i className={`${tool.icon} fs-2 text-primary me-3`}></i>
+                <div>
+                  <h5 className="mb-1">{tool.name}</h5>
+                  <Badge bg={tool.enabled ? 'success' : 'secondary'}>
+                    {tool.enabled ? 'Available' : 'Disabled'}
+                  </Badge>
+                </div>
+              </div>
+              <p className="text-muted flex-grow-1">{tool.description}</p>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={!tool.enabled}
+                onClick={() => handleActivateAITool(tool.id)}
+                className="mt-auto"
+              >
+                <i className="bi bi-play-circle me-1"></i>
+                Activate Agent
+              </Button>
+            </Card.Body>
+          </Card>
+        ))}
+      </div>
+
+      {/* Active AI Processes */}
+      {activeAIProcesses.length > 0 && (
+        <Card className="mt-4">
+          <Card.Header>
+            <h5 className="mb-0">Active AI Processes</h5>
+          </Card.Header>
+          <Card.Body>
+            {activeAIProcesses.map((process) => {
+              const tool = aiToolsConfig.find(t => t.id === process.toolId);
+              return (
+                <div key={process.id} className="mb-3">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <span>{tool?.name || process.toolId}</span>
+                    <Badge bg="info">{process.progress}%</Badge>
+                  </div>
+                  <ProgressBar now={process.progress} animated />
+                </div>
+              );
+            })}
+          </Card.Body>
+        </Card>
+      )}
+    </div>
+  );
+
+  const renderUpsertContent = () => (
+    <div className="upsert-content">
+      <Row className="mb-4">
+        <Col>
+          <h4 className="mb-3">Document Management</h4>
+          <p className="text-muted">Upload and process financial documents</p>
+        </Col>
+      </Row>
+      
+      <Row>
+        <Col md={6}>
+          <Card className="upsert-card mb-4">
+            <Card.Body className="text-center">
+              <i className="bi bi-cloud-upload fs-1 text-primary mb-3"></i>
+              <h5>Upload Invoice</h5>
+              <p className="text-muted">Upload PDF invoices for automated processing</p>
+              <Button variant="primary" size="lg">
+                <i className="bi bi-upload me-2"></i>
+                Select Files
+              </Button>
+            </Card.Body>
+          </Card>
+        </Col>
+        
+        <Col md={6}>
+          <Card className="upsert-card mb-4">
+            <Card.Body className="text-center">
+              <i className="bi bi-link-45deg fs-1 text-success mb-3"></i>
+              <h5>Import from URL</h5>
+              <p className="text-muted">Import financial data from external sources</p>
+              <Button variant="success" size="lg">
+                <i className="bi bi-globe me-2"></i>
+                Add URL
+              </Button>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Recent Uploads */}
+      <Card>
+        <Card.Header>
+          <h5 className="mb-0">Recent Uploads</h5>
+        </Card.Header>
+        <Card.Body>
+          <div className="table-responsive">
+            <Table hover>
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Type</th>
+                  <th>Upload Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>INV-2024-001.pdf</td>
+                  <td>Invoice</td>
+                  <td>2024-01-15</td>
+                  <td><Badge bg="success">Processed</Badge></td>
+                  <td>
+                    <Button variant="outline-primary" size="sm">
+                      <i className="bi bi-eye"></i>
+                    </Button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>EXP-2024-002.pdf</td>
+                  <td>Expense Report</td>
+                  <td>2024-01-14</td>
+                  <td><Badge bg="warning">Processing</Badge></td>
+                  <td>
+                    <Button variant="outline-primary" size="sm">
+                      <i className="bi bi-eye"></i>
+                    </Button>
+                  </td>
+                </tr>
+              </tbody>
+            </Table>
+          </div>
+        </Card.Body>
+      </Card>
+    </div>
+  );
+
+  const renderWorkspaceContent = () => (
+    <div className="workspace-content">
+      <Row className="mb-4">
+        <Col>
+          <h4 className="mb-3">Financial Workspace</h4>
+          <p className="text-muted">Dashboard and financial data overview</p>
+        </Col>
+      </Row>
+
+      {/* Financial Summary Cards */}
+      <Row className="mb-4">
+        <Col md={3}>
+          <Card className="summary-card text-center">
+            <Card.Body>
+              <i className="bi bi-file-earmark-text fs-1 text-primary mb-2"></i>
+              <h3 className="text-primary">{financialSummary.totalInvoices}</h3>
+              <p className="mb-0 text-muted">Total Invoices</p>
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col md={3}>
+          <Card className="summary-card text-center">
+            <Card.Body>
+              <i className="bi bi-check-circle fs-1 text-success mb-2"></i>
+              <h3 className="text-success">{financialSummary.processedInvoices}</h3>
+              <p className="mb-0 text-muted">Processed</p>
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col md={3}>
+          <Card className="summary-card text-center">
+            <Card.Body>
+              <i className="bi bi-clock fs-1 text-warning mb-2"></i>
+              <h3 className="text-warning">{financialSummary.pendingInvoices}</h3>
+              <p className="mb-0 text-muted">Pending</p>
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col md={3}>
+          <Card className="summary-card text-center">
+            <Card.Body>
+              <i className="bi bi-currency-dollar fs-1 text-info mb-2"></i>
+              <h3 className="text-info">R{financialSummary.totalAmount.toLocaleString()}</h3>
+              <p className="mb-0 text-muted">Total Amount</p>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Charts and Analytics */}
+      <Row>
+        <Col md={8}>
+          <Card>
+            <Card.Header>
+              <h5 className="mb-0">Monthly Spending Analysis</h5>
+            </Card.Header>
+            <Card.Body>
+              <div className="chart-placeholder text-center py-5 text-muted">
+                <i className="bi bi-bar-chart-line fs-1 mb-3"></i>
+                <p>Chart visualization would be implemented here</p>
+                <p className="small">Integration with Chart.js or similar library</p>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card>
+            <Card.Header>
+              <h5 className="mb-0">Quick Actions</h5>
+            </Card.Header>
+            <Card.Body>
+              <div className="d-grid gap-2">
+                <Button variant="outline-primary">
+                  <i className="bi bi-file-plus me-2"></i>New Invoice
+                </Button>
+                <Button variant="outline-success">
+                  <i className="bi bi-download me-2"></i>Export Report
+                </Button>
+                <Button variant="outline-info">
+                  <i className="bi bi-calculator me-2"></i>Run Reconciliation
+                </Button>
+                <Button variant="outline-warning">
+                  <i className="bi bi-exclamation-triangle me-2"></i>Review Pending
+                </Button>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+    </div>
+  );
+
+  // Logout handler
   const handleLogout = () => {
     if (window.handleLogout) {
       window.handleLogout();
@@ -106,139 +479,93 @@ const FinancePageComponent = () => { // Renamed component
     }
   };
 
-  const backgroundImagePath = getThemedImagePath('01200.png');
+  if (!isSettingsInitialized) {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+        <div className="text-center">
+          <Spinner animation="border" role="status" className="mb-3" />
+          <div>Loading Finance Module...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className="finance-page page-background" // Updated class
+      className="finance-page page-background"
       style={{
         backgroundImage: `url(${backgroundImagePath})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center bottom',
-        backgroundRepeat: 'no-repeat',
         backgroundAttachment: 'fixed',
-        minHeight: '100vh',
-        width: '100%'
+        minHeight: '100vh'
       }}
     >
+      {/* Accordion Integration */}
+      <AccordionProvider>
+        <AccordionComponent settingsManager={settingsManager} />
+      </AccordionProvider>
+      
+      {/* State Navigation */}
+      <FinanceStateNavigation 
+        activeState={activeState} 
+        setActiveState={setActiveState} 
+      />
+      
+      {/* Main Content Area */}
       <div className="content-wrapper">
-        <div className="main-content">
-          {/* Navigation Container */}
-          <div className="A-1200-navigation-container"> {/* Updated class */}
-            <div className="A-1200-nav-row"> {/* Updated class */}
-              {/* State buttons as requested */}
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
+        <Card className="page-card">
+          <Card.Header className="d-flex justify-content-between align-items-center">
+            <h3>
+              {activeState === 'agents' && 'Financial AI Agents'}
+              {activeState === 'upsert' && 'Document Management'}
+              {activeState === 'workspace' && 'Financial Dashboard'}
+            </h3>
+            <div className="header-controls">
+              <Button 
+                variant="primary" 
+                onClick={() => setShowDocumentModal(true)}
+                className="me-2"
               >
-                Agents {/* Renamed button */}
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upsert" ? "active" : ""}`}
-                onClick={() => handleStateChange("upsert")}
-              >
-                Upsert {/* Renamed button */}
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
-              >
-                Workspace {/* Renamed button */}
-              </button>
+                <i className="bi bi-plus-circle"></i> New
+              </Button>
+              <Button variant="outline-secondary">
+                <i className="bi bi-search"></i> Search
+              </Button>
             </div>
-            <button className="nav-button primary">Finance</button> {/* Updated text */}
-          </div>
-
-          {/* Button container */}
-          <div
-            className={isButtonContainerVisible ? "A-1200-button-container visible" : "A-1200-button-container"}
-          >
-            {currentState === "upsert" && (
+          </Card.Header>
+          <Card.Body>
+            {isLoading ? (
+              <div className="text-center py-4">
+                <Spinner animation="border" role="status" className="mb-3" />
+                <div>Loading financial data...</div>
+              </div>
+            ) : error ? (
+              <Alert variant="danger">{error}</Alert>
+            ) : (
               <>
-                <button
-                  type="button"
-                  className="A-1200-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-1200-01-01-modal-upsert-url")
-                  }
-                  data-modal-target="A-1200-01-01-modal-upsert-url"
-                >
-                  Upsert URL {/* Updated title */}
-                </button>
-                <button
-                  type="button"
-                  className="A-1200-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-1200-01-02-modal-upsert-pdf")
-                  }
-                  data-modal-target="A-1200-01-02-modal-upsert-pdf"
-                >
-                  Upsert PDF {/* Updated title */}
-                </button>
+                {/* State-specific content */}
+                {activeState === 'agents' && renderAgentsContent()}
+                {activeState === 'upsert' && renderUpsertContent()}
+                {activeState === 'workspace' && renderWorkspaceContent()}
               </>
             )}
-            {currentState === "agents" && (
-              <>
-                <button
-                  type="button"
-                  className="A-1200-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-1200-03-01-modal-minutes-compile")
-                  }
-                  data-modal-target="A-1200-03-01-modal-minutes-compile"
-                >
-                  Compile Minutes {/* Updated title */}
-                </button>
-                <button
-                  type="button"
-                  className="A-1200-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-1200-03-02-modal-method-statmt")
-                  }
-                  data-modal-target="A-1200-03-02-modal-method-statmt"
-                >
-                  Method Statement {/* Updated title */}
-                </button>
-                <button
-                  type="button"
-                  className="A-1200-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-1200-03-03-modal-risk-assess")
-                  }
-                  data-modal-target="A-1200-03-03-modal-risk-assess"
-                >
-                  Risk Assessment {/* Updated title */}
-                </button>
-              </>
-            )}
-            {currentState === "workspace" && (
-              <button
-                type="button"
-                className="A-1200-modal-trigger-button"
-                onClick={() => handleModalClick("developmentModal")}
-                data-modal-target="developmentModal"
-              >
-                Open Development Modal {/* Updated title */}
-              </button>
-            )}
-          </div>
-        </div>
+          </Card.Body>
+        </Card>
       </div>
-      {isSettingsInitialized ? (
-        <AccordionProvider>
-          <AccordionComponent settingsManager={settingsManager} />
-        </AccordionProvider>
-      ) : (
-        <p>Loading Accordion...</p>
-      )}
+
+      {/* Financial Chatbot Integration */}
+      <FinancialChatbot
+        pageId="01200"
+        disciplineCode="finance"
+        userId="demo-user"
+        title="Finance Assistant"
+        themeColor="#FF8C00"
+      />
+      
       {/* Logout Button */}
       <button
-        id="logout-button"
         onClick={handleLogout}
-        className="A-1200-logout-button"
+        className="logout-button"
+        title="Logout"
       >
         <svg
           className="icon"
@@ -252,16 +579,23 @@ const FinancePageComponent = () => { // Renamed component
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
-
-      {/* Modal container */}
-      <div id="A-1200-modal-container" className="modal-container-root">
-        {/* TODO: Implement modal rendering based on 1200 system */}
+      
+      {/* Toast Notifications */}
+      <div className="toast-container">
+        {toasts.map((toast) => (
+          <Alert
+            key={toast.id}
+            variant={toast.variant}
+            onClose={() => setToasts(toasts.filter(t => t.id !== toast.id))}
+            dismissible
+            className="toast-notification"
+          >
+            {toast.message}
+          </Alert>
+        ))}
       </div>
-      {/* Optional Error Display */}
-      {/* <div id="error-display"></div> */}
     </div>
   );
 };
 
-// Export the component as default
 export default FinancePageComponent;

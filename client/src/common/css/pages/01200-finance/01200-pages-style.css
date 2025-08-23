@@ -1,431 +1,708 @@
-/* Financial Dashboard Page Styles - Minimal Layout */
+/* Finance Page Styles - 00435 Architecture Pattern */
 
 .finance-page {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  min-height: 100vh;
-  background-color: #ffffff;
-  padding: 10px;
+  --primary-color: #FF8C00;
+  --secondary-color: #FF9933;
+  --accent-color: #FFB366;
+  --text-color: #000000;
+  --bg-color: #f9fafb;
+  --card-bg: #ffffff;
+  --border-color: #e5e7eb;
+  --success-color: #28a745;
+  --warning-color: #ffc107;
+  --danger-color: #dc3545;
+  --info-color: #17a2b8;
+  
   position: relative;
+  color: var(--text-color) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
-.content-wrapper {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 10px;
+.finance-page * {
+  color: var(--text-color) !important;
 }
 
-.main-content {
-  background: #ffffff;
-  border: 1px solid #ddd;
-  padding: 20px;
-  margin-bottom: 20px;
+/* Background Image Handling */
+.page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
-/* Navigation Container */
-.A-1200-navigation-container {
+/* State Navigation - 00435 Style - Bottom Positioned */
+.state-navigation {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  background: transparent;
+  border: none;
+  margin: 0;
+  z-index: 2000;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.state-navigation > * {
+  pointer-events: auto !important;
+}
+
+/* Finance Navigation Container (matches 00435 pattern) */
+.finance-navigation-container {
+  position: fixed;
+  left: 50%;
+  bottom: 10px; /* 10px from bottom of viewport */
+  transform: translateX(-50%); /* Center horizontally */
+  text-align: center;
+  z-index: 2000; /* High z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
+}
+
+.finance-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks */
+}
+
+/* Finance Navigation Row */
+.finance-nav-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + 1.5em + 10px); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%); /* Center horizontally */
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: 10px; /* Space between buttons */
+  z-index: 2001; /* Above navigation container */
+  pointer-events: auto !important; /* Explicit pointer events */
 }
 
-.A-1200-nav-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+/* Ensure all children of nav-row are clickable */
+.finance-nav-row > * {
+  pointer-events: auto !important;
+}
+
+/* Finance-specific state button styling (inherits from .state-button but ensures proper styling) */
+.finance-navigation-container .state-button,
+.finance-nav-row .state-button {
+  background: white; /* White background */
+  border: 1px solid #FF8C00; /* Orange border using finance primary color */
+  border-radius: 20px; /* Rounded corners */
+  color: black; /* Black text */
+  padding: 8px 16px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size for compact display */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  pointer-events: auto !important;
+}
+
+/* Active State Button for Finance */
+.finance-navigation-container .state-button.active,
+.finance-nav-row .state-button.active {
+  background: #FF8C00; /* Orange background when active */
+  color: white; /* White text when active */
+}
+
+/* Primary Navigation Button for Finance */
+.finance-navigation-container .nav-button.primary {
+  color: #FF8C00; /* Orange text using finance primary color */
+  background: transparent; /* Completely transparent background */
+  border: none; /* No border */
+  padding: 10px 20px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-weight: bold; /* Bold text */
+  font-size: 1.2em; /* Larger font size */
+  position: relative;
+  z-index: 100; /* Ensure text is visible above background */
 }
 
 .state-button {
-  padding: 8px 16px;
-  border: 1px solid #007bff;
-  background-color: #ffffff;
-  color: #007bff;
-  cursor: pointer;
-  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  padding: 10px 20px;
+  border: 2px solid var(--primary-color);
+  background-color: transparent;
+  color: var(--primary-color);
 }
 
 .state-button:hover {
-  background-color: #007bff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 140, 0, 0.25);
+  background-color: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+.state-button.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
   color: white;
 }
 
-.state-button.active {
-  background-color: #007bff;
+/* Main Content Card */
+.page-card {
+  margin: 2rem;
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.page-card .card-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
   color: white;
+  border: none;
+  padding: 1.5rem 2rem;
 }
 
-.nav-button {
-  padding: 8px 16px;
-  border: 1px solid #333;
-  cursor: pointer;
-  font-size: 16px;
-  background-color: #ffffff;
-  color: #333;
+.page-card .card-header h3 {
+  color: white !important;
+  margin: 0;
+  font-weight: 600;
 }
 
-.nav-button:hover {
-  background-color: #f0f0f0;
-}
-
-.nav-button.primary {
-  background-color: #333;
-  color: white;
-}
-
-/* Financial Summary Cards */
-.financial-summary-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.summary-card {
-  background: #ffffff;
-  border: 1px solid #ddd;
-  padding: 15px;
-  text-align: center;
-}
-
-.summary-card h3 {
-  margin: 0 0 10px 0;
-  font-size: 16px;
-  color: #333;
-}
-
-.summary-value {
-  font-size: 24px;
-  font-weight: bold;
-  margin: 5px 0;
-  color: #333;
-}
-
-.summary-label {
-  font-size: 12px;
-  color: #666;
-}
-
-/* Button Container */
-.A-1200-button-container {
+.header-controls {
   display: flex;
-  flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 20px;
-  padding: 15px;
-  border: 1px solid #ddd;
 }
 
-.A-1200-button-container.visible {
-  opacity: 1;
+.header-controls .btn {
+  border-radius: 8px;
+  font-weight: 500;
 }
 
-.A-1200-modal-trigger-button {
-  padding: 8px 16px;
-  border: 1px solid #333;
-  background-color: #ffffff;
-  color: #333;
-  cursor: pointer;
-  font-size: 14px;
+.content-wrapper {
+  position: relative;
+  z-index: 1;
 }
 
-.A-1200-modal-trigger-button:hover {
-  background-color: #f0f0f0;
+/* Agents Grid - Animated Layout */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
 }
 
-/* Recent Invoices Table */
-.recent-invoices-container {
+.agent-card {
   background: white;
-  border: 1px solid #ddd;
-  padding: 15px;
-}
-
-.recent-invoices-container h3 {
-  margin: 0 0 15px 0;
-  color: #333;
-  font-size: 18px;
-}
-
-.invoices-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-}
-
-.invoices-table th {
-  background: #f0f0f0;
-  color: #333;
-  padding: 10px;
-  text-align: left;
-  font-size: 14px;
-  border: 1px solid #ddd;
-}
-
-.invoices-table td {
-  padding: 10px;
-  border: 1px solid #ddd;
-  font-size: 14px;
-}
-
-.invoices-table tr:hover {
-  background-color: #f8f8f8;
-}
-
-.status-badge {
-  padding: 4px 8px;
-  font-size: 12px;
-  text-transform: uppercase;
-  border: 1px solid #ddd;
-}
-
-.status-badge.processed {
-  background-color: #e6ffe6;
-  color: #006600;
-}
-
-.status-badge.pending {
-  background-color: #fff5e6;
-  color: #cc6600;
-}
-
-.status-badge.rejected {
-  background-color: #ffe6e6;
-  color: #cc0000;
-}
-
-.action-button {
-  padding: 6px 12px;
-  border: 1px solid #333;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
-  font-size: 12px;
-  background-color: #ffffff;
-  color: #333;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.action-button.view {
-  background-color: #ffffff;
-  color: #333;
+.agent-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  border-color: var(--primary-color);
 }
 
-.action-button.view:hover {
-  background-color: #f0f0f0;
-}
-
-/* Logout Button */
-.A-1200-logout-button {
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  width: 40px;
-  height: 40px;
-  background-color: #dc3545;
-  color: white;
-  border: 1px solid #333;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.A-1200-logout-button:hover {
-  background-color: #c82333;
-}
-
-.A-1200-logout-button .icon {
-  width: 20px;
-  height: 20px;
-}
-
-/* Modal Styles */
-.modal-overlay {
-  position: fixed;
+.agent-card::before {
+  content: '';
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
 }
 
-.modal-content {
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  max-width: 600px;
-  width: 90%;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+.agent-card:hover::before {
+  transform: scaleX(1);
 }
 
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 2px solid #f0f0f0;
+.agent-card .card-body {
+  padding: 1.5rem;
 }
 
-.modal-header h2 {
-  margin: 0;
-  color: #333;
-  font-size: 24px;
+.agent-card h5 {
+  color: var(--text-color) !important;
   font-weight: 600;
 }
 
-.form-group {
-  margin-bottom: 20px;
+.agent-card .text-muted {
+  color: #6c757d !important;
 }
 
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #333;
-}
-
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #ddd;
+.agent-card .btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
   border-radius: 8px;
-  font-size: 14px;
-  transition: border-color 0.3s ease;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
-.form-group input:focus,
-.form-group select:focus {
-  outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+.agent-card .btn-primary:hover {
+  background-color: var(--secondary-color);
+  border-color: var(--secondary-color);
+  transform: translateY(-1px);
 }
 
-.modal-actions {
+/* Upsert Cards */
+.upsert-card {
+  border: 2px dashed #ddd;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.upsert-card:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(255, 140, 0, 0.15);
+}
+
+.upsert-card .card-body {
+  padding: 2rem;
+}
+
+.upsert-card i {
+  display: block;
+}
+
+.upsert-card .btn-lg {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 12px 24px;
+  transition: all 0.2s ease;
+}
+
+/* Summary Cards - Workspace */
+.summary-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  background: white;
+  margin-bottom: 1.5rem;
+}
+
+.summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.summary-card .card-body {
+  padding: 2rem 1.5rem;
+}
+
+.summary-card h3 {
+  font-weight: 700;
+  font-size: 2rem;
+  margin: 0.5rem 0;
+}
+
+.summary-card i {
+  opacity: 0.8;
+}
+
+/* Chart Placeholder */
+.chart-placeholder {
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+}
+
+/* Table Enhancements */
+.table-responsive {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.table {
+  margin: 0;
+}
+
+.table thead th {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border: none;
+  font-weight: 600;
+  color: var(--text-color) !important;
+  padding: 1rem;
+}
+
+.table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(255, 140, 0, 0.05);
+}
+
+.table tbody td {
+  border-color: #f0f0f0;
+  padding: 1rem;
+  vertical-align: middle;
+}
+
+/* Progress Bars */
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background-color: #e9ecef;
+}
+
+.progress-bar {
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  border-radius: 4px;
+}
+
+/* Badges */
+.badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+
+.badge.bg-success {
+  background-color: var(--success-color) !important;
+}
+
+.badge.bg-warning {
+  background-color: var(--warning-color) !important;
+}
+
+.badge.bg-info {
+  background-color: var(--info-color) !important;
+}
+
+/* Logout Button - Standard Position */
+.logout-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  border: none;
+  cursor: pointer;
   display: flex;
-  justify-content: space-between;
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid #f0f0f0;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 6000;
+  transition: all 0.2s ease;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .finance-page {
-    padding: 10px;
-  }
-  
-  .content-wrapper {
-    padding: 10px;
-  }
-  
-  .main-content {
-    padding: 20px;
-  }
-  
-  .financial-summary-container {
-    grid-template-columns: 1fr;
-  }
-  
-  .A-1200-nav-row {
-    flex-direction: column;
-  }
-  
-  .A-1200-button-container {
-    flex-direction: column;
-  }
-  
-  .invoices-table {
-    font-size: 12px;
-  }
-  
-  .invoices-table th,
-  .invoices-table td {
-    padding: 10px 8px;
-  }
-  
-  .summary-card {
-    padding: 20px 15px;
-  }
-  
-  .summary-value {
-    font-size: 24px;
-  }
+.logout-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.logout-button .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 9999;
+  max-width: 350px;
+}
+
+.toast-notification {
+  margin-bottom: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  border: none;
+  border-left: 4px solid;
+  border-radius: 8px;
+  animation: slideInRight 0.3s ease-out;
+}
+
+.toast-notification.alert-info {
+  border-left-color: var(--info-color);
+  background-color: rgba(23, 162, 184, 0.1);
+}
+
+.toast-notification.alert-success {
+  border-left-color: var(--success-color);
+  background-color: rgba(40, 167, 69, 0.1);
+}
+
+.toast-notification.alert-warning {
+  border-left-color: var(--warning-color);
+  background-color: rgba(255, 193, 7, 0.1);
+}
+
+.toast-notification.alert-danger {
+  border-left-color: var(--danger-color);
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
+/* Button Styles */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--secondary-color);
+  border-color: var(--secondary-color);
+  box-shadow: 0 4px 15px rgba(255, 140, 0, 0.25);
+}
+
+.btn-outline-primary {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
 }
 
 /* Loading States */
 .loading-spinner {
   display: inline-block;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 3px solid #f3f3f3;
-  border-top: 3px solid #007bff;
+  border-top: 3px solid var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
+/* Animations */
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
-/* Error States */
-.error-message {
-  background-color: #f8d7da;
-  color: #721c24;
-  padding: 15px;
-  border-radius: 8px;
-  border: 1px solid #f5c6cb;
-  margin-bottom: 20px;
-}
-
-.success-message {
-  background-color: #d4edda;
-  color: #155724;
-  padding: 15px;
-  border-radius: 8px;
-  border: 1px solid #c3e6cb;
-  margin-bottom: 20px;
-}
-
-/* Accordion Styles */
-.accordion-container {
-  margin-top: 30px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
-
-/* Animation Transitions */
-.fade-in {
-  animation: fadeIn 0.5s ease-in;
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
 }
 
 .slide-in {
   animation: slideIn 0.3s ease-out;
 }
 
-@keyframes slideIn {
-  from { transform: translateX(-100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+/* Form Controls */
+.form-control {
+  border-radius: 8px;
+  border: 2px solid #e9ecef;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
 }
 
-/* Focus States for Accessibility */
-button:focus,
-input:focus,
-select:focus {
-  outline: 2px solid #007bff;
-  outline-offset: 2px;
+.form-control:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+}
+
+/* Modal Enhancements */
+.modal-content {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  border: none;
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-header h5,
+.modal-header .modal-title {
+  color: white !important;
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+.modal-footer {
+  border: none;
+  padding: 1rem 2rem 2rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .agents-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .page-card {
+    margin: 1rem;
+  }
+  
+  .page-card .card-header {
+    padding: 1rem 1.5rem;
+  }
+  
+  .agents-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .state-navigation {
+    padding: 1rem 0;
+  }
+  
+  .state-button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .summary-card .card-body {
+    padding: 1.5rem 1rem;
+  }
+  
+  .summary-card h3 {
+    font-size: 1.5rem;
+  }
+  
+  .upsert-card .card-body {
+    padding: 1.5rem;
+  }
+  
+  .toast-container {
+    right: 10px;
+    left: 10px;
+    max-width: none;
+  }
+  
+  .header-controls {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 576px) {
+  .content-wrapper {
+    padding: 0 0.5rem;
+  }
+  
+  .page-card {
+    margin: 0.5rem;
+  }
+  
+  .state-navigation .container-fluid {
+    padding: 0 1rem;
+  }
+  
+  .state-navigation .row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .logout-button {
+    width: 45px;
+    height: 45px;
+    bottom: 15px;
+    right: 15px;
+  }
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+  .finance-page {
+    --text-color: #ffffff;
+    --bg-color: #1a1a1a;
+    --card-bg: #2d2d2d;
+    --border-color: #404040;
+  }
+  
+  .page-card {
+    background: rgba(45, 45, 45, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .agent-card,
+  .summary-card,
+  .upsert-card {
+    background: #333333;
+    border-color: #444444;
+    color: white;
+  }
+  
+  .table {
+    color: white;
+  }
+  
+  .table thead th {
+    background: linear-gradient(135deg, #2d2d2d, #404040);
+    color: white !important;
+  }
+  
+  .form-control {
+    background-color: #2d2d2d;
+    border-color: #404040;
+    color: white;
+  }
+  
+  .modal-content {
+    background-color: #2d2d2d;
+    color: white;
+  }
 }
 
 /* Print Styles */
@@ -434,14 +711,54 @@ select:focus {
     background: white !important;
   }
   
-  .A-1200-logout-button,
-  .A-1200-button-container,
-  .state-button {
+  .logout-button,
+  .state-navigation,
+  .header-controls,
+  .toast-container {
     display: none !important;
   }
   
-  .main-content {
+  .page-card {
     box-shadow: none;
     background: white;
+    margin: 0;
+  }
+  
+  .agent-card,
+  .summary-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+}
+
+/* Accessibility Enhancements */
+.btn:focus,
+.form-control:focus,
+button:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .finance-page {
+    --primary-color: #0066CC;
+    --secondary-color: #0052A3;
+    --border-color: #000000;
+  }
+  
+  .agent-card,
+  .summary-card {
+    border-width: 2px;
+    border-color: #000000;
   }
 }

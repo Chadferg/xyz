@@ -243,47 +243,143 @@ const backgroundImagePath = "/assets/default/page-prefix.png"; // Optional
 
 ## Navigation System Standards
 
-### Three-State Navigation (Complex Pages)
+### Three-State Navigation (Complex Pages) - **CRITICAL: BOTTOM POSITIONING**
+
+**IMPORTANT:** Complex pages (00435-style) use **BOTTOM-POSITIONED** navigation, not top positioning!
+
+#### HTML Structure (Required Pattern)
 ```javascript
 const StateNavigation = ({ activeState, setActiveState }) => {
   return (
-    <Container fluid className="state-navigation py-3">
-      <Row className="justify-content-center">
-        <Col xs="auto">
-          <Button
-            variant={activeState === "agents" ? "primary" : "outline-primary"}
+    <div className="state-navigation">
+      {/* Navigation Container - matches 00435 structure */}
+      <div className="page-navigation-container">
+        <div className="page-nav-row">
+          {/* State Buttons */}
+          <button
+            type="button"
+            className={`state-button ${activeState === "agents" ? "active" : ""}`}
             onClick={() => setActiveState("agents")}
-            className="state-button me-2"
           >
-            <i className="bi bi-robot me-2"></i>
             Agents
-          </Button>
-        </Col>
-        <Col xs="auto">
-          <Button
-            variant={activeState === "upsert" ? "primary" : "outline-primary"}
+          </button>
+          <button
+            type="button"
+            className={`state-button ${activeState === "upsert" ? "active" : ""}`}
             onClick={() => setActiveState("upsert")}
-            className="state-button me-2"
           >
-            <i className="bi bi-file-earmark-arrow-up me-2"></i>
-            Upsert
-          </Button>
-        </Col>
-        <Col xs="auto">
-          <Button
-            variant={activeState === "workspace" ? "primary" : "outline-primary"}
+            Upserts
+          </button>
+          <button
+            type="button"
+            className={`state-button ${activeState === "workspace" ? "active" : ""}`}
             onClick={() => setActiveState("workspace")}
-            className="state-button"
           >
-            <i className="bi bi-folder me-2"></i>
             Workspace
-          </Button>
-        </Col>
-      </Row>
-    </Container>
+          </button>
+        </div>
+        <button className="nav-button primary">[Page Name]</button>
+      </div>
+    </div>
   );
 };
 ```
+
+#### Required CSS (Bottom Positioning Pattern)
+```css
+/* State Navigation - 00435 Style - Bottom Positioned */
+.state-navigation {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  background: transparent;
+  border: none;
+  margin: 0;
+  z-index: 2000;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.state-navigation > * {
+  pointer-events: auto !important;
+}
+
+/* Page Navigation Container (matches 00435 pattern) */
+.page-navigation-container {
+  position: fixed;
+  left: 50%;
+  bottom: 10px; /* 10px from bottom of viewport */
+  transform: translateX(-50%); /* Center horizontally */
+  text-align: center;
+  z-index: 2000; /* High z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
+}
+
+.page-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks */
+}
+
+/* Page Navigation Row */
+.page-nav-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + 1.5em + 10px); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%); /* Center horizontally */
+  display: flex;
+  gap: 10px; /* Space between buttons */
+  z-index: 2001; /* Above navigation container */
+  pointer-events: auto !important; /* Explicit pointer events */
+}
+
+/* Ensure all children of nav-row are clickable */
+.page-nav-row > * {
+  pointer-events: auto !important;
+}
+
+/* State button styling for complex pages */
+.page-navigation-container .state-button,
+.page-nav-row .state-button {
+  background: white; /* White background */
+  border: 1px solid var(--primary-color); /* Primary color border */
+  border-radius: 20px; /* Rounded corners */
+  color: black; /* Black text */
+  padding: 8px 16px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size for compact display */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  pointer-events: auto !important;
+}
+
+/* Active State Button */
+.page-navigation-container .state-button.active,
+.page-nav-row .state-button.active {
+  background: var(--primary-color); /* Primary color background when active */
+  color: white; /* White text when active */
+}
+
+/* Primary Navigation Button (Page Title) */
+.page-navigation-container .nav-button.primary {
+  color: var(--primary-color); /* Primary color text */
+  background: transparent; /* Completely transparent background */
+  border: none; /* No border */
+  padding: 10px 20px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-weight: bold; /* Bold text */
+  font-size: 1.2em; /* Larger font size */
+  position: relative;
+  z-index: 100; /* Ensure text is visible above background */
+}
+```
+
+#### Navigation Positioning Rules
+1. **Complex Pages (00435-style)**: Navigation is **FIXED at BOTTOM CENTER** of viewport
+2. **Simple Pages**: Navigation can be at top or in-content as tabs
+3. **Mobile**: Navigation remains at bottom for complex pages, may move for simple pages
+
+**DO NOT** use `position: sticky; top: 0;` for complex pages - this is incorrect!
+**DO** use `position: fixed; bottom: 10px;` with horizontal centering.
 
 ### Tab-Based Navigation (Simpler Pages)
 ```javascript

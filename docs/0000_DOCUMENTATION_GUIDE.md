@@ -43,6 +43,103 @@ All documentation must include:
 
 This guide provides an overview of the project's documentation, including its structure, standards, and key areas of focus.
 
+## Accordion Navigation System Architecture
+
+### Quick Reference: How to Modify Accordion Navigation
+
+**🚨 CRITICAL: The accordion structure is controlled by SERVER-SIDE templates, NOT client-side configuration files.**
+
+#### To Add/Modify Accordion Links:
+1. **Primary Location**: Edit `server/src/routes/accordion-sections-routes.js`
+   - Update the `MASTER_TEMPLATE` constant with your changes
+   - Restart the server for changes to take effect
+2. **Secondary (Legacy)**: The client-side file `client/src/common/js/config/00200-ui-display-mappings.js` is used for some client-side routing but does NOT control accordion structure
+
+#### Common Misconception:
+❌ **Wrong**: Modifying `client/src/common/js/config/00200-ui-display-mappings.js` will change accordion navigation
+✅ **Correct**: Modify `server/src/routes/accordion-sections-routes.js` MASTER_TEMPLATE to change accordion structure
+
+### Accordion System Components
+
+#### 1. Server-Side Template System (PRIMARY)
+- **File**: `server/src/routes/accordion-sections-routes.js`
+- **Purpose**: Defines the complete accordion structure for all organizations
+- **Key Components**:
+  - `MASTER_TEMPLATE`: Complete EPCM accordion structure (~150 sections)
+  - `TEMPLATE_VARIATIONS`: Minimal, contractor, and judicial templates
+  - `ORGANIZATION_TEMPLATES`: Maps organizations to specific templates
+  - Template inheritance system for code reuse
+
+#### 2. Client-Side Components
+- **File**: `client/src/modules/accordion/00200-accordion-component.js`
+- **Purpose**: React component that renders accordion from server data
+- **Data Flow**: Fetches structure from `/api/accordion-sections` endpoint
+
+#### 3. Collaboration System
+- **File**: `server/src/routes/accordion-collaboration-routes.js`
+- **Purpose**: Manages shared sections between organizations
+- **Integration**: Merged into main accordion structure with precedence rules
+
+#### 4. Legacy UI Display Mappings (SECONDARY)
+- **File**: `client/src/common/js/config/00200-ui-display-mappings.js`
+- **Purpose**: Client-side routing and some UI configuration (NOT accordion structure)
+- **Status**: Maintained for backward compatibility and specific client-side features
+
+### Template Structure Example
+
+```javascript
+// In server/src/routes/accordion-sections-routes.js
+const MASTER_TEMPLATE = [
+  {
+    id: 'accordion-button-02050',
+    title: 'Information Technology',
+    display_order: 1550,
+    sector: 'global',
+    links: [
+      { title: 'Information Technology', url: '/information-technology' },
+      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Email Management', url: '/email-management' }
+    ],
+    subsections: {
+      'subsection-02051': {
+        id: 'subsection-02051',
+        title: 'Developer settings',
+        links: [
+          { title: 'Chatbot management', url: '/chatbot-management' },
+          { title: 'Prompts Management', url: '/information-technology/prompts-management' },
+          // ... more links
+        ]
+      }
+    }
+  }
+];
+```
+
+### Troubleshooting Accordion Issues
+
+#### Link Not Appearing in Accordion?
+1. ✅ Check `server/src/routes/accordion-sections-routes.js` MASTER_TEMPLATE
+2. ✅ Verify the link is in the correct subsection
+3. ✅ Restart the server after changes
+4. ✅ Check browser network tab for `/api/accordion-sections` response
+
+#### Page Not Found When Clicking Link?
+1. ✅ Add route in `client/src/App.js` Routes section
+2. ✅ Ensure component import is correct
+3. ✅ Rebuild client application: `cd client && npm run build`
+
+#### Template Changes Not Showing?
+1. ✅ Restart server (server-side templates are cached)
+2. ✅ Clear browser cache
+3. ✅ Check server console for template loading messages
+
+### Related Documentation Files
+
+- **[0975_ACCORDION_MASTER_DOCUMENTATION.md](0975_ACCORDION_MASTER_DOCUMENTATION.md)** - Complete accordion system documentation
+- **[0950_ACCORDION_MANAGEMENT.md](0950_ACCORDION_MANAGEMENT.md)** - Accordion management interface
+- **[0975_ACCORDION_COLLABORATION_INTEGRATION.md](0975_ACCORDION_COLLABORATION_INTEGRATION.md)** - Organization collaboration features
+- **[1300_02050_UI_MANAGEMENT_INTERFACES.md](1300_02050_UI_MANAGEMENT_INTERFACES.md)** - UI management for accordion sections
+
 ## Documentation Index
 
 ### 0000-0099 Range - Core Documentation

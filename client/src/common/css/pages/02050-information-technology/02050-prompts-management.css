@@ -1,0 +1,224 @@
+/* Prompts Management page styling to match timesheet page structure - PERMANENT SOLUTION */
+
+/* Root container with centering */
+.prompts-management-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2rem;
+  color: #000000 !important;
+}
+
+.prompts-management-page * {
+  color: #000000 !important;
+}
+
+/* Centered container matching timesheet page max-width */
+.prompts-management-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Main card styling with backdrop blur */
+.prompts-management-card {
+  backdrop-filter: blur(10px) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+/* Header styling */
+.prompts-management-header {
+  background: rgba(74, 137, 220, 0.1) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border-radius: 12px 12px 0 0 !important;
+  padding: 16px;
+  margin: -16px -16px 16px -16px;
+}
+
+.prompts-management-header h3 {
+  margin: 0 !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+}
+
+.prompts-management-header .ant-typography {
+  color: #666666 !important;
+  display: block;
+  margin-top: 8px;
+}
+
+/* Content wrapper */
+.prompts-content-wrapper {
+  padding: 0 !important;
+}
+
+/* Controls bar */
+.prompts-controls-bar {
+  background: rgba(74, 137, 220, 0.05) !important;
+  padding: 16px !important;
+  border-radius: 8px !important;
+  margin-bottom: 16px !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+/* Table wrapper with enhanced styling */
+.prompts-table-wrapper .ant-table-wrapper {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+}
+
+.prompts-table-wrapper .ant-table {
+  background: transparent !important;
+}
+
+/* Table header styling */
+.prompts-table-wrapper .ant-table-thead > tr > th {
+  background: rgba(74, 137, 220, 0.1) !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+  border-bottom: 2px solid rgba(74, 137, 220, 0.2) !important;
+}
+
+/* Table body styling */
+.prompts-table-wrapper .ant-table-tbody > tr > td {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #000000 !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+.prompts-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: rgba(74, 137, 220, 0.1) !important;
+}
+
+/* Button styling */
+.prompts-management-page .ant-btn-primary {
+  background: #4a89dc !important;
+  border-color: #4a89dc !important;
+  box-shadow: 0 2px 8px rgba(74, 137, 220, 0.3) !important;
+}
+
+.prompts-management-page .ant-btn-primary:hover {
+  background: #357abd !important;
+  border-color: #357abd !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(74, 137, 220, 0.4) !important;
+}
+
+/* Input styling */
+.prompts-management-page .ant-input {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  color: #000000 !important;
+}
+
+.prompts-management-page .ant-input:focus,
+.prompts-management-page .ant-input-focused {
+  border-color: #4a89dc !important;
+  box-shadow: 0 0 0 2px rgba(74, 137, 220, 0.2) !important;
+}
+
+/* Select styling */
+.prompts-management-page .ant-select-selector {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  color: #000000 !important;
+}
+
+/* Modal styling */
+.prompts-management-page .ant-modal-content {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.prompts-management-page .ant-modal-header {
+  background: rgba(74, 137, 220, 0.1) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border-radius: 12px 12px 0 0 !important;
+}
+
+.prompts-management-page .ant-modal-title {
+  color: #000000 !important;
+  font-weight: 600 !important;
+}
+
+/* Loading state */
+.prompts-loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-radius: 8px !important;
+}
+
+/* Tags styling */
+.prompts-management-page .ant-tag {
+  background: rgba(74, 137, 220, 0.1) !important;
+  color: #000000 !important;
+  border: 1px solid rgba(74, 137, 220, 0.3) !important;
+  border-radius: 4px !important;
+}
+
+.prompts-management-page .ant-tag-blue {
+  background: rgba(74, 137, 220, 0.2) !important;
+  color: #000000 !important;
+  border-color: rgba(74, 137, 220, 0.5) !important;
+}
+
+.prompts-management-page .ant-tag-success {
+  background: rgba(40, 167, 69, 0.2) !important;
+  color: #000000 !important;
+  border-color: rgba(40, 167, 69, 0.5) !important;
+}
+
+/* Typography consistency */
+.prompts-management-page h1,
+.prompts-management-page h2,
+.prompts-management-page h3,
+.prompts-management-page h4 {
+  color: #000000 !important;
+  font-weight: 600 !important;
+}
+
+.prompts-management-page .ant-typography {
+  color: #000000 !important;
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+  .prompts-management-container {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .prompts-management-page {
+    padding: 1rem !important;
+  }
+  
+  .prompts-management-container {
+    width: 100%;
+  }
+  
+  .prompts-table-wrapper .ant-table-wrapper {
+    padding: 8px !important;
+  }
+  
+  .prompts-controls-bar {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+}

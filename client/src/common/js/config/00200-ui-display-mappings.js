@@ -378,13 +378,14 @@ export const sectionMappings = {
     ],
     subsections: {
       "accordion-button-02050-dev-settings": {
-        title: "Developer many otherssettings",
+        title: "Developer settings",
         optionId: 1501,
         links: [
           "02050-chatbots.html",
           "00170-modal-management.html",
           "02050-image-theme-settings.html",
           "information-technology/sector-management",
+          "information-technology/prompts-management",
           "00165-ui-settings.html",
           "02050-information-technology", // Updated to use the main IT page which now includes Page Management
         ],

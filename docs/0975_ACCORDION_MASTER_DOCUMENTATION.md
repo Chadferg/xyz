@@ -35,6 +35,7 @@ Client data flow in development:
 ## Related Documentation
 
 This document references and consolidates information from the following key documentation files:
+- [0000_DOCUMENTATION_GUIDE.md](./0000_DOCUMENTATION_GUIDE.md) - **Main Documentation Guide with Accordion Architecture Section**
 - [ACCORDION_HIERARCHY_FINAL_FIX_SUMMARY.md](../ACCORDION_HIERARCHY_FINAL_FIX_SUMMARY.md) - Final structure fixes for all sections
 - [CONTRACTS_ACCORDION_FIX_SUMMARY.md](../CONTRACTS_ACCORDION_FIX_SUMMARY.md) - Detailed contracts section implementation
 - [IT_SECTION_HIERARCHY_ENHANCEMENT_SUMMARY.md](../IT_SECTION_HIERARCHY_ENHANCEMENT_SUMMARY.md) - IT section enhancement details
@@ -252,7 +253,9 @@ The IT section uses a dedicated hierarchy for developer and user settings. Each 
   │   ├── Contributor hub (self-link)
   │   ├── UI settings (self-link)
   │   ├── Modal Management (self-link)
-  │   └── Accordion Management (self-link)
+  │   ├── Accordion Management (self-link)
+  │   ├── Prompts Management (self-link)
+  │   └── Pages Management (self-link)
   └── 02052 - User settings (sub-button)
       ├── Password reset (self-link)
       ├── Pages (self-link)
