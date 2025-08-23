@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import DevSettingsPage from './DevSettings';
+import DevSettingsPage from './02050-developer-settings-page';
 import PromptsManagement from './PromptsManagement';
 
 const DevSettingsIndex = () => {

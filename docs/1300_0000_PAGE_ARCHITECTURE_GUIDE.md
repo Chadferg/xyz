@@ -241,6 +241,94 @@ const backgroundImagePath = "/assets/default/page-prefix.png"; // Optional
 )}
 ```
 
+## Sub-Section Routing Patterns
+
+### Nested Component Routing
+Some pages have multiple sub-sections that require internal routing. This pattern is used when a main page contains distinct functional areas that need separate URL paths.
+
+**Example: Information Technology → Developer Settings → Prompts Management**
+
+#### Directory Structure for Sub-Section Routing
+```
+client/src/pages/02050-information-technology/
+├── components/
+│   ├── 02050-information-technology-page.js  # Main IT page
+│   └── DevSettings/                          # Sub-section directory
+│       ├── index.jsx                         # Sub-section router
+│       ├── 02050-developer-settings-page.js # Main sub-section component
+│       ├── PromptsManagement.jsx             # Nested component
+│       ├── LoaderTemplatesTable.jsx          # Additional nested component
+│       └── DevSettings.css                   # Sub-section styles
+```
+
+#### Sub-Section Router Pattern (index.jsx)
+```javascript
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import DevSettingsPage from './02050-developer-settings-page';
+import PromptsManagement from './PromptsManagement';
+
+const DevSettingsIndex = () => {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<DevSettingsPage />} />
+        <Route path="/prompts" element={<PromptsManagement />} />
+      </Routes>
+    </Router>
+  );
+};
+
+export default DevSettingsIndex;
+```
+
+#### Main App Routing Integration
+In `client/src/App.js`, register both the main page and direct sub-section routes:
+
+```javascript
+// Import the sub-section components
+import PromptsManagementComponent from "./pages/02050-information-technology/components/DevSettings/PromptsManagement.jsx";
+
+// Main page route
+<Route path="/information-technology" element={<InformationTechnologyPage />} />
+
+// Direct sub-section route for deep linking
+<Route path="/information-technology/prompts-management" element={<PromptsManagementComponent />} />
+```
+
+#### Critical Implementation Guidelines
+
+**File Naming Convention:**
+- ✅ **CORRECT**: Import from actual filename: `'./02050-developer-settings-page'`
+- ❌ **INCORRECT**: Import from non-existent file: `'./DevSettings'`
+
+**Common Routing Issues to Avoid:**
+1. **Import Path Mismatch**: Ensure import paths match actual file names
+2. **Missing Direct Routes**: Add direct routes in App.js for deep linking
+3. **Router Nesting**: Avoid nested Routers unless specifically needed
+
+**Best Practices:**
+- Use `index.jsx` as the sub-section router
+- Maintain consistent naming patterns
+- Ensure main components have descriptive filenames
+- Test both nested and direct routing paths
+
+#### Accordion Integration for Sub-Sections
+Sub-sections should still integrate with the main accordion system but may have specialized behavior:
+
+```javascript
+// In sub-section components
+{isSettingsInitialized && (
+  <AccordionProvider>
+    <AccordionComponent 
+      settingsManager={settingsManager}
+      highlightSection="information-technology"
+      highlightSubsection="developer-settings"
+    />
+  </AccordionProvider>
+)}
+```
+
 ## Navigation System Standards
 
 ### Three-State Navigation (Complex Pages) - **CRITICAL: BOTTOM POSITIONING**

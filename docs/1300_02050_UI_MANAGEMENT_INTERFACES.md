@@ -114,6 +114,37 @@ class UISettingsManager {
 }
 ```
 
+## Sub-Section Routing Patterns
+
+### Nested Component Structure
+Some pages contain sub-sections that require internal routing. This pattern enables modular organization within main page sections.
+
+**Implementation Example: IT Developer Settings**
+```javascript
+// Sub-section router (index.jsx)
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import DevSettingsPage from './02050-developer-settings-page'; // ✅ Correct import
+import PromptsManagement from './PromptsManagement';
+
+const DevSettingsIndex = () => {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<DevSettingsPage />} />
+        <Route path="/prompts" element={<PromptsManagement />} />
+      </Routes>
+    </Router>
+  );
+};
+```
+
+**Critical Guidelines:**
+- ✅ Import from actual filename: `'./02050-developer-settings-page'`
+- ❌ Avoid non-existent imports: `'./DevSettings'`
+- Add both nested and direct routes in App.js for deep linking
+- Use index.jsx as the routing entry point for sub-sections
+
 ## Page Implementation Standards
 
 ### Complex Accordion Pages (00435-style)
