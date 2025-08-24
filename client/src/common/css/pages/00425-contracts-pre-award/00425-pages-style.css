@@ -34,11 +34,12 @@ body {
   background-size: cover; /* Cover entire viewport */
   background-position: center bottom; /* Anchor image to bottom center */
   background-repeat: no-repeat; /* Prevent tiling */
+  background-attachment: fixed; /* Fixed background */
   z-index: -1; /* Ensure it's behind all content */
   position: fixed; /* Fixed positioning relative to viewport */
   top: 0;
   left: 0;
-  width: 100%; /* Full width */
+  width: 100vw; /* Full viewport width */
   height: 100vh; /* Full viewport height */
 }
 
@@ -68,19 +69,34 @@ body {
   padding: 20px; /* Consistent padding around content */
 }
 
-/* Navigation Container (00425-specific) */
-/* Positions the navigation controls at the bottom of the page */
-.A-0425-navigation-container { /* 00425-specific class name */
+/* Navigation Container (Generic) */
+/* Positions the navigation controls at the bottom of the page - MATCH 00435 */
+.A-0425-navigation-container, /* 00425-specific class name */
+.navigation-container { /* Generic class name */
   position: fixed;
   left: 50%;
   bottom: 10px; /* 10px from bottom of viewport */
   transform: translateX(-50%); /* Center horizontally */
   text-align: center;
-  z-index: 200; /* Above background but below modals */
+  z-index: 2000; /* Increased z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
 }
 
-/* Navigation Row (00425-specific) */
-/* Contains the state buttons (Agents, Upserts, Workspace) */
+.navigation-container > *,
+.A-0425-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks - DEBUG: Added !important */
+}
+
+/* DEBUG: Explicit pointer events for state buttons */
+.A-0425-navigation-container .state-button,
+.navigation-container .state-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Navigation Row (Generic) */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00435 */
 .A-0425-nav-row { /* 00425-specific class name */
   position: fixed;
   left: 50%;
@@ -90,7 +106,13 @@ body {
   transform: translateX(-50%); /* Center horizontally */
   display: flex;
   gap: 10px; /* Space between buttons */
-  z-index: 200; /* Above background but below modals */
+  z-index: 2001; /* DEBUG: Increased z-index above navigation container */
+  pointer-events: auto !important; /* DEBUG: Explicit pointer events */
+}
+
+/* DEBUG: Ensure all children of nav-row are clickable */
+.A-0425-nav-row > * {
+  pointer-events: auto !important;
 }
 
 /* State Button Styling */
@@ -125,23 +147,32 @@ body {
   font-size: 1.2em; /* Larger font size */
 }
 
-/* Button Container (00425-specific) */
-/* Positions the modal trigger buttons in the center of the page */
-.A-0425-button-container { /* 00425-specific class name */
+/* Modal Button Container */
+/* Container for state-based modal buttons with grid layout */
+.modal-button-container {
   position: fixed;
-  top: 50%; /* Center vertically */
-  left: 50%; /* Center horizontally */
-  transform: translate(-50%, -50%); /* Perfect centering */
-  display: flex;
-  flex-direction: column;
-  gap: 15px; /* Vertical spacing between buttons */
-  padding: 20px; /* Padding around button group */
-  z-index: 200; /* Above background but below modals */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  padding: 20px;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  pointer-events: none;
 }
 
-/* Modal Trigger Button (00425-specific) */
-/* Styles for the placeholder buttons that will trigger modals */
-.A-0425-modal-trigger-button { /* 00425-specific class name */
+.modal-button-container.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Modal Trigger Button (Generic) */
+/* Styles for the buttons that trigger modals */
+/* These styles are identical to 00435 and are also defined in common components CSS */
+.modal-trigger-button { /* Generic class name (used by both 00425 and 00435) */
   background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
   border-radius: 20px; /* Rounded corners */
@@ -153,18 +184,49 @@ body {
   text-align: center; /* Center text */
 }
 
-/* Modal Trigger Button Hover State (00425-specific) */
+/* Modal Trigger Button Hover State (Generic) */
 /* Hover effects for modal trigger buttons */
-.A-0425-modal-trigger-button:hover { /* 00425-specific class name */
+/* This style is identical to 00435 and is also defined in common components CSS */
+.modal-trigger-button:hover { /* Generic class name (used by both 00425 and 00435) */
   background: #ffa500; /* Orange background on hover */
   color: white; /* White text on hover */
   transform: translateY(-2px); /* Lift effect */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
-/* Logout Button Styles */
-/* These styles are expected to be in common files but documented here for reference */
-/* The class A-2400-logout-button applied in JS should pick up those styles. */
+/* Logout Button */
+/* Styles for the logout button - matches 00435 implementation */
+.logout-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid #ffa500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  background: #ffa500;
+  transform: scale(1.1);
+}
+
+.logout-icon {
+  width: 24px;
+  height: 24px;
+  color: #ffa500;
+}
+
+.logout-button:hover .logout-icon {
+  color: white;
+}
 
 /* Toast Container */
 /* Positioning for notification toasts */

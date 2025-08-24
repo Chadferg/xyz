@@ -1,74 +1,52 @@
 /**
- * Contracts Pre-Award Page Component - Based on 2075-inspection structure
+ * Contracts Pre-Award Page Component - Based on 00435 architecture pattern
  */
 
-import React, { useState, useEffect, lazy, Suspense } from "react";
-import ChatbotBase from "@components/chatbots/base/ChatbotBase";
+import React, { useState, useEffect } from "react";
+import { createAgentChatbot, createUpsertChatbot, createWorkspaceChatbot, createDocumentChatbot } from '@components/chatbots/chatbotService.js';
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { useModal } from '@components/modal/hooks/00170-useModal.js'; // Corrected path
-import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; // Import getThemedImagePath
-// Import the default background image directly using a relative path for contracts pre-award page
-// Background image is now referenced directly via public path, no import needed
-// Import Chatbots
+import { useModal } from '@components/modal/hooks/00170-useModal.js';
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 
 // Import page-specific CSS
 import "../../../common/css/pages/00425-contracts-pre-award/00425-pages-style.css";
-// TODO: Import 0425-specific modal handlers/system if needed
 
 const ContractsPreAwardPageComponent = () => {
-  // Renamed component
-  const [currentState, setCurrentState] = useState(null); // Default state to null
-  const [isButtonContainerVisible, setIsButtonContainerVisible] =
-    useState(false);
+  const [currentState, setCurrentState] = useState(null);
+  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  // TODO: Add state for modal management if needed
+  const { openModal } = useModal(); // Instantiate useModal hook
 
   // Effect for initialization
   useEffect(() => {
     const init = async () => {
-      console.log("[ContractsPreAwardPage DEBUG] useEffect init started."); // Updated log
+      console.log("[ContractsPreAwardPage DEBUG] useEffect init started.");
+      
+      // DEBUG: Check for grid system and CSS conflicts
+      console.log("[ContractsPreAwardPage DEBUG] Checking grid system availability...");
+      const gridElements = document.querySelectorAll('.layout-grid, .layout-grid--two-column, .layout-grid--three-column');
+      console.log("[ContractsPreAwardPage DEBUG] Grid elements found:", gridElements.length);
+      
       try {
-        console.log(
-          "[ContractsPreAwardPage DEBUG] BEFORE settingsManager.initialize()" // Updated log
-        );
+        console.log("[ContractsPreAwardPage DEBUG] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log(
-          "[ContractsPreAwardPage DEBUG] AFTER settingsManager.initialize()" // Updated log
-        );
-        // await settingsManager.applySettings(); // DO NOT CALL as per documentation
-        // console.log("[ContractsPreAwardPage DEBUG] Settings applied."); // DO NOT CALL
-        console.log(
-          "[ContractsPreAwardPage DEBUG] BEFORE setIsSettingsInitialized(true)" // Updated log
-        );
+        console.log("[ContractsPreAwardPage DEBUG] AFTER settingsManager.initialize()");
+        console.log("[ContractsPreAwardPage DEBUG] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-        console.log(
-          "[ContractsPreAwardPage DEBUG] AFTER setIsSettingsInitialized(true)" // Updated log
-        );
+        console.log("[ContractsPreAwardPage DEBUG] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
-        console.error(
-          "[ContractsPreAwardPage DEBUG] Error during settings initialization:", // Updated log
-          error
-        );
-        console.error("[ContractsPreAwardPage DEBUG] Error Name:", error?.name); // Updated log
-        console.error(
-          "[ContractsPreAwardPage DEBUG] Error Message:",
-          error?.message
-        ); // Updated log
-        console.error(
-          "[ContractsPreAwardPage DEBUG] Error Stack:",
-          error?.stack
-        ); // Updated log
+        console.error("[ContractsPreAwardPage DEBUG] Error during settings initialization:", error);
+        console.error("[ContractsPreAwardPage DEBUG] Error Name:", error?.name);
+        console.error("[ContractsPreAwardPage DEBUG] Error Message:", error?.message);
+        console.error("[ContractsPreAwardPage DEBUG] Error Stack:", error?.stack);
       }
     };
 
-    console.log("[ContractsPreAwardPage DEBUG] Calling init() function..."); // Updated log
+    console.log("[ContractsPreAwardPage DEBUG] Calling init() function...");
     init();
-    console.log("[ContractsPreAwardPage DEBUG] Called init() function."); // Updated log
-
-    // Auth listener setup (Keep commented out for now)
-    /* ... */
+    console.log("[ContractsPreAwardPage DEBUG] Called init() function.");
 
     // Cleanup function
     return () => {
@@ -78,21 +56,44 @@ const ContractsPreAwardPageComponent = () => {
 
   // Effect for button visibility animation
   useEffect(() => {
-    setIsButtonContainerVisible(false);
+    // Always make the container visible after initial load
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
+  }, []);
+
+  // Log state changes for debugging
+  useEffect(() => {
+    console.log('[ContractsPreAwardPage] Current state changed to:', currentState);
   }, [currentState]);
 
   const handleStateChange = (newState) => {
+    console.log('[ContractsPreAwardPage] State button clicked:', newState);
+    console.log('[ContractsPreAwardPage] Button event received - checking CSS pointer events');
+    console.log('[ContractsPreAwardPage] Current state before change:', currentState);
+    
+    // Add debugging for CSS pointer events
+    const navContainer = document.querySelector('.A-0425-navigation-container');
+    const navRow = document.querySelector('.A-0425-nav-row');
+    if (navContainer) {
+      const computedStyle = window.getComputedStyle(navContainer);
+      console.log('[ContractsPreAwardPage] Navigation container pointer-events:', computedStyle.pointerEvents);
+    }
+    if (navRow) {
+      const computedStyle = window.getComputedStyle(navRow);
+      console.log('[ContractsPreAwardPage] Navigation row pointer-events:', computedStyle.pointerEvents);
+    }
+    
     setCurrentState(newState);
+    console.log('[ContractsPreAwardPage] State change completed to:', newState);
   };
 
-  // Placeholder for modal click handler
-  const handleModalClick = (modalTarget) => {
-    console.log("TODO: Open 0425 modal:", modalTarget); // Updated log
-    // Add logic to handle 0425 modals later
+  // --- Modal Trigger Handlers ---
+  const handleOpenModal = (modalId, modalProps = {}) => {
+    console.log(`[ContractsPreAwardPage] Attempting to open modal: ${modalId}`);
+    console.log(`[ContractsPreAwardPage] Modal Props:`, modalProps);
+    openModal(modalId, modalProps);
   };
 
   // Logout handler
@@ -102,16 +103,6 @@ const ContractsPreAwardPageComponent = () => {
     } else {
       console.error("Global handleLogout function not found.");
     }
-  };
-
-  // Inline style for background image
-  const pageBackgroundStyle = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100vh",
-    zIndex: -1, // Ensure it's behind content
   };
 
   // Get the themed background image path
@@ -133,14 +124,10 @@ const ContractsPreAwardPageComponent = () => {
       {/* Main Layout Structure */}
       <div className="content-wrapper">
         <div className="main-content">
-          {/* Navigation Container */}
+          {/* Navigation Container - Ensure always inspectable */}
           <div className="A-0425-navigation-container">
-            {" "}
-            {/* Updated class */}
             <div className="A-0425-nav-row">
-              {" "}
-              {/* Updated class */}
-              {/* Updated State Buttons */}
+              {/* State Buttons */}
               <button
                 type="button"
                 className={`state-button ${currentState === "agents" ? "active" : ""}`}
@@ -163,31 +150,37 @@ const ContractsPreAwardPageComponent = () => {
                 Workspace
               </button>
             </div>
-            <button className="nav-button primary">Contracts Pre-Award</button>{" "}
-            {/* Updated text */}
+            <button className="nav-button primary">Contracts Pre-Award</button>
           </div>
 
-          {/* Button container */}
+          {/* Modal Button Container - Using dynamic grid system */}
           <div
-            className={`A-0425-button-container ${isButtonContainerVisible ? "visible" : ""}`} // Updated class
+            className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+            style={{ pointerEvents: 'auto' }}
           >
-            {/* Updated Action Buttons (Placeholders) */}
+            {/* Action Buttons based on state */}
             {currentState === "agents" && (
               <>
                 {/* Placeholder buttons for Agents state */}
                 <button
                   type="button"
-                  className="A-0425-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("agentAction1")}
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('AgentAction1Modal', { 
+                    modalTitle: "Agent Action 1",
+                    triggerPage: "0425-contracts-pre-award"
+                  })}
                 >
-                  To be customised
+                  🤖 Agent Action 1
                 </button>
                 <button
                   type="button"
-                  className="A-0425-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("agentAction2")}
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('AgentAction2Modal', { 
+                    modalTitle: "Agent Action 2",
+                    triggerPage: "0425-contracts-pre-award"
+                  })}
                 >
-                  To be customised
+                  📊 Agent Action 2
                 </button>
               </>
             )}
@@ -196,33 +189,81 @@ const ContractsPreAwardPageComponent = () => {
                 {/* Placeholder buttons for Upserts state */}
                 <button
                   type="button"
-                  className="A-0425-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("upsertAction1")}
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertAction1Modal', {
+                    modalTitle: "Upsert Action 1",
+                    triggerPage: "0425-contracts-pre-award"
+                  })}
                 >
-                  To be customised
+                  📄 Upsert Action 1
                 </button>
                 <button
                   type="button"
-                  className="A-0425-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("upsertAction2")}
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertAction2Modal', { 
+                    modalTitle: "Upsert Action 2",
+                    triggerPage: "0425-contracts-pre-award"
+                  })}
                 >
-                  To be customised
+                  🌐 Upsert Action 2
                 </button>
               </>
             )}
             {currentState === "workspace" && (
-              // Placeholder button for Workspace state
-              <button
-                type="button"
-                className="A-0425-modal-trigger-button" // Updated class
-                onClick={() => handleModalClick("workspaceAction1")}
-              >
-                To be customised
-              </button>
+              <>
+                {/* Placeholder button for Workspace state */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('WorkspaceAction1Modal', { 
+                    modalTitle: "Workspace Action 1",
+                    triggerPage: "0425-contracts-pre-award"
+                  })}
+                >
+                  ⚙️ Workspace Action 1
+                </button>
+              </>
             )}
           </div>
         </div>
       </div>
+      
+      {/* Document Chatbot - Always available for document-related operations */}
+      <div className="document-chatbot-container-wrapper" style={{
+        position: 'fixed',
+        bottom: '70px', // Above logout button
+        right: '20px',
+        zIndex: 5999,
+        visibility: 'visible',
+        opacity: 1,
+        width: 'auto',
+        height: 'auto'
+      }}>
+        {createDocumentChatbot({
+          pageId: "0425-contracts-pre-award",
+          disciplineCode: "00425",
+          userId: "demo-user-001",
+          title: "Document Chat",
+          welcomeMessage: "Ask me anything about your contract documents. I can help you find information, summarize content, and answer questions about your uploaded files.",
+          exampleQueries: [
+            "What documents were uploaded today?",
+            "Find documents about important terms",
+            "Summarize the latest document",
+            "Show me all contracts from this month"
+          ],
+          autoFocus: false,
+          theme: {
+            primary: "#FF8C00",
+            secondary: "#FFA500",
+            accent: "#FF4500",
+            background: "white",
+            border: "#FFE8CC",
+            text: "#333",
+            welcome: "#8B4513"
+          }
+        })}
+      </div>
+
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>
@@ -233,14 +274,15 @@ const ContractsPreAwardPageComponent = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
+      
       {/* Logout Button */}
       <button
         id="logout-button"
         onClick={handleLogout}
-        className="A-2400-logout-button" // Use template style
+        className="logout-button"
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -252,26 +294,7 @@ const ContractsPreAwardPageComponent = () => {
         </svg>
       </button>
 
-      {/* Chatbot Container - Using base ChatbotBase component */}
-      <div id="chatbot-container">
-        {currentState && (
-          <ChatbotBase 
-            pageId="0425-contracts-pre-award"
-            disciplineCode="0425"
-            userId={window.currentUser?.id || 'guest'}
-            chatType={currentState === 'agents' ? 'agent' : 
-                     currentState === 'upserts' ? 'upsert' : 'workspace'}
-            title={`Contracts Pre-Award ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
-          />
-        )}
-      </div>
-
-      {/* Modal container */}
-      <div id="A-0425-modal-container" className="modal-container-root">
-        {" "}
-        {/* Updated ID */}
-        {/* TODO: Implement modal rendering based on 0425 system */}
-      </div>
+      {/* Modal container removed - handled by ModalProvider */}
     </div>
   );
 };
