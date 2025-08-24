@@ -1,100 +1,78 @@
 /**
- * Construction Page Component - Based on 1000-electrical structure
+ * Construction Page Component - Based on 00435 architecture pattern
  */
 
 import React, { useState, useEffect } from "react";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { useModal } from '@components/modal/hooks/00170-useModal.js'; // Corrected path
-import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; // Import getThemedImagePath
-// Import the default background image directly using a relative path for construction page
-// Background image is now referenced directly via public path, no import needed
-// Import Hybrid Chatbot Wrapper
+import { useModal } from '@components/modal/hooks/00170-useModal.js';
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import HybridChatbotWrapper from "@components/chatbots/hybrid/HybridChatbotWrapper";
 
 // Import page-specific CSS
 import "../../../common/css/pages/00300-construction/00300-pages-style.css";
 
-const PAGE_ID = "0300-construction"; // Use full page ID
+const PAGE_ID = "0300-construction";
 
 const ConstructionPageComponent = () => {
-  const [currentState, setCurrentState] = useState(null);
-
-  // Effect to set page title
-  useEffect(() => {
-    document.title = "Construction Page";
-  }, []);
- // Default state to null
-  // Remove chatbotFlowIds state as children will fetch their own IDs
-  // const [chatbotFlowIds, setChatbotFlowIds] = useState({});
-  const [isButtonContainerVisible, setIsButtonContainerVisible] =
-    useState(false);
+  const [currentState, setCurrentState] = useState("agents"); // Default to agents
+  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  const { openModal } = useModal(); // Instantiate useModal hook
+  const { openModal } = useModal();
 
   // Effect for initialization
   useEffect(() => {
     const init = async () => {
-      console.log("[ConstructionPage DEBUG] useEffect init started.");
+      console.log("[ConstructionPage] useEffect init started.");
+      
       try {
-        console.log(
-          "[ConstructionPage DEBUG] BEFORE settingsManager.initialize()"
-        );
+        console.log("[ConstructionPage] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log(
-          "[ConstructionPage DEBUG] AFTER settingsManager.initialize()"
-        );
-        // await settingsManager.applySettings(); // DO NOT CALL as per documentation
-        // console.log("[ConstructionPage DEBUG] Settings applied."); // DO NOT CALL
-        console.log(
-          "[ConstructionPage DEBUG] BEFORE setIsSettingsInitialized(true)"
-        );
+        console.log("[ConstructionPage] AFTER settingsManager.initialize()");
+        console.log("[ConstructionPage] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-        console.log(
-          "[ConstructionPage DEBUG] AFTER setIsSettingsInitialized(true)"
-        );
+        console.log("[ConstructionPage] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
-        console.error(
-          "[ConstructionPage DEBUG] Error during settings initialization:",
-          error
-        );
-        console.error("[ConstructionPage DEBUG] Error Name:", error?.name);
-        console.error(
-          "[ConstructionPage DEBUG] Error Message:",
-          error?.message
-        );
-        console.error("[ConstructionPage DEBUG] Error Stack:", error?.stack);
+        console.error("[ConstructionPage] Error during settings initialization:", error);
+        console.error("[ConstructionPage] Error Name:", error?.name);
+        console.error("[ConstructionPage] Error Message:", error?.message);
+        console.error("[ConstructionPage] Error Stack:", error?.stack);
+        setIsSettingsInitialized(true);
       }
     };
-    console.log("[ConstructionPage DEBUG] Calling init() function...");
+
+    console.log("[ConstructionPage] Calling init() function...");
     init();
-    console.log("[ConstructionPage DEBUG] Called init() function.");
+    console.log("[ConstructionPage] Called init() function.");
 
-    // TODO: Add Auth listener setup if needed for this page
-
-    // Cleanup function
     return () => {
-      // Cleanup logic if needed
+      // Cleanup function
     };
-  }, []); // Keep original dependency array
-
-  // Removed the useEffect block that fetched chatbot IDs in the parent
+  }, []);
 
   // Effect for button visibility animation
   useEffect(() => {
-    setIsButtonContainerVisible(false);
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
-  }, [currentState]);
+  }, []);
 
   const handleStateChange = (newState) => {
+    console.log('[ConstructionPage] State button clicked:', newState);
+    console.log('[ConstructionPage] Current state before change:', currentState);
+    
     setCurrentState(newState);
+    console.log('[ConstructionPage] State change completed to:', newState);
   };
 
-  // Logout handler using the global function (assuming it's available)
+  const handleOpenModal = (modalId, modalProps = {}) => {
+    console.log(`[ConstructionPage] Attempting to open modal: ${modalId}`);
+    console.log(`[ConstructionPage] Modal Props:`, modalProps);
+    openModal(modalId, modalProps);
+  };
+
   const handleLogout = () => {
     if (window.handleLogout) {
       window.handleLogout();
@@ -103,17 +81,7 @@ const ConstructionPageComponent = () => {
     }
   };
 
-  // Inline style for background image
-  const pageBackgroundStyle = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100vh",
-    zIndex: -1, // Ensure it's behind content
-  };
-
-  // Get the themed background image path
+  // Get the themed background image path for construction
   const backgroundImagePath = getThemedImagePath('00300.png');
 
   return (
@@ -126,137 +94,200 @@ const ConstructionPageComponent = () => {
         backgroundRepeat: 'no-repeat',
         backgroundAttachment: 'fixed',
         minHeight: '100vh',
-        width: '100%'
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
       }}
     >
       {/* Main Layout Structure */}
-      <div className="content-wrapper">
-        <div className="main-content">
-          {/* Navigation Container */}
-          <div className="A-0300-navigation-container">
-            <div className="A-0300-nav-row">
-              {/* State buttons matching 2075 */}
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
-              >
-                Agents
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upsert" ? "active" : ""}`}
-                onClick={() => handleStateChange("upsert")}
-              >
-                Upsert
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
-              >
-                Workspace
-              </button>
-            </div>
-            <button className="nav-button primary">Construction</button>
+      <div className="content-wrapper" style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        justifyContent: 'center', 
+        alignItems: 'center',
+        width: '100%',
+        flex: 1
+      }}>
+        {/* Navigation Container - Construction specific */}
+        <div className="A-0300-navigation-container">
+          <div className="A-0300-nav-row">
+            {/* State Buttons */}
+            <button
+              type="button"
+              className={`state-button ${currentState === "agents" ? "active" : ""}`}
+              onClick={() => handleStateChange("agents")}
+            >
+              Agents
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+              onClick={() => handleStateChange("upserts")}
+            >
+              Upserts
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+              onClick={() => handleStateChange("workspace")}
+            >
+              Workspace
+            </button>
           </div>
+          <button className="nav-button primary">Construction</button>
+        </div>
 
-          {/* Button container */}
+        {/* Modal Button Container - Using dynamic grid system */}
+        <div className="content-wrapper-centered">
           <div
             className={`A-0300-button-container ${isButtonContainerVisible ? "visible" : ""}`}
           >
-            {/* Action buttons */}
-            {currentState === "upsert" && (
+            {/* Action Buttons based on state - Construction specific */}
+            {currentState === "agents" && (
               <>
-                {/* Upsert buttons re-added */}
+                {/* --- Method Statement Button --- */}
                 <button
                   type="button"
-                  className="A-0300-modal-trigger-button"
-                  onClick={() =>
-                    openModal("A-0300-01-01-modal-upsert-url", { triggerPage: 'Construction' }) // Placeholder ID
-                  }
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('A-0300-03-02-modal-method-statmt', { 
+                    modalTitle: "Method Statement Processing",
+                    triggerPage: "0300-construction"
+                  })}
                 >
-                  To be customised
+                  📝 Method Statement
                 </button>
+                {/* --- Risk Assessment Button --- */}
                 <button
                   type="button"
-                  className="A-0300-modal-trigger-button"
-                  onClick={() =>
-                    openModal("A-0300-01-02-modal-upsert-pdf", { triggerPage: 'Construction' }) // Placeholder ID
-                  }
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('00300-RiskAssessmentModal', { 
+                    modalTitle: "Risk Assessment",
+                    triggerPage: "0300-construction"
+                  })}
                 >
-                  To be customised
+                  ⚠️ Risk Assessment
+                </button>
+                {/* --- Risk Agent Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('A-0300-03-01-modal-risk-agent', { 
+                    modalTitle: "Risk Agent Processing",
+                    triggerPage: "0300-construction"
+                  })}
+                >
+                  🤖 Risk Agent
                 </button>
               </>
             )}
-            {currentState === "agents" && (
+            {currentState === "upserts" && (
               <>
-                {/* Compile Minutes button removed */}
-                {/* Method Statement Button (Moved Here) */}
+                {/* --- Upload Files Button --- */}
                 <button
                   type="button"
-                  className="A-0300-modal-trigger-button"
-                  onClick={() =>
-                    openModal("A-0300-03-02-modal-method-statmt", { triggerPage: 'Construction' }) // Use correct ID
-                  }
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertFileModal', {
+                    modalTitle: "Upload Files",
+                    triggerPage: "0300-construction"
+                  })}
                 >
-                  To be customised
+                  📄 Upload Files
                 </button>
-                {/* Risk Assessment button added */}
+                {/* --- Import from URL Button --- */}
                 <button
                   type="button"
-                  className="A-0300-modal-trigger-button"
-                  onClick={() =>
-                    openModal("00300-RiskAssessmentModal", { triggerPage: 'Construction' }) // Use existing modal key
-                  }
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertUrlModal', { 
+                    modalTitle: "Import from URL",
+                    triggerPage: "0300-construction"
+                  })}
                 >
-                  Risk Assessment
+                  🌐 Import from URL
                 </button>
-                {/* Risk Agent button added */}
+                {/* --- Cloud Import Button --- */}
                 <button
                   type="button"
-                  className="A-0300-modal-trigger-button"
-                  onClick={() =>
-                    openModal("A-0300-03-01-modal-risk-agent", { triggerPage: 'Construction' }) // Use new modal_key
-                  }
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertCloudModal', { 
+                    modalTitle: "Cloud Import",
+                    triggerPage: "0300-construction"
+                  })}
                 >
-                  To be customised
+                  ☁️ Cloud Import
+                </button>
+                {/* --- Advanced/Bulk Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
+                    modalTitle: "Advanced/Bulk Processing",
+                    triggerPage: "0300-construction"
+                  })}
+                >
+                  ⚙️ Advanced/Bulk
                 </button>
               </>
             )}
             {currentState === "workspace" && (
               <>
-                {/* Development Info button re-added */}
-                 <button
+                {/* --- Development Info Button --- */}
+                <button
                   type="button"
-                  className="A-0300-modal-trigger-button"
-                  onClick={() => openModal("A-0300-02-01-modal-development-info", { triggerPage: 'Construction' })} // Use updated modal_key
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('A-0300-02-01-modal-development-info', { 
+                    modalTitle: "Development Information",
+                    triggerPage: "0300-construction"
+                  })}
                 >
-                  To be customised
+                  ℹ️ Development Info
                 </button>
               </>
             )}
           </div>
-        </div>{" "}
-        {/* Close main-content */}
-      </div>{" "}
-      {/* Close content-wrapper */}
+        </div>
+      </div>
+      
+      {/* Construction Chatbot - Construction specific */}
+      <div className="construction-chatbot-container-wrapper" style={{
+        position: 'fixed',
+        bottom: '70px',
+        right: '20px',
+        zIndex: 5999,
+        visibility: 'visible',
+        opacity: 1,
+        width: 'auto',
+        height: 'auto'
+      }}>
+        <HybridChatbotWrapper
+          pageId={PAGE_ID}
+          disciplineCode="0300"
+          userId={window.currentUserId || "guest"}
+          chatType={currentState}
+          title={`Construction ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
+        />
+      </div>
+
       {/* Accordion Component */}
       {isSettingsInitialized ? (
-        <AccordionProvider>
-          <AccordionComponent settingsManager={settingsManager} />
-        </AccordionProvider>
+        <>
+          <AccordionProvider>
+            <AccordionComponent settingsManager={settingsManager} />
+          </AccordionProvider>
+        </>
       ) : (
         <p>Loading Accordion...</p>
       )}
+      
       {/* Logout Button */}
       <button
         id="logout-button"
         onClick={handleLogout}
-        className="A-2400-logout-button" // Use template style
+        className="logout-button"
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -267,26 +298,8 @@ const ConstructionPageComponent = () => {
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
-
-      {/* Chatbot Container - Using hybrid wrapper */}
-      <div className="chatbot-container">
-        {currentState && (
-          <HybridChatbotWrapper
-            pageId={PAGE_ID}
-            disciplineCode="0300"
-            userId={window.currentUserId || "guest"}
-            chatType={currentState}
-            title={`Construction ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
-          />
-        )}
-      </div>
-
-      {/* Modal container removed - handled by ModalProvider */}
-      {/* Optional Error Display */}
-      {/* <div id="error-display"></div> */}
-    </div> 
+    </div>
   );
 };
 
-// Export the component as default
 export default ConstructionPageComponent;

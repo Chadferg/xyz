@@ -4,6 +4,7 @@ import { AccordionProvider } from "@modules/accordion/context/00200-accordion-co
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import "../../../../common/css/pages/01200-finance/01200-pages-style.css";
 import InvoiceUploadModal from "../invoice-modals/01210-invoice-upload-modal.js";
+import StateNavigation from "../01200-state-navigation.js";
 
 const FinancialDashboardPage = () => {
   const [currentState, setCurrentState] = useState(null);
@@ -218,7 +219,7 @@ const FinancialDashboardPage = () => {
     console.log("Opening financial modal:", modalTarget);
     
     // Handle specific modals
-    if (modalTarget === "A-1200-01-03-modal-upsert-invoice") {
+    if (modalTarget === "01200-01-03-modal-upsert-invoice") {
       setIsInvoiceModalOpen(true);
     }
     // Add other modal handling logic here
@@ -243,34 +244,11 @@ const FinancialDashboardPage = () => {
     <div className="finance-page">
       <div className="content-wrapper">
         <div className="main-content">
-          {/* Navigation Container */}
-          <div className="A-1200-navigation-container">
-            <div className="A-1200-nav-row">
-              {/* State buttons as requested */}
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
-              >
-                Agents
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upsert" ? "active" : ""}`}
-                onClick={() => handleStateChange("upsert")}
-              >
-                Upsert
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
-              >
-                Workspace
-              </button>
-            </div>
-            <button className="nav-button primary">Financial Dashboard</button>
-          </div>
+          {/* State Navigation */}
+          <StateNavigation 
+            activeState={currentState} 
+            setActiveState={handleStateChange} 
+          />
 
           {/* Financial Summary Cards */}
           <div className="financial-summary-container">
@@ -298,37 +276,37 @@ const FinancialDashboardPage = () => {
 
           {/* Button container */}
           <div
-            className={isButtonContainerVisible ? "A-1200-button-container visible" : "A-1200-button-container"}
+            className={isButtonContainerVisible ? "A-01200-button-container visible" : "A-01200-button-container"}
           >
             {currentState === "upsert" && (
               <>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() =>
-                    handleModalClick("A-1200-01-01-modal-upsert-url")
+                    handleModalClick("01200-01-01-modal-upsert-url")
                   }
-                  data-modal-target="A-1200-01-01-modal-upsert-url"
+                  data-modal-target="01200-01-01-modal-upsert-url"
                 >
                   Upsert URL
                 </button>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() =>
-                    handleModalClick("A-1200-01-02-modal-upsert-pdf")
+                    handleModalClick("01200-01-02-modal-upsert-pdf")
                   }
-                  data-modal-target="A-1200-01-02-modal-upsert-pdf"
+                  data-modal-target="01200-01-02-modal-upsert-pdf"
                 >
                   Upsert PDF
                 </button>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() =>
-                    handleModalClick("A-1200-01-03-modal-upsert-invoice")
+                    handleModalClick("01200-01-03-modal-upsert-invoice")
                   }
-                  data-modal-target="A-1200-01-03-modal-upsert-invoice"
+                  data-modal-target="01200-01-03-modal-upsert-invoice"
                 >
                   Process Invoice
                 </button>
@@ -338,41 +316,41 @@ const FinancialDashboardPage = () => {
               <>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() =>
-                    handleModalClick("A-1200-03-01-modal-minutes-compile")
+                    handleModalClick("01200-03-01-modal-minutes-compile")
                   }
-                  data-modal-target="A-1200-03-01-modal-minutes-compile"
+                  data-modal-target="01200-03-01-modal-minutes-compile"
                 >
                   Compile Minutes
                 </button>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() =>
-                    handleModalClick("A-1200-03-02-modal-method-statmt")
+                    handleModalClick("01200-03-02-modal-method-statmt")
                   }
-                  data-modal-target="A-1200-03-02-modal-method-statmt"
+                  data-modal-target="01200-03-02-modal-method-statmt"
                 >
                   Method Statement
                 </button>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() =>
-                    handleModalClick("A-1200-03-03-modal-risk-assess")
+                    handleModalClick("01200-03-03-modal-risk-assess")
                   }
-                  data-modal-target="A-1200-03-03-modal-risk-assess"
+                  data-modal-target="01200-03-03-modal-risk-assess"
                 >
                   Risk Assessment
                 </button>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() =>
-                    handleModalClick("A-1200-03-04-modal-invoice-agent")
+                    handleModalClick("01200-03-04-modal-invoice-agent")
                   }
-                  data-modal-target="A-1200-03-04-modal-invoice-agent"
+                  data-modal-target="01200-03-04-modal-invoice-agent"
                 >
                   Invoice Processing Agent
                 </button>
@@ -382,7 +360,7 @@ const FinancialDashboardPage = () => {
               <>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleModalClick("developmentModal")}
                   data-modal-target="developmentModal"
                 >
@@ -390,7 +368,7 @@ const FinancialDashboardPage = () => {
                 </button>
                 <button
                   type="button"
-                  className="A-1200-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleModalClick("analyticsModal")}
                   data-modal-target="analyticsModal"
                 >
@@ -514,7 +492,7 @@ const FinancialDashboardPage = () => {
       <button
         id="logout-button"
         onClick={handleLogout}
-        className="A-1200-logout-button"
+        className="logout-button"
       >
         <svg
           className="icon"

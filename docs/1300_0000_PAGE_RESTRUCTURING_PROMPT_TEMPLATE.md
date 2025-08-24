@@ -88,6 +88,18 @@ Replace `[PAGE-CODE]` with `02050-information-technology` and `[PAGE-FOLDER]` wi
 ### For Contract Pages
 Replace `[PAGE-CODE]` with specific contract page code and `[PAGE-FOLDER]` with corresponding folder
 
+## Enhanced Conversion Template
+
+For comprehensive page conversions incorporating lessons learned from the 01200 Finance page conversion, refer to:
+`docs/1300_0000_PAGE_CONVERSION_PROMPT_TEMPLATE.md`
+
+This enhanced template includes:
+- Detailed grid layout implementation requirements
+- Background image handling best practices
+- Chatbot styling consistency guidelines
+- Comprehensive troubleshooting based on real conversion experience
+- Quality assurance checklist with specific verification points
+
 ## Common Issues to Address
 
 ### Navigation Positioning

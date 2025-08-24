@@ -1,21 +1,20 @@
 /**
- * Contracts Page Component - Based on 00435-contracts-post-award structure
+ * Contracts Page Component - Based on 00435 architecture pattern
  */
 
 import React, { useState, useEffect } from "react";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import { useModal } from '@components/modal/hooks/00170-useModal.js';
-
-import ChatbotBase from "@components/chatbots/base/ChatbotBase";
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
+import ContractsChatbot from "./chatbots/00400-contracts-chatbot.js";
 
 // Import page-specific CSS
 import "../../../common/css/pages/00400-contracts/00400-pages-style.css";
 
 const ContractsPageComponent = () => {
-  const [currentState, setCurrentState] = useState(null);
+  const [currentState, setCurrentState] = useState("agents"); // Default to agents
   const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const { openModal } = useModal();
@@ -23,50 +22,55 @@ const ContractsPageComponent = () => {
   // Effect for initialization
   useEffect(() => {
     const init = async () => {
-      console.log("[ContractsPage DEBUG] useEffect init started.");
+      console.log("[ContractsPage] useEffect init started.");
+      
       try {
-        console.log("[ContractsPage DEBUG] BEFORE settingsManager.initialize()");
+        console.log("[ContractsPage] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log("[ContractsPage DEBUG] AFTER settingsManager.initialize()");
-        console.log("[ContractsPage DEBUG] BEFORE setIsSettingsInitialized(true)");
+        console.log("[ContractsPage] AFTER settingsManager.initialize()");
+        console.log("[ContractsPage] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-        console.log("[ContractsPage DEBUG] AFTER setIsSettingsInitialized(true)");
+        console.log("[ContractsPage] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
-        console.error("[ContractsPage DEBUG] Error during settings initialization:", error);
-        console.error("[ContractsPage DEBUG] Error Name:", error?.name);
-        console.error("[ContractsPage DEBUG] Error Message:", error?.message);
-        console.error("[ContractsPage DEBUG] Error Stack:", error?.stack);
+        console.error("[ContractsPage] Error during settings initialization:", error);
+        console.error("[ContractsPage] Error Name:", error?.name);
+        console.error("[ContractsPage] Error Message:", error?.message);
+        console.error("[ContractsPage] Error Stack:", error?.stack);
+        setIsSettingsInitialized(true);
       }
     };
 
-    console.log("[ContractsPage DEBUG] Calling init() function...");
+    console.log("[ContractsPage] Calling init() function...");
     init();
-    console.log("[ContractsPage DEBUG] Called init() function.");
+    console.log("[ContractsPage] Called init() function.");
 
-    return () => {};
+    return () => {
+      // Cleanup function
+    };
   }, []);
 
   // Effect for button visibility animation
   useEffect(() => {
-    setIsButtonContainerVisible(false);
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
-  }, [currentState]);
+  }, []);
 
   const handleStateChange = (newState) => {
+    console.log('[ContractsPage] State button clicked:', newState);
+    console.log('[ContractsPage] Current state before change:', currentState);
+    
     setCurrentState(newState);
+    console.log('[ContractsPage] State change completed to:', newState);
   };
 
-  // Modal Trigger Handlers
   const handleOpenModal = (modalId, modalProps = {}) => {
     console.log(`[ContractsPage] Attempting to open modal: ${modalId}`);
     console.log(`[ContractsPage] Modal Props:`, modalProps);
     openModal(modalId, modalProps);
   };
 
-  // Logout handler
   const handleLogout = () => {
     if (window.handleLogout) {
       window.handleLogout();
@@ -75,89 +79,91 @@ const ContractsPageComponent = () => {
     }
   };
 
-  // Get the themed background image path
-  const backgroundImagePath = getThemedImagePath('00400.png', 'mining');
-
-  // Inline style for background image
-  const pageBackgroundStyle = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100vh",
-    backgroundImage: `url(${backgroundImagePath})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center bottom",
-    backgroundRepeat: "no-repeat",
-    backgroundAttachment: 'fixed',
-    minHeight: '100vh',
-    width: '100%',
-    zIndex: -1,
-  };
+  // Get the themed background image path for contracts
+  const backgroundImagePath = getThemedImagePath('00400.png');
 
   return (
     <div
       className="contracts-page page-background"
-      style={pageBackgroundStyle}
+      style={{
+        backgroundImage: `url(${backgroundImagePath})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center bottom',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed',
+        minHeight: '100vh',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}
     >
       {/* Main Layout Structure */}
-      <div className="content-wrapper">
-        <div className="main-content">
-          {/* Navigation Container */}
-          <div className="A-0400-navigation-container">
-            <div className="A-0400-nav-row">
-              {/* State Buttons */}
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
-              >
-                Agents
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upserts" ? "active" : ""}`}
-                onClick={() => handleStateChange("upserts")}
-              >
-                Upserts
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
-              >
-                Workspace
-              </button>
-            </div>
-            <button className="nav-button primary">Contracts</button>
+      <div className="content-wrapper" style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        justifyContent: 'center', 
+        alignItems: 'center',
+        width: '100%',
+        flex: 1
+      }}>
+        {/* Navigation Container - Contracts specific */}
+        <div className="A-0400-navigation-container">
+          <div className="A-0400-nav-row">
+            {/* State Buttons */}
+            <button
+              type="button"
+              className={`state-button ${currentState === "agents" ? "active" : ""}`}
+              onClick={() => handleStateChange("agents")}
+            >
+              Agents
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+              onClick={() => handleStateChange("upserts")}
+            >
+              Upserts
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+              onClick={() => handleStateChange("workspace")}
+            >
+              Workspace
+            </button>
           </div>
+          <button className="nav-button primary">Contracts</button>
+        </div>
 
-          {/* Button container */}
+        {/* Modal Button Container - Using dynamic grid system */}
+        <div className="content-wrapper-centered">
           <div
             className={`A-0400-button-container ${isButtonContainerVisible ? "visible" : ""}`}
           >
-            {/* Action Buttons based on state */}
+            {/* Action Buttons based on state - Contracts specific */}
             {currentState === "agents" && (
               <>
+                {/* --- Minutes Compilation Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('MinutesCompileModal', { 
                     modalTitle: "Minutes Compilation",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📋 Minutes Compilation
                 </button>
+                {/* --- Correspondence Reply Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('CorrespondenceReplyModal', { 
                     modalTitle: "Correspondence Reply",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ✉️ Correspondence Reply
                 </button>
@@ -165,47 +171,47 @@ const ContractsPageComponent = () => {
             )}
             {currentState === "upserts" && (
               <>
+                {/* --- Upload Files Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertFileModal', {
                     modalTitle: "Upload Files",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📄 Upload Files
                 </button>
+                {/* --- Import from URL Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertUrlModal', { 
                     modalTitle: "Import from URL",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   🌐 Import from URL
                 </button>
+                {/* --- Cloud Import Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertCloudModal', { 
                     modalTitle: "Cloud Import",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ☁️ Cloud Import
                 </button>
+                {/* --- Advanced/Bulk Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
                     modalTitle: "Advanced/Bulk Processing",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ⚙️ Advanced/Bulk
                 </button>
@@ -213,25 +219,25 @@ const ContractsPageComponent = () => {
             )}
             {currentState === "workspace" && (
               <>
+                {/* --- Contractor Setup Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('ContractSetupModal', { 
                     modalTitle: "Contractor Setup",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📝 Contractor Setup
                 </button>
+                {/* --- Working Contractor Details Button --- */}
                 <button
                   type="button"
-                  className="A-0400-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('WorkingContractorDetailsModal', { 
                     modalTitle: "Working Contractor Details",
                     triggerPage: "0400-contracts"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   👷 Working Contractor
                 </button>
@@ -241,20 +247,25 @@ const ContractsPageComponent = () => {
         </div>
       </div>
       
-      {/* Chatbot Container */}
-      <div className="chatbot-container">
-        {currentState && (
-          <ChatbotBase 
-            pageId="0400-contracts"
-            disciplineCode="00400"
-            userId={window.currentUser?.id || 'guest'}
-            chatType={currentState === 'agents' ? 'agent' : 
-                     currentState === 'upserts' ? 'upsert' : 'workspace'}
-            title={`Contracts ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
-          />
-        )}
+      {/* Chatbot Container - Contracts specific */}
+      <div className="contracts-chatbot-container-wrapper" style={{
+        position: 'fixed',
+        bottom: '70px',
+        right: '20px',
+        zIndex: 5999,
+        visibility: 'visible',
+        opacity: 1,
+        width: 'auto',
+        height: 'auto'
+      }}>
+        <ContractsChatbot 
+          pageId="0400-contracts"
+          disciplineCode="00400"
+          userId={window.currentUser?.id || 'guest'}
+          title="Contracts Assistant"
+        />
       </div>
-      
+
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>
@@ -266,14 +277,14 @@ const ContractsPageComponent = () => {
         <p>Loading Accordion...</p>
       )}
       
-      {/* Logout Button - Bottom left viewport */}
+      {/* Logout Button */}
       <button
         id="logout-button"
         onClick={handleLogout}
-        className="A-0400-logout-button"
+        className="logout-button"
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -288,5 +299,4 @@ const ContractsPageComponent = () => {
   );
 };
 
-// Export the component
 export default ContractsPageComponent;

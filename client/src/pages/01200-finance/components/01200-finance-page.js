@@ -1,513 +1,76 @@
-import React, { useState, useEffect, useCallback } from "react";
-import {
-  Card,
-  Button,
-  Alert,
-  Row,
-  Col,
-  Badge,
-  Spinner,
-  Modal,
-  Form,
-  Accordion,
-  Table,
-  InputGroup,
-  Dropdown,
-  ProgressBar,
-  Tabs,
-  Tab,
-  OverlayTrigger,
-  Popover,
-} from "react-bootstrap";
+/**
+ * Finance Page Component - Based on 00435 architecture pattern
+ */
+
+import React, { useState, useEffect } from "react";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import { useModal } from '@components/modal/hooks/00170-useModal.js';
-
-// Import page-specific components
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import FinancialChatbot from "./chatbots/01210-financial-chatbot.js";
 
-// Import CSS
+// Import page-specific CSS
 import "../../../common/css/pages/01200-finance/01200-pages-style.css";
 
 const FinancePageComponent = () => {
-  // Core state management
-  const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  const [activeState, setActiveState] = useState("agents"); // Default to agents
-  const [currentUser, setCurrentUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [currentState, setCurrentState] = useState("agents"); // Default to agents
   const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
-  
-  // Financial document states
-  const [documents, setDocuments] = useState([]);
-  const [invoices, setInvoices] = useState([]);
-  const [selectedDocument, setSelectedDocument] = useState(null);
-  const [showDocumentModal, setShowDocumentModal] = useState(false);
-  
-  // AI processing states
-  const [aiProcesses, setAiProcesses] = useState([]);
-  const [activeAIProcesses, setActiveAIProcesses] = useState([]);
-  
-  // Financial data states
-  const [financialSummary, setFinancialSummary] = useState({
-    totalInvoices: 0,
-    processedInvoices: 0,
-    pendingInvoices: 0,
-    totalAmount: 0,
-    monthlySpending: 0,
-    pendingPayments: 0
-  });
-  
-  // Toast notifications
-  const [toasts, setToasts] = useState([]);
+  const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
+  const { openModal } = useModal();
 
-  // Initialize settings manager
+  // Effect for initialization
   useEffect(() => {
-    const initSettings = async () => {
+    const init = async () => {
+      console.log("[FinancePage] useEffect init started.");
+      
       try {
-        console.log("[01200-Finance] Initializing settings manager...");
-        if (!settingsManager) {
-          console.warn("[01200-Finance] Settings manager is not available");
-          setIsSettingsInitialized(true);
-          return;
-        }
+        console.log("[FinancePage] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log("[01200-Finance] Settings manager initialized");
-        try {
-          await settingsManager.applySettings();
-          console.log("[01200-Finance] Settings applied successfully");
-        } catch (applyError) {
-          console.warn(
-            "[01200-Finance] Could not apply settings, using defaults:",
-            applyError
-          );
-        }
+        console.log("[FinancePage] AFTER settingsManager.initialize()");
+        console.log("[FinancePage] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-      } catch (err) {
-        console.error("[01200-Finance] Error initializing settings:", {
-          message: err.message,
-          stack: err.stack,
-          name: err.name,
-        });
-        setIsSettingsInitialized(true);
-      }
-    };
-    initSettings();
-  }, []);
-
-  // Load financial data
-  useEffect(() => {
-    const loadFinancialData = async () => {
-      try {
-        setIsLoading(true);
-        // TODO: Replace with actual Supabase calls
-        // Mock data for demonstration
-        const mockSummary = {
-          totalInvoices: 156,
-          processedInvoices: 142,
-          pendingInvoices: 14,
-          totalAmount: 2450000,
-          monthlySpending: 485000,
-          pendingPayments: 125000
-        };
-        
-        setFinancialSummary(mockSummary);
-        setIsLoading(false);
+        console.log("[FinancePage] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
-        console.error("[01200-Finance] Error loading financial data:", error);
-        setError("Failed to load financial data");
-        setIsLoading(false);
+        console.error("[FinancePage] Error during settings initialization:", error);
+        console.error("[FinancePage] Error Name:", error?.name);
+        console.error("[FinancePage] Error Message:", error?.message);
+        console.error("[FinancePage] Error Stack:", error?.stack);
+        setIsSettingsInitialized(true);
       }
     };
 
-    if (isSettingsInitialized) {
-      loadFinancialData();
-    }
-  }, [isSettingsInitialized]);
+    console.log("[FinancePage] Calling init() function...");
+    init();
+    console.log("[FinancePage] Called init() function.");
 
-  // Set page title
-  useEffect(() => {
-    document.title = "Finance Management - ConstructAI";
     return () => {
-      console.log("[01200-Finance] Component unmounting");
+      // Cleanup function
     };
   }, []);
 
   // Effect for button visibility animation
   useEffect(() => {
-    // Always make the container visible after initial load
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
   }, []);
 
-  // AI Tools Configuration for Financial Analysis
-  const aiToolsConfig = [
-    {
-      id: "invoice-analyzer",
-      name: "Invoice Analyzer",
-      description: "AI-powered invoice processing and data extraction",
-      icon: "bi-file-earmark-text",
-      category: "analysis",
-      enabled: true,
-    },
-    {
-      id: "expense-tracker",
-      name: "Expense Tracker",
-      description: "Automated expense categorization and analysis",
-      icon: "bi-graph-up",
-      category: "tracking",
-      enabled: true,
-    },
-    {
-      id: "payment-reconciler",
-      name: "Payment Reconciler",
-      description: "Automated payment matching and reconciliation",
-      icon: "bi-check2-circle",
-      category: "reconciliation",
-      enabled: true,
-    },
-    {
-      id: "financial-reporter",
-      name: "Financial Reporter",
-      description: "Generate comprehensive financial reports",
-      icon: "bi-file-earmark-bar-graph",
-      category: "reporting",
-      enabled: true,
-    }
-  ];
-
-  const handleActivateAITool = useCallback((toolId, item) => {
-    const newProcess = {
-      id: Date.now(),
-      toolId,
-      itemId: item?.id || 'general',
-      status: "processing",
-      progress: 0,
-      startTime: new Date(),
-    };
-
-    setActiveAIProcesses((prev) => [...prev, newProcess]);
+  const handleStateChange = (newState) => {
+    console.log('[FinancePage] State button clicked:', newState);
+    console.log('[FinancePage] Current state before change:', currentState);
     
-    // Add toast notification
-    addToast({
-      variant: 'info',
-      message: `Started ${aiToolsConfig.find(t => t.id === toolId)?.name || toolId}`
-    });
+    setCurrentState(newState);
+    console.log('[FinancePage] State change completed to:', newState);
+  };
 
-    // Simulate progress
-    const interval = setInterval(() => {
-      setActiveAIProcesses(prev => 
-        prev.map(process => 
-          process.id === newProcess.id 
-            ? { ...process, progress: Math.min(process.progress + 10, 100) }
-            : process
-        )
-      );
-    }, 500);
+  const handleOpenModal = (modalId, modalProps = {}) => {
+    console.log(`[FinancePage] Attempting to open modal: ${modalId}`);
+    console.log(`[FinancePage] Modal Props:`, modalProps);
+    openModal(modalId, modalProps);
+  };
 
-    // Complete after 5 seconds
-    setTimeout(() => {
-      clearInterval(interval);
-      setActiveAIProcesses(prev => prev.filter(p => p.id !== newProcess.id));
-      addToast({
-        variant: 'success',
-        message: `Completed ${aiToolsConfig.find(t => t.id === toolId)?.name || toolId}`
-      });
-    }, 5000);
-  }, []);
-
-  // Toast management
-  const addToast = useCallback((toast) => {
-    const newToast = {
-      id: Date.now(),
-      ...toast
-    };
-    setToasts(prev => [...prev, newToast]);
-    
-    // Auto-remove after 5 seconds
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== newToast.id));
-    }, 5000);
-  }, []);
-
-  // Get themed background image based on current state
-  const backgroundImagePath = getThemedImagePath(`01200-bg-${activeState}.png`);
-
-  // State-specific content rendering
-  const renderAgentsContent = () => (
-    <div className="agents-content">
-      <Row className="mb-4">
-        <Col>
-          <h4 className="mb-3">Financial AI Agents</h4>
-          <p className="text-muted">Activate AI-powered financial analysis and processing tools</p>
-        </Col>
-      </Row>
-      
-      <div className="agents-grid">
-        {aiToolsConfig.map((tool) => (
-          <Card key={tool.id} className="agent-card h-100">
-            <Card.Body className="d-flex flex-column">
-              <div className="d-flex align-items-center mb-3">
-                <i className={`${tool.icon} fs-2 text-primary me-3`}></i>
-                <div>
-                  <h5 className="mb-1">{tool.name}</h5>
-                  <Badge bg={tool.enabled ? 'success' : 'secondary'}>
-                    {tool.enabled ? 'Available' : 'Disabled'}
-                  </Badge>
-                </div>
-              </div>
-              <p className="text-muted flex-grow-1">{tool.description}</p>
-              <Button
-                variant="primary"
-                size="sm"
-                disabled={!tool.enabled}
-                onClick={() => handleActivateAITool(tool.id)}
-                className="mt-auto"
-              >
-                <i className="bi bi-play-circle me-1"></i>
-                Activate Agent
-              </Button>
-            </Card.Body>
-          </Card>
-        ))}
-      </div>
-
-      {/* Active AI Processes */}
-      {activeAIProcesses.length > 0 && (
-        <Card className="mt-4">
-          <Card.Header>
-            <h5 className="mb-0">Active AI Processes</h5>
-          </Card.Header>
-          <Card.Body>
-            {activeAIProcesses.map((process) => {
-              const tool = aiToolsConfig.find(t => t.id === process.toolId);
-              return (
-                <div key={process.id} className="mb-3">
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <span>{tool?.name || process.toolId}</span>
-                    <Badge bg="info">{process.progress}%</Badge>
-                  </div>
-                  <ProgressBar now={process.progress} animated />
-                </div>
-              );
-            })}
-          </Card.Body>
-        </Card>
-      )}
-    </div>
-  );
-
-  const renderUpsertContent = () => (
-    <div className="upsert-content">
-      <Row className="mb-4">
-        <Col>
-          <h4 className="mb-3">Document Upload & Management</h4>
-          <p className="text-muted">Upload and process financial documents using various methods</p>
-        </Col>
-      </Row>
-      
-      {/* 00435-style Upload Buttons */}
-      <Row className="mb-4">
-        <Col md={3}>
-          <Card className="upload-method-card h-100">
-            <Card.Body className="text-center d-flex flex-column">
-              <i className="bi bi-file-earmark-arrow-up fs-1 text-primary mb-3"></i>
-              <h5>Upload Files</h5>
-              <p className="text-muted flex-grow-1">Upload PDF invoices and financial documents directly</p>
-              <Button variant="primary" className="mt-auto">
-                <i className="bi bi-upload me-2"></i>
-                Select Files
-              </Button>
-            </Card.Body>
-          </Card>
-        </Col>
-        
-        <Col md={3}>
-          <Card className="upload-method-card h-100">
-            <Card.Body className="text-center d-flex flex-column">
-              <i className="bi bi-link-45deg fs-1 text-success mb-3"></i>
-              <h5>Import from URL</h5>
-              <p className="text-muted flex-grow-1">Import financial data from external URLs and sources</p>
-              <Button variant="success" className="mt-auto">
-                <i className="bi bi-globe me-2"></i>
-                Add URL
-              </Button>
-            </Card.Body>
-          </Card>
-        </Col>
-
-        <Col md={3}>
-          <Card className="upload-method-card h-100">
-            <Card.Body className="text-center d-flex flex-column">
-              <i className="bi bi-cloud-arrow-up fs-1 text-info mb-3"></i>
-              <h5>Cloud Import</h5>
-              <p className="text-muted flex-grow-1">Import documents from cloud storage services</p>
-              <Button variant="info" className="mt-auto">
-                <i className="bi bi-cloud me-2"></i>
-                Cloud Import
-              </Button>
-            </Card.Body>
-          </Card>
-        </Col>
-
-        <Col md={3}>
-          <Card className="upload-method-card h-100">
-            <Card.Body className="text-center d-flex flex-column">
-              <i className="bi bi-gear fs-1 text-warning mb-3"></i>
-              <h5>Advanced/Bulk</h5>
-              <p className="text-muted flex-grow-1">Advanced processing and bulk document operations</p>
-              <Button variant="warning" className="mt-auto">
-                <i className="bi bi-tools me-2"></i>
-                Advanced
-              </Button>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-
-      {/* Recent Uploads */}
-      <Card>
-        <Card.Header>
-          <h5 className="mb-0">Recent Uploads</h5>
-        </Card.Header>
-        <Card.Body>
-          <div className="table-responsive">
-            <Table hover>
-              <thead>
-                <tr>
-                  <th>Document</th>
-                  <th>Type</th>
-                  <th>Upload Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>INV-2024-001.pdf</td>
-                  <td>Invoice</td>
-                  <td>2024-01-15</td>
-                  <td><Badge bg="success">Processed</Badge></td>
-                  <td>
-                    <Button variant="outline-primary" size="sm">
-                      <i className="bi bi-eye"></i>
-                    </Button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>EXP-2024-002.pdf</td>
-                  <td>Expense Report</td>
-                  <td>2024-01-14</td>
-                  <td><Badge bg="warning">Processing</Badge></td>
-                  <td>
-                    <Button variant="outline-primary" size="sm">
-                      <i className="bi bi-eye"></i>
-                    </Button>
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
-          </div>
-        </Card.Body>
-      </Card>
-    </div>
-  );
-
-  const renderWorkspaceContent = () => (
-    <div className="workspace-content">
-      <Row className="mb-4">
-        <Col>
-          <h4 className="mb-3">Financial Workspace</h4>
-          <p className="text-muted">Manage your financial documents and processes</p>
-        </Col>
-      </Row>
-
-      {/* Workspace Tools */}
-      <Row className="mb-4">
-        <Col md={4}>
-          <Card className="workspace-tool-card h-100">
-            <Card.Body className="text-center d-flex flex-column">
-              <i className="bi bi-folder-plus fs-1 text-primary mb-3"></i>
-              <h5>Document Organization</h5>
-              <p className="text-muted flex-grow-1">Organize and categorize your financial documents</p>
-              <Button variant="outline-primary" className="mt-auto">
-                <i className="bi bi-folder me-2"></i>
-                Manage Documents
-              </Button>
-            </Card.Body>
-          </Card>
-        </Col>
-        
-        <Col md={4}>
-          <Card className="workspace-tool-card h-100">
-            <Card.Body className="text-center d-flex flex-column">
-              <i className="bi bi-calculator fs-1 text-success mb-3"></i>
-              <h5>Financial Calculator</h5>
-              <p className="text-muted flex-grow-1">Perform financial calculations and analysis</p>
-              <Button variant="outline-success" className="mt-auto">
-                <i className="bi bi-calculator me-2"></i>
-                Open Calculator
-              </Button>
-            </Card.Body>
-          </Card>
-        </Col>
-
-        <Col md={4}>
-          <Card className="workspace-tool-card h-100">
-            <Card.Body className="text-center d-flex flex-column">
-              <i className="bi bi-file-earmark-spreadsheet fs-1 text-info mb-3"></i>
-              <h5>Export Tools</h5>
-              <p className="text-muted flex-grow-1">Export financial data in various formats</p>
-              <Button variant="outline-info" className="mt-auto">
-                <i className="bi bi-download me-2"></i>
-                Export Data
-              </Button>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-
-      {/* Quick Actions */}
-      <Card>
-        <Card.Header>
-          <h5 className="mb-0">Quick Actions</h5>
-        </Card.Header>
-        <Card.Body>
-          <Row>
-            <Col md={6}>
-              <div className="d-grid gap-2">
-                <Button variant="outline-primary">
-                  <i className="bi bi-file-plus me-2"></i>Create New Invoice
-                </Button>
-                <Button variant="outline-success">
-                  <i className="bi bi-journal-check me-2"></i>Review Pending Items
-                </Button>
-              </div>
-            </Col>
-            <Col md={6}>
-              <div className="d-grid gap-2">
-                <Button variant="outline-info">
-                  <i className="bi bi-graph-up me-2"></i>Generate Reports
-                </Button>
-                <Button variant="outline-warning">
-                  <i className="bi bi-exclamation-triangle me-2"></i>Review Alerts
-                </Button>
-              </div>
-            </Col>
-          </Row>
-        </Card.Body>
-      </Card>
-    </div>
-  );
-
-  // Modal handler
-  const { openModal } = useModal();
-
-  // Logout handler
   const handleLogout = () => {
     if (window.handleLogout) {
       window.handleLogout();
@@ -516,23 +79,8 @@ const FinancePageComponent = () => {
     }
   };
 
-  // --- Modal Trigger Handlers ---
-  const handleOpenModal = (modalId, modalProps = {}) => {
-    console.log(`[FinancePage] Attempting to open modal: ${modalId}`);
-    console.log(`[FinancePage] Modal Props:`, modalProps);
-    openModal(modalId, modalProps);
-  };
-
-  if (!isSettingsInitialized) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
-        <div className="text-center">
-          <Spinner animation="border" role="status" className="mb-3" />
-          <div>Loading Finance Module...</div>
-        </div>
-      </div>
-    );
-  }
+  // Get the themed background image path for finance
+  const backgroundImagePath = getThemedImagePath('01200.png');
 
   return (
     <div
@@ -544,220 +92,211 @@ const FinancePageComponent = () => {
         backgroundRepeat: 'no-repeat',
         backgroundAttachment: 'fixed',
         minHeight: '100vh',
-        width: '100%'
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
       }}
     >
-      {/* Accordion Integration */}
-      <AccordionProvider>
-        <AccordionComponent settingsManager={settingsManager} />
-      </AccordionProvider>
-      
-      {/* Navigation Container - Ensure always inspectable */}
-      <div className="finance-navigation-container">
-        <div className="finance-nav-row">
-          {/* State Buttons */}
-          <button
-            type="button"
-            className={`state-button ${activeState === "agents" ? "active" : ""}`}
-            onClick={() => setActiveState("agents")}
-          >
-            Agents
-          </button>
-          <button
-            type="button"
-            className={`state-button ${activeState === "upsert" ? "active" : ""}`}
-            onClick={() => setActiveState("upsert")}
-          >
-            Upserts
-          </button>
-          <button
-            type="button"
-            className={`state-button ${activeState === "workspace" ? "active" : ""}`}
-            onClick={() => setActiveState("workspace")}
-          >
-            Workspace
-          </button>
+      {/* Main Layout Structure */}
+      <div className="content-wrapper" style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        justifyContent: 'center', 
+        alignItems: 'center',
+        width: '100%',
+        flex: 1
+      }}>
+        {/* Navigation Container - Finance specific */}
+        <div className="A-01200-navigation-container">
+          <div className="A-01200-nav-row">
+            {/* State Buttons */}
+            <button
+              type="button"
+              className={`state-button ${currentState === "agents" ? "active" : ""}`}
+              onClick={() => handleStateChange("agents")}
+            >
+              Agents
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+              onClick={() => handleStateChange("upserts")}
+            >
+              Upserts
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+              onClick={() => handleStateChange("workspace")}
+            >
+              Workspace
+            </button>
+          </div>
+          <button className="nav-button primary">Financial Management</button>
         </div>
-        <button className="nav-button primary">Finance</button>
-      </div>
 
-      {/* Modal Button Container - Using dynamic grid system */}
-      <div
-        className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
-        style={{ pointerEvents: 'auto' }}
-      >
-        {/* Action Buttons based on state */}
-        {activeState === "agents" && (
-          <>
-            {/* --- Financial AI Agent Buttons --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('FinancialAIAnalysisModal', { 
-                modalTitle: "Financial AI Analysis",
-                triggerPage: "01200-finance"
-              })}
-            >
-              🤖 AI Analysis
-            </button>
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('FinancialReportGeneratorModal', { 
-                modalTitle: "Report Generator",
-                triggerPage: "01200-finance"
-              })}
-            >
-              📊 Report Generator
-            </button>
-          </>
-        )}
-        {activeState === "upsert" && (
-          <>
-            {/* --- Upload Files Button --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('UpsertFileModal', {
-                modalTitle: "Upload Files",
-                triggerPage: "01200-finance"
-              })}
-            >
-              📄 Upload Files
-            </button>
-            {/* --- Import from URL Button --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('UpsertUrlModal', { 
-                modalTitle: "Import from URL",
-                triggerPage: "01200-finance"
-              })}
-            >
-              🌐 Import from URL
-            </button>
-            {/* --- Cloud Import Button --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('UpsertCloudModal', { 
-                modalTitle: "Cloud Import",
-                triggerPage: "01200-finance"
-              })}
-            >
-              ☁️ Cloud Import
-            </button>
-            {/* --- Advanced/Bulk Button --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
-                modalTitle: "Advanced/Bulk Processing",
-                triggerPage: "01200-finance"
-              })}
-            >
-              ⚙️ Advanced/Bulk
-            </button>
-          </>
-        )}
-        {activeState === "workspace" && (
-          <>
-            {/* --- Financial Dashboard Setup Button --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('FinancialDashboardSetupModal', { 
-                modalTitle: "Dashboard Setup",
-                triggerPage: "01200-finance"
-              })}
-            >
-              📊 Dashboard Setup
-            </button>
-            {/* --- Working Financial Details Button --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('WorkingFinancialDetailsModal', { 
-                modalTitle: "Working Financial Details",
-                triggerPage: "01200-finance"
-              })}
-            >
-              💰 Working Financials
-            </button>
-            {/* --- Financial Comparison Button --- */}
-            <button
-              type="button"
-              className="modal-trigger-button"
-              onClick={() => handleOpenModal('FinancialComparisonModal', { 
-                modalTitle: "Financial Comparison Analysis",
-                triggerPage: "01200-finance"
-              })}
-            >
-              📈 Financial Comparison
-            </button>
-          </>
-        )}
-      </div>
-      
-      {/* Main Content Area */}
-      <div className="content-wrapper">
-        <Card className="page-card">
-          <Card.Header className="d-flex justify-content-between align-items-center">
-            <h3>
-              {activeState === 'agents' && 'Financial AI Agents'}
-              {activeState === 'upsert' && 'Document Management'}
-              {activeState === 'workspace' && 'Financial Dashboard'}
-            </h3>
-            <div className="header-controls">
-              <Button 
-                variant="primary" 
-                onClick={() => setShowDocumentModal(true)}
-                className="me-2"
-              >
-                <i className="bi bi-plus-circle"></i> New
-              </Button>
-              <Button variant="outline-secondary">
-                <i className="bi bi-search"></i> Search
-              </Button>
-            </div>
-          </Card.Header>
-          <Card.Body>
-            {isLoading ? (
-              <div className="text-center py-4">
-                <Spinner animation="border" role="status" className="mb-3" />
-                <div>Loading financial data...</div>
-              </div>
-            ) : error ? (
-              <Alert variant="danger">{error}</Alert>
-            ) : (
+        {/* Modal Button Container - Using dynamic grid system */}
+        <div className="content-wrapper-centered">
+          <div
+            className={`A-01200-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+          >
+            {/* Action Buttons based on state - Finance specific */}
+            {currentState === "agents" && (
               <>
-                {/* State-specific content */}
-                {activeState === 'agents' && renderAgentsContent()}
-                {activeState === 'upsert' && renderUpsertContent()}
-                {activeState === 'workspace' && renderWorkspaceContent()}
+                {/* --- Financial AI Analysis Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('FinancialAIAnalysisModal', { 
+                    modalTitle: "Financial AI Analysis",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  🤖 AI Analysis
+                </button>
+                {/* --- Financial Report Generator Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('FinancialReportGeneratorModal', { 
+                    modalTitle: "Report Generator",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  📊 Report Generator
+                </button>
               </>
             )}
-          </Card.Body>
-        </Card>
+            {currentState === "upserts" && (
+              <>
+                {/* --- Upload Files Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertFileModal', {
+                    modalTitle: "Upload Files",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  📄 Upload Files
+                </button>
+                {/* --- Import from URL Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertUrlModal', { 
+                    modalTitle: "Import from URL",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  🌐 Import from URL
+                </button>
+                {/* --- Cloud Import Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertCloudModal', { 
+                    modalTitle: "Cloud Import",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  ☁️ Cloud Import
+                </button>
+                {/* --- Advanced/Bulk Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
+                    modalTitle: "Advanced/Bulk Processing",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  ⚙️ Advanced/Bulk
+                </button>
+              </>
+            )}
+            {currentState === "workspace" && (
+              <>
+                {/* --- Financial Dashboard Setup Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('FinancialDashboardSetupModal', { 
+                    modalTitle: "Dashboard Setup",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  📊 Dashboard Setup
+                </button>
+                {/* --- Working Financial Details Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('WorkingFinancialDetailsModal', { 
+                    modalTitle: "Working Financial Details",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  💰 Working Financials
+                </button>
+                {/* --- Financial Comparison Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('FinancialComparisonModal', { 
+                    modalTitle: "Financial Comparison Analysis",
+                    triggerPage: "01200-finance"
+                  })}
+                >
+                  📈 Financial Comparison
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      
+      {/* Financial Chatbot - Finance specific */}
+      <div className="financial-chatbot-container-wrapper" style={{
+        position: 'fixed',
+        bottom: '70px',
+        right: '20px',
+        zIndex: 5999,
+        visibility: 'visible',
+        opacity: 1,
+        width: 'auto',
+        height: 'auto'
+      }}>
+        <FinancialChatbot
+          pageId="01200"
+          disciplineCode="finance"
+          userId="demo-user"
+          title="Finance Assistant"
+          themeColor="#FF8C00"
+        />
       </div>
 
-      {/* Financial Chatbot Integration */}
-      <FinancialChatbot
-        pageId="01200"
-        disciplineCode="finance"
-        userId="demo-user"
-        title="Finance Assistant"
-        themeColor="#FF8C00"
-      />
+      {/* Accordion Component */}
+      {isSettingsInitialized ? (
+        <>
+          <AccordionProvider>
+            <AccordionComponent settingsManager={settingsManager} />
+          </AccordionProvider>
+        </>
+      ) : (
+        <p>Loading Accordion...</p>
+      )}
       
       {/* Logout Button */}
       <button
+        id="logout-button"
         onClick={handleLogout}
         className="logout-button"
-        title="Logout"
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -768,21 +307,6 @@ const FinancePageComponent = () => {
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
-      
-      {/* Toast Notifications */}
-      <div className="toast-container">
-        {toasts.map((toast) => (
-          <Alert
-            key={toast.id}
-            variant={toast.variant}
-            onClose={() => setToasts(toasts.filter(t => t.id !== toast.id))}
-            dismissible
-            className="toast-notification"
-          >
-            {toast.message}
-          </Alert>
-        ))}
-      </div>
     </div>
   );
 };

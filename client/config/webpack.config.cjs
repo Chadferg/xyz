@@ -118,10 +118,13 @@ module.exports = (env, argv) => {
       static: {
         directory: path.join(__dirname, '../public'),
       },
-      historyApiFallback: true,
+      historyApiFallback: {
+        disableDotRule: true,
+        index: '/index.html'
+      },
       hot: true,
       open: false,
-      port: process.env.PORT || 3002,
+      port: process.env.PORT || 3001,
       proxy: {
         '/api': {
           target: 'http://localhost:3060',

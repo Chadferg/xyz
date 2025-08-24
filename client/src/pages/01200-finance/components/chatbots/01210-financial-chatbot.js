@@ -241,30 +241,30 @@ const FinancialChatbot = ({
   return (
     <div className="financial-chatbot-container">
       {!isOpen ? (
-        <button
-          className="chatbot-toggle-btn"
-          onClick={toggleChat}
-          style={{
-            position: "fixed",
-            bottom: "20px",
-            right: "20px",
-            width: "60px",
-            height: "60px",
-            borderRadius: "50%",
-            backgroundColor: themeColor,
-            color: "white",
-            border: "none",
-            cursor: "pointer",
-            fontSize: "24px",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-            zIndex: 1000,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          💬
-        </button>
+      <button
+        className="chatbot-toggle-btn"
+        onClick={toggleChat}
+        style={{
+          position: "fixed",
+          bottom: "20px",
+          right: "20px",
+          width: "50px",
+          height: "50px",
+          borderRadius: "50%",
+          backgroundColor: themeColor,
+          color: "white",
+          border: "none",
+          cursor: "pointer",
+          fontSize: "24px",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+          zIndex: 1000,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        💬
+      </button>
       ) : (
         <div
           className="chatbot-window"
@@ -272,8 +272,8 @@ const FinancialChatbot = ({
             position: "fixed",
             bottom: "100px",
             right: "20px",
-            width: "400px",
-            height: "600px",
+            width: "calc(100vw - 30px)",
+            height: "85vh",
             backgroundColor: "white",
             borderRadius: "12px",
             boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
@@ -281,6 +281,7 @@ const FinancialChatbot = ({
             flexDirection: "column",
             zIndex: 1000,
             border: "1px solid #e0e0e0",
+            maxWidth: "400px",
           }}
         >
           {/* Header */}
