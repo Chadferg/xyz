@@ -20,18 +20,23 @@ Please restructure the page located at /Users/_PropAI/construct_ai/client/src/pa
   - Plain `<button>` elements (not Bootstrap Button components)
   - Three state buttons: Agents, Upserts, Workspace
   - Page title button at bottom with class `nav-button primary`
+- **Remove separate navigation components** - integrate directly into main page component
+- **Add modal button container** with dynamic grid system for state-based actions
 
 ### 2. CSS Positioning Requirements
 - Navigation container: `position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);`
 - State buttons: `position: fixed; bottom: calc(10px + 1.5em + 10px);`
 - Proper z-index management: container at 2000, buttons at 2001
 - Correct pointer-events handling: container `pointer-events: none`, children `pointer-events: auto !important`
+- Enhanced background image styling with comprehensive CSS properties
 
 ### 3. Component Structure
 - Replace any Bootstrap-heavy navigation with plain HTML matching 00435 pattern
-- Update state navigation component to use exact HTML structure
+- Remove separate state navigation components and integrate directly
 - Ensure proper active state handling with `.active` class
 - Use page-specific primary color for theming
+- Add useEffect for button container visibility animation
+- Implement useModal hook for modal triggering
 
 ### 4. Reference Implementation
 - Read `/Users/_PropAI/construct_ai/client/src/pages/00435-contracts-post-award/components/00435-contracts-post-award-page.js`
@@ -44,6 +49,8 @@ Please restructure the page located at /Users/_PropAI/construct_ai/client/src/pa
 - Preserve existing chatbot functionality
 - Maintain modal systems and workflows
 - Keep existing background image handling
+- Add state-based background image support
+- Implement comprehensive modal trigger system
 
 ### 6. Verification Steps
 - Confirm navigation buttons are positioned at bottom center of viewport
@@ -51,17 +58,21 @@ Please restructure the page located at /Users/_PropAI/construct_ai/client/src/pa
 - Verify active state styling works correctly
 - Ensure responsive design is maintained
 - Check that existing functionality still works
+- Verify modal button container appears and functions correctly
+- Test all three states (Agents, Upserts, Workspace) with their respective actions
 
 ## Implementation Process:
 
 1. **Analysis Phase**: Read reference files (00435 implementation and CSS)
-2. **Structure Update**: Modify component HTML to match 00435 pattern
-3. **CSS Update**: Add page-specific CSS classes following 00435 positioning pattern
-4. **Testing**: Verify navigation positioning and functionality
-5. **Integration**: Ensure all existing features still work
+2. **Component Restructuring**: Remove separate navigation component, integrate navigation directly
+3. **State Management**: Add button container visibility state and useEffect
+4. **Modal Integration**: Add useModal hook and modal trigger handlers
+5. **CSS Enhancement**: Update CSS with comprehensive 00435 positioning and styling
+6. **Testing**: Verify navigation positioning, clickability, and functionality
+7. **Integration**: Ensure all existing features still work with new structure
 
 ## Expected Outcome:
-The navigation buttons should be positioned at the bottom center of the screen, matching the 00435 implementation exactly, with proper three-state navigation functionality and consistent styling.
+The navigation buttons should be positioned at the bottom center of the screen, matching the 00435 implementation exactly, with proper three-state navigation functionality, modal button container with state-based actions, and consistent styling.
 
 Please proceed with this restructuring task, ensuring the navigation is positioned at the bottom center as specified in the PAGE_ARCHITECTURE_GUIDE.md documentation.
 ```

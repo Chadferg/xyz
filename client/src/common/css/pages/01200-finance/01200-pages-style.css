@@ -30,81 +30,79 @@
   background-attachment: fixed;
 }
 
-/* State Navigation - 00435 Style - Bottom Positioned */
-.state-navigation {
-  position: fixed;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  background: transparent;
-  border: none;
-  margin: 0;
-  z-index: 2000;
-  pointer-events: none;
-  box-shadow: none;
-}
-
-.state-navigation > * {
-  pointer-events: auto !important;
-}
-
-/* Finance Navigation Container (matches 00435 pattern) */
-.finance-navigation-container {
+/* Navigation Container (Generic) */
+/* Positions the navigation controls at the bottom of the page - MATCH 00425 */
+.finance-navigation-container, /* 01200-specific class name */
+.navigation-container { /* Generic class name */
   position: fixed;
   left: 50%;
   bottom: 10px; /* 10px from bottom of viewport */
   transform: translateX(-50%); /* Center horizontally */
   text-align: center;
-  z-index: 2000; /* High z-index to ensure buttons are clickable */
+  z-index: 2000; /* Increased z-index to ensure buttons are clickable */
   background: transparent; /* Transparent background */
   pointer-events: none; /* Allow clicks to pass through to child elements */
 }
 
+.navigation-container > *,
 .finance-navigation-container > * {
-  pointer-events: auto !important; /* Ensure child elements can receive clicks */
+  pointer-events: auto !important; /* Ensure child elements can receive clicks - DEBUG: Added !important */
 }
 
-/* Finance Navigation Row */
-.finance-nav-row {
+/* DEBUG: Explicit pointer events for state buttons */
+.finance-navigation-container .state-button,
+.navigation-container .state-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Navigation Row (Generic) */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00425 */
+.finance-nav-row { /* 01200-specific class name */
   position: fixed;
   left: 50%;
-  bottom: calc(10px + 1.5em + 10px); /* 10px from bottom + title height + 10px spacing */
+  bottom: calc(
+    10px + 1.5em + 10px
+  ); /* 10px from bottom + title height + 10px spacing */
   transform: translateX(-50%); /* Center horizontally */
   display: flex;
   gap: 10px; /* Space between buttons */
-  z-index: 2001; /* Above navigation container */
-  pointer-events: auto !important; /* Explicit pointer events */
+  z-index: 2001; /* DEBUG: Increased z-index above navigation container */
+  pointer-events: auto !important; /* DEBUG: Explicit pointer events */
 }
 
-/* Ensure all children of nav-row are clickable */
+/* DEBUG: Ensure all children of nav-row are clickable */
 .finance-nav-row > * {
   pointer-events: auto !important;
 }
 
-/* Finance-specific state button styling (inherits from .state-button but ensures proper styling) */
-.finance-navigation-container .state-button,
-.finance-nav-row .state-button {
+/* State Button Styling */
+/* Styles for the Agents, Upserts, and Workspace buttons */
+/* These styles are identical to 00425 and are also defined in common components CSS */
+.state-button {
   background: white; /* White background */
-  border: 1px solid #FF8C00; /* Orange border using finance primary color */
+  border: 1px solid #ffa500; /* Orange border */
   border-radius: 20px; /* Rounded corners */
   color: black; /* Black text */
   padding: 8px 16px; /* Consistent padding */
   cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size for compact display */
   transition: all 0.2s; /* Smooth transition for hover effects */
-  pointer-events: auto !important;
 }
 
-/* Active State Button for Finance */
-.finance-navigation-container .state-button.active,
-.finance-nav-row .state-button.active {
-  background: #FF8C00; /* Orange background when active */
+/* Active State Button */
+/* Styling for currently selected state button */
+/* This style is identical to 00425 and is also defined in common components CSS */
+.state-button.active {
+  background: #ffa500; /* Orange background when active */
   color: white; /* White text when active */
 }
 
-/* Primary Navigation Button for Finance */
-.finance-navigation-container .nav-button.primary {
-  color: #FF8C00; /* Orange text using finance primary color */
+/* Primary Navigation Button */
+/* Styles for the main page title button */
+/* This style is identical to 00425 and is also defined in common components CSS */
+.nav-button.primary {
+  color: #ffa500; /* Orange text */
   background: transparent; /* Completely transparent background */
   border: none; /* No border */
   padding: 10px 20px; /* Consistent padding */
@@ -115,28 +113,52 @@
   z-index: 100; /* Ensure text is visible above background */
 }
 
-.state-button {
-  font-weight: 500;
-  transition: all 0.2s ease;
-  border-radius: 8px;
-  padding: 10px 20px;
-  border: 2px solid var(--primary-color);
-  background-color: transparent;
-  color: var(--primary-color);
+/* Modal Trigger Button (01200-specific) */
+/* Styles for the placeholder buttons that will trigger modals - MATCH 00425 */
+.finance-modal-trigger-button { /* 01200-specific class name */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
 }
 
-.state-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(255, 140, 0, 0.25);
-  background-color: var(--primary-color);
-  color: white;
-  border-color: var(--primary-color);
+/* Modal Trigger Button Hover State (01200-specific) */
+/* Hover effects for modal trigger buttons - MATCH 00425 */
+.finance-modal-trigger-button:hover { /* 01200-specific class name */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
-.state-button.btn-primary {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-  color: white;
+/* Modal Trigger Button (Generic) */
+/* Styles for the buttons that trigger modals */
+/* These styles are identical to 00425 and are also defined in common components CSS */
+.modal-trigger-button { /* Generic class name (used by both 00425 and 01200) */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
+}
+
+/* Modal Trigger Button Hover State (Generic) */
+/* Hover effects for modal trigger buttons */
+/* This style is identical to 00425 and is also defined in common components CSS */
+.modal-trigger-button:hover { /* Generic class name (used by both 00425 and 01200) */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
 /* Main Content Card */

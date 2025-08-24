@@ -23,10 +23,10 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
+import { useModal } from '@components/modal/hooks/00170-useModal.js';
 
 // Import page-specific components
 import FinancialChatbot from "./chatbots/01210-financial-chatbot.js";
-import FinanceStateNavigation from "./01200-state-navigation.js";
 
 // Import CSS
 import "../../../common/css/pages/01200-finance/01200-pages-style.css";
@@ -38,6 +38,7 @@ const FinancePageComponent = () => {
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
   
   // Financial document states
   const [documents, setDocuments] = useState([]);
@@ -132,6 +133,15 @@ const FinancePageComponent = () => {
     return () => {
       console.log("[01200-Finance] Component unmounting");
     };
+  }, []);
+
+  // Effect for button visibility animation
+  useEffect(() => {
+    // Always make the container visible after initial load
+    const timer = setTimeout(() => {
+      setIsButtonContainerVisible(true);
+    }, 100);
+    return () => clearTimeout(timer);
   }, []);
 
   // AI Tools Configuration for Financial Analysis
@@ -494,6 +504,9 @@ const FinancePageComponent = () => {
     </div>
   );
 
+  // Modal handler
+  const { openModal } = useModal();
+
   // Logout handler
   const handleLogout = () => {
     if (window.handleLogout) {
@@ -501,6 +514,13 @@ const FinancePageComponent = () => {
     } else {
       console.error("Global handleLogout function not found.");
     }
+  };
+
+  // --- Modal Trigger Handlers ---
+  const handleOpenModal = (modalId, modalProps = {}) => {
+    console.log(`[FinancePage] Attempting to open modal: ${modalId}`);
+    console.log(`[FinancePage] Modal Props:`, modalProps);
+    openModal(modalId, modalProps);
   };
 
   if (!isSettingsInitialized) {
@@ -519,8 +539,12 @@ const FinancePageComponent = () => {
       className="finance-page page-background"
       style={{
         backgroundImage: `url(${backgroundImagePath})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center bottom',
+        backgroundRepeat: 'no-repeat',
         backgroundAttachment: 'fixed',
-        minHeight: '100vh'
+        minHeight: '100vh',
+        width: '100%'
       }}
     >
       {/* Accordion Integration */}
@@ -528,11 +552,152 @@ const FinancePageComponent = () => {
         <AccordionComponent settingsManager={settingsManager} />
       </AccordionProvider>
       
-      {/* State Navigation */}
-      <FinanceStateNavigation 
-        activeState={activeState} 
-        setActiveState={setActiveState} 
-      />
+      {/* Navigation Container - Ensure always inspectable */}
+      <div className="finance-navigation-container">
+        <div className="finance-nav-row">
+          {/* State Buttons */}
+          <button
+            type="button"
+            className={`state-button ${activeState === "agents" ? "active" : ""}`}
+            onClick={() => setActiveState("agents")}
+          >
+            Agents
+          </button>
+          <button
+            type="button"
+            className={`state-button ${activeState === "upsert" ? "active" : ""}`}
+            onClick={() => setActiveState("upsert")}
+          >
+            Upserts
+          </button>
+          <button
+            type="button"
+            className={`state-button ${activeState === "workspace" ? "active" : ""}`}
+            onClick={() => setActiveState("workspace")}
+          >
+            Workspace
+          </button>
+        </div>
+        <button className="nav-button primary">Finance</button>
+      </div>
+
+      {/* Modal Button Container - Using dynamic grid system */}
+      <div
+        className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+        style={{ pointerEvents: 'auto' }}
+      >
+        {/* Action Buttons based on state */}
+        {activeState === "agents" && (
+          <>
+            {/* --- Financial AI Agent Buttons --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('FinancialAIAnalysisModal', { 
+                modalTitle: "Financial AI Analysis",
+                triggerPage: "01200-finance"
+              })}
+            >
+              🤖 AI Analysis
+            </button>
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('FinancialReportGeneratorModal', { 
+                modalTitle: "Report Generator",
+                triggerPage: "01200-finance"
+              })}
+            >
+              📊 Report Generator
+            </button>
+          </>
+        )}
+        {activeState === "upsert" && (
+          <>
+            {/* --- Upload Files Button --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('UpsertFileModal', {
+                modalTitle: "Upload Files",
+                triggerPage: "01200-finance"
+              })}
+            >
+              📄 Upload Files
+            </button>
+            {/* --- Import from URL Button --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('UpsertUrlModal', { 
+                modalTitle: "Import from URL",
+                triggerPage: "01200-finance"
+              })}
+            >
+              🌐 Import from URL
+            </button>
+            {/* --- Cloud Import Button --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('UpsertCloudModal', { 
+                modalTitle: "Cloud Import",
+                triggerPage: "01200-finance"
+              })}
+            >
+              ☁️ Cloud Import
+            </button>
+            {/* --- Advanced/Bulk Button --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
+                modalTitle: "Advanced/Bulk Processing",
+                triggerPage: "01200-finance"
+              })}
+            >
+              ⚙️ Advanced/Bulk
+            </button>
+          </>
+        )}
+        {activeState === "workspace" && (
+          <>
+            {/* --- Financial Dashboard Setup Button --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('FinancialDashboardSetupModal', { 
+                modalTitle: "Dashboard Setup",
+                triggerPage: "01200-finance"
+              })}
+            >
+              📊 Dashboard Setup
+            </button>
+            {/* --- Working Financial Details Button --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('WorkingFinancialDetailsModal', { 
+                modalTitle: "Working Financial Details",
+                triggerPage: "01200-finance"
+              })}
+            >
+              💰 Working Financials
+            </button>
+            {/* --- Financial Comparison Button --- */}
+            <button
+              type="button"
+              className="modal-trigger-button"
+              onClick={() => handleOpenModal('FinancialComparisonModal', { 
+                modalTitle: "Financial Comparison Analysis",
+                triggerPage: "01200-finance"
+              })}
+            >
+              📈 Financial Comparison
+            </button>
+          </>
+        )}
+      </div>
       
       {/* Main Content Area */}
       <div className="content-wrapper">
