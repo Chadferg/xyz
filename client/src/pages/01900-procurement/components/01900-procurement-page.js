@@ -1,101 +1,79 @@
 /**
- * Procurement Page Component - Based on 0102-administration structure
+ * Procurement Page Component - Based on 00435 architecture pattern
  */
 
 import React, { useState, useEffect } from "react";
-// Assume a background component exists or will be created for 1900
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; // Import getThemedImagePath
-// TODO: Import 1900-specific modal handlers/system if needed
+import { useModal } from "@components/modal/hooks/00170-useModal.js";
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 
-// Import chatbot components for Procurement page
-
-// Import CSS
+// Import page-specific CSS
 import "../../../common/css/pages/01900-procurement/01900-pages-style.css";
 
-// Renamed component
 const ProcurementPageComponent = () => {
-  const [currentState, setCurrentState] = useState(null);
-
-  // Effect to set page title
-  useEffect(() => {
-    document.title = "Procurement Page";
-  }, []);
- // Default state to null
+  const [currentState, setCurrentState] = useState("agents"); // Default to agents
   const [isButtonContainerVisible, setIsButtonContainerVisible] =
     useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  // TODO: Add state for modal management if needed
+  const { openModal } = useModal();
 
   // Effect for initialization
   useEffect(() => {
     const init = async () => {
-      console.log("[ProcurementPage DEBUG] useEffect init started."); // Updated log
+      console.log("[ProcurementPage] useEffect init started.");
+
       try {
-        console.log(
-          "[ProcurementPage DEBUG] BEFORE settingsManager.initialize()" // Updated log
-        );
+        console.log("[ProcurementPage] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log(
-          "[ProcurementPage DEBUG] AFTER settingsManager.initialize()" // Updated log
-        );
-        console.log(
-          "[ProcurementPage DEBUG] BEFORE setIsSettingsInitialized(true)" // Updated log
-        );
+        console.log("[ProcurementPage] AFTER settingsManager.initialize()");
+        console.log("[ProcurementPage] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-        console.log(
-          "[ProcurementPage DEBUG] AFTER setIsSettingsInitialized(true)" // Updated log
-        );
+        console.log("[ProcurementPage] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
         console.error(
-          "[ProcurementPage DEBUG] Error during settings initialization:", // Updated log
+          "[ProcurementPage] Error during settings initialization:",
           error
         );
-        console.error("[ProcurementPage DEBUG] Error Name:", error?.name); // Updated log
-        console.error(
-          "[ProcurementPage DEBUG] Error Message:",
-          error?.message
-        ); // Updated log
-        console.error("[ProcurementPage DEBUG] Error Stack:", error?.stack); // Updated log
+        console.error("[ProcurementPage] Error Name:", error?.name);
+        console.error("[ProcurementPage] Error Message:", error?.message);
+        console.error("[ProcurementPage] Error Stack:", error?.stack);
+        setIsSettingsInitialized(true);
       }
     };
 
-    console.log("[ProcurementPage DEBUG] Calling init() function..."); // Updated log
+    console.log("[ProcurementPage] Calling init() function...");
     init();
-    console.log("[ProcurementPage DEBUG] Called init() function."); // Updated log
+    console.log("[ProcurementPage] Called init() function.");
 
-    // Auth listener setup (Keep commented out for now)
-    /* ... */
-
-    // Cleanup function
     return () => {
-      /* ... */
+      // Cleanup function
     };
   }, []);
 
   // Effect for button visibility animation
   useEffect(() => {
-    setIsButtonContainerVisible(false);
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
-  }, [currentState]);
+  }, []);
 
   const handleStateChange = (newState) => {
-    // Toggle logic: if clicking the same button, deactivate; otherwise, activate new state.
-    setCurrentState(prevState => prevState === newState ? null : newState);
+    console.log("[ProcurementPage] State button clicked:", newState);
+    console.log("[ProcurementPage] Current state before change:", currentState);
+
+    setCurrentState(newState);
+    console.log("[ProcurementPage] State change completed to:", newState);
   };
 
-  // Placeholder for modal click handler
-  const handleModalClick = (modalTarget) => {
-    console.log("TODO: Open 1900 modal:", modalTarget); // Updated log
-    // Add logic to handle 1900 modals later
+  const handleOpenModal = (modalId, modalProps = {}) => {
+    console.log(`[ProcurementPage] Attempting to open modal: ${modalId}`);
+    console.log(`[ProcurementPage] Modal Props:`, modalProps);
+    openModal(modalId, modalProps);
   };
 
-  // Logout handler
   const handleLogout = () => {
     if (window.handleLogout) {
       window.handleLogout();
@@ -104,112 +82,206 @@ const ProcurementPageComponent = () => {
     }
   };
 
-  // Get the themed background image path
-  const backgroundImagePath = getThemedImagePath('01900.png');
+  // Get the themed background image path for procurement
+  const backgroundImagePath = getThemedImagePath("01900.png");
 
   return (
     <div
-      className="procurement-page page-background" // Updated class
+      className="procurement-page page-background"
       style={{
         backgroundImage: `url(${backgroundImagePath})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center bottom',
-        backgroundRepeat: 'no-repeat',
-        backgroundAttachment: 'fixed',
-        minHeight: '100vh',
-        width: '100%',
-        zIndex: -1, // Ensure it's behind content
+        backgroundSize: "cover",
+        backgroundPosition: "center bottom",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "fixed",
+        minHeight: "100vh",
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
       }}
     >
       {/* Main Layout Structure */}
-      <div className="content-wrapper">
-        <div className="main-content">
-          {/* Navigation Container */}
-          <div className="A-1900-navigation-container"> {/* Updated class */}
-            <div className="A-1900-nav-row"> {/* Updated class */}
-              {/* Define appropriate states for Procurement */}
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
-              >
-                Agents
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upserts" ? "active" : ""}`}
-                onClick={() => handleStateChange("upserts")}
-              >
-                Upsert
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
-              >
-                Workspace
-              </button>
-            </div>
-            {/* Page Title */}
-            <button className="nav-button primary">Procurement</button>
+      <div
+        className="content-wrapper"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          width: "100%",
+          flex: 1,
+        }}
+      >
+        {/* Navigation Container - Procurement specific */}
+        <div className="A-01900-navigation-container">
+          <div className="A-01900-nav-row">
+            {/* State Buttons */}
+            <button
+              type="button"
+              className={`state-button ${currentState === "agents" ? "active" : ""}`}
+              onClick={() => handleStateChange("agents")}
+            >
+              Agents
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+              onClick={() => handleStateChange("upserts")}
+            >
+              Upserts
+            </button>
+            <button
+              type="button"
+              className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+              onClick={() => handleStateChange("workspace")}
+            >
+              Workspace
+            </button>
           </div>
+          <button className="nav-button primary">Procurement</button>
+        </div>
 
-          {/* Button container */}
+        {/* Modal Button Container - Using dynamic grid system */}
+        <div className="content-wrapper-centered">
           <div
-            className={`A-1900-button-container ${isButtonContainerVisible ? "visible" : ""}`} // Updated class
+            className={`A-01900-button-container ${isButtonContainerVisible ? "visible" : ""}`}
           >
-            {/* Updated Action Buttons (Placeholders) */}
+            {/* Action Buttons based on state - Procurement specific */}
             {currentState === "agents" && (
               <>
-                {/* Placeholder buttons for Agents state */}
+                {/* --- Procurement AI Analysis Button --- */}
                 <button
                   type="button"
-                  className="A-1900-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("agentAction1")}
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("ProcurementAIAnalysisModal", {
+                      modalTitle: "Procurement AI Analysis",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
                 >
-                  Agent Action 1 {/* Updated title */}
+                  🤖 AI Analysis
                 </button>
+                {/* --- Procurement Report Generator Button --- */}
                 <button
                   type="button"
-                  className="A-1900-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("agentAction2")}
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("ProcurementReportGeneratorModal", {
+                      modalTitle: "Report Generator",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
                 >
-                  Agent Action 2 {/* Updated title */}
+                  📊 Report Generator
                 </button>
               </>
             )}
-            {currentState === "upserts" &&
+            {currentState === "upserts" && (
               <>
-                {/* Placeholder buttons for Upserts state */}
+                {/* --- Upload Files Button --- */}
                 <button
                   type="button"
-                  className="A-1900-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("upsertAction1")}
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("UpsertFileModal", {
+                      modalTitle: "Upload Files",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
                 >
-                  Upsert Action 1 {/* Updated title */}
+                  📄 Upload Files
                 </button>
+                {/* --- Import from URL Button --- */}
                 <button
                   type="button"
-                  className="A-1900-modal-trigger-button" // Updated class
-                  onClick={() => handleModalClick("upsertAction2")}
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("UpsertUrlModal", {
+                      modalTitle: "Import from URL",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
                 >
-                  Upsert Action 2 {/* Updated title */}
+                  🌐 Import from URL
+                </button>
+                {/* --- Cloud Import Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("UpsertCloudModal", {
+                      modalTitle: "Cloud Import",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  ☁️ Cloud Import
+                </button>
+                {/* --- Advanced/Bulk Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("UpsertUnstructuredModal", {
+                      modalTitle: "Advanced/Bulk Processing",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  ⚙️ Advanced/Bulk
                 </button>
               </>
-            }
+            )}
             {currentState === "workspace" && (
-              // Placeholder button for Workspace state
-              <button
-                type="button"
-                className="A-1900-modal-trigger-button" // Updated class
-                onClick={() => handleModalClick("workspaceAction1")}
-              >
-                Workspace Action 1 {/* Updated title */}
-              </button>
+              <>
+                {/* --- Procurement Dashboard Setup Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("ProcurementDashboardSetupModal", {
+                      modalTitle: "Dashboard Setup",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  📊 Dashboard Setup
+                </button>
+                {/* --- Working Procurement Details Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("WorkingProcurementDetailsModal", {
+                      modalTitle: "Working Procurement Details",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  💰 Working Procurement
+                </button>
+                {/* --- Procurement Comparison Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("ProcurementComparisonModal", {
+                      modalTitle: "Procurement Comparison Analysis",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  📈 Procurement Comparison
+                </button>
+              </>
             )}
           </div>
         </div>
       </div>
+
       {/* Accordion Component */}
       {isSettingsInitialized ? (
         <>
@@ -220,14 +292,16 @@ const ProcurementPageComponent = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
+
+
       {/* Logout Button */}
       <button
         id="logout-button"
         onClick={handleLogout}
-        className="A-1900-logout-button" // Use page-specific class for styling
+        className="logout-button"
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -238,16 +312,8 @@ const ProcurementPageComponent = () => {
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
-      {/* Conditionally Render Chatbots based on state */}
-      <div id="chatbot-container">
-        {currentState === "workspace" && <WorkspaceChatbot />}
-        {currentState === "upserts" && <UpsertChatbot />}
-        {currentState === "agents" && <AgentChatbot />}
-      </div>
-      {/* Modal container removed - handled by ModalProvider or similar */}
     </div>
   );
 };
 
-// Export the component as default
 export default ProcurementPageComponent;
