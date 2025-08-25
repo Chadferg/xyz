@@ -20,19 +20,8 @@ export const getExternalApiConfigurations = async () => {
       }
     }
     
-    // Map fields to match frontend expectations
-    return dataArray.map(config => ({
-      id: config.id,
-      api_name: config.configuration_name || config.api_name || config.provider,
-      api_type: config.provider || config.api_type || 'Custom',
-      endpoint_url: config.endpoint_url || '',
-      api_key: config.api_key || '',
-      organization_id: config.organization_id || 'default-org',
-      is_active: config.is_active !== undefined ? config.is_active : true,
-      description: config.description || '',
-      created_at: config.created_at || new Date().toISOString(),
-      updated_at: config.updated_at || config.created_at || new Date().toISOString()
-    }));
+    // Return data as-is since field names now match
+    return dataArray;
   } catch (error) {
     console.warn('Error fetching external API configurations:', error);
     return []; // Return empty array to prevent UI crash
@@ -65,21 +54,13 @@ export const getExternalApiConfiguration = async (id) => {
 
 export const saveExternalApiConfiguration = async (config) => {
   try {
-    // Map frontend fields to backend fields (only send expected fields)
-    const backendConfig = {
-      provider: config.api_type || config.provider || 'Custom',
-      api_key: config.api_key,
-      configuration_name: config.api_name || config.configuration_name,
-      description: config.description || '',
-      is_active: config.is_active !== undefined ? config.is_active : true
-    };
-
+    // Send config directly since field names now match
     const response = await fetch('/api/external-apis', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(backendConfig)
+      body: JSON.stringify(config)
     });
     if (!response.ok) {
       const errorText = await response.text();
@@ -104,21 +85,13 @@ export const saveExternalApiConfiguration = async (config) => {
 
 export const updateExternalApiConfiguration = async (id, config) => {
   try {
-    // Map frontend fields to backend fields (only send expected fields)
-    const backendConfig = {
-      provider: config.api_type || config.provider || 'Custom',
-      api_key: config.api_key,
-      configuration_name: config.api_name || config.configuration_name,
-      description: config.description || '',
-      is_active: config.is_active !== undefined ? config.is_active : true
-    };
-
+    // Send config directly since field names now match
     const response = await fetch(`/api/external-apis/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(backendConfig)
+      body: JSON.stringify(config)
     });
     if (!response.ok) {
       const errorText = await response.text();
@@ -187,7 +160,7 @@ export const testExternalApiConfiguration = async (id) => {
 export const getTavilyApiConfiguration = async () => {
   try {
     const configs = await getExternalApiConfigurations();
-    return configs.find(config => config.provider === 'Tavily' && config.is_active) || null;
+    return configs.find(config => config.api_type === 'Tavily' && config.is_active) || null;
   } catch (error) {
     console.warn('Failed to get Tavily API configuration:', error);
     return null;
@@ -198,7 +171,7 @@ export const getTavilyApiConfiguration = async () => {
 export const getApiConfigurationByProvider = async (providerName) => {
   try {
     const configs = await getExternalApiConfigurations();
-    return configs.find(config => config.provider === providerName && config.is_active) || null;
+    return configs.find(config => config.api_type === providerName && config.is_active) || null;
   } catch (error) {
     console.warn(`Failed to get ${providerName} API configuration:`, error);
     return null;

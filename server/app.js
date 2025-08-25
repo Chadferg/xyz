@@ -23,6 +23,9 @@ import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
 import promptsRouter from "./src/routes/prompts-routes.js";
 import timesheetRouter from "./src/routes/timesheet-routes.js";
 import externalApiRouter from "./src/routes/external-api-routes.js";
+import simpleExternalApiRouter from "./src/routes/simple-external-api-routes.js";
+import testRouter from "./src/routes/test-routes.js";
+import tavilyTestRouter from "./src/routes/tavily-test-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -102,6 +105,15 @@ app.use("/api", timesheetRouter);
 
 // Use the external API router
 app.use("/api/external-apis", externalApiRouter);
+
+// Use the simple external API router
+app.use("/api/simple-external-apis", simpleExternalApiRouter);
+
+// Use the test router
+app.use("/api", testRouter);
+
+// Use the Tavily test router
+app.use("/api/tavily", tavilyTestRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {

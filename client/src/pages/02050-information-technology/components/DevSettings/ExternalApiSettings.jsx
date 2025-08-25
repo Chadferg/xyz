@@ -47,7 +47,8 @@ const ExternalApiSettings = () => {
     try {
       setLoading(true);
       const data = await getExternalApiConfigurations();
-      const dataArray = Array.isArray(data) ? data : [];
+      // Ensure we always have a proper array
+      const dataArray = Array.isArray(data) ? data : (data && typeof data === 'object' && Array.isArray(data.data) ? data.data : []);
       setConfigs(dataArray);
       
       // Show success message if data was loaded
