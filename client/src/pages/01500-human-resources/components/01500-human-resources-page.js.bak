@@ -247,9 +247,6 @@ const HumanResourcesPageComponent = () => {
 
       {/* Chatbot Container - Renders based on currentState */}
       <div id="chatbot-container">
-        {currentState === "workspace" && <FlowiseChatbot150001 />}
-        {currentState === "upsert" && <FlowiseChatbot150002 />}
-        {currentState === "agents" && <FlowiseChatbot150003 />}
       </div>
 
       {/* Modal container */}

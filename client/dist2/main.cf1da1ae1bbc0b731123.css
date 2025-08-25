@@ -14614,7 +14614,7 @@ button:focus {
   font-size: 13px;
 }
 
-a/* Finance Page Styles - 00435 Architecture Pattern */
+/* Finance Page Styles - 00435 Architecture Pattern */
 
 .finance-page {
   --primary-color: #FF8C00;
@@ -14628,6 +14628,7 @@ a/* Finance Page Styles - 00435 Architecture Pattern */
   --warning-color: #ffc107;
   --danger-color: #dc3545;
   --info-color: #17a2b8;
+  --action-button-bg: #FFD580;
   
   position: relative;
   color: var(--text-color) !important;
@@ -14958,6 +14959,18 @@ a/* Finance Page Styles - 00435 Architecture Pattern */
   transition: all 0.2s ease;
 }
 
+/* Financial Summary Grid - Responsive Layout */
+
+.financial-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
 /* Summary Cards - Workspace */
 
 .summary-card {
@@ -14966,7 +14979,8 @@ a/* Finance Page Styles - 00435 Architecture Pattern */
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
   background: white;
-  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  text-align: center;
 }
 
 .summary-card:hover {
@@ -14974,14 +14988,24 @@ a/* Finance Page Styles - 00435 Architecture Pattern */
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
 }
 
-.summary-card .card-body {
-  padding: 2rem 1.5rem;
-}
-
 .summary-card h3 {
   font-weight: 700;
-  font-size: 2rem;
+  font-size: 1.2rem;
   margin: 0.5rem 0;
+  color: var(--text-color) !important;
+}
+
+.summary-card .summary-value {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 0.5rem 0;
+  color: var(--primary-color) !important;
+}
+
+.summary-card .summary-label {
+  font-size: 0.9rem;
+  color: #666 !important;
+  display: block;
 }
 
 .summary-card i {
@@ -14996,38 +15020,201 @@ a/* Finance Page Styles - 00435 Architecture Pattern */
   border: 2px dashed #dee2e6;
 }
 
+/* Transactions Container */
+
+.transactions-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.transactions-container h3 {
+  color: var(--text-color) !important;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
 /* Table Enhancements */
 
 .table-responsive {
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1rem;
 }
 
-.table {
-  margin: 0;
+.transactions-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
 }
 
-.table thead th {
+.transactions-table thead th {
   background: linear-gradient(135deg, #f8f9fa, #e9ecef);
   border: none;
   font-weight: 600;
   color: var(--text-color) !important;
   padding: 1rem;
+  text-align: left;
 }
 
-.table tbody tr {
-  transition: all 0.2s ease;
+.transactions-table tbody tr:nth-child(even) {
+  background-color: #f8f9fa;
 }
 
-.table tbody tr:hover {
+.transactions-table tbody tr:nth-child(odd) {
+  background-color: white;
+}
+
+.transactions-table tbody tr:hover {
   background-color: rgba(255, 140, 0, 0.05);
 }
 
-.table tbody td {
+.transactions-table tbody td {
   border-color: #f0f0f0;
   padding: 1rem;
   vertical-align: middle;
+  border-bottom: 1px solid #eaeaea;
+}
+
+/* Transaction Table Cell Styles */
+
+.description-cell {
+  max-width: 200px;
+}
+
+.description-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-cell {
+  max-width: 150px;
+}
+
+.project-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.supplier-cell {
+  min-width: 180px;
+}
+
+.supplier-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.supplier-name {
+  font-weight: 500;
+  color: var(--text-color) !important;
+}
+
+.supplier-contact, .supplier-phone {
+  font-size: 0.85rem;
+  color: #666 !important;
+}
+
+.rate-cell, .quantity-cell, .amount-cell {
+  text-align: right;
+  font-family: monospace;
+}
+
+.status-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  display: inline-block;
+}
+
+.status-badge.processed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-badge.pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+/* Action Buttons */
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.action-button {
+  background: var(--action-button-bg);
+  color: #000000 !important;
+  border: 1px solid #e0c060;
+  border-radius: 6px;
+  padding: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.action-button:hover {
+  background: #ffc44d;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.action-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.action-button.view:hover {
+  background: #a8d8ff;
+  border-color: #7abaff;
+}
+
+.action-button.edit:hover {
+  background: #ffd700;
+  border-color: #e6c200;
+}
+
+/* Transactions Summary */
+
+.transactions-summary {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+
+.summary-label {
+  font-weight: 500;
+  color: #666 !important;
+}
+
+.summary-value {
+  font-weight: 600;
+  color: var(--text-color) !important;
 }
 
 /* Progress Bars */
@@ -23415,40 +23602,38 @@ body {
   z-index: 2101;
 }
 
+/* Human Resources page styles - Adapted from 00435 architecture pattern */
+/* Based on the working 00435 implementation which correctly displays background images */
+/* This CSS file provides page-specific styling for the 01500 Human Resources page */
+/* It imports common base styles and component styles, then adds page-specific overrides */
+/* Base styles and common component styles */
+/* These imports bring in foundational styles that are shared across the application */
 /* Base Styles */
-
 /* Import Layout System */
-
 /* ===========================================
    CORE LAYOUT SYSTEM
    Consolidated layout patterns from all pages
    =========================================== */
-
 /* Page Containers */
-
 .page-container {
   position: relative;
   width: 100vw;
   min-height: 100vh;
   overflow-x: hidden; /* Prevent horizontal scroll */
 }
-
 .content-wrapper {
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
-
 .main-content {
   flex: 1;
   padding-bottom: 80px; /* Space for fixed elements */
   position: relative;
   z-index: 1;
 }
-
 /* Background Container */
-
 .bg-container {
   position: fixed;
   top: 0;
@@ -23458,7 +23643,6 @@ body {
   z-index: -1;
   background-color: var(--color-background, #ffffff);
 }
-
 .bg-container img {
   display: block;
   object-fit: cover;
@@ -23466,52 +23650,41 @@ body {
   height: 100%;
   object-position: center bottom;
 }
-
 /* Responsive Layout Adjustments */
-
 @media (max-width: 600px) {
   .main-content {
     padding-bottom: 150px; /* More space on mobile */
   }
 }
-
 @media (min-width: 1200px) {
   .page-container {
     max-width: 1400px;
     margin: 0 auto;
   }
 }
-
 /* Layout Grid System (Complementing Bootstrap) */
-
 .layout-grid {
   display: grid;
   gap: 20px;
   padding: 20px;
 }
-
 .layout-grid--two-column {
   grid-template-columns: 1fr 1fr;
 }
-
 .layout-grid--three-column {
   grid-template-columns: 1fr 1fr 1fr;
 }
-
 @media (max-width: 768px) {
   .layout-grid--two-column,
   .layout-grid--three-column {
     grid-template-columns: 1fr;
   }
 }
-
 /* ===========================================
    NAVIGATION LAYOUT SYSTEM
    Standardized navigation patterns
    =========================================== */
-
 /* Base Navigation Container */
-
 .navigation-container {
   position: fixed;
   top: 0;
@@ -23522,9 +23695,7 @@ body {
   backdrop-filter: none; /* No backdrop filter */
   border-bottom: none; /* No border */
 }
-
 /* Navigation Row */
-
 .nav-row {
   position: fixed;
   display: flex;
@@ -23538,9 +23709,7 @@ body {
   background: inherit;
   z-index: inherit;
 }
-
 /* Navigation Buttons */
-
 .nav-button {
   padding: 8px 16px;
   border: none;
@@ -23551,28 +23720,22 @@ body {
   font-size: 14px;
   font-weight: 500;
 }
-
 .nav-button.primary {
   color: #ffa500; /* Orange text */
   background: transparent;
 }
-
 .nav-button.secondary {
   color: #666;
   background: rgba(0, 0, 0, 0.05);
 }
-
 .nav-button:hover {
   background: rgba(255, 165, 0, 0.1);
   transform: translateY(-1px);
 }
-
 .nav-button:active {
   transform: translateY(0);
 }
-
 /* Navigation Lists */
-
 .nav-list {
   display: flex;
   align-items: center;
@@ -23581,22 +23744,17 @@ body {
   padding: 0;
   list-style: none;
 }
-
 .nav-list-item {
   margin: 0;
 }
-
 /* Navigation Brand/Logo */
-
 .nav-brand {
   font-size: 18px;
   font-weight: bold;
   color: #333;
   text-decoration: none;
 }
-
 /* Responsive Navigation */
-
 @media (max-width: 768px) {
   .nav-row {
     padding: 8px 15px;
@@ -23616,7 +23774,6 @@ body {
     font-size: 16px;
   }
 }
-
 @media (max-width: 480px) {
   .nav-row {
     padding: 5px 10px;
@@ -23632,20 +23789,15 @@ body {
     gap: 5px;
   }
 }
-
 /* Navigation States */
-
 .navigation-container.scrolled {
   background: transparent; /* Transparent background when scrolled */
   box-shadow: none; /* No shadow */
 }
-
 /* Navigation Dropdown Support */
-
 .nav-dropdown {
   position: relative;
 }
-
 .nav-dropdown-menu {
   position: absolute;
   top: 100%;
@@ -23658,33 +23810,26 @@ body {
   z-index: 1100;
   display: none;
 }
-
 .nav-dropdown:hover .nav-dropdown-menu {
   display: block;
 }
-
 .nav-dropdown-item {
   padding: 12px 16px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
-
 .nav-dropdown-item:hover {
   background: rgba(255, 165, 0, 0.1);
 }
-
 .nav-dropdown-item:last-child {
   border-bottom: none;
 }
-
 /* ===========================================
    FIXED ELEMENTS LAYOUT
    Standardized positioning for fixed UI elements
    =========================================== */
-
 /* Button Containers */
-
 .button-container {
   position: fixed;
   z-index: 900;
@@ -23692,48 +23837,38 @@ body {
   transition: opacity 0.3s ease;
   pointer-events: none;
 }
-
 .button-container.visible {
   opacity: 1;
   pointer-events: auto;
 }
-
 /* Button Container Positions */
-
 .button-container--bottom-left {
   bottom: 20px;
   left: 20px;
 }
-
 .button-container--bottom-right {
   bottom: 20px;
   right: 20px;
 }
-
 .button-container--top-right {
   top: 80px;
   right: 20px;
 }
-
 .button-container--top-left {
   top: 80px;
   left: 20px;
 }
-
 .button-container--center-right {
   top: 50%;
   right: 20px;
   transform: translateY(-50%);
 }
-
 .button-container--center-left {
   top: 50%;
   left: 20px;
   transform: translateY(-50%);
 }
-
 /* Chatbot Container */
-
 .chatbot-container {
   position: fixed;
   bottom: 10px;
@@ -23743,14 +23878,11 @@ body {
   transition: opacity 0.3s ease, transform 0.3s ease;
   transform: scale(0.9);
 }
-
 .chatbot-container.visible {
   opacity: 1;
   transform: scale(1);
 }
-
 /* Toast Container */
-
 .toast-container {
   position: fixed;
   top: 80px;
@@ -23759,33 +23891,27 @@ body {
   max-width: 400px;
   width: 100%;
 }
-
 .toast-container--top-left {
   top: 80px;
   left: 20px;
   right: auto;
 }
-
 .toast-container--bottom-right {
   top: auto;
   bottom: 20px;
   right: 20px;
 }
-
 .toast-container--bottom-left {
   top: auto;
   bottom: 20px;
   left: 20px;
   right: auto;
 }
-
 /* Menu Container */
-
 .menu-container {
   position: fixed;
   z-index: 2100;
 }
-
 .menu-container--fullscreen {
   top: 0;
   left: 0;
@@ -23794,7 +23920,6 @@ body {
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(5px);
 }
-
 .menu-container--dropdown {
   top: 60px;
   right: 20px;
@@ -23803,9 +23928,7 @@ body {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   min-width: 250px;
 }
-
 /* Modal Container */
-
 .modal-container {
   position: fixed;
   top: 0;
@@ -23822,14 +23945,11 @@ body {
   visibility: hidden;
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
-
 .modal-container.visible {
   opacity: 1;
   visibility: visible;
 }
-
 /* Loading/Spinner Container */
-
 .loading-container {
   position: fixed;
   top: 50%;
@@ -23845,25 +23965,20 @@ body {
   min-width: 100px;
   min-height: 100px;
 }
-
 /* Floating Action Button */
-
 .fab-container {
   position: fixed;
   bottom: 20px;
   right: 20px;
   z-index: 950;
 }
-
 .fab-container--multi {
   display: flex;
   flex-direction: column;
   gap: 10px;
   align-items: flex-end;
 }
-
 /* Responsive Adjustments */
-
 @media (max-width: 600px) {
   .button-container--bottom-left,
   .button-container--bottom-right {
@@ -23902,7 +24017,6 @@ body {
     right: 15px;
   }
 }
-
 @media (max-width: 480px) {
   .button-container--bottom-left,
   .button-container--bottom-right {
@@ -23933,341 +24047,198 @@ body {
     right: 10px;
   }
 }
-
 /* Z-index Management */
-
 .z-index-backdrop { z-index: 1000; }
-
 .z-index-dropdown { z-index: 1100; }
-
 .z-index-sticky { z-index: 1200; }
-
 .z-index-fixed { z-index: 1300; }
-
 .z-index-modal-backdrop { z-index: 1400; }
-
 .z-index-modal { z-index: 1500; }
-
 .z-index-popover { z-index: 1600; }
-
 .z-index-tooltip { z-index: 1700; }
-
 .z-index-toast { z-index: 1800; }
-
 .z-index-overlay { z-index: 2000; }
-
 .z-index-menu { z-index: 2100; }
-
 /* Animation Utilities */
-
 .fade-in {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-
 .fade-in.visible {
   opacity: 1;
 }
-
 .slide-up {
   transform: translateY(20px);
   opacity: 0;
   transition: transform 0.3s ease, opacity 0.3s ease;
 }
-
 .slide-up.visible {
   transform: translateY(0);
   opacity: 1;
 }
-
 .scale-in {
   transform: scale(0.9);
   opacity: 0;
   transition: transform 0.3s ease, opacity 0.3s ease;
 }
-
 .scale-in.visible {
   transform: scale(1);
   opacity: 1;
 }
-
 /* ===========================================
    LAYOUT UTILITY CLASSES
    Additional layout helpers and modifiers
    =========================================== */
-
 /* Display Utilities */
-
 .d-flex { display: flex !important; }
-
 .d-block { display: block !important; }
-
 .d-inline { display: inline !important; }
-
 .d-inline-block { display: inline-block !important; }
-
 .d-none { display: none !important; }
-
 .d-grid { display: grid !important; }
-
 /* Position Utilities */
-
 .position-relative { position: relative !important; }
-
 .position-absolute { position: absolute !important; }
-
 .position-fixed { position: fixed !important; }
-
 .position-sticky { position: sticky !important; }
-
 .position-static { position: static !important; }
-
 /* Flex Utilities */
-
 .flex-column { flex-direction: column !important; }
-
 .flex-row { flex-direction: row !important; }
-
 .flex-wrap { flex-wrap: wrap !important; }
-
 .flex-nowrap { flex-wrap: nowrap !important; }
-
 .justify-content-start { justify-content: flex-start !important; }
-
 .justify-content-end { justify-content: flex-end !important; }
-
 .justify-content-center { justify-content: center !important; }
-
 .justify-content-between { justify-content: space-between !important; }
-
 .justify-content-around { justify-content: space-around !important; }
-
 .align-items-start { align-items: flex-start !important; }
-
 .align-items-end { align-items: flex-end !important; }
-
 .align-items-center { align-items: center !important; }
-
 .align-items-stretch { align-items: stretch !important; }
-
 .flex-1 { flex: 1 !important; }
-
 /* Grid Utilities */
-
 .grid-cols-1 { grid-template-columns: repeat(1, 1fr) !important; }
-
 .grid-cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
-
 .grid-cols-3 { grid-template-columns: repeat(3, 1fr) !important; }
-
 .grid-cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
-
 .grid-gap-1 { gap: 0.25rem !important; }
-
 .grid-gap-2 { gap: 0.5rem !important; }
-
 .grid-gap-3 { gap: 0.75rem !important; }
-
 .grid-gap-4 { gap: 1rem !important; }
-
 .grid-gap-5 { gap: 1.25rem !important; }
-
 /* Spacing Utilities */
-
 .m-0 { margin: 0 !important; }
-
 .m-1 { margin: 0.25rem !important; }
-
 .m-2 { margin: 0.5rem !important; }
-
 .m-3 { margin: 0.75rem !important; }
-
 .m-4 { margin: 1rem !important; }
-
 .m-5 { margin: 1.25rem !important; }
-
 .m-auto { margin: auto !important; }
-
 .p-0 { padding: 0 !important; }
-
 .p-1 { padding: 0.25rem !important; }
-
 .p-2 { padding: 0.5rem !important; }
-
 .p-3 { padding: 0.75rem !important; }
-
 .p-4 { padding: 1rem !important; }
-
 .p-5 { padding: 1.25rem !important; }
-
 /* Width/Height Utilities */
-
 .w-100 { width: 100% !important; }
-
 .w-75 { width: 75% !important; }
-
 .w-50 { width: 50% !important; }
-
 .w-25 { width: 25% !important; }
-
 .w-auto { width: auto !important; }
-
 .h-100 { height: 100% !important; }
-
 .h-75 { height: 75% !important; }
-
 .h-50 { height: 50% !important; }
-
 .h-25 { height: 25% !important; }
-
 .h-auto { height: auto !important; }
-
 .min-h-100vh { min-height: 100vh !important; }
-
 .min-h-100 { min-height: 100% !important; }
-
 /* Page-specific Layout Modifiers */
-
 .page-home .nav-row {
   background: rgba(255, 255, 255, 0.9);
 }
-
 .page-design .button-container {
   /* Design page specific adjustments */
 }
-
 .page-sales .navigation-container {
   /* Sales page specific adjustments */
 }
-
 .page-commercial .main-content {
   /* Commercial page specific adjustments */
 }
-
 /* Overflow Utilities */
-
 .overflow-hidden { overflow: hidden !important; }
-
 .overflow-visible { overflow: visible !important; }
-
 .overflow-scroll { overflow: scroll !important; }
-
 .overflow-auto { overflow: auto !important; }
-
 .overflow-x-hidden { overflow-x: hidden !important; }
-
 .overflow-x-auto { overflow-x: auto !important; }
-
 .overflow-y-hidden { overflow-y: hidden !important; }
-
 .overflow-y-auto { overflow-y: auto !important; }
-
 /* Z-index Utilities */
-
 .z-0 { z-index: 0 !important; }
-
 .z-10 { z-index: 10 !important; }
-
 .z-20 { z-index: 20 !important; }
-
 .z-30 { z-index: 30 !important; }
-
 .z-40 { z-index: 40 !important; }
-
 .z-50 { z-index: 50 !important; }
-
 .z-auto { z-index: auto !important; }
-
 .z-negative { z-index: -1 !important; }
-
 /* Background Utilities */
-
 .bg-transparent { background-color: transparent !important; }
-
 .bg-white { background-color: #ffffff !important; }
-
 .bg-light { background-color: #f8f9fa !important; }
-
 .bg-dark { background-color: #343a40 !important; }
-
 .bg-primary { background-color: #ffa500 !important; }
-
 /* Text Utilities */
-
 .text-left { text-align: left !important; }
-
 .text-center { text-align: center !important; }
-
 .text-right { text-align: right !important; }
-
 .text-nowrap { white-space: nowrap !important; }
-
 .text-wrap { white-space: normal !important; }
-
 /* Border Utilities */
-
 .border { border: 1px solid #dee2e6 !important; }
-
 .border-0 { border: 0 !important; }
-
 .border-top { border-top: 1px solid #dee2e6 !important; }
-
 .border-bottom { border-bottom: 1px solid #dee2e6 !important; }
-
 .border-left { border-left: 1px solid #dee2e6 !important; }
-
 .border-right { border-right: 1px solid #dee2e6 !important; }
-
 .rounded { border-radius: 0.25rem !important; }
-
 .rounded-0 { border-radius: 0 !important; }
-
 .rounded-circle { border-radius: 50% !important; }
-
 /* Shadow Utilities */
-
 .shadow-none { box-shadow: none !important; }
-
 .shadow-sm { box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important; }
-
 .shadow { box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important; }
-
 .shadow-lg { box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important; }
-
 /* Responsive Display Utilities */
-
 @media (max-width: 575.98px) {
   .d-sm-none { display: none !important; }
   .d-sm-block { display: block !important; }
   .d-sm-flex { display: flex !important; }
 }
-
 @media (max-width: 767.98px) {
   .d-md-none { display: none !important; }
   .d-md-block { display: block !important; }
   .d-md-flex { display: flex !important; }
 }
-
 @media (max-width: 991.98px) {
   .d-lg-none { display: none !important; }
   .d-lg-block { display: block !important; }
   .d-lg-flex { display: flex !important; }
 }
-
 @media (max-width: 1199.98px) {
   .d-xl-none { display: none !important; }
   .d-xl-block { display: block !important; }
   .d-xl-flex { display: flex !important; }
 }
-
 /* Page Layout Classes */
-
 .page-wrapper {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
-
 .page-header {
   position: sticky;
   top: 0;
@@ -24275,20 +24246,16 @@ body {
   background: white;
   border-bottom: 1px solid #dee2e6;
 }
-
 .page-body {
   flex: 1;
   padding: 20px;
 }
-
 .page-footer {
   background: #f8f9fa;
   padding: 20px;
   border-top: 1px solid #dee2e6;
 }
-
 /* Container Modifiers */
-
 .container-fluid-custom {
   width: 100%;
   padding-right: 15px;
@@ -24297,19 +24264,16 @@ body {
   margin-left: auto;
   max-width: 1400px;
 }
-
 .container-narrow {
   max-width: 800px;
   margin: 0 auto;
   padding: 0 20px;
 }
-
 .container-wide {
   max-width: 1600px;
   margin: 0 auto;
   padding: 0 20px;
 }
-
 :root {
   --primary-color: #007bff;
   --secondary-color: #6c757d;
@@ -24330,9 +24294,7 @@ body {
   --border-radius: 4px;
   --transition-speed: 0.3s;
 }
-
 /* Reset */
-
 *,
 *::before,
 *::after {
@@ -24340,7 +24302,6 @@ body {
   margin: 0;
   padding: 0;
 }
-
 html,
 body {
   width: 100%;
@@ -24348,14 +24309,12 @@ body {
   margin: 0;
   padding: 0;
 }
-
 html {
   font-size: var(--font-size-base);
   line-height: var(--line-height-base);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
-
 body {
   font-family: var(--font-family);
   font-size: var(--font-size-base);
@@ -24364,16 +24323,13 @@ body {
   color: var(--dark-color);
   text-align: left;
 }
-
 #root {
   width: 100%;
   height: 100%;
   overflow: auto;
   background-color: #f5f5f5; /* Ensure root does not cover background */
 }
-
 /* Typography */
-
 h1,
 h2,
 h3,
@@ -24385,27 +24341,21 @@ h6 {
   font-weight: 500;
   line-height: 1.2;
 }
-
 p {
   margin-top: 0;
   margin-bottom: var(--spacing-unit);
 }
-
 /* Links */
-
 a {
   color: var(--primary-color);
   text-decoration: none;
   background-color: transparent;
 }
-
 a:hover {
   color: #0056b3;
   text-decoration: underline;
 }
-
 /* Forms */
-
 button,
 input,
 optgroup,
@@ -24416,81 +24366,61 @@ textarea {
   font-size: inherit;
   line-height: inherit;
 }
-
 button,
 input {
   overflow: visible;
 }
-
 button,
 select {
   text-transform: none;
 }
-
 button,
 [type="button"],
 [type="reset"],
 [type="submit"] {
   -webkit-appearance: button;
 }
-
 /* Focus styles */
-
 :focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
 }
-
 /* Utility classes */
-
 .text-center {
   text-align: center;
 }
-
 .text-right {
   text-align: right;
 }
-
 .text-left {
   text-align: left;
 }
-
 .d-flex {
   display: flex;
 }
-
 .justify-content-between {
   justify-content: space-between;
 }
-
 .align-items-center {
   align-items: center;
 }
-
 .w-100 {
   width: 100%;
 }
-
 .h-100 {
   height: 100%;
 }
-
 .m-0 {
   margin: 0;
 }
-
 .p-0 {
   padding: 0;
 }
-
 /* RTL Support */
-
 [dir="rtl"] {
   text-align: right;
 }
-
 /* Accessibility */
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -24502,9 +24432,7 @@ button,
   white-space: nowrap;
   border: 0;
 }
-
 /* Print styles */
-
 @media print {
   *,
   *::before,
@@ -24533,19 +24461,12 @@ button,
     page-break-after: avoid;
   }
 }
-
 /* Background Container Setup (Consolidated) */
-
 /* ==================================================================== */
-
 /* Base background container styling for pages that use bg-container  */
-
 /* This provides a consistent foundation for background image handling */
-
 /* across all pages that implement the bg-container pattern           */
-
 /* ==================================================================== */
-
 .bg-container {
   position: fixed;              /* Fixed positioning relative to viewport */
   top: 0;                       /* Align to top of viewport */
@@ -24557,17 +24478,11 @@ button,
   pointer-events: none;         /* Don't intercept mouse events */
   overflow: hidden;            /* Prevent scrollbars if image overflows */
 }
-
 /* Background image styling within bg-container */
-
 /* ==================================================================== */
-
 /* Image element styling within bg-container for proper sizing       */
-
 /* Ensures background images maintain aspect ratio and positioning    */
-
 /* ==================================================================== */
-
 .bg-container img {
   display: block;               /* Ensure block behavior for sizing */
   width: 100%;                  /* Full container width */
@@ -24580,16 +24495,13 @@ button,
   z-index: -1;                  /* Ensure it stays behind content */
   /* Removed opacity transition for simplicity */
 }
-
 /* Removed .loaded rule */
-
 /* Hide loading overlay elements by default */
-
 #loading-indicator,
 #loading-overlay {
   display: none;
 }
-
+/* Core layout, reset, and utility styles */
 /**
  * Component Styles Index (00200-all-components.css)
  * 
@@ -24601,13 +24513,9 @@ button,
  * - The advanced grid structure for modal buttons (lines 58-125) is specifically 
  *   used by the 00435 page but also available to 00425
  */
-
 /* Import component-specific CSS files */
-
 /* Button Styles */
-
 /* Base Button */
-
 .btn {
   display: inline-block;
   font-weight: 400;
@@ -24622,182 +24530,140 @@ button,
   transition: all var(--transition-speed) ease-in-out;
   cursor: pointer;
 }
-
 /* Primary Button */
-
 .btn-primary {
   color: #fff;
   background-color: var(--primary-color);
   border-color: var(--primary-color);
 }
-
 .btn-primary:hover {
   background-color: #0056b3;
   border-color: #0056b3;
 }
-
 /* Secondary Button */
-
 .btn-secondary {
   color: #fff;
   background-color: var(--secondary-color);
   border-color: var(--secondary-color);
 }
-
 .btn-secondary:hover {
   background-color: #545b62;
   border-color: #545b62;
 }
-
 /* Success Button */
-
 .btn-success {
   color: #fff;
   background-color: var(--success-color);
   border-color: var(--success-color);
 }
-
 .btn-success:hover {
   background-color: #218838;
   border-color: #218838;
 }
-
 /* Danger Button */
-
 .btn-danger {
   color: #fff;
   background-color: var(--danger-color);
   border-color: var(--danger-color);
 }
-
 .btn-danger:hover {
   background-color: #c82333;
   border-color: #c82333;
 }
-
 /* Warning Button */
-
 .btn-warning {
   color: #212529;
   background-color: var(--warning-color);
   border-color: var(--warning-color);
 }
-
 .btn-warning:hover {
   background-color: #e0a800;
   border-color: #e0a800;
 }
-
 /* Info Button */
-
 .btn-info {
   color: #fff;
   background-color: var(--info-color);
   border-color: var(--info-color);
 }
-
 .btn-info:hover {
   background-color: #138496;
   border-color: #138496;
 }
-
 /* Light Button */
-
 .btn-light {
   color: #212529;
   background-color: var(--light-color);
   border-color: var(--light-color);
 }
-
 .btn-light:hover {
   background-color: #e2e6ea;
   border-color: #e2e6ea;
 }
-
 /* Dark Button */
-
 .btn-dark {
   color: #fff;
   background-color: var(--dark-color);
   border-color: var(--dark-color);
 }
-
 .btn-dark:hover {
   background-color: #23272b;
   border-color: #23272b;
 }
-
 /* Outline Buttons */
-
 .btn-outline-primary {
   color: var(--primary-color);
   border-color: var(--primary-color);
   background-color: transparent;
 }
-
 .btn-outline-primary:hover {
   color: #fff;
   background-color: var(--primary-color);
 }
-
 .btn-outline-secondary {
   color: var(--secondary-color);
   border-color: var(--secondary-color);
   background-color: transparent;
 }
-
 .btn-outline-secondary:hover {
   color: #fff;
   background-color: var(--secondary-color);
 }
-
 /* Button Sizes */
-
 .btn-lg {
   padding: 0.75rem 1.5rem;
   font-size: 1.25rem;
 }
-
 .btn-sm {
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
 }
-
 /* Block Button */
-
 .btn-block {
   display: block;
   width: 100%;
 }
-
 /* Disabled State */
-
 .btn:disabled,
 .btn.disabled {
   opacity: 0.65;
   pointer-events: none;
 }
-
 /* Button with Icon */
-
 .btn-icon {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 }
-
 .btn-icon-only {
   padding: 0.5rem;
   line-height: 1;
 }
-
 /* Loading State */
-
 .btn-loading {
   position: relative;
   color: transparent !important;
 }
-
 .btn-loading::after {
   content: '';
   position: absolute;
@@ -24810,7 +24676,6 @@ button,
   border-color: #fff #fff #fff transparent;
   animation: button-loading-spinner 1s linear infinite;
 }
-
 @keyframes button-loading-spinner {
   from {
     transform: rotate(0turn);
@@ -24819,31 +24684,24 @@ button,
     transform: rotate(1turn);
   }
 }
-
 /* Button Group */
-
 .btn-group {
   display: inline-flex;
   vertical-align: middle;
 }
-
 .btn-group > .btn {
   position: relative;
   flex: 1 1 auto;
 }
-
 .btn-group > .btn:not(:first-child) {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
-
 .btn-group > .btn:not(:last-child) {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
-
 /* Responsive Buttons */
-
 @media (max-width: 768px) {
   .btn-responsive {
     width: 100%;
@@ -24859,11 +24717,8 @@ button,
     border-radius: var(--border-radius) !important;
   }
 }
-
 /* Button styling for all pages - RELEVANT TO BOTH 00425 & 00435 */
-
 /* Accordion Menu Styles */
-
 :root {
   /* Original Orange */
   --orange-main: #ffa500;
@@ -24871,9 +24726,7 @@ button,
   --orange-medium: #ffd4a3;
   --orange-hover: #ffb84d;
 }
-
 /* Menu Container */
-
 .menu-container {
   /* Fixed Width */
   position: fixed;
@@ -24892,16 +24745,13 @@ button,
     /* Transition right property */ opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: auto !important; /* Ensure pointer events are enabled */
 }
-
 .menu-container.visible {
   /* Show by moving into view */
   right: 0;
   pointer-events: auto !important; /* Ensure pointer events are enabled when visible */
   opacity: 1;
 }
-
 /* Toggle Button */
-
 #toggle-accordion {
   /* Original Styles */
   position: fixed;
@@ -24923,24 +24773,20 @@ button,
   box-sizing: content-box; /* Ensure padding/border don't affect dimensions */
   pointer-events: auto !important; /* Ensure pointer events are enabled */
 }
-
 #toggle-accordion:hover,
 #toggle-accordion.active {
   /* Original Styles */
   background-color: var(--orange-light);
   transform: scale(1.05);
 }
-
 #toggle-accordion.active {
   /* Original Styles */
   background-color: var(--orange-medium);
 }
-
 #toggle-accordion.active .icon {
   /* Original Styles */
   color: var(--orange-hover);
 }
-
 #toggle-accordion .icon {
   /* Original Styles - Modified to use width/height for SVG */
   width: 22px; /* Increased to match 44px button size */
@@ -24948,9 +24794,7 @@ button,
   color: #000000; /* Changed to black */
   transition: color 0.3s ease;
 }
-
 /* Accordion Container */
-
 .accordion-container {
   /* Original Scrollbar */
   width: 100%;
@@ -24983,38 +24827,28 @@ button,
   scrollbar-width: thin;
   scrollbar-color: var(--orange-main) #f1f1f1;
 }
-
 /* Accordion Wrapper (Added) */
-
 .accordion-wrapper {
   width: 100%;
   height: 100%;
   position: relative; /* Added for potential absolute positioning inside */
 }
-
 /* Accordion Menu */
-
 .accordion-menu {
   width: 100%;
 }
-
 /* Accordion Sections */
-
 .accordion-section {
   margin-bottom: 5px;
   border-radius: 4px;
   overflow: hidden; /* Restored */
 }
-
 /* Accordion Subsections */
-
 .accordion-subsection {
   /* padding-left: 15px; */ /* Removed to allow link alignment */
   margin-top: 5px;
 }
-
 /* Accordion Buttons */
-
 .accordion-button {
   /* Original Styles */
   width: 225px; /* Changed width */
@@ -25034,21 +24868,18 @@ button,
   position: relative;
   border-radius: 4px;
 }
-
 .accordion-button:hover {
   /* Original Styles */
   background-color: var(--orange-light) !important;
   background: var(--orange-light) !important;
   border-color: var(--orange-light) !important;
 }
-
 .accordion-button[aria-expanded="true"] {
   /* Original Styles */
   background-color: var(--orange-medium) !important;
   background: var(--orange-medium) !important;
   border-color: var(--orange-medium) !important;
 }
-
 .accordion-button .title {
   /* Original Styles */
   flex-grow: 1;
@@ -25057,7 +24888,6 @@ button,
   color: #000000 !important; /* Changed to black */
   font-weight: normal; /* Changed to normal weight */
 }
-
 .accordion-button .icon {
   /* CSS Arrow Styles */
   width: 0;
@@ -25071,37 +24901,30 @@ button,
     transform 0.3s ease,
     border-color 0.3s ease;
 }
-
 .accordion-button .icon.collapsed {
   /* Right-pointing arrow when closed */
   border-left: 6px solid var(--orange-main);
   border-top: 4px solid transparent;
   border-bottom: 4px solid transparent;
 }
-
 .accordion-button .icon.expanded {
   /* Down-pointing arrow when open */
   border-top: 6px solid var(--orange-main);
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
 }
-
 .accordion-button[aria-expanded="true"] .icon.expanded {
   /* Expanded state styling */
   transform: translateY(-50%);
   border-top-color: var(--orange-hover);
 }
-
 .accordion-button:hover .icon.collapsed {
   border-left-color: var(--orange-hover);
 }
-
 .accordion-button:hover .icon.expanded {
   border-top-color: var(--orange-hover);
 }
-
 /* Accordion Content */
-
 .accordion-content {
   /* Original Styles */
   max-height: 0; /* Restored */
@@ -25115,7 +24938,6 @@ button,
   visibility: hidden;
   opacity: 0;
 }
-
 .accordion-content[aria-hidden="false"] {
   max-height: 1000px; /* Removed !important */
   padding: 10px 0;
@@ -25123,16 +24945,12 @@ button,
   opacity: 1;
   /* Keep default overflow: hidden */
 }
-
 /* Subsections Container */
-
 .subsections-container {
   margin: 0;
   padding: 0;
 }
-
 /* Subsection Content */
-
 .accordion-subsection .accordion-content {
   padding-left: 15px;
   /* Inherit initial state: max-height 0, overflow hidden, opacity 0, visibility hidden */
@@ -25141,9 +24959,7 @@ button,
     padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.3s ease;
 }
-
 /* Use aria-hidden for subsection expansion, similar to main sections */
-
 .accordion-subsection .accordion-content[aria-hidden="false"] {
   padding: 5px 0 5px 15px; /* Keep specific padding */
   max-height: 1000px; /* Removed !important */
@@ -25151,9 +24967,7 @@ button,
   visibility: visible;
   /* Keep default overflow: hidden */
 }
-
 /* Links Container */
-
 .links-container {
   margin: 0;
   padding: 0;
@@ -25162,49 +24976,38 @@ button,
   /* visibility: hidden; */
   /* transition: opacity 0.3s ease; */ /* Transition handled by parent */
 }
-
 /* General rule for visible links container (using aria-hidden for main sections) */
-
 .accordion-content[aria-hidden="false"] .links-container {
   opacity: 1;
   visibility: visible;
   display: block; /* Ensure it takes up space */
 }
-
 /* Specific rule for links container within expanded subsections (now using aria-hidden) */
-
 .accordion-subsection .accordion-content[aria-hidden="false"] .links-container {
   opacity: 1;
   visibility: visible;
   display: block; /* Ensure it takes up space */
 }
-
 /* Accordion Links */
-
 .accordion-link-container {
   padding: 4px 15px;
   /* Rely on parent .accordion-content's max-height/overflow to hide */
   /* opacity: 0; */
   /* transition: opacity 0.3s ease; */ /* Transition handled by parent */
 }
-
 /* Rule to make links opaque when parent container is visible (using aria-hidden for main sections) */
-
 .accordion-content[aria-hidden="false"]
   .links-container
   .accordion-link-container {
   opacity: 1;
 }
-
 /* Specific rule for subsection link containers (now using aria-hidden) */
-
 .accordion-subsection
   .accordion-content[aria-hidden="false"]
   .links-container
   .accordion-link-container {
   opacity: 1;
 }
-
 .accordion-link {
   /* Original Styles */
   color: #333;
@@ -25218,25 +25021,20 @@ button,
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 14px;
 }
-
 .accordion-link:hover {
   /* Original Styles */
   background-color: var(--orange-light);
   text-decoration: none;
   transform: translateX(5px);
 }
-
 .accordion-link:active {
   /* Original Styles */
   background-color: var(--orange-medium);
 }
-
 /* Subsection Styles */
-
 .accordion-subsection {
   margin: 5px 0;
 }
-
 .accordion-subsection .accordion-button {
   /* Original Styles */
   font-size: 13px;
@@ -25246,36 +25044,29 @@ button,
   border-color: var(--orange-light) !important;
   padding: 8px 15px;
 }
-
 .accordion-subsection .accordion-button:hover {
   /* Original Styles */
   background-color: var(--orange-light) !important;
   background: var(--orange-light) !important;
   border-color: var(--orange-light) !important;
 }
-
 .accordion-subsection .accordion-button[aria-expanded="true"] {
   /* Original Styles */
   background-color: var(--orange-medium) !important;
   background: var(--orange-medium) !important;
   border-color: var(--orange-medium) !important;
 }
-
 .accordion-subsection .accordion-link {
   /* Original Styles */
   padding: 6px 15px; /* Removed specific left padding */
   font-size: 13px;
   /* Width and margin are inherited from .accordion-link */
 }
-
 .accordion-subsection .links-container {
   /* padding-left: 15px; */ /* Removed to allow proper right alignment */
 }
-
 /* Selected State */
-
 /* Original Styles */
-
 .accordion-button.selected,
 .accordion-link.selected {
   background-color: var(--orange-main) !important;
@@ -25283,13 +25074,10 @@ button,
   border-color: var(--orange-main) !important;
   color: white !important;
 }
-
 .accordion-button.selected .icon {
   color: white !important;
 }
-
 /* Responsive Design */
-
 @media (max-width: 768px) {
   .accordion-link {
     padding: 6px 12px;
@@ -25299,18 +25087,14 @@ button,
     padding-left: 10px;
   }
 }
-
 /* Accessibility */
-
 .accordion-button:focus,
 .accordion-link:focus {
   /* Original Styles */
   outline: 2px solid var(--orange-main);
   outline-offset: -2px;
 }
-
 /* Link icons */
-
 .link-icon {
   /* Original Styles */
   margin-right: 8px;
@@ -25318,14 +25102,11 @@ button,
   color: var(--orange-main);
   transition: color 0.3s ease;
 }
-
 .accordion-link:hover .link-icon {
   /* Original Styles */
   color: var(--orange-hover);
 }
-
 /* Ensure chatbot remains visible */
-
 /* #chatbot-container {
   position: fixed !important;
   bottom: 20px !important;
@@ -25336,42 +25117,27 @@ button,
   width: auto !important;
   height: auto !important;
 } */
-
 /* #chatbot-container > div,
 #chatbot-container iframe { */
-
 /*  z-index: 5000 !important;
 } */
-
 /* Ensure proper stacking context */
-
 /* .menu-container, */
-
 /* Removed menu-container from this rule */
-
 .toast-container,
 .loading-indicator {
   z-index: 2100;
 }
-
 /* #toggle-accordion uses its specific z-index: 2101 defined earlier */
-
 .d-none {
   display: none !important;
 }
-
 /* Accordion menu styling - RELEVANT TO BOTH 00425 & 00435 */
-
 /* Chatbot component styling is handled by the ChatbotBase component's own CSS file */
-
 /* General Component Styles (Moved from 1300-pages-style.css) */
-
 /* These styles are used by both 00425 and 00435 pages */
-
 /* Content Wrapper - Main container for page content */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .content-wrapper {
   position: relative;
   z-index: 200; /* Navigation elements should be z-index: 200 */
@@ -25380,11 +25146,8 @@ button,
   flex-direction: column;
   overflow-y: auto; /* Allow scrolling for content if needed */
 }
-
 /* Main Content Area - Primary content container */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .main-content {
   flex: 1; /* Take available space */
   display: flex;
@@ -25393,13 +25156,9 @@ button,
   overflow-y: auto; /* Allow scrolling for content if needed */
   background-color: transparent; /* Ensure background image of child pages is visible */
 }
-
 /* State Button Styles - Used by both 00425 and 00435 pages */
-
 /* These are the Agents, Upserts, and Workspace buttons */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .state-button {
   background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
@@ -25410,20 +25169,14 @@ button,
   font-size: 0.9rem; /* Reduced font size */
   transition: all 0.2s; /* Smooth transition */
 }
-
 /* Active State Button - Styling for currently selected state */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .state-button.active {
   background: #ffa500; /* Orange background when active */
   color: white; /* White text when active */
 }
-
 /* Primary Navigation Button - Main page title button */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .nav-button.primary {
   color: #ffa500 !important; /* Orange text */
   background: none !important; /* Transparent background */
@@ -25433,13 +25186,9 @@ button,
   font-weight: bold !important; /* Bold text */
   font-size: 1.2em !important; /* Larger font size */
 }
-
 /* Common Navigation Container - Positions navigation at bottom */
-
 /* Used by both 00425 and 00435 pages */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .navigation-container {
   position: fixed;
   bottom: 20px; /* Fixed positioning at bottom */
@@ -25451,21 +25200,14 @@ button,
   z-index: 200; /* Navigation elements should be z-index: 200 */
   /* pointer-events: none; Allow clicks to pass through container - REMOVED to enable button clicks */
 }
-
 /* Navigation Container Child Elements */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .navigation-container > * {
   pointer-events: auto; /* Re-enable clicks on child elements */
 }
-
 /* Navigation Row - Contains state buttons */
-
 /* Used by both 00425 and 00435 pages */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .nav-row {
   position: fixed;
   bottom: 55px !important; /* 10px (page desc) + ~40px (page desc height) + 5px (gap) = 55px from bottom */
@@ -25481,23 +25223,15 @@ button,
   z-index: 200; /* Navigation elements should be z-index: 200 */
   /* pointer-events: none; Allow clicks to pass through container - REMOVED to enable button clicks */
 }
-
 /* Navigation Row Child Elements */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .nav-row > * {
   pointer-events: auto; /* Re-enable clicks on child elements */
 }
-
 /* Common Modal Button Container - Dynamic Grid Layout */
-
 /* This is the advanced grid structure used by 00425 page */
-
 /* This overrides the simpler positioning in page-specific CSS */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
-
 .modal-button-container {
   /* This grid layout is specifically for 00425 page */
   /* 00435 page now uses this grid system as well */
@@ -25522,25 +25256,18 @@ button,
   /* Dynamic grid behavior */
   grid-auto-flow: row dense;
 }
-
 /* Ensure buttons span full width in grid */
-
 .modal-button-container > button {
   width: 100%;
   margin: 0;
 }
-
 /* Ensure buttons in grid are properly styled */
-
 .modal-button-container .modal-trigger-button {
   width: 100%;
   margin: 0;
 }
-
 /* Responsive Behavior - Force 2x2 grid on large screens */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
-
 @media (min-width: 769px) {
   .modal-button-container {
     /* Large screens: maintain 2x2 grid */
@@ -25549,11 +25276,8 @@ button,
     max-width: 600px !important;
   }
 }
-
 /* Responsive Behavior - Force 2x2 grid on medium screens */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
-
 @media (max-width: 768px) {
   .modal-button-container {
     /* Medium screens: maintain 2x2 grid */
@@ -25563,11 +25287,8 @@ button,
     gap: var(--space-3, 12px);
   }
 }
-
 /* Responsive Behavior - Force 2x2 grid on small screens */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
-
 @media (max-width: 480px) {
   .modal-button-container {
     /* Small screens: STILL maintain 2x2 grid instead of single column */
@@ -25578,11 +25299,8 @@ button,
     gap: var(--space-2, 8px);
   }
 }
-
 /* Visible Modal Button Container */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES - BUT PRIMARILY USED BY 00435 */
-
 .modal-button-container.visible {
   opacity: 1 !important; /* Make visible with !important */
   pointer-events: auto !important; /* Enable interaction when visible with !important */
@@ -25590,11 +25308,8 @@ button,
   visibility: visible !important;
   display: grid !important;
 }
-
 /* Modal Trigger Button - Individual buttons in the grid */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .modal-trigger-button {
   background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
@@ -25606,22 +25321,16 @@ button,
   min-width: 200px; /* Minimum width */
   text-align: center; /* Center text */
 }
-
 /* Modal Trigger Button Hover State */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .modal-trigger-button:hover {
   background: #ffa500; /* Orange background on hover */
   color: white; /* White text on hover */
   transform: translateY(-2px); /* Lift effect */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
-
 /* Common Logout Button - Used by both 00425 and 00435 pages */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .logout-button {
   position: fixed;
   left: 20px; /* 20px from left */
@@ -25639,40 +25348,28 @@ button,
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; /* Smooth transitions */
   box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35); /* Orange shadow */
 }
-
 /* Logout Button Hover State */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .logout-button:hover {
   background: #ff8c00; /* Deepen on hover */
   transform: scale(1.06); /* Scale up slightly */
   box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45); /* Deeper shadow */
 }
-
 /* Logout Button Icon */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .logout-button .logout-icon {
   width: 22px; /* Icon width */
   height: 22px; /* Icon height */
   stroke: #ffffff; /* White icon on orange */
   transition: stroke 0.2s; /* Smooth transition */
 }
-
 /* Logout Button Icon Hover State */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .logout-button:hover .logout-icon {
   stroke: #ffffff; /* White icon */
 }
-
 /* Common Page Background - Used by both 00425 and 00435 pages */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .page-background {
   background-size: cover; /* Cover entire viewport */
   background-position: center bottom; /* Anchor to bottom center */
@@ -25687,11 +25384,8 @@ button,
   /* Force repaint on resize */
   will-change: transform;
 }
-
 /* Page Description/Title Positioning */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .nav-button.primary {
   position: fixed !important;
   bottom: 5px !important; /* 5px from bottom (moved down 5px) */
@@ -25707,11 +25401,8 @@ button,
   box-shadow: none !important; /* No shadow */
   width: auto !important; /* Auto width */
 }
-
 /* Ensure accordion toggle button displays properly */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 #toggle-accordion {
   display: flex !important;
   visibility: visible !important;
@@ -25731,40 +25422,26 @@ button,
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important; /* Subtle shadow */
   pointer-events: auto !important; /* Enable pointer events */
 }
-
 /* Ensure accordion toggle icon displays */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 #toggle-accordion .icon {
   display: block !important;
   width: 22px !important; /* Icon width - changed to 22px */
   height: 22px !important; /* Icon height - changed to 22px */
   color: #000000 !important; /* Black icon */
 }
-
 /* Remove any overlays that might cover the background */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 /* Removed conflicting background transparency rules that were overriding page backgrounds */
-
 /* Ensure accordion menu appears above other elements */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 .menu-container {
   z-index: 2100 !important; /* Above most content */
 }
-
 /* Note: Accordion toggle button styles are handled in 00200-all-accordion.css */
-
 /* Removed conflicting styles to prevent CSS conflicts */
-
 /* Legacy logout button styling - Force orange circular background for consistency */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 #logout-button {
   position: fixed !important;
   left: 20px !important; /* 20px from left */
@@ -25782,231 +25459,260 @@ button,
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important; /* Smooth transitions */
   box-shadow: 0 8px 24px rgba(255, 165, 0, 0.35) !important; /* Orange shadow */
 }
-
 /* Legacy Logout Button Hover State */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 #logout-button:hover {
   background: #ff8c00 !important; /* Deepen on hover */
   transform: scale(1.06) !important; /* Scale up slightly */
   box-shadow: 0 10px 28px rgba(255, 140, 0, 0.45) !important; /* Deeper shadow */
 }
-
 /* Legacy Logout Button Icon */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 #logout-button .icon {
   width: 22px !important; /* Icon width */
   height: 22px !important; /* Icon height */
   stroke: #ffffff !important; /* White icon on orange background */
   transition: stroke 0.2s !important; /* Smooth transition */
 }
-
 /* Legacy Logout Button Icon Hover State */
-
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-
 #logout-button:hover .icon {
   stroke: #ffffff !important; /* White icon */
 }
-
-/* Human Resources page styles - Adapted from 0102-administration */
-
+/* Common component styles like buttons, accordions, etc. */
+/* HTML and Body styling */
+/* Sets up the base viewport for the page - ensures full height coverage */
 html,
 body {
   margin: 0;
   padding: 0;
-  height: 100vh;
-  /* overflow: hidden; */ /* Keep consistent */
+  height: 100vh; /* Full viewport height */
+  width: 100vw; /* Full viewport width */
+  overflow-x: hidden; /* Prevent horizontal scrolling */
+  /* overflow: hidden; */ /* Keep commented out to allow scrolling if needed */
 }
-
-.human-resources-page { /* Match the component's class */
-  width: 100vw;
-  height: 100vh;
-  position: relative;
+/* Main Page Container */
+/* Styles the root element of the 01500 page */
+.human-resources-page { /* Page-specific class name for 01500 */
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  position: relative; /* Establishes positioning context */
   display: flex;
   flex-direction: column;
-  /* overflow: hidden; */ /* Keep consistent */
+  /* overflow: hidden; */ /* Keep commented out to allow content scrolling */
 }
-
+/* Page Background Styling */
+/* Handles the background image display for the page */
 .page-background {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-size: cover; /* Cover entire viewport */
+  background-position: center bottom; /* Anchor image to bottom center */
+  background-repeat: no-repeat; /* Prevent tiling */
+  z-index: -1; /* Ensure it's behind all content */
+  position: fixed; /* Fixed positioning relative to viewport */
+  top: 0;
+  left: 0;
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
 }
-
+/* Main Page Container */
+/* Styles the root element of the 01500 page */
+.human-resources-page { /* Page-specific class name for 01500 */
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  position: relative; /* Establishes positioning context */
+  display: flex;
+  flex-direction: column;
+  /* overflow: hidden; */ /* Keep commented out to allow content scrolling */
+  /* Ensure the page has a background to prevent any transparency issues */
+  background-color: transparent;
+}
+/* Background Container (Legacy) */
+/* This was used in older implementations but is now handled by inline styles in component */
+.bg-container {
+  /* Removed background-image rule */
+  /* Keep other background-related styles if needed, but they are mostly in all-base.css now */
+}
+/* Content Wrapper */
+/* Main container for page content - provides layout structure */
 .content-wrapper {
   position: relative;
   z-index: 200; /* Navigation elements should be z-index: 200 */
-  position: absolute; /* Position absolutely */
-  top: 0; /* Align to the top */
-  left: 0; /* Align to the left */
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
-  overflow-y: auto; /* Allow scrolling for content if needed */
-  padding: 0; /* Explicitly remove padding */
-  margin: 0; /* Explicitly remove margin */
 }
-
+/* Main Content Area */
+/* Primary content container with padding */
 .main-content {
-  position: absolute; /* Position absolutely */
-  top: 0; /* Align to the top */
-  left: 0; /* Align to the left */
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
-  padding: 0; /* Explicitly remove padding */
-  margin: 0; /* Explicitly remove margin */
-  overflow-y: auto; /* Allow scrolling for content if needed */
+  padding: 20px; /* Consistent padding around content */
 }
-
-/* Use the 1500 class names */
-
-.A-1500-navigation-container {
+/* Navigation Container (Generic) */
+/* Positions the navigation controls at the bottom of the page - MATCH 00435 */
+.A-01500-navigation-container, /* 01500-specific class name */
+.navigation-container { /* Generic class name */
   position: fixed;
   left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
+  bottom: 10px; /* 10px from bottom of viewport */
+  transform: translateX(-50%); /* Center horizontally */
   text-align: center;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  z-index: 2000; /* Increased z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
 }
-
-.A-1500-nav-row {
+.navigation-container > *,
+.A-01500-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks - DEBUG: Added !important */
+}
+/* DEBUG: Explicit pointer events for state buttons */
+.A-01500-navigation-container .state-button,
+.navigation-container .state-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+/* Navigation Row (Generic) */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00435 */
+.A-01500-nav-row { /* 01500-specific class name */
   position: fixed;
   left: 50%;
   bottom: calc(
     10px + 1.5em + 10px
   ); /* 10px from bottom + title height + 10px spacing */
-  transform: translateX(-50%);
+  transform: translateX(-50%); /* Center horizontally */
   display: flex;
-  gap: 10px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  gap: 10px; /* Space between buttons */
+  z-index: 2001; /* DEBUG: Increased z-index above navigation container */
+  pointer-events: auto !important; /* DEBUG: Explicit pointer events */
 }
-
-/* State button styles (shared class, should be fine) */
-
+/* DEBUG: Ensure all children of nav-row are clickable */
+.A-01500-nav-row > * {
+  pointer-events: auto !important;
+}
+/* State Button Styling */
+/* Styles for the Agents, Upserts, and Workspace buttons */
+/* These styles are identical to 00435 and are also defined in common components CSS */
 .state-button {
-  background: white;
+  background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px;
-  color: black;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
+  border-radius: 20px; /* Rounded corners */
+  color: black; /* Black text */
+  padding: 8px 16px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size for compact display */
+  transition: all 0.2s; /* Smooth transition for hover effects */
 }
-
+/* Active State Button */
+/* Styling for currently selected state button */
+/* This style is identical to 00435 and is also defined in common components CSS */
 .state-button.active {
   background: #ffa500; /* Orange background when active */
-  color: white;
+  color: white; /* White text when active */
 }
-
-/* Nav button primary style (shared class, should be fine) */
-
+/* Primary Navigation Button */
+/* Styles for the main page title button */
+/* This style is identical to 00435 and is also defined in common components CSS */
 .nav-button.primary {
   color: #ffa500; /* Orange text */
-  background: none;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1.2em;
+  background: transparent; /* Completely transparent background */
+  border: none; /* No border */
+  padding: 10px 20px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-weight: bold; /* Bold text */
+  font-size: 1.2em; /* Larger font size */
+  position: relative;
+  z-index: 100; /* Ensure text is visible above background */
 }
-
-/* Use the 1500 class names */
-
-.A-1500-button-container {
+/* Modal Button Container */
+/* Container for the dynamic grid system of action buttons */
+.A-01500-button-container {
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 15px;
   padding: 20px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
-  opacity: 0; /* Start hidden for transition */
-  transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  pointer-events: none; /* Container doesn't receive clicks */
 }
-
-.A-1500-button-container.visible {
-    opacity: 1; /* Make visible */
+.A-01500-button-container > * {
+  pointer-events: auto; /* Child elements can receive clicks */
 }
-
-/* Use the 1500 class names */
-
-.A-1500-modal-trigger-button {
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
+.A-01500-button-container.visible {
+  opacity: 1;
+  pointer-events: auto; /* Enable clicks when visible */
+}
+/* Modal Trigger Button (01500-specific) */
+/* Styles for the placeholder buttons that will trigger modals - MATCH 00435 */
+.A-01500-modal-trigger-button { /* 01500-specific class name */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
 }
-
-.A-1500-modal-trigger-button:hover {
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+/* Modal Trigger Button Hover State (01500-specific) */
+/* Hover effects for modal trigger buttons - MATCH 00435 */
+.A-01500-modal-trigger-button:hover { /* 01500-specific class name */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
-
-/* Chatbot container styling */
-
-#chatbot-container { /* Target the ID used in the component */
+/* Modal Trigger Button (Generic) */
+/* Styles for the buttons that trigger modals */
+/* These styles are identical to 00435 and are also defined in common components CSS */
+.modal-trigger-button { /* Generic class name (used by both 00425 and 00435) */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
+}
+/* Modal Trigger Button Hover State (Generic) */
+/* Hover effects for modal trigger buttons */
+/* This style is identical to 00435 and is also defined in common components CSS */
+.modal-trigger-button:hover { /* Generic class name (used by both 00425 and 00435) */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+/* Logout Button Styles */
+/* These styles are expected to be in common files but documented here for reference */
+/* The class logout-button applied in JS should pick up those styles. */
+/* Toast Container */
+/* Positioning for notification toasts */
+.toast-container {
   position: fixed;
-  bottom: 80px; /* Position above bottom nav */
-  right: 20px;
-  z-index: 900; /* Below modals, above background */
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* Space between multiple chatbots if ever needed */
+  bottom: 20px; /* 20px from bottom */
+  right: 20px; /* 20px from right */
+  z-index: 1000; /* Above most content */
 }
-
-/* Explicit logout button styling for Human Resources page */
-
-.A-1500-logout-button {
-  position: fixed;
-  bottom: 10px;
-  left: 10px;
-  background: rgba(255, 255, 255, 0.9);
-  border: none;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  z-index: 200;
-  transition: transform 0.2s ease;
-}
-
-.A-1500-logout-button:hover {
-  transform: scale(1.1);
-}
-
-.A-1500-logout-button .icon {
-  width: 16px;
-  height: 16px;
-  color: #333;
-}
-
-/* Ensure accordion menu appears above other elements (likely global, but good to include) */
-
+/* Chatbot Container Positioning */
+/* Chatbot positioning is handled by flowise-embed config */
+/* Accordion Menu Z-Index */
+/* Ensures accordion menu appears above other elements */
 .menu-container {
-  z-index: 2100;
+  z-index: 2100; /* Above most content */
 }
-
+/* Accordion Toggle Button Z-Index */
+/* Ensures toggle button appears above accordion menu */
 #toggle-accordion {
-  z-index: 2101;
+  z-index: 2101; /* Above menu container */
 }
 
 /* Base Styles */
@@ -120031,4 +119737,4 @@ button,
 }
 
 
-/*# sourceMappingURL=main.47ef5f89490c62232df1.css.map*/
+/*# sourceMappingURL=main.cf1da1ae1bbc0b731123.css.map*/

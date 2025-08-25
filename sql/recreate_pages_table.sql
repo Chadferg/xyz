@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS public.pages (
     page_slug VARCHAR(255) NOT NULL,
     sector_id UUID REFERENCES public.sectors(sector_id) ON DELETE SET NULL,
     organization_id INTEGER REFERENCES public.companies(id), -- Storing as INTEGER now, referencing companies table
+    organisation_ids TEXT[], -- Array of organization IDs for multi-organization support
     organisation_name VARCHAR(255),
     sector_name VARCHAR(255),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
