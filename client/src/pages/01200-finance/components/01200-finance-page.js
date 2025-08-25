@@ -6,7 +6,7 @@ import React, { useState, useEffect } from "react";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { useModal } from '@components/modal/hooks/00170-useModal.js';
+import { useModal } from "@components/modal/hooks/00170-useModal.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import FinancialChatbot from "./chatbots/01210-financial-chatbot.js";
 
@@ -15,7 +15,8 @@ import "../../../common/css/pages/01200-finance/01200-pages-style.css";
 
 const FinancePageComponent = () => {
   const [currentState, setCurrentState] = useState("agents"); // Default to agents
-  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
+  const [isButtonContainerVisible, setIsButtonContainerVisible] =
+    useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const { openModal } = useModal();
 
@@ -23,7 +24,7 @@ const FinancePageComponent = () => {
   useEffect(() => {
     const init = async () => {
       console.log("[FinancePage] useEffect init started.");
-      
+
       try {
         console.log("[FinancePage] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
@@ -32,7 +33,10 @@ const FinancePageComponent = () => {
         setIsSettingsInitialized(true);
         console.log("[FinancePage] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
-        console.error("[FinancePage] Error during settings initialization:", error);
+        console.error(
+          "[FinancePage] Error during settings initialization:",
+          error
+        );
         console.error("[FinancePage] Error Name:", error?.name);
         console.error("[FinancePage] Error Message:", error?.message);
         console.error("[FinancePage] Error Stack:", error?.stack);
@@ -58,11 +62,11 @@ const FinancePageComponent = () => {
   }, []);
 
   const handleStateChange = (newState) => {
-    console.log('[FinancePage] State button clicked:', newState);
-    console.log('[FinancePage] Current state before change:', currentState);
-    
+    console.log("[FinancePage] State button clicked:", newState);
+    console.log("[FinancePage] Current state before change:", currentState);
+
     setCurrentState(newState);
-    console.log('[FinancePage] State change completed to:', newState);
+    console.log("[FinancePage] State change completed to:", newState);
   };
 
   const handleOpenModal = (modalId, modalProps = {}) => {
@@ -80,34 +84,37 @@ const FinancePageComponent = () => {
   };
 
   // Get the themed background image path for finance
-  const backgroundImagePath = getThemedImagePath('01200.png');
+  const backgroundImagePath = getThemedImagePath("01200.png");
 
   return (
     <div
       className="finance-page page-background"
       style={{
         backgroundImage: `url(${backgroundImagePath})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center bottom',
-        backgroundRepeat: 'no-repeat',
-        backgroundAttachment: 'fixed',
-        minHeight: '100vh',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center'
+        backgroundSize: "cover",
+        backgroundPosition: "center bottom",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "fixed",
+        minHeight: "100vh",
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
       }}
     >
       {/* Main Layout Structure */}
-      <div className="content-wrapper" style={{ 
-        display: 'flex', 
-        flexDirection: 'column', 
-        justifyContent: 'center', 
-        alignItems: 'center',
-        width: '100%',
-        flex: 1
-      }}>
+      <div
+        className="content-wrapper"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          width: "100%",
+          flex: 1,
+        }}
+      >
         {/* Navigation Container - Finance specific */}
         <div className="A-01200-navigation-container">
           <div className="A-01200-nav-row">
@@ -149,10 +156,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('FinancialAIAnalysisModal', { 
-                    modalTitle: "Financial AI Analysis",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("FinancialAIAnalysisModal", {
+                      modalTitle: "Financial AI Analysis",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   🤖 AI Analysis
                 </button>
@@ -160,10 +169,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('FinancialReportGeneratorModal', { 
-                    modalTitle: "Report Generator",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("FinancialReportGeneratorModal", {
+                      modalTitle: "Report Generator",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   📊 Report Generator
                 </button>
@@ -175,10 +186,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertFileModal', {
-                    modalTitle: "Upload Files",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertFileModal", {
+                      modalTitle: "Upload Files",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   📄 Upload Files
                 </button>
@@ -186,10 +199,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertUrlModal', { 
-                    modalTitle: "Import from URL",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertUrlModal", {
+                      modalTitle: "Import from URL",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   🌐 Import from URL
                 </button>
@@ -197,10 +212,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertCloudModal', { 
-                    modalTitle: "Cloud Import",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertCloudModal", {
+                      modalTitle: "Cloud Import",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   ☁️ Cloud Import
                 </button>
@@ -208,10 +225,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
-                    modalTitle: "Advanced/Bulk Processing",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("UpsertUnstructuredModal", {
+                      modalTitle: "Advanced/Bulk Processing",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   ⚙️ Advanced/Bulk
                 </button>
@@ -223,10 +242,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('FinancialDashboardSetupModal', { 
-                    modalTitle: "Dashboard Setup",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("FinancialDashboardSetupModal", {
+                      modalTitle: "Dashboard Setup",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   📊 Dashboard Setup
                 </button>
@@ -234,10 +255,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('WorkingFinancialDetailsModal', { 
-                    modalTitle: "Working Financial Details",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("WorkingFinancialDetailsModal", {
+                      modalTitle: "Working Financial Details",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   💰 Working Financials
                 </button>
@@ -245,10 +268,12 @@ const FinancePageComponent = () => {
                 <button
                   type="button"
                   className="modal-trigger-button"
-                  onClick={() => handleOpenModal('FinancialComparisonModal', { 
-                    modalTitle: "Financial Comparison Analysis",
-                    triggerPage: "01200-finance"
-                  })}
+                  onClick={() =>
+                    handleOpenModal("FinancialComparisonModal", {
+                      modalTitle: "Financial Comparison Analysis",
+                      triggerPage: "01200-finance",
+                    })
+                  }
                 >
                   📈 Financial Comparison
                 </button>
@@ -257,18 +282,21 @@ const FinancePageComponent = () => {
           </div>
         </div>
       </div>
-      
+
       {/* Financial Chatbot - Finance specific */}
-      <div className="financial-chatbot-container-wrapper" style={{
-        position: 'fixed',
-        bottom: '70px',
-        right: '20px',
-        zIndex: 5999,
-        visibility: 'visible',
-        opacity: 1,
-        width: 'auto',
-        height: 'auto'
-      }}>
+      <div
+        className="financial-chatbot-container-wrapper"
+        style={{
+          position: "fixed",
+          bottom: "70px",
+          right: "20px",
+          zIndex: 5999,
+          visibility: "visible",
+          opacity: 1,
+          width: "auto",
+          height: "auto",
+        }}
+      >
         <FinancialChatbot
           pageId="01200"
           disciplineCode="finance"
@@ -288,7 +316,7 @@ const FinancePageComponent = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
-      
+
       {/* Logout Button */}
       <button
         id="logout-button"

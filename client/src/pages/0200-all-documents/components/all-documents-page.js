@@ -192,6 +192,9 @@ const AllDocumentsPage = () => {
               storage_url: doc.storage_url,
               page_number: doc.page_number,
               discipline: doc.discipline,
+              // Add the required filtering properties
+              company_id: doc.company_id || 'b0b02729-7b30-4995-9593-bf890adec756',
+              organization_id: doc.organization_id || 'd823e44c-844b-4a2e-9b10-9356d497dc2b',
             }));
             console.log("[AllDocumentsPage] Mapped Supabase docs:", supabaseDocs);
           } else {
@@ -295,8 +298,11 @@ const AllDocumentsPage = () => {
       doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       doc.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       doc.author.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCompany = doc.company_id === 'b0b02729-7b30-4995-9593-bf890adec756';
-    const matchesOrganization = doc.organization_id === 'd823e44c-844b-4a2e-9b10-9356d497dc2b';
+    
+    // The API endpoint already filters by company_id and organization_id, so we don't need to filter again
+    // But we can still check if these properties exist for documents from different sources
+    const matchesCompany = !doc.company_id || doc.company_id === 'b0b02729-7b30-4995-9593-bf890adec756';
+    const matchesOrganization = !doc.organization_id || doc.organization_id === 'd823e44c-844b-4a2e-9b10-9356d497dc2b';
     
     return matchesDepartment && matchesStatus && matchesSearch && matchesCompany && matchesOrganization;
   });

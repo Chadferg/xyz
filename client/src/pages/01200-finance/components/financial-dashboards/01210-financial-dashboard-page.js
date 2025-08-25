@@ -250,8 +250,8 @@ const FinancialDashboardPage = () => {
             setActiveState={handleStateChange} 
           />
 
-          {/* Financial Summary Cards */}
-          <div className="financial-summary-container">
+          {/* Financial Summary Cards - Responsive Grid Layout */}
+          <div className="financial-summary-grid">
             <div className="summary-card">
               <h3>Total Invoices</h3>
               <p className="summary-value">{financialData.totalInvoices}</p>
@@ -434,14 +434,20 @@ const FinancialDashboardPage = () => {
                             onClick={() => handleModalClick(`view-transaction-${transaction.id}`)}
                             title="View transaction details"
                           >
-                            View
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                              <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
                           </button>
                           <button 
                             className="action-button edit"
                             onClick={() => handleModalClick(`edit-transaction-${transaction.id}`)}
                             title="Edit transaction"
                           >
-                            Edit
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
                           </button>
                         </div>
                       </td>

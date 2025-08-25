@@ -71,6 +71,9 @@ const TimesheetPage = () => {
   const [timesheetData, setTimesheetData] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [weekKey, setWeekKey] = useState("");
+  const [submissions, setSubmissions] = useState([]); // For previous submissions
+  const [currentSubmission, setCurrentSubmission] = useState(null); // Current submission status
+  const [isSubmitting, setIsSubmitting] = useState(false); // Submission loading state
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [newTemplateName, setNewTemplateName] = useState("");
   const [newTask, setNewTask] = useState({
@@ -551,6 +554,97 @@ const TimesheetPage = () => {
     }
   };
 
+  // Function to submit timesheet for approval
+  const submitTimesheet = async () => {
+    if (timesheetData.length === 0) {
+      alert("No data to submit. Add some tasks first.");
+      return;
+    }
+
+    if (!weekKey) {
+      alert("Please select a week to submit.");
+      return;
+    }
+
+    const confirmSubmit = window.confirm(
+      `Submit timesheet for week ${weekKey} for approval?`
+    );
+    if (!confirmSubmit) return;
+
+    try {
+      setIsSubmitting(true);
+      
+      const supabase = await getSupabase();
+      
+      // Calculate total hours
+      const totalHours = timesheetData.reduce((total, row) => {
+        const rowTotal = 
+          (parseFloat(row.mon) || 0) +
+          (parseFloat(row.tue) || 0) +
+          (parseFloat(row.wed) || 0) +
+          (parseFloat(row.thu) || 0) +
+          (parseFloat(row.fri) || 0) +
+          (parseFloat(row.sat) || 0) +
+          (parseFloat(row.sun) || 0);
+        return total + rowTotal;
+      }, 0);
+
+      // Submit to backend API
+      const response = await fetch("/api/timesheet/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          weekKey: weekKey,
+          tasks: timesheetData,
+          totalHours: totalHours,
+        }),
+      });
+
+      const result = await response.json();
+      
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Failed to submit timesheet");
+      }
+
+      alert(`Timesheet for week ${weekKey} submitted successfully for approval!`);
+      
+      // Update current submission status
+      setCurrentSubmission(result.submission);
+      
+      // Refresh submissions list
+      fetchSubmissions();
+      
+    } catch (error) {
+      console.error("[TimesheetPage] Error submitting timesheet:", error);
+      alert(`Failed to submit timesheet: ${error.message}`);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Function to fetch previous submissions
+  const fetchSubmissions = async () => {
+    try {
+      const supabase = await getSupabase();
+      
+      // Fetch from backend API
+      const response = await fetch("/api/timesheet/submissions");
+      const result = await response.json();
+      
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Failed to fetch submissions");
+      }
+
+      setSubmissions(result.submissions);
+    } catch (error) {
+      console.error("[TimesheetPage] Error fetching submissions:", error);
+      // Fallback to localStorage if needed
+      // This is a simplified fallback - in production, you'd want better error handling
+    }
+  };
+
   // Function to export timesheet
   const exportTimesheet = () => {
     if (timesheetData.length === 0) {
@@ -862,6 +956,38 @@ const TimesheetPage = () => {
                   flexWrap: "wrap",
                 }}
               >
+                <Button
+                  variant="primary"
+                  onClick={submitTimesheet}
+                  disabled={isSubmitting || timesheetData.length === 0}
+                  style={{
+                    background: "#4CAF50",
+                    color: "#000000",
+                    border: "1px solid #4CAF50",
+                    padding: "12px 20px",
+                    borderRadius: "6px",
+                    fontSize: "14px",
+                    fontWeight: "600",
+                    cursor: isSubmitting ? "not-allowed" : "pointer",
+                    opacity: isSubmitting ? 0.7 : 1,
+                  }}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Spinner
+                        as="span"
+                        animation="border"
+                        size="sm"
+                        role="status"
+                        aria-hidden="true"
+                        style={{ marginRight: "8px" }}
+                      />
+                      Submitting...
+                    </>
+                  ) : (
+                    "💾 Submit for Approval"
+                  )}
+                </Button>
                 <Button
                   variant="secondary"
                   onClick={() => setShowTemplateModal(true)}
@@ -1984,6 +2110,141 @@ const TimesheetPage = () => {
                   }}
                   onDelete={deleteTemplate}
                 />
+              </div>
+            </div>
+
+            {/* Previous Submissions Section */}
+            <div
+              className="submissions-section"
+              style={{
+                background: "rgba(255, 255, 255, 0.95)",
+                border: "1px solid #ffa500",
+                borderRadius: "12px",
+                margin: "25px 0",
+                overflow: "hidden",
+                backdropFilter: "blur(10px)",
+              }}
+            >
+              <div
+                className="submissions-header"
+                style={{
+                  background: "rgba(74, 137, 220, 0.1)",
+                  color: "#000000",
+                  padding: "15px 20px",
+                  fontWeight: "700",
+                  fontSize: "16px",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  borderBottom: "1px solid #ffa500",
+                }}
+              >
+                <span>📋 Previous Submissions</span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={fetchSubmissions}
+                  style={{
+                    background: "rgba(255, 255, 255, 0.9)",
+                    border: "1px solid #ffa500",
+                    color: "#000000",
+                    padding: "8px 16px",
+                    borderRadius: "6px",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                    minHeight: "36px",
+                  }}
+                >
+                  Refresh
+                </Button>
+              </div>
+              <div className="submissions-body" style={{ padding: "20px" }}>
+                {submissions.length === 0 ? (
+                  <p
+                    style={{
+                      color: "#666",
+                      textAlign: "center",
+                      padding: "20px",
+                    }}
+                  >
+                    No previous submissions found.
+                  </p>
+                ) : (
+                  <div style={{ maxHeight: "300px", overflowY: "auto" }}>
+                    {submissions.map((submission) => (
+                      <div
+                        key={submission.id}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "12px",
+                          border: "1px solid rgba(74, 137, 220, 0.3)",
+                          borderRadius: "6px",
+                          marginBottom: "10px",
+                          background: "rgba(255, 255, 255, 0.9)",
+                        }}
+                      >
+                        <div style={{ flex: 1 }}>
+                          <h4
+                            style={{
+                              fontSize: "14px",
+                              marginBottom: "4px",
+                              color: "#000000",
+                            }}
+                          >
+                            Week: {submission.week_key}
+                          </h4>
+                          <p style={{ fontSize: "12px", color: "#666" }}>
+                            Submitted:{" "}
+                            {submission.submitted_at
+                              ? new Date(
+                                  submission.submitted_at
+                                ).toLocaleDateString()
+                              : "N/A"}{" "}
+                            • Total Hours: {submission.total_hours}
+                          </p>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center" }}>
+                          <Badge
+                            bg={
+                              submission.status === "approved"
+                                ? "success"
+                                : submission.status === "rejected"
+                                ? "danger"
+                                : submission.status === "submitted"
+                                ? "warning"
+                                : "secondary"
+                            }
+                            style={{
+                              fontSize: "12px",
+                              padding: "6px 10px",
+                              borderRadius: "4px",
+                            }}
+                          >
+                            {submission.status || "draft"}
+                          </Badge>
+                          {submission.status === "rejected" && (
+                            <span
+                              style={{
+                                marginLeft: "10px",
+                                fontSize: "12px",
+                                color: "#ff0000",
+                                maxWidth: "150px",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                              title={submission.rejection_reason}
+                            >
+                              {submission.rejection_reason}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

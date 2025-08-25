@@ -8,7 +8,7 @@ console.log("[1500-index.js] Entry point script started execution."); // Updated
 // Its content and initialization logic have been moved or will be handled by the main App component and individual page components.
 
 // Keep necessary imports if they are still used elsewhere or will be moved to components.
-import { HumanResourcesPage } from './components/01500-human-resources-page.js'; // Keep if used in App component for routing
+import HumanResourcesPage from './components/01500-human-resources-page.js'; // Keep if used in App component for routing
 
 // Keep style imports if they are specific to this page and not covered by global styles.
 import '@common-css/components/00200-all-accordion.css';

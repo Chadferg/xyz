@@ -1,0 +1,811 @@
+a/* Finance Page Styles - 00435 Architecture Pattern */
+
+.finance-page {
+  --primary-color: #FF8C00;
+  --secondary-color: #FF9933;
+  --accent-color: #FFB366;
+  --text-color: #000000;
+  --bg-color: #f9fafb;
+  --card-bg: #ffffff;
+  --border-color: #e5e7eb;
+  --success-color: #28a745;
+  --warning-color: #ffc107;
+  --danger-color: #dc3545;
+  --info-color: #17a2b8;
+  
+  position: relative;
+  color: var(--text-color) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+.finance-page * {
+  color: var(--text-color) !important;
+}
+
+/* Background Image Handling */
+.page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Navigation Container */
+/* Positions the navigation controls at the bottom of the page - MATCH 00435 */
+.A-01200-navigation-container {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 2000;
+  background: transparent;
+  pointer-events: none;
+}
+
+.A-01200-navigation-container > * {
+  pointer-events: auto !important;
+}
+
+/* Navigation Row */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00435 */
+.A-01200-nav-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + 1.5em + 10px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 2001;
+  pointer-events: auto !important;
+}
+
+/* Ensure all children of nav-row are clickable */
+.A-01200-nav-row > * {
+  pointer-events: auto !important;
+}
+
+/* State Button Styling */
+/* Styles for the Agents, Upserts, and Workspace buttons */
+.state-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  color: black;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+/* Active State Button */
+.state-button.active {
+  background: #ffa500;
+  color: white;
+}
+
+/* Primary Navigation Button */
+.nav-button.primary {
+  color: #ffa500;
+  background: transparent;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2em;
+  position: relative;
+  z-index: 100;
+}
+
+/* Button Container */
+.A-01200-button-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 2rem;
+  background: transparent;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  justify-content: center;
+  justify-items: center;
+  position: relative;
+  z-index: 1500;
+}
+
+.A-01200-button-container.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Centered content wrapper */
+.content-wrapper-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  position: relative;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+/* Main content wrapper */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+}
+
+/* Modal Trigger Button (01200-specific) */
+.finance-modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+/* Modal Trigger Button Hover State (01200-specific) */
+.finance-modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal Trigger Button (Generic) */
+.modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+/* Modal Trigger Button Hover State (Generic) */
+.modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Main Content Card */
+.page-card {
+  margin: 2rem;
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.page-card .card-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  border: none;
+  padding: 1.5rem 2rem;
+}
+
+.page-card .card-header h3 {
+  color: white !important;
+  margin: 0;
+  font-weight: 600;
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.header-controls .btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.content-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* Agents Grid - Animated Layout */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.agent-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.agent-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  border-color: var(--primary-color);
+}
+
+.agent-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.agent-card:hover::before {
+  transform: scaleX(1);
+}
+
+.agent-card .card-body {
+  padding: 1.5rem;
+}
+
+.agent-card h5 {
+  color: var(--text-color) !important;
+  font-weight: 600;
+}
+
+.agent-card .text-muted {
+  color: #6c757d !important;
+}
+
+.agent-card .btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.agent-card .btn-primary:hover {
+  background-color: var(--secondary-color);
+  border-color: var(--secondary-color);
+  transform: translateY(-1px);
+}
+
+/* Upsert Cards */
+.upsert-card {
+  border: 2px dashed #ddd;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.upsert-card:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(255, 140, 0, 0.15);
+}
+
+.upsert-card .card-body {
+  padding: 2rem;
+}
+
+.upsert-card i {
+  display: block;
+}
+
+.upsert-card .btn-lg {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 12px 24px;
+  transition: all 0.2s ease;
+}
+
+/* Summary Cards - Workspace */
+.summary-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  background: white;
+  margin-bottom: 1.5rem;
+}
+
+.summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.summary-card .card-body {
+  padding: 2rem 1.5rem;
+}
+
+.summary-card h3 {
+  font-weight: 700;
+  font-size: 2rem;
+  margin: 0.5rem 0;
+}
+
+.summary-card i {
+  opacity: 0.8;
+}
+
+/* Chart Placeholder */
+.chart-placeholder {
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+}
+
+/* Table Enhancements */
+.table-responsive {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.table {
+  margin: 0;
+}
+
+.table thead th {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border: none;
+  font-weight: 600;
+  color: var(--text-color) !important;
+  padding: 1rem;
+}
+
+.table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(255, 140, 0, 0.05);
+}
+
+.table tbody td {
+  border-color: #f0f0f0;
+  padding: 1rem;
+  vertical-align: middle;
+}
+
+/* Progress Bars */
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background-color: #e9ecef;
+}
+
+.progress-bar {
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  border-radius: 4px;
+}
+
+/* Badges */
+.badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+
+.badge.bg-success {
+  background-color: var(--success-color) !important;
+}
+
+.badge.bg-warning {
+  background-color: var(--warning-color) !important;
+}
+
+.badge.bg-info {
+  background-color: var(--info-color) !important;
+}
+
+/* Logout Button - Standard Position */
+.logout-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 6000;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.logout-button .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 9999;
+  max-width: 350px;
+}
+
+.toast-notification {
+  margin-bottom: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  border: none;
+  border-left: 4px solid;
+  border-radius: 8px;
+  animation: slideInRight 0.3s ease-out;
+}
+
+.toast-notification.alert-info {
+  border-left-color: var(--info-color);
+  background-color: rgba(23, 162, 184, 0.1);
+}
+
+.toast-notification.alert-success {
+  border-left-color: var(--success-color);
+  background-color: rgba(40, 167, 69, 0.1);
+}
+
+.toast-notification.alert-warning {
+  border-left-color: var(--warning-color);
+  background-color: rgba(255, 193, 7, 0.1);
+}
+
+.toast-notification.alert-danger {
+  border-left-color: var(--danger-color);
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
+/* Button Styles */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--secondary-color);
+  border-color: var(--secondary-color);
+  box-shadow: 0 4px 15px rgba(255, 140, 0, 0.25);
+}
+
+.btn-outline-primary {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+/* Loading States */
+.loading-spinner {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Form Controls */
+.form-control {
+  border-radius: 8px;
+  border: 2px solid #e9ecef;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
+}
+
+.form-control:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+}
+
+/* Modal Enhancements */
+.modal-content {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  border: none;
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-header h5,
+.modal-header .modal-title {
+  color: white !important;
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+.modal-footer {
+  border: none;
+  padding: 1rem 2rem 2rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .agents-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .page-card {
+    margin: 1rem;
+  }
+  
+  .page-card .card-header {
+    padding: 1rem 1.5rem;
+  }
+  
+  .agents-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .state-navigation {
+    padding: 1rem 0;
+  }
+  
+  .state-button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .summary-card .card-body {
+    padding: 1.5rem 1rem;
+  }
+  
+  .summary-card h3 {
+    font-size: 1.5rem;
+  }
+  
+  .upsert-card .card-body {
+    padding: 1.5rem;
+  }
+  
+  .toast-container {
+    right: 10px;
+    left: 10px;
+    max-width: none;
+  }
+  
+  .header-controls {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 576px) {
+  .content-wrapper {
+    padding: 0 0.5rem;
+  }
+  
+  .page-card {
+    margin: 0.5rem;
+  }
+  
+  .state-navigation .container-fluid {
+    padding: 0 1rem;
+  }
+  
+  .state-navigation .row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .logout-button {
+    width: 45px;
+    height: 45px;
+    bottom: 15px;
+    right: 15px;
+  }
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+  .finance-page {
+    --text-color: #ffffff;
+    --bg-color: #1a1a1a;
+    --card-bg: #2d2d2d;
+    --border-color: #404040;
+  }
+  
+  .page-card {
+    background: rgba(45, 45, 45, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .agent-card,
+  .summary-card,
+  .upsert-card {
+    background: #333333;
+    border-color: #444444;
+    color: white;
+  }
+  
+  .table {
+    color: white;
+  }
+  
+  .table thead th {
+    background: linear-gradient(135deg, #2d2d2d, #404040);
+    color: white !important;
+  }
+  
+  .form-control {
+    background-color: #2d2d2d;
+    border-color: #404040;
+    color: white;
+  }
+  
+  .modal-content {
+    background-color: #2d2d2d;
+    color: white;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .finance-page {
+    background: white !important;
+  }
+  
+  .logout-button,
+  .state-navigation,
+  .header-controls,
+  .toast-container {
+    display: none !important;
+  }
+  
+  .page-card {
+    box-shadow: none;
+    background: white;
+    margin: 0;
+  }
+  
+  .agent-card,
+  .summary-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+}
+
+/* Accessibility Enhancements */
+.btn:focus,
+.form-control:focus,
+button:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .finance-page {
+    --primary-color: #0066CC;
+    --secondary-color: #0052A3;
+    --border-color: #000000;
+  }
+  
+  .agent-card,
+  .summary-card {
+    border-width: 2px;
+    border-color: #000000;
+  }
+}

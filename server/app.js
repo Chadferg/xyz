@@ -21,6 +21,7 @@ import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
 import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
 import promptsRouter from "./src/routes/prompts-routes.js";
+import timesheetRouter from "./src/routes/timesheet-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -94,6 +95,9 @@ app.use("/api", drawingAnalysisRouter);
 
 // Use the prompts router
 app.use("/api/prompts", promptsRouter);
+
+// Use the timesheet router
+app.use("/api", timesheetRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {
