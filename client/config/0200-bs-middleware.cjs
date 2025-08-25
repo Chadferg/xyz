@@ -9,7 +9,7 @@ module.exports = {
   },
   server: {
     baseDir: './dist2',
-    index: "0100-home.html", // Corrected default index
+    index: "index.html",
     middleware: [
       // MIME type middleware
       function(req, res, next) {

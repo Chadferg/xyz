@@ -47,7 +47,13 @@ const ExternalApiSettings = () => {
     try {
       setLoading(true);
       const data = await getExternalApiConfigurations();
-      setConfigs(data || []);
+      const dataArray = Array.isArray(data) ? data : [];
+      setConfigs(dataArray);
+      
+      // Show success message if data was loaded
+      if (dataArray.length > 0 && showNotification) {
+        showNotification(`Loaded ${dataArray.length} API configuration(s)`, 'success');
+      }
     } catch (error) {
       console.error('Error loading configurations:', error);
       setConfigs([]); // Set empty array on error
