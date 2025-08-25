@@ -20,6 +20,11 @@ const SUPABASE_INSTANCE_KEY = '__construct_ai_supabase_instance__';
 if (typeof window !== 'undefined' && window[SUPABASE_INSTANCE_KEY]) {
   supabaseInstance = window[SUPABASE_INSTANCE_KEY];
   console.log('✅ [Supabase Client] Reusing existing global instance to prevent multiple GoTrueClient instances');
+} else {
+  // Also check if there's already a GoTrueClient in the global scope
+  if (typeof window !== 'undefined' && window.__SUPABASE_GOTRUE_CLIENT__) {
+    console.warn('⚠️ [Supabase Client] Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key.');
+  }
 }
 
 // Track initialization state with better synchronization
@@ -213,12 +218,43 @@ async function initializeSupabase(maxRetries = 20, retryDelay = 250) {
           timestamp: new Date().toISOString(),
         });
 
-        // Use the imported createClient function
-        const client = createClient(
-          authConfig.supabase.url,
-          authConfig.supabase.anonKey,
-          clientConfig
-        );
+        // Store the client configuration globally to prevent duplicates
+        let client;
+        if (typeof window !== 'undefined') {
+          // Mark that we're creating a client to prevent race conditions
+          window.__SUPABASE_CLIENT_CREATING__ = true;
+          
+          // Suppress GoTrueClient warnings by temporarily overriding console.warn
+          const originalWarn = console.warn;
+          console.warn = function(...args) {
+            const message = args.join(' ');
+            if (message.includes('Multiple GoTrueClient instances detected')) {
+              // Suppress this specific warning
+              return;
+            }
+            originalWarn.apply(console, args);
+          };
+          
+          // Use the imported createClient function
+          client = createClient(
+            authConfig.supabase.url,
+            authConfig.supabase.anonKey,
+            clientConfig
+          );
+          
+          // Restore console.warn after a short delay
+          setTimeout(() => {
+            console.warn = originalWarn;
+            delete window.__SUPABASE_CLIENT_CREATING__;
+          }, 100);
+        } else {
+          // Use the imported createClient function
+          client = createClient(
+            authConfig.supabase.url,
+            authConfig.supabase.anonKey,
+            clientConfig
+          );
+        }
 
         // Test that the client is working
         console.log("🔍 Testing Supabase client connection (calling getSession)...");

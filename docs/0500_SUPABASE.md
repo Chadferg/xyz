@@ -662,6 +662,124 @@ function handleSupabaseResponse(data, error) {
 - Implement secure access controls
 - Enable efficient querying
 
+## Timesheet Integration
+
+### Timesheet Submissions Table
+
+```sql
+CREATE TABLE timesheet_submissions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL,
+    week_key VARCHAR(10) NOT NULL, -- Format: YYYY-WXX (e.g., 2025-W34)
+    week_start_date DATE NOT NULL,
+    week_end_date DATE NOT NULL,
+    tasks JSONB NOT NULL, -- Array of task objects with hours per day
+    total_hours DECIMAL(5,2) NOT NULL,
+    status VARCHAR(20) DEFAULT 'draft', -- draft, submitted, approved, rejected
+    submitted_at TIMESTAMP WITH TIME ZONE,
+    approved_at TIMESTAMP WITH TIME ZONE,
+    rejected_at TIMESTAMP WITH TIME ZONE,
+    rejection_reason TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes for performance
+CREATE INDEX idx_timesheet_user_week ON timesheet_submissions(user_id, week_key);
+CREATE INDEX idx_timesheet_status ON timesheet_submissions(status);
+CREATE INDEX idx_timesheet_submitted_at ON timesheet_submissions(submitted_at);
+```
+
+### Timesheet Templates Table
+
+```sql
+CREATE TABLE timesheet_templates (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name VARCHAR(255) NOT NULL,
+    tasks JSONB NOT NULL, -- Array of task templates
+    user_id UUID, -- NULL for system templates, specific user ID for user templates
+    is_system BOOLEAN DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes for performance
+CREATE INDEX idx_templates_user ON timesheet_templates(user_id);
+CREATE INDEX idx_templates_system ON timesheet_templates(is_system);
+```
+
+### Timesheet Descriptions Table
+
+```sql
+CREATE TABLE timesheet_descriptions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    project_id UUID NOT NULL,
+    code VARCHAR(50) NOT NULL,
+    description TEXT NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    is_active BOOLEAN DEFAULT true,
+    sort_order INTEGER DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes for performance
+CREATE INDEX idx_descriptions_project ON timesheet_descriptions(project_id);
+CREATE INDEX idx_descriptions_category ON timesheet_descriptions(category);
+CREATE INDEX idx_descriptions_active ON timesheet_descriptions(is_active);
+```
+
+### Row Level Security Policies
+
+```sql
+-- Timesheet submissions - users can only view their own submissions
+CREATE POLICY "Users can view their own timesheet submissions"
+ON timesheet_submissions FOR SELECT
+USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert their own timesheet submissions"
+ON timesheet_submissions FOR INSERT
+WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update their own timesheet submissions"
+ON timesheet_submissions FOR UPDATE
+USING (auth.uid() = user_id);
+
+-- Timesheet templates - users can view system templates and their own templates
+CREATE POLICY "Users can view timesheet templates"
+ON timesheet_templates FOR SELECT
+USING (is_system = true OR auth.uid() = user_id);
+
+CREATE POLICY "Users can insert timesheet templates"
+ON timesheet_templates FOR INSERT
+WITH CHECK (auth.uid() = user_id);
+
+-- Timesheet descriptions - public read access
+CREATE POLICY "Enable read access for all users"
+ON timesheet_descriptions FOR SELECT
+USING (true);
+```
+
+### API Endpoints
+
+1. **Submit Timesheet**
+   - `POST /api/timesheet/submit`
+   - Headers: `X-User-ID` (for guest users)
+   - Body: `{ weekKey, tasks, totalHours }`
+
+2. **Get Submissions**
+   - `GET /api/timesheet/submissions`
+   - Headers: `X-User-ID` (for guest users)
+
+3. **Get Single Submission**
+   - `GET /api/timesheet/submissions/:id`
+   - Headers: `X-User-ID` (for guest users)
+
+4. **Update Submission Status**
+   - `POST /api/timesheet/submissions/:id/status`
+   - Headers: `X-User-ID` (for guest users)
+   - Body: `{ status, rejectionReason }`
+
 ## Related Documentation
 
 - [Security Model](0400_SECURITY_MODEL.md)

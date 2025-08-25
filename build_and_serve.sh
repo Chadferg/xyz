@@ -1,6 +1,11 @@
- #!/bin/bash
+#!/bin/bash
 # Build and serve script for Construct AI application
 # Handles process management and port allocation for both API and client servers
+
+# NOTE: Environment variables should be set in Render environment or system environment
+# Local .env files with placeholder values (containing "your-") will cause "Invalid API key" errors
+# If you need local development keys, set them as system environment variables or use a proper .env file
+# with valid keys (not the placeholder values from .env.example)
 
 set -e  # Exit on any error
 

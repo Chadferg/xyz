@@ -27,6 +27,33 @@ const TimesheetPage = () => {
     window.location.hostname.startsWith("10.") ||
     window.location.hostname.includes(".local");
 
+  // Function to get or generate a proper UUID for guest users
+  const getValidUserId = () => {
+    // If we have a current user ID that's already a UUID, use it
+    if (window.currentUserId && window.currentUserId !== "guest") {
+      return window.currentUserId;
+    }
+    
+    // For guest users, generate a consistent UUID
+    const GUEST_UUID_KEY = "timesheet_guest_uuid";
+    let guestUuid = localStorage.getItem(GUEST_UUID_KEY);
+    
+    if (!guestUuid) {
+      // Generate a valid UUID v4 for guest user
+      guestUuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+      localStorage.setItem(GUEST_UUID_KEY, guestUuid);
+      console.log("[TimesheetPage] Generated new guest UUID:", guestUuid);
+    } else {
+      console.log("[TimesheetPage] Using existing guest UUID:", guestUuid);
+    }
+    
+    return guestUuid;
+  };
+
   // Initialize settings manager
   useEffect(() => {
     const initSettings = async () => {
@@ -237,7 +264,7 @@ const TimesheetPage = () => {
       const { data: savedDraft, error } = await supabase
         .from("timesheet_submissions")
         .select("tasks")
-        .eq("user_id", window.currentUserId || "guest")
+        .eq("user_id", getValidUserId())
         .eq("week_key", weekKey)
         .eq("status", "draft")
         .single();
@@ -645,7 +672,7 @@ const TimesheetPage = () => {
       const { data: existingSubmission, error: existingError } = await supabase
         .from("timesheet_submissions")
         .select("id")
-        .eq("user_id", window.currentUserId || "guest")
+        .eq("user_id", getValidUserId())
         .eq("week_key", weekKey)
         .single();
 
@@ -673,7 +700,7 @@ const TimesheetPage = () => {
         const { data, error } = await supabase
           .from("timesheet_submissions")
           .insert([{
-            user_id: window.currentUserId || "guest",
+            user_id: getValidUserId(),
             week_key: weekKey,
             week_start_date: week_start_date,
             week_end_date: week_end_date,
@@ -724,28 +751,52 @@ const TimesheetPage = () => {
 
   // Function to submit timesheet for approval
   const submitTimesheet = async () => {
+    console.log("[TimesheetPage] ==================== SUBMIT TIMESHEET START ====================");
+    console.log("[TimesheetPage] Submit function called at:", new Date().toISOString());
+    console.log("[TimesheetPage] Current path:", window.location.pathname);
+    console.log("[TimesheetPage] Current user ID:", window.currentUserId || "guest");
+
+    // Initial validation
+    console.log("[TimesheetPage] Validating submission data...");
+    console.log("[TimesheetPage] Timesheet data length:", timesheetData.length);
+    console.log("[TimesheetPage] Week key:", weekKey);
+    console.log("[TimesheetPage] Timesheet data:", JSON.stringify(timesheetData, null, 2));
+
     if (timesheetData.length === 0) {
+      console.error("[TimesheetPage] VALIDATION FAILED: No timesheet data");
       alert("No data to submit. Add some tasks first.");
       return;
     }
 
     if (!weekKey) {
+      console.error("[TimesheetPage] VALIDATION FAILED: No week key");
       alert("Please select a week to submit.");
       return;
     }
 
+    console.log("[TimesheetPage] Initial validation passed");
+
     const confirmSubmit = window.confirm(
       `Submit timesheet for week ${weekKey} for approval?`
     );
-    if (!confirmSubmit) return;
+    if (!confirmSubmit) {
+      console.log("[TimesheetPage] User cancelled submission");
+      return;
+    }
+
+    console.log("[TimesheetPage] User confirmed submission, proceeding...");
 
     try {
+      console.log("[TimesheetPage] Setting submission state to loading...");
       setIsSubmitting(true);
       
+      console.log("[TimesheetPage] Getting Supabase client...");
       const supabase = await getSupabase();
+      console.log("[TimesheetPage] Supabase client obtained successfully");
       
       // Calculate total hours
-      const totalHours = timesheetData.reduce((total, row) => {
+      console.log("[TimesheetPage] Calculating total hours...");
+      const totalHours = timesheetData.reduce((total, row, index) => {
         const rowTotal = 
           (parseFloat(row.mon) || 0) +
           (parseFloat(row.tue) || 0) +
@@ -754,62 +805,285 @@ const TimesheetPage = () => {
           (parseFloat(row.fri) || 0) +
           (parseFloat(row.sat) || 0) +
           (parseFloat(row.sun) || 0);
+        console.log(`[TimesheetPage] Row ${index} (${row.description}) total hours:`, rowTotal);
         return total + rowTotal;
       }, 0);
 
-      // Submit to backend API
-      const response = await fetch("/api/timesheet/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      console.log("[TimesheetPage] Total calculated hours:", totalHours);
+
+      // Prepare submission payload
+      const submissionPayload = {
+        weekKey: weekKey,
+        tasks: timesheetData,
+        totalHours: totalHours,
+        userId: window.currentUserId || "guest",
+        timestamp: new Date().toISOString()
+      };
+      
+      console.log("[TimesheetPage] Submission payload prepared:", JSON.stringify(submissionPayload, null, 2));
+
+      let submissionResult = null;
+
+      // Try to submit to backend API first
+      console.log("[TimesheetPage] ============ ATTEMPTING API SUBMISSION ============");
+      try {
+        console.log("[TimesheetPage] Preparing API request...");
+        console.log("[TimesheetPage] API endpoint: /api/timesheet/submit");
+        console.log("[TimesheetPage] Request method: POST");
+        console.log("[TimesheetPage] Request headers: Content-Type: application/json");
+        console.log("[TimesheetPage] Request body:", JSON.stringify({
           weekKey: weekKey,
           tasks: timesheetData,
           totalHours: totalHours,
-        }),
-      });
+        }, null, 2));
 
-      const result = await response.json();
-      
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error || "Failed to submit timesheet");
+        console.log("[TimesheetPage] Making API request...");
+        const response = await fetch("/api/timesheet/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-ID": getValidUserId(), // Send guest user ID in header
+          },
+          body: JSON.stringify({
+            weekKey: weekKey,
+            tasks: timesheetData,
+            totalHours: totalHours,
+          }),
+        });
+
+        console.log("[TimesheetPage] API response received:");
+        console.log("[TimesheetPage] Response status:", response.status);
+        console.log("[TimesheetPage] Response status text:", response.statusText);
+        console.log("[TimesheetPage] Response ok:", response.ok);
+        console.log("[TimesheetPage] Response headers:", Object.fromEntries(response.headers.entries()));
+
+        console.log("[TimesheetPage] Parsing JSON response...");
+        const result = await response.json();
+        console.log("[TimesheetPage] Parsed API response:", JSON.stringify(result, null, 2));
+        
+        if (response.ok && result.ok) {
+          submissionResult = result.submission;
+          console.log("[TimesheetPage] ✅ API SUBMISSION SUCCESSFUL");
+          console.log("[TimesheetPage] Submission result:", JSON.stringify(submissionResult, null, 2));
+        } else {
+          const errorMsg = result.error || `API submission failed with status ${response.status}`;
+          console.error("[TimesheetPage] ❌ API SUBMISSION FAILED:", errorMsg);
+          throw new Error(errorMsg);
+        }
+      } catch (apiError) {
+        console.error("[TimesheetPage] ❌ API SUBMISSION ERROR CAUGHT:");
+        console.error("[TimesheetPage] Error name:", apiError.name);
+        console.error("[TimesheetPage] Error message:", apiError.message);
+        console.error("[TimesheetPage] Error stack:", apiError.stack);
+        console.warn("[TimesheetPage] API submission failed, trying direct Supabase fallback...");
+        
+        // Fallback to direct Supabase submission
+        console.log("[TimesheetPage] ============ ATTEMPTING SUPABASE FALLBACK ============");
+        try {
+          console.log("[TimesheetPage] Getting week dates for:", weekKey);
+          const { week_start_date, week_end_date } = await getWeekDates(weekKey);
+          console.log("[TimesheetPage] Week start date:", week_start_date);
+          console.log("[TimesheetPage] Week end date:", week_end_date);
+          
+          // Check if submission already exists
+          console.log("[TimesheetPage] Checking for existing submission...");
+          console.log("[TimesheetPage] Query: user_id =", window.currentUserId || "guest", ", week_key =", weekKey);
+          
+          const { data: existingSubmission, error: checkError } = await supabase
+            .from("timesheet_submissions")
+            .select("id, status")
+            .eq("user_id", getValidUserId())
+            .eq("week_key", weekKey)
+            .single();
+
+          console.log("[TimesheetPage] Existing submission query result:");
+          console.log("[TimesheetPage] Data:", existingSubmission);
+          console.log("[TimesheetPage] Error:", checkError);
+
+          if (checkError && !checkError.message.includes("No rows")) {
+            console.error("[TimesheetPage] Error checking for existing submission:", checkError);
+            throw checkError;
+          }
+
+          if (existingSubmission) {
+            console.log("[TimesheetPage] Found existing submission:", existingSubmission);
+            console.log("[TimesheetPage] Existing submission status:", existingSubmission.status);
+            
+            if (existingSubmission.status === "submitted" || existingSubmission.status === "approved") {
+              const errorMsg = "Timesheet for this week has already been submitted";
+              console.error("[TimesheetPage] ❌ SUBMISSION BLOCKED:", errorMsg);
+              throw new Error(errorMsg);
+            }
+            
+            console.log("[TimesheetPage] Updating existing submission to submitted status...");
+            const updateData = {
+              tasks: timesheetData,
+              total_hours: totalHours,
+              status: "submitted",
+              submitted_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            };
+            console.log("[TimesheetPage] Update data:", JSON.stringify(updateData, null, 2));
+
+            // Update existing submission to submitted status
+            const { data, error: updateError } = await supabase
+              .from("timesheet_submissions")
+              .update(updateData)
+              .eq("id", existingSubmission.id)
+              .select()
+              .single();
+
+            console.log("[TimesheetPage] Update result:");
+            console.log("[TimesheetPage] Data:", data);
+            console.log("[TimesheetPage] Error:", updateError);
+
+            if (updateError) {
+              console.error("[TimesheetPage] Error updating submission:", updateError);
+              throw updateError;
+            }
+            submissionResult = data;
+            console.log("[TimesheetPage] ✅ EXISTING SUBMISSION UPDATED SUCCESSFULLY");
+          } else {
+            console.log("[TimesheetPage] No existing submission found, creating new submission...");
+            const insertData = {
+              user_id: getValidUserId(),
+              week_key: weekKey,
+              week_start_date: week_start_date,
+              week_end_date: week_end_date,
+              tasks: timesheetData,
+              total_hours: totalHours,
+              status: "submitted",
+              submitted_at: new Date().toISOString()
+            };
+            console.log("[TimesheetPage] Insert data:", JSON.stringify(insertData, null, 2));
+
+            // Create new submission
+            const { data, error: insertError } = await supabase
+              .from("timesheet_submissions")
+              .insert([insertData])
+              .select()
+              .single();
+
+            console.log("[TimesheetPage] Insert result:");
+            console.log("[TimesheetPage] Data:", data);
+            console.log("[TimesheetPage] Error:", insertError);
+
+            if (insertError) {
+              console.error("[TimesheetPage] Error creating new submission:", insertError);
+              throw insertError;
+            }
+            submissionResult = data;
+            console.log("[TimesheetPage] ✅ NEW SUBMISSION CREATED SUCCESSFULLY");
+          }
+          
+          console.log("[TimesheetPage] ✅ SUPABASE FALLBACK SUCCESSFUL");
+          console.log("[TimesheetPage] Final submission result:", JSON.stringify(submissionResult, null, 2));
+        } catch (supabaseError) {
+          console.error("[TimesheetPage] ❌ SUPABASE FALLBACK FAILED:");
+          console.error("[TimesheetPage] Error name:", supabaseError.name);
+          console.error("[TimesheetPage] Error message:", supabaseError.message);
+          console.error("[TimesheetPage] Error stack:", supabaseError.stack);
+          console.error("[TimesheetPage] Both API and direct submission failed");
+          throw new Error(`Both API and direct submission failed: ${supabaseError.message}`);
+        }
       }
 
+      console.log("[TimesheetPage] ============ SUBMISSION COMPLETED SUCCESSFULLY ============");
+      console.log("[TimesheetPage] Final result:", JSON.stringify(submissionResult, null, 2));
+      
       alert(`Timesheet for week ${weekKey} submitted successfully for approval!`);
       
-      // Update current submission status
-      setCurrentSubmission(result.submission);
+      // Clear the current timesheet data from the compilation area
+      console.log("[TimesheetPage] Clearing current timesheet data...");
+      setTimesheetData([]);
+      localStorage.removeItem(`timesheet_${weekKey}`);
+      calculateSummary([]);
       
-      // Refresh submissions list
+      // Update current submission status
+      console.log("[TimesheetPage] Updating current submission state...");
+      setCurrentSubmission(submissionResult);
+      
+      // Refresh submissions list to show the newly submitted timesheet
+      console.log("[TimesheetPage] Refreshing submissions list...");
       fetchSubmissions();
       
+      console.log("[TimesheetPage] ✅ ALL POST-SUBMISSION TASKS COMPLETED");
+      
     } catch (error) {
-      console.error("[TimesheetPage] Error submitting timesheet:", error);
-      alert(`Failed to submit timesheet: ${error.message}`);
+      console.error("[TimesheetPage] ==================== SUBMISSION FAILED ====================");
+      console.error("[TimesheetPage] Final error caught:");
+      console.error("[TimesheetPage] Raw error object:", error);
+      console.error("[TimesheetPage] Error type:", typeof error);
+      console.error("[TimesheetPage] Error constructor:", error?.constructor?.name);
+      console.error("[TimesheetPage] Error name:", error?.name);
+      console.error("[TimesheetPage] Error message:", error?.message);
+      console.error("[TimesheetPage] Error stack:", error?.stack);
+      console.error("[TimesheetPage] Error stringified:", JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+      
+      // Enhanced error message handling
+      let errorMessage = "Unknown error occurred";
+      if (error) {
+        if (typeof error === 'string') {
+          errorMessage = error;
+        } else if (error.message) {
+          errorMessage = error.message;
+        } else if (error.toString && typeof error.toString === 'function') {
+          errorMessage = error.toString();
+        } else {
+          errorMessage = `Error object: ${JSON.stringify(error, Object.getOwnPropertyNames(error))}`;
+        }
+      }
+      
+      console.error("[TimesheetPage] Final processed error message:", errorMessage);
+      alert(`Failed to submit timesheet: ${errorMessage}`);
     } finally {
+      console.log("[TimesheetPage] Cleaning up - setting isSubmitting to false...");
       setIsSubmitting(false);
+      console.log("[TimesheetPage] ==================== SUBMIT TIMESHEET END ====================");
     }
   };
 
   // Function to fetch previous submissions
   const fetchSubmissions = async () => {
     try {
-      const supabase = await getSupabase();
-      
-      // Fetch from backend API
-      const response = await fetch("/api/timesheet/submissions");
-      const result = await response.json();
-      
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error || "Failed to fetch submissions");
-      }
+      // Try to fetch from backend API first
+      try {
+        const response = await fetch("/api/timesheet/submissions", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-ID": getValidUserId(), // Send guest user ID in header
+          },
+        });
 
-      setSubmissions(result.submissions);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.ok) {
+            setSubmissions(result.submissions);
+            return;
+          }
+        }
+        console.warn("[TimesheetPage] API fetch failed, trying direct Supabase");
+      } catch (apiError) {
+        console.warn("[TimesheetPage] API fetch error:", apiError.message);
+      }
+      
+      // Fallback to direct Supabase query
+      const supabase = await getSupabase();
+      const { data, error } = await supabase
+        .from("timesheet_submissions")
+        .select("*")
+        .eq("user_id", window.currentUserId || "guest")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("[TimesheetPage] Supabase fetch error:", error);
+      } else {
+        setSubmissions(data || []);
+      }
     } catch (error) {
       console.error("[TimesheetPage] Error fetching submissions:", error);
-      // Fallback to localStorage if needed
-      // This is a simplified fallback - in production, you'd want better error handling
+      setSubmissions([]);
     }
   };
 

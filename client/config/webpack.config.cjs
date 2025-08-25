@@ -94,6 +94,10 @@ module.exports = (env, argv) => {
       new webpack.IgnorePlugin({
         resourceRegExp: /^(fs|path|crypto|os|child_process|stream|util|buffer|url|querystring|http|https|zlib|net|tls|dns|dgram)$/,
       }),
+      new webpack.DefinePlugin({
+        'process.env.DEV_UI_ONLY_BYPASS': JSON.stringify(process.env.DEV_UI_ONLY_BYPASS || 'false'),
+        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development')
+      }),
       new HtmlWebpackPlugin({
         template: './public/index.html',
         filename: 'index.html',

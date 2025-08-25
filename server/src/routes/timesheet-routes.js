@@ -9,15 +9,15 @@ import { authenticate } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 // Submit a timesheet for approval
-router.post("/api/timesheet/submit", authenticate, timesheet.submitTimesheet);
+router.post("/timesheet/submit", authenticate, timesheet.submitTimesheet);
 
 // Get all timesheet submissions for current user
-router.get("/api/timesheet/submissions", authenticate, timesheet.getSubmissions);
+router.get("/timesheet/submissions", authenticate, timesheet.getSubmissions);
 
 // Get a specific timesheet submission
-router.get("/api/timesheet/submissions/:id", authenticate, timesheet.getSubmission);
+router.get("/timesheet/submissions/:id", authenticate, timesheet.getSubmission);
 
 // Update timesheet submission status (approve/reject)
-router.post("/api/timesheet/submissions/:id/status", authenticate, timesheet.updateSubmissionStatus);
+router.post("/timesheet/submissions/:id/status", authenticate, timesheet.updateSubmissionStatus);
 
 export default router;

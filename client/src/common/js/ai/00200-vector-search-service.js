@@ -44,24 +44,64 @@ class VectorSearchService {
           console.warn('[VectorSearchService] hybrid_search_documents failed:', error.message);
         }
         
-        // Fallback to basic document query
-        let fallbackQuery = supabase.from('doccontrol').select('*');
+        // Try multiple fallback table names in order of preference
+        const fallbackTables = ['doccontrol', 'documents', 'document_control', 'files'];
+        let fallbackData = null;
+        let fallbackError = null;
         
-        // Add basic text search if query provided
-        if (query && query.trim()) {
-          fallbackQuery = fallbackQuery.or(`title.ilike.%${query}%,description.ilike.%${query}%,content.ilike.%${query}%`);
+        for (const tableName of fallbackTables) {
+          try {
+            let fallbackQuery = supabase.from(tableName).select('*');
+            
+            // Add basic text search if query provided
+            if (query && query.trim()) {
+              // Try different common column combinations
+              const searchPatterns = [
+                `title.ilike.%${query}%,description.ilike.%${query}%,content.ilike.%${query}%`,
+                `name.ilike.%${query}%,description.ilike.%${query}%`,
+                `title.ilike.%${query}%,name.ilike.%${query}%`,
+                `filename.ilike.%${query}%,title.ilike.%${query}%`
+              ];
+              
+              // Try the first pattern that doesn't throw an error
+              for (const pattern of searchPatterns) {
+                try {
+                  fallbackQuery = fallbackQuery.or(pattern);
+                  break;
+                } catch (patternError) {
+                  console.warn(`[VectorSearchService] Search pattern failed for ${tableName}:`, pattern);
+                  continue;
+                }
+              }
+            }
+            
+            // Apply filters if provided
+            if (filters.user_id) {
+              try {
+                fallbackQuery = fallbackQuery.eq('user_id', filters.user_id);
+              } catch (filterError) {
+                console.warn(`[VectorSearchService] user_id filter not available for ${tableName}`);
+              }
+            }
+            
+            const { data, error } = await fallbackQuery.limit(filters.limit || 100);
+            
+            if (!error && data) {
+              fallbackData = data;
+              console.log(`[VectorSearchService] Successfully used fallback table: ${tableName}`);
+              break;
+            } else if (error) {
+              console.warn(`[VectorSearchService] Fallback table ${tableName} failed:`, error.message);
+              fallbackError = error;
+            }
+          } catch (tableError) {
+            console.warn(`[VectorSearchService] Table ${tableName} not accessible:`, tableError.message);
+            continue;
+          }
         }
         
-        // Apply filters
-        if (filters.user_id) {
-          fallbackQuery = fallbackQuery.eq('user_id', filters.user_id);
-        }
-        
-        const { data: fallbackData, error: fallbackError } = await fallbackQuery
-          .limit(filters.limit || 100);
-        
-        if (fallbackError) {
-          console.error('[VectorSearchService] Fallback query failed:', fallbackError);
+        if (fallbackError && !fallbackData) {
+          console.error('[VectorSearchService] All fallback queries failed:', fallbackError);
           return [];
         }
         

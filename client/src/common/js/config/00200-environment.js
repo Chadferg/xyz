@@ -17,6 +17,12 @@ console.log('[Environment Debug] TOP OF FILE 0200-environment.js'); // Log entry
 // Create environment object with defaults
 // Using hardcoded development values to bypass process.env issues
 
+// NOTE: If you see "Invalid API key" errors in the browser console:
+// 1. Check that environment variables are properly set
+// 2. Local .env files with placeholder values (containing "your-") will cause authentication failures
+// 3. Keys should be set in Render environment or system environment variables
+// 4. For local development, you can temporarily hardcode valid keys here (but don't commit them!)
+
 console.log('[Environment Debug] BEFORE defining export const environment'); // Log before definition
 
 // Detect environment based on hostname
