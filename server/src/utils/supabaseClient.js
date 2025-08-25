@@ -9,6 +9,7 @@ export const getSupabaseClient = () => {
   console.log('[supabaseClient] Environment variables:', {
     SUPABASE_URL: process.env.SUPABASE_URL ? `${process.env.SUPABASE_URL.substring(0, 30)}...` : 'NOT SET',
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ? 'SET' : 'NOT SET',
+    SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY ? 'SET' : 'NOT SET',
     DEV_UI_ONLY_BYPASS: process.env.DEV_UI_ONLY_BYPASS
   });
 
@@ -20,32 +21,61 @@ export const getSupabaseClient = () => {
   
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_KEY;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
   
   console.log('[supabaseClient] Attempting to create client with:', {
     url: supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : 'MISSING',
-    hasServiceKey: !!supabaseServiceKey
+    hasServiceKey: !!supabaseServiceKey,
+    hasAnonKey: !!supabaseAnonKey
   });
 
-  if (!supabaseUrl || !supabaseServiceKey) {
-    console.error('[supabaseClient] Missing configuration:', {
-      hasUrl: !!supabaseUrl,
-      hasServiceKey: !!supabaseServiceKey,
-      urlValue: supabaseUrl
-    });
-    // Instead of throwing error, return mock client to keep server running
-    console.warn('[supabaseClient] Falling back to mock client due to missing configuration');
-    return createMockSupabaseClient();
+  // Try service key first, fall back to anon key if service key fails
+  let supabaseKey = supabaseServiceKey;
+  let keyType = 'service';
+  
+  if (!supabaseUrl || !supabaseKey) {
+    if (supabaseUrl && supabaseAnonKey) {
+      console.log('[supabaseClient] Service key missing, falling back to anon key');
+      supabaseKey = supabaseAnonKey;
+      keyType = 'anon';
+    } else {
+      console.error('[supabaseClient] Missing configuration:', {
+        hasUrl: !!supabaseUrl,
+        hasServiceKey: !!supabaseServiceKey,
+        hasAnonKey: !!supabaseAnonKey,
+        urlValue: supabaseUrl
+      });
+      // Instead of throwing error, return mock client to keep server running
+      console.warn('[supabaseClient] Falling back to mock client due to missing configuration');
+      return createMockSupabaseClient();
+    }
   }
   
   try {
-    const client = createClient(supabaseUrl, supabaseServiceKey);
-    console.log('[supabaseClient] Client created successfully');
+    const client = createClient(supabaseUrl, supabaseKey);
+    console.log(`[supabaseClient] Client created successfully with ${keyType} key`);
     
     // Test the connection
     client.from('sectors').select('*').limit(1)
       .then(({ data, error }) => {
         if (error) {
-          console.warn('[supabaseClient] Connection test failed, but continuing with client:', error.message);
+          console.warn(`[supabaseClient] Connection test failed with ${keyType} key:`, error.message);
+          // If service key failed, try with anon key
+          if (keyType === 'service' && supabaseAnonKey) {
+            console.log('[supabaseClient] Retrying with anon key...');
+            const anonClient = createClient(supabaseUrl, supabaseAnonKey);
+            anonClient.from('sectors').select('*').limit(1)
+              .then(({ data: anonData, error: anonError }) => {
+                if (anonError) {
+                  console.warn('[supabaseClient] Anon key connection test also failed:', anonError.message);
+                } else {
+                  console.log('[supabaseClient] Anon key connection test successful');
+                }
+              })
+              .catch(err => {
+                console.warn('[supabaseClient] Anon key connection test error:', err.message);
+              });
+          }
         } else {
           console.log('[supabaseClient] Connection test successful');
         }
@@ -57,6 +87,17 @@ export const getSupabaseClient = () => {
     return client;
   } catch (error) {
     console.error('[supabaseClient] Failed to create client:', error);
+    // If service key failed, try anon key
+    if (keyType === 'service' && supabaseAnonKey) {
+      console.log('[supabaseClient] Trying with anon key instead...');
+      try {
+        const anonClient = createClient(supabaseUrl, supabaseAnonKey);
+        console.log('[supabaseClient] Anon key client created successfully');
+        return anonClient;
+      } catch (anonError) {
+        console.error('[supabaseClient] Failed to create anon key client:', anonError);
+      }
+    }
     // Instead of throwing error, return mock client to keep server running
     console.warn('[supabaseClient] Falling back to mock client due to creation error');
     return createMockSupabaseClient();

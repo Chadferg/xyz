@@ -7,7 +7,7 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
-// Import Chatbots
+import HybridChatbotWrapper from "@components/chatbots/hybrid/HybridChatbotWrapper";
 // Import CSS
 import "../../../common/css/pages/00825-architectural/00825-pages-style.css";
 // TODO: Import 0825-specific modal handlers/system if needed
@@ -181,10 +181,13 @@ const ArchitecturalPageComponent = () => {
 
         {/* Chatbot Container - Renders based on currentState */}
         <div id="chatbot-container">
-          {/* Pass pageId and state props */}
-          {currentState === "workspace" && <ArchitecturalWorkspaceChatbot pageId="0825-architectural" state="workspace" />}
-          {currentState === "upsert" && <ArchitecturalUpsertChatbot pageId="0825-architectural" state="upsert" />}
-          {currentState === "agents" && <ArchitecturalAgentChatbot pageId="0825-architectural" state="agent" />}
+          <HybridChatbotWrapper
+            pageId="0825-architectural"
+            disciplineCode="0825"
+            userId={window.currentUserId || "guest"}
+            chatType={currentState}
+            title={`Architectural ${currentState ? currentState.charAt(0).toUpperCase() + currentState.slice(1) : ''} Chat`}
+          />
         </div>
 
         {/* Modal container */}

@@ -1,25 +1,15 @@
 import express from 'express';
-import { createClient } from '@supabase/supabase-js';
+import supabase from '../config/supabase.js';
 
 const router = express.Router();
 
-// Initialize Supabase client
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+// Use the centralized Supabase client (already handles initialization and fallback)
+const isSupabaseInitialized = !supabase.__bypassed;
 
-let supabase;
-let isSupabaseInitialized = false;
-
-if (supabaseUrl && supabaseAnonKey) {
-  try {
-    supabase = createClient(supabaseUrl, supabaseAnonKey);
-    isSupabaseInitialized = true;
-    console.log('Supabase client initialized successfully in pages-routes');
-  } catch (error) {
-    console.error('Error initializing Supabase client in pages-routes:', error);
-  }
+if (isSupabaseInitialized) {
+  console.log('Supabase client successfully loaded in pages-routes');
 } else {
-  console.warn('Supabase URL or Anon Key is missing in pages-routes. Supabase functionality will be limited.');
+  console.warn('Supabase client bypassed in pages-routes. Using mock functionality.');
 }
 
 // Mock pages data for fallback

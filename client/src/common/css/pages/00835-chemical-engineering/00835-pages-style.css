@@ -1,161 +1,244 @@
-/* Chemical Engineering page styles - Adapted from 2400-safety */
+/* Chemical Engineering page styles - Adapted from 00435-contracts-post-award */
+/* Based on the working 00435 implementation which correctly displays background images */
+/* This CSS file provides page-specific styling for the 00835 Chemical Engineering page */
+/* It imports common base styles and component styles, then adds page-specific overrides */
 
 /* Base styles and common component styles */
-@import "../../base/00200-all-base.css";
-@import "../../components/00200-all-components.css";
+/* These imports bring in foundational styles that are shared across the application */
+@import "../../base/00200-all-base.css"; /* Core layout, reset, and utility styles */
+@import "../../components/00200-all-components.css"; /* Common component styles like buttons, accordions, etc. */
 
+/* HTML and Body styling */
+/* Sets up the base viewport for the page - ensures full height coverage */
 html,
 body {
   margin: 0;
   padding: 0;
-  height: 100vh;
-  /* overflow: hidden; */ /* Keep commented out */
+  height: 100vh; /* Full viewport height */
+  width: 100vw; /* Full viewport width */
+  overflow-x: hidden; /* Prevent horizontal scrolling */
+  /* overflow: hidden; */ /* Keep commented out to allow scrolling if needed */
 }
 
-.chemical-engineering-page { /* Updated class name */
-  width: 100vw;
-  height: 100vh;
-  position: relative;
+/* Main Page Container */
+/* Styles the root element of the 00835 page */
+.chemical-engineering-page { /* Page-specific class name for 00835 */
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  position: relative; /* Establishes positioning context */
   display: flex;
   flex-direction: column;
-  /* overflow: hidden; */ /* Keep commented out */
+  /* overflow: hidden; */ /* Keep commented out to allow content scrolling */
 }
 
+/* Page Background Styling */
+/* Handles the background image display for the page */
 .page-background {
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  z-index: -1; /* Ensure it's behind content */
-  position: fixed; /* Ensure it covers the whole viewport */
+  background-size: cover; /* Cover entire viewport */
+  background-position: center bottom; /* Anchor image to bottom center */
+  background-repeat: no-repeat; /* Prevent tiling */
+  z-index: -1; /* Ensure it's behind all content */
+  position: fixed; /* Fixed positioning relative to viewport */
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100vh;
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
 }
 
-/* Background container - image handled by inline style in component */
-.bg-container {
-  /* Removed background-image rule */
-  /* Keep other background-related styles if needed, but they are mostly in all-base.css now */
-}
-
-.bg-container img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover; /* Cover the container while maintaining aspect ratio */
-}
-
+/* Content Wrapper */
+/* Main container for page content - provides layout structure */
 .content-wrapper {
   position: relative;
   z-index: 200; /* Navigation elements should be z-index: 200 */
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
 }
 
+/* Main Content Area */
+/* Primary content container with padding */
 .main-content {
-  flex: 1;
+  flex: 1; /* Take available space */
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 20px; /* Consistent padding around content */
 }
 
-.A-0835-navigation-container { /* Updated class name */
+/* Navigation Container (Generic) */
+/* Positions the navigation controls at the bottom of the page - MATCH 00435 */
+.A-0835-navigation-container, /* 00835-specific class name */
+.navigation-container { /* Generic class name */
   position: fixed;
   left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
+  bottom: 10px; /* 10px from bottom of viewport */
+  transform: translateX(-50%); /* Center horizontally */
   text-align: center;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  z-index: 2000; /* Increased z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
 }
 
-.A-0835-nav-row { /* Updated class name */
+.navigation-container > *,
+.A-0835-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks - DEBUG: Added !important */
+}
+
+/* DEBUG: Explicit pointer events for state buttons */
+.A-0835-navigation-container .state-button,
+.navigation-container .state-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Navigation Row (Generic) */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00435 */
+.A-0835-nav-row { /* 00835-specific class name */
   position: fixed;
   left: 50%;
   bottom: calc(
     10px + 1.5em + 10px
   ); /* 10px from bottom + title height + 10px spacing */
-  transform: translateX(-50%);
+  transform: translateX(-50%); /* Center horizontally */
   display: flex;
-  gap: 10px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  gap: 10px; /* Space between buttons */
+  z-index: 2001; /* DEBUG: Increased z-index above navigation container */
+  pointer-events: auto !important; /* DEBUG: Explicit pointer events */
 }
 
+/* DEBUG: Ensure all children of nav-row are clickable */
+.A-0835-nav-row > * {
+  pointer-events: auto !important;
+}
+
+/* State Button Styling */
+/* Styles for the Agents, Upserts, and Workspace buttons */
+/* These styles are identical to 00435 and are also defined in common components CSS */
 .state-button {
-  background: white;
+  background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px;
-  color: black;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
+  border-radius: 20px; /* Rounded corners */
+  color: black; /* Black text */
+  padding: 8px 16px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size for compact display */
+  transition: all 0.2s; /* Smooth transition for hover effects */
 }
 
+/* Active State Button */
+/* Styling for currently selected state button */
+/* This style is identical to 00435 and is also defined in common components CSS */
 .state-button.active {
   background: #ffa500; /* Orange background when active */
-  color: white;
+  color: white; /* White text when active */
 }
 
+/* Primary Navigation Button */
+/* Styles for the main page title button */
+/* This style is identical to 00435 and is also defined in common components CSS */
 .nav-button.primary {
   color: #ffa500; /* Orange text */
-  background: none;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1.2em;
+  background: transparent; /* Completely transparent background */
+  border: none; /* No border */
+  padding: 10px 20px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-weight: bold; /* Bold text */
+  font-size: 1.2em; /* Larger font size */
+  position: relative;
+  z-index: 100; /* Ensure text is visible above background */
 }
 
-.A-0835-button-container { /* Updated class name */
+/* Modal Button Container */
+/* Container for the dynamic grid system of action buttons */
+.A-0835-button-container { /* 00835-specific class name */
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 15px;
   padding: 20px;
   z-index: 200; /* Navigation elements should be z-index: 200 */
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
 }
 
-.A-0835-modal-trigger-button { /* Updated class name */
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
+.A-0835-button-container.visible {
+  opacity: 1;
+}
+
+/* Modal Trigger Button (00835-specific) */
+/* Styles for the placeholder buttons that will trigger modals - MATCH 00435 */
+.A-0835-modal-trigger-button { /* 00835-specific class name */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
 }
 
-.A-0835-modal-trigger-button:hover { /* Updated class name */
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+/* Modal Trigger Button Hover State (00835-specific) */
+/* Hover effects for modal trigger buttons - MATCH 00435 */
+.A-0835-modal-trigger-button:hover { /* 00835-specific class name */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
-/* Logout button styles are expected to be in a common file (e.g., 0200-all-button-styles.css) */
-/* The class A-2400-logout-button applied in JS should pick up those styles. */
+/* Modal Trigger Button (Generic) */
+/* Styles for the buttons that trigger modals */
+/* These styles are identical to 00435 and are also defined in common components CSS */
+.modal-trigger-button { /* Generic class name (used by both 00435 and 00835) */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
+}
 
-/* Toast container */
+/* Modal Trigger Button Hover State (Generic) */
+/* Hover effects for modal trigger buttons */
+/* This style is identical to 00435 and is also defined in common components CSS */
+.modal-trigger-button:hover { /* Generic class name (used by both 00435 and 00835) */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+
+/* Logout Button Styles */
+/* These styles are expected to be in common files but documented here for reference */
+/* The class logout-button applied in JS should pick up those styles. */
+
+/* Toast Container */
+/* Positioning for notification toasts */
 .toast-container {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1000;
+  bottom: 20px; /* 20px from bottom */
+  right: 20px; /* 20px from right */
+  z-index: 1000; /* Above most content */
 }
 
-/* Chatbot container positioning is handled by flowise-embed config */
+/* Chatbot Container Positioning */
+/* Chatbot positioning is handled by flowise-embed config */
 
-/* Ensure accordion menu appears above other elements */
+/* Accordion Menu Z-Index */
+/* Ensures accordion menu appears above other elements */
 .menu-container {
-  z-index: 2100;
+  z-index: 2100; /* Above most content */
 }
 
+/* Accordion Toggle Button Z-Index */
+/* Ensures toggle button appears above accordion menu */
 #toggle-accordion {
-  z-index: 2101;
+  z-index: 2101; /* Above menu container */
 }

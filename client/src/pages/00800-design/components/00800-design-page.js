@@ -8,14 +8,13 @@ import { AccordionProvider } from "@modules/accordion/context/00200-accordion-co
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import { useModal } from '@components/modal/hooks/00170-useModal.js';
-
-import ChatbotBase from "@components/chatbots/base/ChatbotBase";
+import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
 
 // Import page-specific CSS
 import "../../../common/css/pages/00800-design/00800-pages-style.css";
 
 const DesignPageComponent = () => {
-  const [currentState, setCurrentState] = useState(null);
+  const [currentState, setCurrentState] = useState("agents"); // Default to agents
   const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const { openModal } = useModal();
@@ -23,40 +22,43 @@ const DesignPageComponent = () => {
   // Effect for initialization
   useEffect(() => {
     const init = async () => {
-      console.log("[DesignPage DEBUG] useEffect init started.");
+      console.log("[DesignPage] useEffect init started.");
       try {
-        console.log("[DesignPage DEBUG] BEFORE settingsManager.initialize()");
+        console.log("[DesignPage] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log("[DesignPage DEBUG] AFTER settingsManager.initialize()");
-        console.log("[DesignPage DEBUG] BEFORE setIsSettingsInitialized(true)");
+        console.log("[DesignPage] AFTER settingsManager.initialize()");
+        console.log("[DesignPage] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-        console.log("[DesignPage DEBUG] AFTER setIsSettingsInitialized(true)");
+        console.log("[DesignPage] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
-        console.error("[DesignPage DEBUG] Error during settings initialization:", error);
-        console.error("[DesignPage DEBUG] Error Name:", error?.name);
-        console.error("[DesignPage DEBUG] Error Message:", error?.message);
-        console.error("[DesignPage DEBUG] Error Stack:", error?.stack);
+        console.error("[DesignPage] Error during settings initialization:", error);
+        console.error("[DesignPage] Error Name:", error?.name);
+        console.error("[DesignPage] Error Message:", error?.message);
+        console.error("[DesignPage] Error Stack:", error?.stack);
+        setIsSettingsInitialized(true);
       }
     };
 
-    console.log("[DesignPage DEBUG] Calling init() function...");
+    console.log("[DesignPage] Calling init() function...");
     init();
-    console.log("[DesignPage DEBUG] Called init() function.");
+    console.log("[DesignPage] Called init() function.");
 
     return () => {};
   }, []);
 
   // Effect for button visibility animation
   useEffect(() => {
-    setIsButtonContainerVisible(false);
     const timer = setTimeout(() => {
       setIsButtonContainerVisible(true);
     }, 100);
     return () => clearTimeout(timer);
-  }, [currentState]);
+  }, []);
 
   const handleStateChange = (newState) => {
+    console.log("[DesignPage] State button clicked:", newState);
+    console.log("[DesignPage] Current state before change:", currentState);
     setCurrentState(newState);
+    console.log("[DesignPage] State change completed to:", newState);
   };
 
   // Modal Trigger Handlers
@@ -76,7 +78,7 @@ const DesignPageComponent = () => {
   };
 
   // Get the themed background image path
-  const backgroundImagePath = getThemedImagePath('00800.png', 'mining');
+  const backgroundImagePath = getThemedImagePath('00800.png');
 
   return (
     <div
@@ -94,7 +96,7 @@ const DesignPageComponent = () => {
       {/* Main Layout Structure */}
       <div className="content-wrapper">
         <div className="main-content">
-          {/* Navigation Container */}
+          {/* Navigation Container - Design specific */}
           <div className="A-0800-navigation-container">
             <div className="A-0800-nav-row">
               {/* State Buttons */}
@@ -123,32 +125,31 @@ const DesignPageComponent = () => {
             <button className="nav-button primary">Design</button>
           </div>
 
-          {/* Button container */}
+          {/* Modal Button Container - Using dynamic grid system */}
           <div
             className={`A-0800-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+            style={{ pointerEvents: 'auto' }}
           >
-            {/* Action Buttons based on state */}
+            {/* Action Buttons based on state - Design specific */}
             {currentState === "agents" && (
               <>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('MinutesCompileModal', { 
                     modalTitle: "Minutes Compilation",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📋 Minutes Compilation
                 </button>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('CorrespondenceReplyModal', { 
                     modalTitle: "Correspondence Reply",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ✉️ Correspondence Reply
                 </button>
@@ -158,45 +159,41 @@ const DesignPageComponent = () => {
               <>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertFileModal', {
                     modalTitle: "Upload Files",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📄 Upload Files
                 </button>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertUrlModal', { 
                     modalTitle: "Import from URL",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   🌐 Import from URL
                 </button>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertCloudModal', { 
                     modalTitle: "Cloud Import",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ☁️ Cloud Import
                 </button>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
                     modalTitle: "Advanced/Bulk Processing",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   ⚙️ Advanced/Bulk
                 </button>
@@ -206,23 +203,21 @@ const DesignPageComponent = () => {
               <>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('ContractSetupModal', { 
                     modalTitle: "Contractor Setup",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px" }}
                 >
                   📝 Contractor Setup
                 </button>
                 <button
                   type="button"
-                  className="A-0800-modal-trigger-button"
+                  className="modal-trigger-button"
                   onClick={() => handleOpenModal('WorkingContractorDetailsModal', { 
                     modalTitle: "Working Contractor Details",
                     triggerPage: "0800-design"
                   })}
-                  style={{ marginTop: "10px", marginLeft: "10px" }}
                 >
                   👷 Working Contractor
                 </button>
@@ -232,18 +227,25 @@ const DesignPageComponent = () => {
         </div>
       </div>
       
-      {/* Chatbot Container */}
-      <div className="chatbot-container">
-        {currentState && (
-          <ChatbotBase 
-            pageId="0800-design"
-            disciplineCode="00800"
-            userId={window.currentUser?.id || 'guest'}
-            chatType={currentState === 'agents' ? 'agent' : 
-                     currentState === 'upserts' ? 'upsert' : 'workspace'}
-            title={`Design ${currentState.charAt(0).toUpperCase() + currentState.slice(1)} Chat`}
-          />
-        )}
+      {/* Design Chatbot - Always available for document-related operations */}
+      <div className="design-chatbot-container-wrapper" style={{
+        position: 'fixed',
+        bottom: '70px',
+        right: '20px',
+        zIndex: 5999,
+        visibility: 'visible',
+        opacity: 1,
+        width: 'auto',
+        height: 'auto'
+      }}>
+        {createDocumentChatbot({
+          pageId: "0800-design",
+          disciplineCode: "00800",
+          userId: window.currentUser?.id || 'guest',
+          title: "Design Documents",
+          chatType: currentState === 'agents' ? 'agent' : 
+                   currentState === 'upserts' ? 'upsert' : 'workspace'
+        })}
       </div>
       
       {/* Accordion Component */}
@@ -261,10 +263,10 @@ const DesignPageComponent = () => {
       <button
         id="logout-button"
         onClick={handleLogout}
-        className="A-0800-logout-button"
+        className="logout-button"
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

@@ -1,51 +1,92 @@
-/* Design page styles - Refactored to use shared layout system */
+/* Design page styles - Based on 00435-contracts-post-award pattern */
 
 /* Base styles and common component styles */
 @import "../../base/00200-all-base.css";
 @import "../../components/00200-all-components.css";
 
-/* Page wrapper class for design-specific overrides */
-.page-0800 {
-  /* Page-specific overrides go here */
+/* HTML and Body styling */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 100vw;
+  overflow-x: hidden;
 }
 
+/* Main Page Container */
 .design-page {
-  /* Remove duplicated layout - now handled by .page-container */
-}
-
-/* Navigation specific to design page */
-.page-0800 .navigation-container {
-  /* Design page uses bottom navigation */
-  top: auto;
-  bottom: 10px;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  width: auto;
-  background: transparent;
-  border: none;
-}
-
-.page-0800 .nav-row {
+  width: 100vw;
+  height: 100vh;
   position: relative;
-  bottom: calc(1.5em + 10px); /* Account for title height */
-  width: auto;
-  background: transparent;
-  justify-content: center;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Button container specific to design page */
-.page-0800 .button-container {
-  /* Center the button container for design page */
-  top: 50%;
+/* Page Background Styling */
+.page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  z-index: -1;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Content Wrapper */
+.content-wrapper {
+  position: relative;
+  z-index: 200;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+/* Navigation Container - BOTTOM POSITIONED (CRITICAL) */
+.A-0800-navigation-container {
+  position: fixed;
   left: 50%;
-  right: auto;
-  bottom: auto;
-  transform: translate(-50%, -50%);
+  bottom: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 2000;
+  background: transparent;
+  pointer-events: none;
 }
 
-/* Design page specific button styles */
-.design-state-button {
+.A-0800-navigation-container > * {
+  pointer-events: auto !important;
+}
+
+/* Navigation Row - State Buttons Positioned Above Title */
+.A-0800-nav-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + 1.5em + 10px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 2001;
+  pointer-events: auto !important;
+}
+
+.A-0800-nav-row > * {
+  pointer-events: auto !important;
+}
+
+/* State Button Styling */
+.state-button {
   background: white;
   border: 1px solid #ffa500;
   border-radius: 20px;
@@ -56,22 +97,45 @@
   transition: all 0.2s;
 }
 
-.design-state-button.active {
+/* Active State Button */
+.state-button.active {
   background: #ffa500;
   color: white;
 }
 
-.design-nav-button.primary {
+/* Primary Navigation Button */
+.nav-button.primary {
   color: #ffa500;
-  background: none;
+  background: transparent;
   border: none;
   padding: 10px 20px;
   cursor: pointer;
   font-weight: bold;
   font-size: 1.2em;
+  position: relative;
+  z-index: 100;
 }
 
-.design-modal-trigger-button {
+/* Modal Button Container - Dynamic Grid System */
+.A-0800-button-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  padding: 20px;
+  justify-items: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  pointer-events: none;
+}
+
+.A-0800-button-container.visible {
+  opacity: 1;
+  pointer-events: auto !important;
+}
+
+/* Modal Trigger Button */
+.modal-trigger-button {
   background: white;
   border: 1px solid #ffa500;
   border-radius: 20px;
@@ -81,84 +145,113 @@
   transition: all 0.2s;
   min-width: 200px;
   text-align: center;
+  pointer-events: auto !important;
 }
 
-.design-modal-trigger-button:hover {
+/* Modal Trigger Button Hover State */
+.modal-trigger-button:hover {
   background: #ffa500;
   color: white;
   transform: translateY(-2px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Legacy class mappings for backward compatibility */
-.A-0800-navigation-container {
-  /* Use .navigation-container with .page-0800 modifier instead */
+/* Logout Button Styles */
+#logout-button {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: all 0.2s;
 }
 
-.A-0800-nav-row {
-  /* Use .nav-row with .page-0800 modifier instead */
+#logout-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: scale(1.1);
 }
 
-.A-0800-button-container {
-  /* Use .button-container with .page-0800 modifier instead */
+/* Toast Container */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
 }
 
-.A-0800-modal-trigger-button {
-  /* Use .design-modal-trigger-button instead */
+/* Accordion Menu Z-Index */
+.menu-container {
+  z-index: 2100;
 }
 
-/* Design page specific background overrides */
-.page-0800 .bg-container {
-  /* Any design-specific background adjustments */
+/* Accordion Toggle Button Z-Index */
+#toggle-accordion {
+  z-index: 2101;
 }
 
-/* Design page specific responsive adjustments */
+/* Responsive Design */
 @media (max-width: 768px) {
-  .page-0800 .navigation-container {
-    bottom: 15px;
-  }
-  
-  .page-0800 .button-container {
-    padding: 15px;
-  }
-  
-  .design-modal-trigger-button {
-    min-width: 180px;
-    font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .page-0800 .navigation-container {
-    bottom: 10px;
-  }
-  
-  .page-0800 .nav-row {
+  .A-0800-nav-row {
     gap: 5px;
   }
   
-  .design-state-button {
+  .state-button {
     padding: 6px 12px;
     font-size: 0.8rem;
   }
   
-  .design-modal-trigger-button {
+  .modal-trigger-button {
     min-width: 160px;
     padding: 10px 20px;
+    font-size: 0.8rem;
+  }
+  
+  .A-0800-button-container {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 15px;
   }
 }
 
-/* Z-index management for design page */
-.page-0800 .navigation-container,
-.page-0800 .nav-row,
-.page-0800 .button-container {
-  z-index: 200; /* Design page navigation level */
-}
-
-.page-0800 .menu-container {
-  z-index: 2100; /* Menu above navigation */
-}
-
-.page-0800 #toggle-accordion {
-  z-index: 2101; /* Toggle above menu */
+@media (max-width: 480px) {
+  .A-0800-navigation-container {
+    bottom: 5px;
+  }
+  
+  .A-0800-nav-row {
+    bottom: calc(5px + 1.2em + 5px);
+    gap: 3px;
+  }
+  
+  .state-button {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+  }
+  
+  .nav-button.primary {
+    font-size: 1rem;
+    padding: 5px 10px;
+  }
+  
+  .modal-trigger-button {
+    min-width: 140px;
+    padding: 8px 16px;
+    font-size: 0.7rem;
+  }
+  
+  #logout-button {
+    width: 35px;
+    height: 35px;
+    bottom: 15px;
+    left: 15px;
+  }
 }
