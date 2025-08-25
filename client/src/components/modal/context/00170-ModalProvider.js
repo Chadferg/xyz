@@ -53,6 +53,10 @@ const ViewModalDetails = safeImport(
   () => import("@pages/00170-modal-management/components/00170-ViewModalDetails"),
   "ViewModalDetails"
 );
+const ContactScraperModal = safeImport(
+  () => import("@pages/01900-procurement/components/modals/01900-ContactScraperModal"),
+  "ContactScraperModal"
+);
 
 // Registry for statically known management modals
 const managementModals = {
@@ -60,6 +64,7 @@ const managementModals = {
   EditModal: EditModal,
   DuplicateModal: DuplicateModal, // Add DuplicateModal to registry
   ViewModalDetails: ViewModalDetails, // Add ViewModalDetails to registry
+  ContactScraperModal: ContactScraperModal, // Add ContactScraperModal to registry
   // Add other internal/static modals here if needed
 };
 // --- End Static Imports ---

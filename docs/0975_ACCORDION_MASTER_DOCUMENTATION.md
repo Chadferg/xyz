@@ -1,5 +1,28 @@
 # Accordion System - Master Documentation
 
+## ⚡ Quick Start Guide
+
+**Need to implement accordion quickly?**
+1. Import: `import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";`
+2. Wrap in provider: `<AccordionProvider><AccordionComponent settingsManager={settingsManager} /></AccordionProvider>`
+3. Structure source: `server/src/routes/accordion-sections-routes.js` (templates, not database)
+4. API endpoint: `GET /api/accordion-sections?organization_name=...`
+
+## 🚨 Critical Implementation Warnings
+
+- ⚠️ **Structure is template-based, NOT database-driven**
+- ⚠️ **Edit MASTER_TEMPLATE in accordion-sections-routes.js for changes**
+- ⚠️ **Supabase stores only org/collaboration config, not structure**
+- ⚠️ **Development fallback: client/public/templates/master-template.json**
+
+## 📋 Common Task Checklist
+
+- [ ] Need new section? → Edit MASTER_TEMPLATE in accordion-sections-routes.js
+- [ ] Organization mapping? → Update ORGANIZATION_TEMPLATES
+- [ ] Collaboration issue? → Check organization_collaborations table
+- [ ] Not loading? → Verify AccordionComponent import path
+- [ ] Wrong template? → Check ORGANIZATION_TEMPLATES mapping
+
 ## Overview
 
 This is the consolidated master documentation for the Simandou AI Bundle accordion navigation system. This document replaces and consolidates multiple previous accordion documentation files to provide a single source of truth.
@@ -320,6 +343,11 @@ This document supersedes earlier docs describing fully database-driven structure
 
 ## Related Documentation
 
+**📋 Quick Implementation References:**
+- [0050_QUICK_REFERENCE_CARDS.md](0050_QUICK_REFERENCE_CARDS.md) - **30-second implementation guides, troubleshooting, and decision trees**
+- [1300_0000_PAGE_ARCHITECTURE_GUIDE.md](1300_0000_PAGE_ARCHITECTURE_GUIDE.md) - **Complete page architecture patterns and standards**
+
+**📚 Technical Implementation Details:**
 - [0975_DYNAMIC_ACCORDION_IMPLEMENTATION_SUMMARY.md](./0975_DYNAMIC_ACCORDION_IMPLEMENTATION_SUMMARY.md)
 - [0975_ACCORDION_SYSTEM_FIX_SUMMARY.md](./0975_ACCORDION_SYSTEM_FIX_SUMMARY.md)
 - [0975_MULTI_ORGANIZATION_ACCORDION_SYSTEM_COMPLETE.md](./0975_MULTI_ORGANIZATION_ACCORDION_SYSTEM_COMPLETE.md)

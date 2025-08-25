@@ -740,7 +740,8 @@ const MASTER_TEMPLATE = [
           { title: 'Password reset', url: '/password-reset' },
           { title: 'Pages', url: '/pages' },
           { title: 'UserManagement', url: '/user-management' },
-          { title: 'User signup', url: '/user-signup' }
+          { title: 'User signup', url: '/user-signup' },
+          { title: 'External API Configuration', url: '/information-technology/external-api-settings' }
         ]
       }
     }

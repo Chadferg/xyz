@@ -228,6 +228,32 @@ const TimesheetPage = () => {
     }
   }, [weekKey]);
 
+  // Function to load saved draft from Supabase
+  const loadSavedDraft = async (weekKey) => {
+    try {
+      const supabase = await getSupabase();
+      
+      // Check Supabase for saved draft
+      const { data: savedDraft, error } = await supabase
+        .from("timesheet_submissions")
+        .select("tasks")
+        .eq("user_id", window.currentUserId || "guest")
+        .eq("week_key", weekKey)
+        .eq("status", "draft")
+        .single();
+
+      if (error) {
+        console.log("[TimesheetPage] No saved draft found in Supabase:", error);
+        return null;
+      }
+
+      return savedDraft?.tasks || null;
+    } catch (error) {
+      console.error("[TimesheetPage] Error loading saved draft:", error);
+      return null;
+    }
+  };
+
   // Function to get current week number
   const getWeekNumber = (date) => {
     const d = new Date(
@@ -249,12 +275,34 @@ const TimesheetPage = () => {
   };
 
   // Function to load week data
-  const loadWeekData = () => {
-    const weekData = JSON.parse(
-      localStorage.getItem(`timesheet_${weekKey}`) || "[]"
-    );
-    setTimesheetData(weekData);
-    calculateSummary(weekData);
+  const loadWeekData = async () => {
+    try {
+      // First, try to load from Supabase draft
+      const savedDraft = await loadSavedDraft(weekKey);
+      
+      if (savedDraft) {
+        // Load from Supabase draft
+        setTimesheetData(savedDraft);
+        calculateSummary(savedDraft);
+        console.log("[TimesheetPage] Loaded data from Supabase draft");
+      } else {
+        // Fallback to localStorage
+        const weekData = JSON.parse(
+          localStorage.getItem(`timesheet_${weekKey}`) || "[]"
+        );
+        setTimesheetData(weekData);
+        calculateSummary(weekData);
+        console.log("[TimesheetPage] Loaded data from localStorage");
+      }
+    } catch (error) {
+      console.error("[TimesheetPage] Error loading week data:", error);
+      // Fallback to localStorage in case of error
+      const weekData = JSON.parse(
+        localStorage.getItem(`timesheet_${weekKey}`) || "[]"
+      );
+      setTimesheetData(weekData);
+      calculateSummary(weekData);
+    }
   };
 
   // Function to calculate summary
@@ -552,6 +600,126 @@ const TimesheetPage = () => {
       calculateSummary([]);
       alert("Week cleared successfully!");
     }
+  };
+
+  // Function to save current timesheet data as draft
+  const saveTimesheet = async () => {
+    if (timesheetData.length === 0) {
+      alert("No data to save. Add some tasks first.");
+      return;
+    }
+
+    if (!weekKey) {
+      alert("Please select a week to save.");
+      return;
+    }
+
+    try {
+      const supabase = await getSupabase();
+      
+      // Calculate total hours
+      const totalHours = timesheetData.reduce((total, row) => {
+        const rowTotal = 
+          (parseFloat(row.mon) || 0) +
+          (parseFloat(row.tue) || 0) +
+          (parseFloat(row.wed) || 0) +
+          (parseFloat(row.thu) || 0) +
+          (parseFloat(row.fri) || 0) +
+          (parseFloat(row.sat) || 0) +
+          (parseFloat(row.sun) || 0);
+        return total + rowTotal;
+      }, 0);
+
+      // Prepare data for saving
+      const saveData = {
+        weekKey: weekKey,
+        tasks: timesheetData,
+        totalHours: totalHours,
+        status: "draft"
+      };
+
+      // Save to localStorage as backup
+      localStorage.setItem(`timesheet_${weekKey}`, JSON.stringify(timesheetData));
+      
+      // Save to Supabase as draft
+      const { data: existingSubmission, error: existingError } = await supabase
+        .from("timesheet_submissions")
+        .select("id")
+        .eq("user_id", window.currentUserId || "guest")
+        .eq("week_key", weekKey)
+        .single();
+
+      let result;
+      if (existingSubmission) {
+        // Update existing draft
+        const { data, error } = await supabase
+          .from("timesheet_submissions")
+          .update({
+            tasks: timesheetData,
+            total_hours: totalHours,
+            status: "draft",
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", existingSubmission.id)
+          .select()
+          .single();
+
+        if (error) throw error;
+        result = data;
+      } else {
+        // Create new draft
+        const { week_start_date, week_end_date } = await getWeekDates(weekKey);
+        
+        const { data, error } = await supabase
+          .from("timesheet_submissions")
+          .insert([{
+            user_id: window.currentUserId || "guest",
+            week_key: weekKey,
+            week_start_date: week_start_date,
+            week_end_date: week_end_date,
+            tasks: timesheetData,
+            total_hours: totalHours,
+            status: "draft"
+          }])
+          .select()
+          .single();
+
+        if (error) throw error;
+        result = data;
+      }
+
+      alert(`Timesheet for week ${weekKey} saved successfully!`);
+      
+    } catch (error) {
+      console.error("[TimesheetPage] Error saving timesheet:", error);
+      alert(`Failed to save timesheet: ${error.message}`);
+    }
+  };
+
+  // Function to get week dates from week key
+  const getWeekDates = async (weekKey) => {
+    // Parse week key format: YYYY-WXX (e.g., 2025-W34)
+    const [year, weekStr] = weekKey.split('-W');
+    const week = parseInt(weekStr);
+    
+    // Get the start date of the week (Monday)
+    const simple = new Date(year, 0, 1 + (week - 1) * 7);
+    const dow = simple.getDay();
+    const monday = simple;
+    if (dow <= 1) {
+      monday.setDate(simple.getDate() - simple.getDay() + 1);
+    } else {
+      monday.setDate(simple.getDate() + (8 - simple.getDay()) % 7);
+    }
+    
+    // Get the end date of the week (Sunday)
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    
+    return {
+      week_start_date: monday,
+      week_end_date: sunday
+    };
   };
 
   // Function to submit timesheet for approval
@@ -987,6 +1155,21 @@ const TimesheetPage = () => {
                   ) : (
                     "💾 Submit for Approval"
                   )}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={saveTimesheet}
+                  style={{
+                    background: "#ffa500", // Light orange background
+                    color: "#000000", // Black text
+                    border: "1px solid #ffa500",
+                    padding: "12px 20px",
+                    borderRadius: "6px",
+                    fontSize: "14px",
+                    fontWeight: "600",
+                  }}
+                >
+                  💾 Save Draft
                 </Button>
                 <Button
                   variant="secondary"

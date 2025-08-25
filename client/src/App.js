@@ -104,29 +104,40 @@ import PageManagement from "./pages/02050-information-technology/components/0205
 // Import Prompts Management component
 import PromptsManagementComponent from "./pages/02050-information-technology/components/DevSettings/PromptsManagement.jsx";
 
+// Import External API Settings component
+import ExternalApiSettings from "./pages/02050-information-technology/components/DevSettings/ExternalApiSettings.jsx";
+
 // Fallback component for pages that don't exist yet
 const PlaceholderPage = ({ pageName }) => (
-  <div style={{ 
-    padding: '2rem', 
-    textAlign: 'center',
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center'
-  }}>
+  <div
+    style={{
+      padding: "2rem",
+      textAlign: "center",
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center",
+      alignItems: "center",
+    }}
+  >
     <h1>{pageName}</h1>
     <p>This page is under development.</p>
-    <p>The navigation is working correctly, but the page component needs to be created.</p>
-    <button onClick={() => window.history.back()} style={{
-      padding: '10px 20px',
-      marginTop: '20px',
-      backgroundColor: '#007bff',
-      color: 'white',
-      border: 'none',
-      borderRadius: '5px',
-      cursor: 'pointer'
-    }}>
+    <p>
+      The navigation is working correctly, but the page component needs to be
+      created.
+    </p>
+    <button
+      onClick={() => window.history.back()}
+      style={{
+        padding: "10px 20px",
+        marginTop: "20px",
+        backgroundColor: "#007bff",
+        color: "white",
+        border: "none",
+        borderRadius: "5px",
+        cursor: "pointer",
+      }}
+    >
       Go Back
     </button>
   </div>
@@ -134,126 +145,238 @@ const PlaceholderPage = ({ pageName }) => (
 
 function App() {
   // Add comprehensive logging for debugging
-  console.log('[App] App component rendering');
-  console.log('[App] Current URL:', window.location.href);
-  console.log('[App] Current pathname:', window.location.pathname);
-  console.log('[App] Current hash:', window.location.hash);
-  console.log('[App] Router type: HashRouter');
-  
+  console.log("[App] App component rendering");
+  console.log("[App] Current URL:", window.location.href);
+  console.log("[App] Current pathname:", window.location.pathname);
+  console.log("[App] Current hash:", window.location.hash);
+  console.log("[App] Router type: HashRouter");
+
   // Track navigation events
   React.useEffect(() => {
-    console.log('[App] App component mounted');
-    
+    console.log("[App] App component mounted");
+
     const handleLocationChange = () => {
-      console.log('[App] Location changed:', {
+      console.log("[App] Location changed:", {
         href: window.location.href,
         pathname: window.location.pathname,
         hash: window.location.hash,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
     };
-    
-    window.addEventListener('popstate', handleLocationChange);
-    window.addEventListener('hashchange', handleLocationChange);
-    
+
+    window.addEventListener("popstate", handleLocationChange);
+    window.addEventListener("hashchange", handleLocationChange);
+
     return () => {
-      console.log('[App] App component unmounting');
-      window.removeEventListener('popstate', handleLocationChange);
-      window.removeEventListener('hashchange', handleLocationChange);
+      console.log("[App] App component unmounting");
+      window.removeEventListener("popstate", handleLocationChange);
+      window.removeEventListener("hashchange", handleLocationChange);
     };
   }, []);
-  
+
   return (
     <NotificationProvider>
       <AppModalProvider>
         <Router
           future={{
             v7_startTransition: true,
-            v7_relativeSplatPath: true
+            v7_relativeSplatPath: true,
           }}
         >
           <Layout>
             <Routes>
-            {/* Main routes */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/home" element={<HomePage />} />
-            
-            {/* Main section routes */}
-            <Route path="/administration" element={<AdministrationPage />} />
-            <Route path="/construction" element={<ConstructionPage />} />
-            <Route path="/contracts" element={<ContractsPage />} />
-            <Route path="/design" element={<DesignPage />} />
-            <Route path="/developer" element={<DeveloperPage />} />
-            <Route path="/directors" element={<DirectorsPage />} />
-            <Route path="/document-control" element={<DocumentControlPage />} />
-            <Route path="/environmental" element={<EnvironmentalPage />} />
-            <Route path="/ethics" element={<EthicsPage />} />
-            <Route path="/finance" element={<FinancePage />} />
-            <Route path="/governance" element={<GovernancePage />} />
-            <Route path="/health" element={<HealthPage />} />
-            <Route path="/human-resources" element={<HumanResourcesPage />} />
-            <Route path="/local-content" element={<LocalContentPage />} />
-            <Route path="/logistics" element={<LogisticsPage />} />
-            <Route path="/legal" element={<LegalPage />} />
-            <Route path="/operations" element={<OperationsPage />} />
-            <Route path="/other-parties" element={<OtherPartiesPage />} />
-            <Route path="/procurement" element={<ProcurementPage />} />
-            <Route path="/project-controls" element={<ProjectControlsPage />} />
-            <Route path="/information-technology" element={<InformationTechnologyPage />} />
-            <Route path="/inspection" element={<InspectionPage />} />
-            <Route path="/public-relations" element={<PublicRelationsPageComponent />} />
-            <Route path="/quality-assurance" element={<QualityAssurancePage />} />
-            <Route path="/quality-control" element={<QualityControlPage />} />
-            <Route path="/safety" element={<SafetyPage />} />
-            <Route path="/security" element={<SecurityPage />} />
-            <Route path="/landscaping" element={<LandscapingPage />} />
-            
-            {/* Sub-section routes */}
-            <Route path="/contracts-pre-award" element={<ContractsPreAwardPage />} />
-            <Route path="/contracts-post-award" element={<ContractsPostAwardPage />} />
-            <Route path="/00435-contracts-post-award" element={<ContractsPostAwardPage />} />
-            <Route path="/architectural" element={<ArchitecturalPage />} />
-            <Route path="/chemical-engineering" element={<ChemicalEngineeringPage />} />
-            <Route path="/civil-engineering" element={<CivilEngineeringPage />} />
-            <Route path="/electrical-engineering" element={<ElectricalEngineeringPage />} />
-            <Route path="/mechanical-engineering" element={<MechanicalEngineeringPage />} />
-            <Route path="/process-engineering" element={<ProcessEngineeringPage />} />
-            <Route path="/sales" element={<SalesPage />} />
-            <Route path="/sundry" element={<SundryPage />} />
-            <Route path="/board-of-directors" element={<BoardOfDirectorsPage />} />
-            <Route path="/director-construction" element={<DirectorConstructionPage />} />
-            <Route path="/director-contracts" element={<DirectorContractsPage />} />
-            <Route path="/director-engineering" element={<DirectorEngineeringPage />} />
-            <Route path="/director-hse" element={<DirectorHSEPage />} />
-            <Route path="/director-logistics" element={<DirectorLogisticsPage />} />
-            <Route path="/director-procurement" element={<DirectorProcurementPage />} />
-            <Route path="/director-finance" element={<DirectorFinancePage />} />
-            <Route path="/director-projects" element={<DirectorProjectsPage />} />
-            <Route path="/director-project" element={<DirectorProjectPage />} />
-            <Route path="/quantity-surveying" element={<QuantitySurveyingPage />} />
-            <Route path="/scheduling" element={<SchedulingPage />} />
-            
-            {/* Utility routes */}
-            <Route path="/user-signup" element={<UserSignup />} />
-            <Route path="/user-management" element={<ModernUserManagementPage />} />
-            <Route path="/ui-settings" element={<UISettingsPage />} />
-            <Route path="/modal-management" element={<ModalManagementPage />} />
-            <Route path="/auth-callback" element={<PlaceholderPage pageName="Auth Callback" />} />
-            <Route path="/contributor-hub" element={<EnhancedContributorHubPage />} />
-            <Route path="/all-documents" element={<ModernAllDocumentsPage />} />
-            <Route path="/email-management" element={<EmailManagementPage />} />
-            <Route path="/accordion-management" element={<AccordionManagementPage />} />
-            <Route path="/timesheet" element={<TimesheetPage />} />
-            <Route path="/travel-arrangements" element={<TravelArrangementsPage />} />
-            <Route path="/financial-dashboard" element={<FinancialDashboardPage />} />
-            <Route path="/01210-financial-dashboard" element={<FinancialDashboardPage />} />
-            <Route path="/pages/02050-page-management" element={<PageManagement />} />
-            <Route path="/information-technology/prompts-management" element={<PromptsManagementComponent />} />
-            <Route path="*" element={<PlaceholderPage pageName="Page Not Found" />} />
-          </Routes>
-        </Layout>
-      </Router>
-    </AppModalProvider>
+              {/* Main routes */}
+              <Route path="/" element={<HomePage />} />
+              <Route path="/home" element={<HomePage />} />
+
+              {/* Main section routes */}
+              <Route path="/administration" element={<AdministrationPage />} />
+              <Route path="/construction" element={<ConstructionPage />} />
+              <Route path="/contracts" element={<ContractsPage />} />
+              <Route path="/design" element={<DesignPage />} />
+              <Route path="/developer" element={<DeveloperPage />} />
+              <Route path="/directors" element={<DirectorsPage />} />
+              <Route
+                path="/document-control"
+                element={<DocumentControlPage />}
+              />
+              <Route path="/environmental" element={<EnvironmentalPage />} />
+              <Route path="/ethics" element={<EthicsPage />} />
+              <Route path="/finance" element={<FinancePage />} />
+              <Route path="/governance" element={<GovernancePage />} />
+              <Route path="/health" element={<HealthPage />} />
+              <Route path="/human-resources" element={<HumanResourcesPage />} />
+              <Route path="/local-content" element={<LocalContentPage />} />
+              <Route path="/logistics" element={<LogisticsPage />} />
+              <Route path="/legal" element={<LegalPage />} />
+              <Route path="/operations" element={<OperationsPage />} />
+              <Route path="/other-parties" element={<OtherPartiesPage />} />
+              <Route path="/procurement" element={<ProcurementPage />} />
+              <Route
+                path="/project-controls"
+                element={<ProjectControlsPage />}
+              />
+              <Route
+                path="/information-technology"
+                element={<InformationTechnologyPage />}
+              />
+              <Route path="/inspection" element={<InspectionPage />} />
+              <Route
+                path="/public-relations"
+                element={<PublicRelationsPageComponent />}
+              />
+              <Route
+                path="/quality-assurance"
+                element={<QualityAssurancePage />}
+              />
+              <Route path="/quality-control" element={<QualityControlPage />} />
+              <Route path="/safety" element={<SafetyPage />} />
+              <Route path="/security" element={<SecurityPage />} />
+              <Route path="/landscaping" element={<LandscapingPage />} />
+
+              {/* Sub-section routes */}
+              <Route
+                path="/contracts-pre-award"
+                element={<ContractsPreAwardPage />}
+              />
+              <Route
+                path="/contracts-post-award"
+                element={<ContractsPostAwardPage />}
+              />
+              <Route
+                path="/00435-contracts-post-award"
+                element={<ContractsPostAwardPage />}
+              />
+              <Route path="/architectural" element={<ArchitecturalPage />} />
+              <Route
+                path="/chemical-engineering"
+                element={<ChemicalEngineeringPage />}
+              />
+              <Route
+                path="/civil-engineering"
+                element={<CivilEngineeringPage />}
+              />
+              <Route
+                path="/electrical-engineering"
+                element={<ElectricalEngineeringPage />}
+              />
+              <Route
+                path="/mechanical-engineering"
+                element={<MechanicalEngineeringPage />}
+              />
+              <Route
+                path="/process-engineering"
+                element={<ProcessEngineeringPage />}
+              />
+              <Route path="/sales" element={<SalesPage />} />
+              <Route path="/sundry" element={<SundryPage />} />
+              <Route
+                path="/board-of-directors"
+                element={<BoardOfDirectorsPage />}
+              />
+              <Route
+                path="/director-construction"
+                element={<DirectorConstructionPage />}
+              />
+              <Route
+                path="/director-contracts"
+                element={<DirectorContractsPage />}
+              />
+              <Route
+                path="/director-engineering"
+                element={<DirectorEngineeringPage />}
+              />
+              <Route path="/director-hse" element={<DirectorHSEPage />} />
+              <Route
+                path="/director-logistics"
+                element={<DirectorLogisticsPage />}
+              />
+              <Route
+                path="/director-procurement"
+                element={<DirectorProcurementPage />}
+              />
+              <Route
+                path="/director-finance"
+                element={<DirectorFinancePage />}
+              />
+              <Route
+                path="/director-projects"
+                element={<DirectorProjectsPage />}
+              />
+              <Route
+                path="/director-project"
+                element={<DirectorProjectPage />}
+              />
+              <Route
+                path="/quantity-surveying"
+                element={<QuantitySurveyingPage />}
+              />
+              <Route path="/scheduling" element={<SchedulingPage />} />
+
+              {/* Utility routes */}
+              <Route path="/user-signup" element={<UserSignup />} />
+              <Route
+                path="/user-management"
+                element={<ModernUserManagementPage />}
+              />
+              <Route path="/ui-settings" element={<UISettingsPage />} />
+              <Route
+                path="/modal-management"
+                element={<ModalManagementPage />}
+              />
+              <Route
+                path="/auth-callback"
+                element={<PlaceholderPage pageName="Auth Callback" />}
+              />
+              <Route
+                path="/contributor-hub"
+                element={<EnhancedContributorHubPage />}
+              />
+              <Route
+                path="/all-documents"
+                element={<ModernAllDocumentsPage />}
+              />
+              <Route
+                path="/email-management"
+                element={<EmailManagementPage />}
+              />
+              <Route
+                path="/accordion-management"
+                element={<AccordionManagementPage />}
+              />
+              <Route path="/timesheet" element={<TimesheetPage />} />
+              <Route
+                path="/travel-arrangements"
+                element={<TravelArrangementsPage />}
+              />
+              <Route
+                path="/financial-dashboard"
+                element={<FinancialDashboardPage />}
+              />
+              <Route
+                path="/01210-financial-dashboard"
+                element={<FinancialDashboardPage />}
+              />
+              <Route
+                path="/pages/02050-page-management"
+                element={<PageManagement />}
+              />
+              <Route
+                path="/information-technology/prompts-management"
+                element={<PromptsManagementComponent />}
+              />
+              <Route
+                path="/information-technology/external-api-settings"
+                element={<ExternalApiSettings />}
+              />
+              <Route
+                path="*"
+                element={<PlaceholderPage pageName="Page Not Found" />}
+              />
+            </Routes>
+          </Layout>
+        </Router>
+      </AppModalProvider>
     </NotificationProvider>
   );
 }

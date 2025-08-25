@@ -125,8 +125,9 @@ module.exports = (env, argv) => {
       hot: true,
       open: false,
       port: process.env.PORT || 3001,
-      proxy: {
-        '/api': {
+      proxy: [
+        {
+          context: ['/api'],
           target: 'http://localhost:3060',
           changeOrigin: true,
           secure: false,
@@ -142,8 +143,8 @@ module.exports = (env, argv) => {
             proxyRes.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
             proxyRes.headers['Access-Control-Allow-Headers'] = 'Origin, X-Requested-With, Content-Type, Accept, Authorization';
           }
-        },
-      },
+        }
+      ],
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',

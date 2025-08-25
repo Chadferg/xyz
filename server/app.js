@@ -22,6 +22,7 @@ import approvalsRouter from "./src/routes/approvals-routes.js";
 import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
 import promptsRouter from "./src/routes/prompts-routes.js";
 import timesheetRouter from "./src/routes/timesheet-routes.js";
+import externalApiRouter from "./src/routes/external-api-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -98,6 +99,9 @@ app.use("/api/prompts", promptsRouter);
 
 // Use the timesheet router
 app.use("/api", timesheetRouter);
+
+// Use the external API router
+app.use("/api/external-apis", externalApiRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {

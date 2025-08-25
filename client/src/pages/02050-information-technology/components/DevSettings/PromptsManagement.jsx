@@ -84,21 +84,31 @@ const PromptsManagement = () => {
   const fetchOrganizations = async () => {
     try {
       const response = await fetch('/api/organizations');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
       const data = await response.json();
       if (Array.isArray(data)) {
         setOrganizations(data);
+      } else if (data && Array.isArray(data.data)) {
+        // Handle response format where organizations are in data.data
+        setOrganizations(data.data);
       } else {
         console.warn('Organizations data is not an array:', data);
         setOrganizations([]);
       }
     } catch (error) {
       console.error('Error fetching organizations:', error);
-      // Fallback to mock data
-      setOrganizations([
-        { id: 'org-default-uuid', name: 'Default Organization' },
-        { id: 'org-epcm-uuid', name: 'EPCM Organization' },
-        { id: 'org-contractor-uuid', name: 'Contractor Organization' }
-      ]);
+      // Only fallback to mock data in development mode
+      if (process.env.NODE_ENV === 'development') {
+        setOrganizations([
+          { id: 'org-default-uuid', name: 'Default Organization' },
+          { id: 'org-epcm-uuid', name: 'EPCM Organization' },
+          { id: 'org-contractor-uuid', name: 'Contractor Organization' }
+        ]);
+      } else {
+        setOrganizations([]);
+      }
     }
   };
 
@@ -106,22 +116,32 @@ const PromptsManagement = () => {
   const fetchSectors = async () => {
     try {
       const response = await fetch('/api/sector-management/sectors');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
       const result = await response.json();
       if (result.sectors && Array.isArray(result.sectors)) {
         setSectors(result.sectors);
+      } else if (Array.isArray(result)) {
+        // Handle direct array response
+        setSectors(result);
       } else {
         console.warn('Sectors data format unexpected:', result);
         setSectors([]);
       }
     } catch (error) {
       console.error('Error fetching sectors:', error);
-      // Fallback to mock data
-      setSectors([
-        { sector_id: 'epcm-sector-uuid', sector_name: 'EPCM' },
-        { sector_id: 'contractor-sector-uuid', sector_name: 'Contractor' },
-        { sector_id: 'legal-sector-uuid', sector_name: 'Legal' },
-        { sector_id: 'finance-sector-uuid', sector_name: 'Finance' }
-      ]);
+      // Only fallback to mock data in development mode
+      if (process.env.NODE_ENV === 'development') {
+        setSectors([
+          { sector_id: 'epcm-sector-uuid', sector_name: 'EPCM' },
+          { sector_id: 'contractor-sector-uuid', sector_name: 'Contractor' },
+          { sector_id: 'legal-sector-uuid', sector_name: 'Legal' },
+          { sector_id: 'finance-sector-uuid', sector_name: 'Finance' }
+        ]);
+      } else {
+        setSectors([]);
+      }
     }
   };
 
@@ -170,6 +190,15 @@ const PromptsManagement = () => {
     fetchPrompts();
   }, []);
 
+  // Refresh organizations periodically to ensure data is up to date
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchOrganizations();
+    }, 300000); // Refresh every 5 minutes
+    
+    return () => clearInterval(interval);
+  }, []);
+
   const handleCreate = () => {
     setEditingPrompt(null);
     form.resetFields();
@@ -215,6 +244,13 @@ const PromptsManagement = () => {
 
   const handleSave = async (values) => {
     try {
+      // Ensure organization_id is properly handled
+      const promptData = {
+        ...values,
+        organization_id: values.organization_id || null,
+        metadata: values.metadata ? JSON.parse(values.metadata) : {}
+      };
+
       let result;
       
       if (editingPrompt) {
@@ -222,10 +258,7 @@ const PromptsManagement = () => {
         const response = await fetch(`/api/prompts/${editingPrompt.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...values,
-            metadata: values.metadata ? JSON.parse(values.metadata) : {}
-          })
+          body: JSON.stringify(promptData)
         });
         
         result = await response.json();
@@ -240,10 +273,7 @@ const PromptsManagement = () => {
         const response = await fetch('/api/prompts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...values,
-            metadata: values.metadata ? JSON.parse(values.metadata) : {}
-          })
+          body: JSON.stringify(promptData)
         });
         
         result = await response.json();

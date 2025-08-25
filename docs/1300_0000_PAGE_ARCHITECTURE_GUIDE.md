@@ -1,5 +1,68 @@
 # Page Architecture Guide
 
+## ⚡ Quick Start Guide
+
+**Need to create a new page quickly?**
+1. Create directory: `client/src/pages/{prefix}/`
+2. Main files: `{prefix}-index.js`, `components/{prefix}-page.js`, `css/{prefix}-style.css`
+3. Import accordion: `import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";`
+4. Add to App.js: `<Route path="/{page-url}" element={<PageComponent />} />`
+
+## 🚨 Critical Implementation Warnings
+
+### Navigation Positioning (CRITICAL!)
+- ⚠️ **Complex pages (00435-style): BOTTOM navigation ONLY**
+  - Use `position: fixed; bottom: 10px;` 
+  - **DO NOT** use `position: sticky; top: 0;` - this will break the design!
+- ⚠️ **Simple pages: Top or tab navigation**
+
+### File Naming (Import Failures!)
+- ⚠️ **CORRECT**: `import DevSettings from './02050-developer-settings-page'`
+- ⚠️ **INCORRECT**: `import DevSettings from './DevSettings'` ← This will fail!
+- ⚠️ **Sub-routing**: Use `index.jsx` as router, register direct routes in App.js
+
+### Settings Manager Integration
+- ⚠️ **Required on ALL pages**: Settings manager initialization with error handling
+- ⚠️ **Wait for initialization**: Check `isSettingsInitialized` before rendering content
+
+## 📋 Page Implementation Checklist
+
+### Basic Page Setup
+- [ ] Directory created: `client/src/pages/{prefix}/`
+- [ ] Index file: `{prefix}-index.js` with component import
+- [ ] Main component: `components/{prefix}-page.js`
+- [ ] CSS file: `css/{prefix}-style.css`
+- [ ] Route added to App.js
+- [ ] Added to UI display mappings
+
+### Core Integration (Required)
+- [ ] AccordionComponent imported and wrapped in provider
+- [ ] Settings manager initialization with error handling
+- [ ] Logout button positioned (fixed, bottom-right)
+- [ ] Background image handling (if required)
+- [ ] Error boundaries and fallbacks
+
+### Navigation System
+- [ ] **Complex pages**: Bottom-positioned state navigation
+- [ ] **Simple pages**: Tab or menu-based navigation
+- [ ] Mobile responsive navigation
+
+## 🎯 Page Type Decision Tree
+
+**Which type of page are you creating?**
+
+→ **Multiple states/modes with AI agents?** 
+  ✅ Use Complex Page (00435-style)
+  - Three-state navigation (bottom-positioned!)
+  - Dynamic background theming
+  - Advanced modal workflows
+
+→ **Simple functionality with tabs/forms?**
+  ✅ Use Simple Page (timesheet-style)
+  - Tab navigation or simple menus
+  - Standard modals
+  - Optional background images
+
 ## Overview
 This document provides a comprehensive guide to the page architecture patterns used in the ConstructAI system. It covers both complex accordion-based pages (like 00435) and simpler link-based pages (like timesheet, travel, all documents), establishing standards for consistent implementation across the platform.
 
@@ -714,12 +777,18 @@ useEffect(() => {
 
 ## Related Documentation
 
+**📋 Quick Implementation References:**
+- [0050_QUICK_REFERENCE_CARDS.md](0050_QUICK_REFERENCE_CARDS.md) - **30-second implementation guides, troubleshooting, and decision trees**
+- [0975_ACCORDION_MASTER_DOCUMENTATION.md](0975_ACCORDION_MASTER_DOCUMENTATION.md) - **Complete accordion system documentation with quick start guide**
+
+**📚 Implementation Examples:**
 - [1300_00435_SAMPLE_PAGE_STRUCTURE.md](1300_00435_SAMPLE_PAGE_STRUCTURE.md) - Complex page example
 - [1300_00106_TIMESHEET_PAGE_EXAMPLE.md](1300_00106_TIMESHEET_PAGE_EXAMPLE.md) - Simpler page example
 - [1300_0000_SIMPLER_PAGE_IMPLEMENTATION_GUIDE.md](1300_0000_SIMPLER_PAGE_IMPLEMENTATION_GUIDE.md) - Simpler page implementation
+
+**📚 Supporting Documentation:**
 - [1300_0000_DETAILED_PAGE_ACCESS_DOCUMENTATION.md](1300_0000_DETAILED_PAGE_ACCESS_DOCUMENTATION.md) - Page access patterns
 - [1300_0000_PAGE_LIST.md](1300_0000_PAGE_LIST.md) - Complete page documentation
-- [0975_ACCORDION_MASTER_DOCUMENTATION.md](0975_ACCORDION_MASTER_DOCUMENTATION.md) - Accordion system
 - [0700_UI_SETTINGS.md](0700_UI_SETTINGS.md) - UI settings and configuration
 
 This architecture guide provides the foundation for consistent, scalable page development across the ConstructAI system, ensuring that both complex and simpler pages maintain quality standards while serving their specific purposes effectively.

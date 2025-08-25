@@ -146,6 +146,7 @@ const MASTER_TEMPLATE = [
 - [0000_DOCUMENTATION_GUIDE.md](0000_DOCUMENTATION_GUIDE.md) - This guide
 - [0000_README.md](0000_README.md) - Project README
 - [0000_BUILD_ERROR_ANALYSIS.md](0000_BUILD_ERROR_ANALYSIS.md) - Build Error Analysis (Troubleshooting Guide)
+- [0050_QUICK_REFERENCE_CARDS.md](0050_QUICK_REFERENCE_CARDS.md) - **Quick Reference Cards** - 30-second implementation guides, troubleshooting, and decision trees for rapid development
 - [00950_ACCORDION_GLOBAL_FILTERING_FIX.md](00950_ACCORDION_GLOBAL_FILTERING_FIX.md) - Accordion Global Filtering Fix
 - [00960_GLOBAL_TO_SHARED_MIGRATION.md](00960_GLOBAL_TO_SHARED_MIGRATION.md) - Global to Shared Migration
 - [00435_CONTRACTS_POST_AWARD_IMAGE_DEBUGGING.md](00435_CONTRACTS_POST_AWARD_IMAGE_DEBUGGING.md) - Contracts Post-Award Image Debugging

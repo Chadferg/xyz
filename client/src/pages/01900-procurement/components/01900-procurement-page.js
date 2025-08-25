@@ -151,18 +151,18 @@ const ProcurementPageComponent = () => {
             {/* Action Buttons based on state - Procurement specific */}
             {currentState === "agents" && (
               <>
-                {/* --- Procurement AI Analysis Button --- */}
+                {/* --- Supplier Scraper Button --- */}
                 <button
                   type="button"
                   className="modal-trigger-button"
                   onClick={() =>
-                    handleOpenModal("ProcurementAIAnalysisModal", {
-                      modalTitle: "Procurement AI Analysis",
+                    handleOpenModal("ContactScraperModal", {
+                      modalTitle: "Supplier Scraper",
                       triggerPage: "01900-procurement",
                     })
                   }
                 >
-                  🤖 AI Analysis
+                  📇 Supplier Scraper
                 </button>
                 {/* --- Procurement Report Generator Button --- */}
                 <button
@@ -292,7 +292,6 @@ const ProcurementPageComponent = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
-
 
       {/* Logout Button */}
       <button

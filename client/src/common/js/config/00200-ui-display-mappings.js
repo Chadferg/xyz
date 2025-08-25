@@ -399,6 +399,7 @@ export const sectionMappings = {
           "00175-password-reset.html",
           "00155-user-management.html",
           "00150-user-signup.html",
+          "information-technology/external-api-settings",
         ],
         sector: "global",
         allowedOrganizations: ["Simandou", "PropAI", "Organisations - EPCM"],

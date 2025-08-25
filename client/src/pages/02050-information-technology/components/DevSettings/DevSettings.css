@@ -235,3 +235,460 @@
   color: #000000 !important;
   border-color: rgba(40, 167, 69, 0.5) !important;
 }
+
+/* External API Settings styling */
+.external-api-settings {
+  padding: 20px;
+  color: #000000 !important;
+}
+
+.external-api-settings * {
+  color: #000000 !important;
+}
+
+.external-api-settings .page-header {
+  margin-bottom: 24px;
+}
+
+.external-api-settings .page-header h1 {
+  color: #000000 !important;
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+.external-api-settings .page-header p {
+  color: rgba(0, 0, 0, 0.7) !important;
+  font-size: 16px;
+  margin: 0;
+}
+
+.external-api-settings .page-actions {
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.external-api-settings .btn {
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.external-api-settings .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.external-api-settings .btn-primary {
+  background: #FF8C00 !important;
+  color: #000000 !important;
+  border-color: #FF8C00 !important;
+  box-shadow: 0 2px 8px rgba(255, 140, 0, 0.3);
+}
+
+.external-api-settings .btn-primary:hover:not(:disabled) {
+  background: #FF6600 !important;
+  border-color: #FF6600 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.4);
+}
+
+.external-api-settings .btn-secondary {
+  background: rgba(74, 137, 220, 0.1) !important;
+  color: #000000 !important;
+  border-color: rgba(74, 137, 220, 0.3) !important;
+}
+
+.external-api-settings .btn-secondary:hover:not(:disabled) {
+  background: rgba(74, 137, 220, 0.2) !important;
+  border-color: rgba(74, 137, 220, 0.5) !important;
+}
+
+.external-api-settings .btn-danger {
+  background: rgba(220, 53, 69, 0.1) !important;
+  color: #dc3545 !important;
+  border-color: rgba(220, 53, 69, 0.3) !important;
+}
+
+.external-api-settings .btn-danger:hover:not(:disabled) {
+  background: rgba(220, 53, 69, 0.2) !important;
+  border-color: rgba(220, 53, 69, 0.5) !important;
+}
+
+.external-api-settings .btn-outline {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #000000 !important;
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+.external-api-settings .btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Form container */
+.external-api-settings .form-container {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.external-api-settings .form-container h2 {
+  color: #000000 !important;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 24px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.external-api-settings .api-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.external-api-settings .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.external-api-settings .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.external-api-settings .form-group label {
+  color: #000000 !important;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.external-api-settings .form-group .required {
+  color: #dc3545 !important;
+}
+
+.external-api-settings .form-group input,
+.external-api-settings .form-group select {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #000000 !important;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.external-api-settings .form-group input:focus,
+.external-api-settings .form-group select:focus {
+  outline: none;
+  border-color: #FF8C00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2);
+}
+
+.external-api-settings .form-group input.error,
+.external-api-settings .form-group select.error {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2);
+}
+
+.external-api-settings .error-message {
+  color: #dc3545 !important;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.external-api-settings .form-help {
+  color: rgba(0, 0, 0, 0.6) !important;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.external-api-settings .form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  margin-top: 8px;
+}
+
+/* Configurations list */
+.external-api-settings .configurations-list h2 {
+  color: #000000 !important;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 20px 0;
+}
+
+.external-api-settings .empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.external-api-settings .empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.external-api-settings .empty-state h3 {
+  color: #000000 !important;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+.external-api-settings .empty-state p {
+  color: rgba(0, 0, 0, 0.6) !important;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Config cards grid */
+.external-api-settings .configs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 20px;
+}
+
+.external-api-settings .config-card {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.external-api-settings .config-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+}
+
+.external-api-settings .config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.external-api-settings .config-header h3 {
+  color: #000000 !important;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.external-api-settings .api-type-badge {
+  background: rgba(74, 137, 220, 0.1) !important;
+  color: #000000 !important;
+  border: 1px solid rgba(74, 137, 220, 0.3);
+  border-radius: 16px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.external-api-settings .api-type-badge.openai {
+  background: rgba(16, 163, 127, 0.1) !important;
+  border-color: rgba(16, 163, 127, 0.3);
+}
+
+.external-api-settings .api-type-badge.claude {
+  background: rgba(204, 93, 44, 0.1) !important;
+  border-color: rgba(204, 93, 44, 0.3);
+}
+
+.external-api-settings .api-type-badge.google-gemini {
+  background: rgba(66, 133, 244, 0.1) !important;
+  border-color: rgba(66, 133, 244, 0.3);
+}
+
+.external-api-settings .config-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.external-api-settings .config-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.external-api-settings .config-field label {
+  color: rgba(0, 0, 0, 0.7) !important;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.external-api-settings .config-field span {
+  color: #000000 !important;
+  font-size: 14px;
+}
+
+.external-api-settings .endpoint-url {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 12px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.external-api-settings .api-key-masked {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 12px;
+}
+
+.external-api-settings .config-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.external-api-settings .config-actions .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* Help section */
+.external-api-settings .help-section {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 32px;
+}
+
+.external-api-settings .help-section h3 {
+  color: #000000 !important;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.external-api-settings .help-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.external-api-settings .help-section li {
+  color: rgba(0, 0, 0, 0.8) !important;
+  font-size: 14px;
+  padding: 6px 0;
+  padding-left: 20px;
+  position: relative;
+}
+
+.external-api-settings .help-section li::before {
+  content: "🔒";
+  position: absolute;
+  left: 0;
+}
+
+/* Loading states */
+.external-api-settings .loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.external-api-settings .spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(255, 140, 0, 0.2);
+  border-top: 3px solid #FF8C00;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.external-api-settings .loading-container p {
+  color: rgba(0, 0, 0, 0.6) !important;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  .external-api-settings .configs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .external-api-settings {
+    padding: 16px;
+  }
+  
+  .external-api-settings .form-container {
+    padding: 16px;
+  }
+  
+  .external-api-settings .form-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .external-api-settings .config-card {
+    padding: 16px;
+  }
+  
+  .external-api-settings .config-actions {
+    flex-wrap: wrap;
+  }
+  
+  .external-api-settings .config-field {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .external-api-settings .endpoint-url {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .external-api-settings .page-actions,
+  .external-api-settings .form-actions {
+    flex-direction: column;
+  }
+  
+  .external-api-settings .config-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
