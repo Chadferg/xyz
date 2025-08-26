@@ -57,7 +57,7 @@ import SundryPage from "./pages/00877-sundry/components/00877-sundry-page.js";
 import { ProcessEngineeringPage } from "./pages/00871-process-engineering/00871-index.js";
 
 // Import All Documents and Email Management pages
-import { ModernAllDocumentsPage } from "./pages/0200-all-documents/0200-index.js";
+import { ModernAllDocumentsPage } from "./pages/00200-all-documents/00200-index.js";
 import EmailManagementPage from "./pages/03010-email-management/03010-index.js";
 
 // Import Contracts pages
