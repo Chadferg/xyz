@@ -23,7 +23,7 @@ import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import vectorSearchService from "@common/js/ai/00200-vector-search-service.js";
 import { useModalContext } from "@components/modal/context/00170-ModalContext.js";
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
-import "../css/0200-modern-all-documents.css";
+import "../css/00200-modern-all-documents.css";
 
 const ModernAllDocumentsPage = () => {
   // State management
