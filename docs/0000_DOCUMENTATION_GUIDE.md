@@ -525,6 +525,22 @@ const MASTER_TEMPLATE = [
 - Logistics page (01700-logistics)
 - Quality Assurance page (02200-quality-assurance): Note: This page has a persistent UI rendering issue in some environments despite extensive troubleshooting and code consistency with working pages. Refer to [Audit: Page Implementation Standardization Progress](./1300_0000_PAGE_IMPLEMENTATIONS_AUDIT.md) for detailed troubleshooting notes and current status.
 - Safety page (02400-safety)
+- **Procurement Supplier Directory (01900-supplier-directory)**:
+  - **Purpose**: Comprehensive supplier management and approval system
+  - **URL**: `http://localhost:3060/supplier-directory`
+  - **Key Features**:
+    - Advanced search and filtering system with multi-field search
+    - Approval workflow management with status tracking
+    - Import/export functionality for supplier data
+    - Duplicate detection with intelligent matching
+    - URL validation and formatting
+    - Metadata tracking for traceability
+    - Dashboard statistics with key metrics
+    - Responsive, accessible design following 00200 page patterns
+  - **Database Integration**: Enhanced suppliers table with comprehensive fields (website, approval_status, goods_services, rating, completed_projects, registration_date, last_activity, tax_number, compliance_status, source_url, scrape_method, scraped_at)
+  - **Modals**: Supplier details, bulk actions, import wizard
+  - **State Management**: Complex state management with React hooks
+  - **Documentation**: [1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md](./1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md)
 - **Complete Page List**: For a comprehensive list of all pages, their sector associations, organization access permissions, and accordion structure, see [Page List Documentation](./1300_0000_PAGE_LIST.md).
 - Common patterns and standards:
   - React component organization

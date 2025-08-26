@@ -8,6 +8,7 @@ import { AccordionProvider } from "@modules/accordion/context/00200-accordion-co
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { useModal } from "@components/modal/hooks/00170-useModal.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
+import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
 
 // Import page-specific CSS
 import "../../../common/css/pages/01900-procurement/01900-pages-style.css";
@@ -311,6 +312,42 @@ const ProcurementPageComponent = () => {
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
+
+      {/* Procurement Chatbot - Using standardized 00435-style chatbot */}
+      <div className="document-chatbot-container-wrapper" style={{
+        position: 'fixed',
+        bottom: '70px',
+        right: '20px',
+        zIndex: 5999,
+        visibility: 'visible',
+        opacity: 1,
+        width: 'auto',
+        height: 'auto'
+      }}>
+        {createDocumentChatbot({
+          pageId: "01900-procurement",
+          disciplineCode: "01900", // Use proper discipline code
+          userId: "demo-user-001",
+          title: "Procurement Documents",
+          welcomeMessage: "Ask me anything about your procurement documents. I can help you find information, summarize content, and answer questions about your uploaded files.",
+          exampleQueries: [
+            "What suppliers were added today?",
+            "Find contracts with specific terms",
+            "Summarize the latest procurement documents",
+            "Show me all vendor agreements from this month"
+          ],
+          autoFocus: false,
+          theme: {
+            primary: "#FF8C00",
+            secondary: "#FFA500",
+            accent: "#FF4500",
+            background: "#FFF8F0",
+            border: "#FFE8CC",
+            text: "#333",
+            welcome: "#8B4513"
+          }
+        })}
+      </div>
     </div>
   );
 };
