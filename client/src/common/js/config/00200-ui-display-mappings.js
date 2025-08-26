@@ -44,7 +44,7 @@ export const sectionMappings = {
     optionId: 2,
     links: [
       "00102-administration.html",
-      "0200-all-documents.html",
+      "00200-all-documents.html",
       "03010-email-management.html",
       "/timesheet", // Updated to use React component
       "/travel-arrangements", // Updated to use React component
@@ -60,7 +60,7 @@ export const sectionMappings = {
     optionId: 3,
     links: [
       "00200-commercial.html",
-      "0200-all-documents.html",
+      "00200-all-documents.html",
       "03010-email-management.html",
     ],
     subsections: {},
@@ -74,7 +74,7 @@ export const sectionMappings = {
     optionId: 4,
     links: [
       "00300-construction.html",
-      "0200-all-documents.html",
+      "00200-all-documents.html",
       "03010-email-management.html",
     ],
     subsections: {},
@@ -92,7 +92,7 @@ export const sectionMappings = {
         optionId: 501,
         links: [
           "00425-contracts-pre-award.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         subsections: {},
@@ -126,7 +126,7 @@ export const sectionMappings = {
         optionId: 601,
         links: [
           "00825-architectural.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         subsections: {},
@@ -138,7 +138,7 @@ export const sectionMappings = {
         optionId: 602,
         links: [
           "00835-chemical-engineering.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         subsections: {},
@@ -150,7 +150,7 @@ export const sectionMappings = {
         optionId: 603,
         links: [
           "00850-civil-engineering.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         subsections: {},
@@ -162,7 +162,7 @@ export const sectionMappings = {
         optionId: 604,
         links: [
           "00860-electrical-engineering.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         subsections: {},
@@ -174,7 +174,7 @@ export const sectionMappings = {
         optionId: 605,
         links: [
           "00870-mechanical-engineering.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         subsections: {},
@@ -196,7 +196,7 @@ export const sectionMappings = {
         optionId: 87200,
         links: [
           "00872-developer.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -207,7 +207,7 @@ export const sectionMappings = {
         optionId: 87202,
         links: [
           "00875-sales.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -228,7 +228,7 @@ export const sectionMappings = {
         optionId: 701,
         links: [
           "00880-board-of-directors.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -239,7 +239,7 @@ export const sectionMappings = {
         optionId: 702,
         links: [
           "00882-director-construction.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -250,7 +250,7 @@ export const sectionMappings = {
         optionId: 703,
         links: [
           "00883-director-contracts.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -261,7 +261,7 @@ export const sectionMappings = {
         optionId: 704,
         links: [
           "00884-director-engineering.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -272,7 +272,7 @@ export const sectionMappings = {
         optionId: 705,
         links: [
           "00884-1-director-finance.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -283,7 +283,7 @@ export const sectionMappings = {
         optionId: 706,
         links: [
           "00885-director-hse.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -294,7 +294,7 @@ export const sectionMappings = {
         optionId: 707,
         links: [
           "00886-director-logistics.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -305,7 +305,7 @@ export const sectionMappings = {
         optionId: 708,
         links: [
           "00888-director-procurement.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -316,7 +316,7 @@ export const sectionMappings = {
         optionId: 709,
         links: [
           "00890-director-projects.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -327,7 +327,7 @@ export const sectionMappings = {
         optionId: 710,
         links: [
           "00895-director-project.html",
-          "0200-all-documents.html",
+          "00200-all-documents.html",
           "03010-email-management.html",
         ],
         sector: "epcm",
@@ -343,8 +343,8 @@ export const sectionMappings = {
     title: "Document control",
     optionId: 8,
     links: [
-      "0200-all-documents.html",
-      "0200-all-documents.html", // Duplicate, keep for now
+      "00200-all-documents.html",
+      "00200-all-documents.html", // Duplicate, keep for now
       "03010-email-management.html",
     ],
     subsections: {},
@@ -359,7 +359,7 @@ export const sectionMappings = {
     links: [
       "01200-finance.html",
       "/financial-dashboard", // New financial dashboard page
-      "0200-all-documents.html",
+      "00200-all-documents.html",
       "03010-email-management.html",
     ],
     subsections: {},
@@ -373,7 +373,7 @@ export const sectionMappings = {
     optionId: 15,
     links: [
       "02050-information-technology.html",
-      "0200-all-documents.html",
+      "00200-all-documents.html",
       "03010-email-management.html",
     ],
     subsections: {
@@ -407,6 +407,21 @@ export const sectionMappings = {
     },
     sector: "contractor",
     allowedOrganizations: ["Simandou", "PropAI"],
+  },
+
+  // Procurement section (EPCM range: 00200-09999)
+  "accordion-button-01900": {
+    title: "Procurement",
+    optionId: 10,
+    links: [
+      "01900-procurement.html",
+      "00200-all-documents.html",
+      "03010-email-management.html",
+      "/supplier-directory", // Supplier Directory link
+    ],
+    subsections: {},
+    sector: "epcm",
+    allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
   // Settings section (Global)
