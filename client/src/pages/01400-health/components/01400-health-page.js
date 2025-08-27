@@ -194,14 +194,24 @@ const HealthPageComponent = () => {
               </React.Fragment>
             ) : null}
             {currentState === "workspace" ? (
-              <button
-                type="button"
-                className="A-1400-modal-trigger-button"
-                onClick={() => handleModalClick("developmentModal")}
-                data-modal-target="developmentModal"
-              >
-                Open Development Modal {/* Updated title */}
-              </button>
+              <React.Fragment>
+                <button
+                  type="button"
+                  className="A-1400-modal-trigger-button"
+                  onClick={() => handleModalClick("developmentModal")}
+                  data-modal-target="developmentModal"
+                >
+                  Open Development Modal {/* Updated title */}
+                </button>
+                <button
+                  type="button"
+                  className="A-1400-modal-trigger-button"
+                  onClick={() => window.location.hash = '/inspections'}
+                  data-modal-target="inspectionsModal"
+                >
+                  Inspections Management {/* Updated title */}
+                </button>
+              </React.Fragment>
             ) : null}
           </div>
         </div>

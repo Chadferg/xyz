@@ -19,6 +19,7 @@ import SupplierDirectoryPage from "./pages/01900-procurement/components/01900-su
 import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
 import GovernancePage from "./pages/01300-governance/components/01300-governance-page.js";
 import HealthPage from "./pages/01400-health/components/01400-health-page.js";
+import InspectionsPage from "./pages/02400-safety/02400-inspections/index.js";
 import HumanResourcesPage from "./pages/01500-human-resources/components/01500-human-resources-page.js";
 import LocalContentPage from "./pages/01600-local-content/components/01600-local-content-page.js";
 import LogisticsPage from "./pages/01700-logistics/components/01700-logistics-page.js";
@@ -206,6 +207,7 @@ function App() {
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/governance" element={<GovernancePage />} />
               <Route path="/health" element={<HealthPage />} />
+              <Route path="/inspections" element={<InspectionsPage />} />
               <Route path="/human-resources" element={<HumanResourcesPage />} />
               <Route path="/local-content" element={<LocalContentPage />} />
               <Route path="/logistics" element={<LogisticsPage />} />

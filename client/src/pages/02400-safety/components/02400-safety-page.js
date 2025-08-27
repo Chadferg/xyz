@@ -183,6 +183,13 @@ const SafetyPageComponent = () => {
                 >
                   Risk Assessment
                 </button>
+                <button
+                  type="button"
+                  className="A-2400-modal-trigger-button"
+                  onClick={() => window.location.href = '/inspections'}
+                >
+                  Inspections
+                </button>
               </>
             )}
             {currentState === "workspace" && (
