@@ -213,7 +213,7 @@ const MASTER_TEMPLATE = [
 - **SQL Files**: 
   - `sql/create_chat_storage_tables.sql` - Complete database schema with triggers and security
   - `sql/create_chat_analytics_views.sql` - Analytics views for IT dashboard integration
-
+, 
 ### 0950-0974 Range - Accordion & Management Systems
 - [0950_ACCORDION_CLEANUP_SUMMARY.md](0950_ACCORDION_CLEANUP_SUMMARY.md) - Accordion Cleanup Summary
 - [0950_ACCORDION_DOCUMENTATION_CONSOLIDATION_PLAN.md](0950_ACCORDION_DOCUMENTATION_CONSOLIDATION_PLAN.md) - Accordion Documentation Consolidation Plan
