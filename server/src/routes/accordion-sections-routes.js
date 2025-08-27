@@ -674,7 +674,8 @@ const MASTER_TEMPLATE = [
     links: [
       { title: 'Procurement', url: '/procurement' },
       { title: 'All Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Supplier Directory', url: '/supplier-directory' }
     ],
     subsections: {}
   },
@@ -918,7 +919,8 @@ const TEMPLATE_VARIATIONS = {
       links: [
         { title: 'Procurement', url: '/procurement' },
         { title: 'All Documents', url: '/all-documents' },
-        { title: 'Email Management', url: '/email-management' }
+        { title: 'Email Management', url: '/email-management' },
+        { title: 'Supplier Directory', url: '/supplier-directory' }
       ],
       subsections: {}
     },

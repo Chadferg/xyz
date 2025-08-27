@@ -557,20 +557,133 @@ const ModernAllDocumentsPage = () => {
   };
 
   // Handle document download
-  const handleDownloadDocument = (document) => {
-    console.log("Downloading document:", document);
-    // In a real implementation, this would trigger a download
-    // For now, we'll simulate it
-    const downloadUrl = document.url || document.filePath || '#';
-    if (downloadUrl !== '#') {
+  const handleDownloadDocument = async (document) => {
+    try {
+      console.log("[ModernAllDocumentsPage] Downloading document:", {
+        id: document.id,
+        title: document.title,
+        url: document.url,
+        filePath: document.filePath,
+        original_filename: document.original_filename
+      });
+
+      // Check if document has valid download URL
+      if (!document) {
+        console.error("[ModernAllDocumentsPage] No document provided for download");
+        alert("No document selected for download.");
+        return;
+      }
+
+      // Show loading state
+      const downloadButton = document.querySelector(`[data-download-id="${document.id}"]`);
+      const originalText = downloadButton?.textContent || 'Download';
+      if (downloadButton) {
+        downloadButton.textContent = 'Downloading...';
+        downloadButton.disabled = true;
+      }
+
+      // First try using the document's direct URL or filePath if available
+      const directUrl = document.url || document.filePath;
+      if (directUrl && directUrl !== '#') {
+        console.log("[ModernAllDocumentsPage] Using direct URL for download:", directUrl);
+        const link = document.createElement('a');
+        link.href = directUrl;
+        link.download = document.original_filename || document.title || 'document';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Restore button state
+        if (downloadButton) {
+          downloadButton.textContent = originalText;
+          downloadButton.disabled = false;
+        }
+        
+        console.log("[ModernAllDocumentsPage] Direct download completed for:", document.title);
+        return;
+      }
+
+      // Fallback to backend API download
+      if (!document.id) {
+        console.error("[ModernAllDocumentsPage] Document missing ID for API download:", document);
+        throw new Error("Document ID missing for download");
+      }
+
+      console.log("[ModernAllDocumentsPage] Using API download for document ID:", document.id);
+      const downloadUrl = `/api/documents/${document.id}/download`;
+      
+      // Fetch the document to check if it exists and get headers
+      const response = await fetch(downloadUrl);
+      console.log("[ModernAllDocumentsPage] Download API response:", {
+        status: response.status,
+        statusText: response.statusText,
+        headers: Object.fromEntries(response.headers.entries())
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("[ModernAllDocumentsPage] Download API error:", {
+          status: response.status,
+          statusText: response.statusText,
+          errorText: errorText
+        });
+        throw new Error(`Download failed with status ${response.status}: ${response.statusText} - ${errorText}`);
+      }
+      
+      // Get filename from headers or use default
+      const contentDisposition = response.headers.get('Content-Disposition');
+      let filename = document.original_filename || document.title || 'document';
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1].replace(/['"]/g, '');
+        }
+      }
+      console.log("[ModernAllDocumentsPage] Download filename:", filename);
+      
+      // Convert response to blob and create download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.download = document.title;
+      link.href = url;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    } else {
-      alert(`Download functionality not available for: ${document.title}`);
+      window.URL.revokeObjectURL(url);
+      
+      // Restore button state
+      if (downloadButton) {
+        downloadButton.textContent = originalText;
+        downloadButton.disabled = false;
+      }
+      
+      console.log("[ModernAllDocumentsPage] API download completed for:", document.title);
+      
+    } catch (error) {
+      console.error("[ModernAllDocumentsPage] Error initiating document download:", {
+        document: document?.title || document?.id,
+        error: error.message,
+        stack: error.stack
+      });
+      
+      // Restore button state
+      const downloadButton = document.querySelector(`[data-download-id="${document?.id}"]`);
+      if (downloadButton) {
+        downloadButton.textContent = 'Download';
+        downloadButton.disabled = false;
+      }
+      
+      // Provide more specific error message
+      if (error.message.includes('404')) {
+        alert(`Document "${document?.title}" not found. The file may have been moved or deleted.`);
+      } else if (error.message.includes('403')) {
+        alert(`Access denied. You don't have permission to download "${document?.title}".`);
+      } else if (error.message.includes('Failed to fetch')) {
+        alert(`Download functionality not available for: ${document?.title}. The document may not have a downloadable file associated with it.`);
+      } else {
+        alert(`Failed to download "${document?.title}". Please try again. Error: ${error.message}`);
+      }
     }
   };
 
@@ -851,6 +964,13 @@ const ModernAllDocumentsPage = () => {
           </p>
         </div>
         <div className="d-flex gap-3">
+          <Button
+            variant="primary"
+            title="Upload new document"
+            onClick={handleUploadDocument}
+          >
+            <i className="bi bi-cloud-upload me-2"></i>Upload
+          </Button>
           <Button
             variant="outline-info"
             title="AI-powered document search"
@@ -1186,6 +1306,7 @@ const ModernAllDocumentsPage = () => {
                             </Dropdown.Item>
                             <Dropdown.Item
                               onClick={() => handleDownloadDocument(document)}
+                              data-download-id={document.id}
                             >
                               <i className="bi bi-download me-2"></i>Download
                             </Dropdown.Item>
@@ -1919,7 +2040,7 @@ const ModernAllDocumentsPage = () => {
                     <p className="text-muted mb-3">
                       PDF preview functionality would be implemented here using a PDF viewer library like react-pdf or pdf.js
                     </p>
-                    <Button variant="primary" onClick={() => handleDownloadDocument(selectedDocument)}>
+                    <Button variant="primary" onClick={() => handleDownloadDocument(selectedDocument)} data-download-id={selectedDocument?.id}>
                       <i className="bi bi-download me-2"></i>Download PDF
                     </Button>
                   </div>
@@ -1932,7 +2053,7 @@ const ModernAllDocumentsPage = () => {
                     <p className="text-muted mb-3">
                       Word document preview would be implemented here using a document viewer component
                     </p>
-                    <Button variant="primary" onClick={() => handleDownloadDocument(selectedDocument)}>
+                    <Button variant="primary" onClick={() => handleDownloadDocument(selectedDocument)} data-download-id={selectedDocument?.id}>
                       <i className="bi bi-download me-2"></i>Download Document
                     </Button>
                   </div>
@@ -1988,13 +2109,14 @@ in the document viewer with proper formatting and styling.`}
                   </Button>
                 </div>
                 <div className="d-flex gap-2">
-                  <Button
-                    variant="outline-primary"
-                    size="sm"
-                    onClick={() => handleDownloadDocument(selectedDocument)}
-                  >
-                    <i className="bi bi-download me-1"></i>Download
-                  </Button>
+                    <Button
+                      variant="outline-primary"
+                      size="sm"
+                      onClick={() => handleDownloadDocument(selectedDocument)}
+                      data-download-id={selectedDocument?.id}
+                    >
+                      <i className="bi bi-download me-1"></i>Download
+                    </Button>
                   <Button
                     variant="ai-tools"
                     size="sm"

@@ -13,6 +13,7 @@ import SafetyPage from "./pages/02400-safety/components/02400-safety-page.js";
 import EthicsPage from "./pages/01100-ethics/components/01100-ethics-page.js";
 import FinancePage from "./pages/01200-finance/components/01200-finance-page.js";
 import ProcurementPage from "./pages/01900-procurement/components/01900-procurement-page.js";
+import SupplierDirectoryPage from "./pages/01900-procurement/components/01900-supplier-directory-page.js";
 
 // Import more existing page components
 import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
@@ -368,6 +369,10 @@ function App() {
               <Route
                 path="/information-technology/external-api-settings"
                 element={<ExternalApiSettings />}
+              />
+              <Route
+                path="/supplier-directory"
+                element={<SupplierDirectoryPage />}
               />
               <Route
                 path="*"

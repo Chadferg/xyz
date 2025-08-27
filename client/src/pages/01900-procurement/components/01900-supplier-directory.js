@@ -24,6 +24,7 @@ import { AccordionProvider } from "@modules/accordion/context/00200-accordion-co
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { useModalContext } from "@components/modal/context/00170-ModalContext.js";
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
+import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
 import "../css/01900-supplier-directory.css";
 
 const SupplierDirectoryPage = () => {
@@ -1993,6 +1994,28 @@ const SupplierDirectoryPage = () => {
           </div>
         </Modal.Footer>
       </Modal>
+      {currentUser && (
+        <div className="document-chatbot-container">
+          {createDocumentChatbot({
+            pageId: "01900-supplier-directory",
+            disciplineCode: "01900",
+            userId: currentUser.id,
+            chatType: "agent-supplier-analysis",
+            title: "Supplier Analysis Assistant",
+            welcomeMessage: "I'll help you analyze suppliers, research vendors, and provide procurement recommendations. What supplier information do you need?",
+            exampleQueries: [
+              "Find suppliers for construction materials in our region",
+              "Analyze vendor pricing trends for the past quarter",
+              "Research potential suppliers for specialized equipment",
+              "Compare supplier ratings and performance metrics"
+            ],
+            theme: {
+              primary: "#FF6B35",
+              secondary: "#FF8C42"
+            }
+          })}
+        </div>
+      )}
     </div>
   );
 };

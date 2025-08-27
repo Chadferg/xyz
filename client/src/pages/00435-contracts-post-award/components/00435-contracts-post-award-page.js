@@ -185,7 +185,7 @@ const ContractsPostAwardPageComponent = () => {
     zIndex: -1, // Ensure it's behind content
   };
 
-  return (
+    return (
     <div
       className="contracts-post-award-page page-background"
       style={{
@@ -195,197 +195,198 @@ const ContractsPostAwardPageComponent = () => {
         backgroundRepeat: 'no-repeat',
         backgroundAttachment: 'fixed',
         minHeight: '100vh',
-        width: '100%'
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
       }}
     >
       {/* Main Layout Structure */}
-      <div className="content-wrapper">
+      <div className="content-wrapper" style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        justifyContent: 'center', 
+        alignItems: 'center',
+        width: '100%',
+        flex: 1
+      }}>
         <div className="main-content">
-      {/* Navigation Container - Ensure always inspectable */}
-      <div className="A-0435-navigation-container">
-        <div className="A-0435-nav-row">
-          {/* State Buttons */}
-          <button
-            type="button"
-            className={`state-button ${currentState === "agents" ? "active" : ""}`}
-            onClick={() => handleStateChange("agents")}
-          >
-            Agents
-          </button>
-          <button
-            type="button"
-            className={`state-button ${currentState === "upserts" ? "active" : ""}`}
-            onClick={() => handleStateChange("upserts")}
-          >
-            Upserts
-          </button>
-          <button
-            type="button"
-            className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-            onClick={() => handleStateChange("workspace")}
-          >
-            Workspace
-          </button>
-        </div>
-        <button className="nav-button primary">Contracts Post-Award</button>
-      </div>
+          {/* Navigation Container - Ensure always inspectable */}
+          <div className="A-0435-navigation-container">
+            <div className="A-0435-nav-row">
+              {/* State Buttons */}
+              <button
+                type="button"
+                className={`state-button ${currentState === "agents" ? "active" : ""}`}
+                onClick={() => handleStateChange("agents")}
+              >
+                Agents
+              </button>
+              <button
+                type="button"
+                className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+                onClick={() => handleStateChange("upserts")}
+              >
+                Upserts
+              </button>
+              <button
+                type="button"
+                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+                onClick={() => handleStateChange("workspace")}
+              >
+                Workspace
+              </button>
+            </div>
+            <button className="nav-button primary">Contracts Post-Award</button>
+          </div>
 
           {/* Modal Button Container - Using dynamic grid system */}
-          <div
-            className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
-            style={{ pointerEvents: 'auto' }}
-          >
-            {/* Action Buttons based on state */}
-            {currentState === "agents" && (
-              <>
-                {/* --- Meeting Minutes Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('MeetingMinutesModal', { 
-                    modalTitle: "Meeting Minutes Processing",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  📝 Meeting Minutes
-                </button>
-                {/* --- Correspondence Reply Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('CorrespondenceReplyModal', { 
-                    modalTitle: "Correspondence Reply",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  ✉️ Correspondence Reply
-                </button>
-              </>
-            )}
-            {currentState === "upserts" && (
-              <>
-                {/* --- Upload Files Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertFileModal', {
-                    modalTitle: "Upload Files",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  📄 Upload Files
-                </button>
-                {/* --- Import from URL Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertUrlModal', { 
-                    modalTitle: "Import from URL",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  🌐 Import from URL
-                </button>
-                {/* --- Cloud Import Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertCloudModal', { 
-                    modalTitle: "Cloud Import",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  ☁️ Cloud Import
-                </button>
-                {/* --- Advanced/Bulk Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
-                    modalTitle: "Advanced/Bulk Processing",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  ⚙️ Advanced/Bulk
-                </button>
-              </>
-            )}
-            {currentState === "workspace" && (
-               <>
-                 {/* --- Contractor Setup Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('ContractSetupModal', { 
-                    modalTitle: "Contractor Setup",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  📝 Contractor Setup
-                </button>
-                {/* --- Working Contractor Details Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('WorkingContractorDetailsModal', { 
-                    modalTitle: "Working Contractor Details",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  👷 Working Contractor
-                </button>
-                {/* --- Drawing Comparison Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('00435-03-DrawingsAnalysisModal', { 
-                    modalTitle: "Drawing Comparison Analysis",
-                    triggerPage: "0435-contracts-post-award"
-                  })}
-                >
-                  📐 Drawing Comparison
-                </button>
-              </>
-            )}
+          <div className="content-wrapper-centered">
+            <div
+              className={`A-0435-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+            >
+              {/* Action Buttons based on state */}
+              {currentState === "agents" && (
+                <>
+                  {/* --- Meeting Minutes Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('MeetingMinutesModal', { 
+                      modalTitle: "Meeting Minutes Processing",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    📝 Meeting Minutes
+                  </button>
+                  {/* --- Correspondence Reply Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('CorrespondenceReplyModal', { 
+                      modalTitle: "Correspondence Reply",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    ✉️ Correspondence Reply
+                  </button>
+                </>
+              )}
+              {currentState === "upserts" && (
+                <>
+                  {/* --- Upload Files Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertFileModal', {
+                      modalTitle: "Upload Files",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    📄 Upload Files
+                  </button>
+                  {/* --- Import from URL Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertUrlModal', { 
+                      modalTitle: "Import from URL",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    🌐 Import from URL
+                  </button>
+                  {/* --- Cloud Import Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertCloudModal', { 
+                      modalTitle: "Cloud Import",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    ☁️ Cloud Import
+                  </button>
+                  {/* --- Advanced/Bulk Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
+                      modalTitle: "Advanced/Bulk Processing",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    ⚙️ Advanced/Bulk
+                  </button>
+                </>
+              )}
+              {currentState === "workspace" && (
+                 <>
+                   {/* --- Contractor Setup Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('ContractSetupModal', { 
+                      modalTitle: "Contractor Setup",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    📝 Contractor Setup
+                  </button>
+                  {/* --- Working Contractor Details Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('WorkingContractorDetailsModal', { 
+                      modalTitle: "Working Contractor Details",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    👷 Working Contractor
+                  </button>
+                  {/* --- Drawing Comparison Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('00435-03-DrawingsAnalysisModal', { 
+                      modalTitle: "Drawing Comparison Analysis",
+                      triggerPage: "0435-contracts-post-award"
+                    })}
+                  >
+                    📐 Drawing Comparison
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
       
       {/* Document Chatbot - Always available for document-related operations */}
-      <div className="document-chatbot-container-wrapper" style={{
-        position: 'fixed',
-        bottom: '70px', // Above logout button
-        right: '20px',
-        zIndex: 5999,
-        visibility: 'visible',
-        opacity: 1,
-        width: 'auto',
-        height: 'auto'
-      }}>
-        {createDocumentChatbot({
-          pageId: "0435-contracts-post-award",
-          disciplineCode: "00435",
-          userId: "demo-user-001",
-          title: "Document Chat",
-          welcomeMessage: "Ask me anything about your contract documents. I can help you find information, summarize content, and answer questions about your uploaded files.",
-          exampleQueries: [
-            "What documents were uploaded today?",
-            "Find documents about important terms",
-            "Summarize the latest document",
-            "Show me all contracts from this month"
-          ],
-          autoFocus: false,
-          theme: {
-            primary: "#FF8C00",
-            secondary: "#FFA500",
-            accent: "#FF4500",
-            background: "white",
-            border: "#FFE8CC",
-            text: "#333",
-            welcome: "#8B4513"
-          }
-        })}
-      </div>
+      {createDocumentChatbot({
+        pageId: "0435-contracts-post-award",
+        disciplineCode: "00435",
+        userId: "demo-user-001",
+        title: "Document Chat",
+        welcomeMessage: "Ask me anything about your contract documents. I can help you find information, summarize content, and answer questions about your uploaded files.",
+        exampleQueries: [
+          "What documents were uploaded today?",
+          "Find documents about important terms",
+          "Summarize the latest document",
+          "Show me all contracts from this month"
+        ],
+        autoFocus: false,
+        theme: {
+          primary: "#FF8C00",
+          secondary: "#FFA500",
+          accent: "#FF4500",
+          background: "white",
+          border: "#FFE8CC",
+          text: "#333",
+          welcome: "#8B4513"
+        }
+      })}
 
       
       {/* Accordion Component */}

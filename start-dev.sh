@@ -51,9 +51,9 @@ kill_port $API_PORT "API Server"
 kill_port $CLIENT_DEV_PORT "Client Dev Server"
 
 # Generate modal registry
-echo "Generating modal registry..."
+echo "Generating modal registry (non-fatal)..."
 cd client
-node ../scripts/generateModalRegistry.js
+node ../scripts/generateModalRegistry.js || echo "Warning: Modal registry generation failed, continuing anyway..."
 cd ..
 
 echo "Starting API server on port $API_PORT..."
@@ -73,7 +73,7 @@ fi
 
 echo "Starting client development server on port $CLIENT_DEV_PORT..."
 cd client
-npm run dev &
+PORT=$CLIENT_DEV_PORT npm run dev &
 CLIENT_PID=$!
 cd ..
 

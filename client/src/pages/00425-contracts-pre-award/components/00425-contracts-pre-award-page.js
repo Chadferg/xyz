@@ -118,11 +118,22 @@ const ContractsPreAwardPageComponent = () => {
         backgroundRepeat: 'no-repeat',
         backgroundAttachment: 'fixed',
         minHeight: '100vh',
-        width: '100%'
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
       }}
     >
       {/* Main Layout Structure */}
-      <div className="content-wrapper">
+      <div className="content-wrapper" style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        justifyContent: 'center', 
+        alignItems: 'center',
+        width: '100%',
+        flex: 1
+      }}>
         <div className="main-content">
           {/* Navigation Container - Ensure always inspectable */}
           <div className="A-0425-navigation-container">
@@ -154,76 +165,77 @@ const ContractsPreAwardPageComponent = () => {
           </div>
 
           {/* Modal Button Container - Using dynamic grid system */}
-          <div
-            className={`modal-button-container ${isButtonContainerVisible ? "visible" : ""}`}
-            style={{ pointerEvents: 'auto' }}
-          >
-            {/* Action Buttons based on state */}
-            {currentState === "agents" && (
-              <>
-                {/* Placeholder buttons for Agents state */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('AgentAction1Modal', { 
-                    modalTitle: "Agent Action 1",
-                    triggerPage: "0425-contracts-pre-award"
-                  })}
-                >
-                  🤖 Agent Action 1
-                </button>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('AgentAction2Modal', { 
-                    modalTitle: "Agent Action 2",
-                    triggerPage: "0425-contracts-pre-award"
-                  })}
-                >
-                  📊 Agent Action 2
-                </button>
-              </>
-            )}
-            {currentState === "upserts" && (
-              <>
-                {/* Placeholder buttons for Upserts state */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertAction1Modal', {
-                    modalTitle: "Upsert Action 1",
-                    triggerPage: "0425-contracts-pre-award"
-                  })}
-                >
-                  📄 Upsert Action 1
-                </button>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('UpsertAction2Modal', { 
-                    modalTitle: "Upsert Action 2",
-                    triggerPage: "0425-contracts-pre-award"
-                  })}
-                >
-                  🌐 Upsert Action 2
-                </button>
-              </>
-            )}
-            {currentState === "workspace" && (
-              <>
-                {/* Placeholder button for Workspace state */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => handleOpenModal('WorkspaceAction1Modal', { 
-                    modalTitle: "Workspace Action 1",
-                    triggerPage: "0425-contracts-pre-award"
-                  })}
-                >
-                  ⚙️ Workspace Action 1
-                </button>
-              </>
-            )}
+          <div className="content-wrapper-centered">
+            <div
+              className={`A-0425-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+            >
+              {/* Action Buttons based on state */}
+              {currentState === "agents" && (
+                <>
+                  {/* Placeholder buttons for Agents state */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('AgentAction1Modal', { 
+                      modalTitle: "Agent Action 1",
+                      triggerPage: "0425-contracts-pre-award"
+                    })}
+                  >
+                    🤖 Agent Action 1
+                  </button>
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('AgentAction2Modal', { 
+                      modalTitle: "Agent Action 2",
+                      triggerPage: "0425-contracts-pre-award"
+                    })}
+                  >
+                    📊 Agent Action 2
+                  </button>
+                </>
+              )}
+              {currentState === "upserts" && (
+                <>
+                  {/* Placeholder buttons for Upserts state */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertAction1Modal', {
+                      modalTitle: "Upsert Action 1",
+                      triggerPage: "0425-contracts-pre-award"
+                    })}
+                  >
+                    📄 Upsert Action 1
+                  </button>
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertAction2Modal', { 
+                      modalTitle: "Upsert Action 2",
+                      triggerPage: "0425-contracts-pre-award"
+                    })}
+                  >
+                    🌐 Upsert Action 2
+                  </button>
+                </>
+              )}
+              {currentState === "workspace" && (
+                <>
+                  {/* Placeholder button for Workspace state */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('WorkspaceAction1Modal', { 
+                      modalTitle: "Workspace Action 1",
+                      triggerPage: "0425-contracts-pre-award"
+                    })}
+                  >
+                    ⚙️ Workspace Action 1
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

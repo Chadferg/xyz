@@ -50,4 +50,52 @@ router.delete('/consultants/:id', deleteConsultant);
 // Search route
 router.get('/search', searchProcurementEntities);
 
+// Chatbot analysis endpoint
+router.post('/analysis', async (req, res) => {
+  try {
+    const systemMessage = `Analyse supplier data and market intelligence...
+    CRITICAL: MUST start with SUPPLIER RESEARCH and end with PROCUREMENT RECOMMENDATION`;
+    
+    const { documents } = req.body;
+    // Actual analysis implementation would go here
+    res.json({ analysis: "Sample analysis response" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Supplier analysis agent endpoint
+router.post('/agents/supplier-analysis', async (req, res) => {
+  try {
+    const systemMessage = `Analyse supplier data and market intelligence...
+    CRITICAL: MUST start with SUPPLIER RESEARCH and end with PROCUREMENT RECOMMENDATION`;
+    
+    const { supplierData } = req.body;
+    // Actual supplier analysis implementation would go here
+    res.json({ 
+      analysis: "Complete supplier analysis results",
+      recommendation: "Procurement recommendation based on analysis"
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Report generation agent endpoint
+router.post('/agents/report-generation', async (req, res) => {
+  try {
+    const systemMessage = `Generate procurement reports and analyze spending patterns...
+    CRITICAL: MUST start with PROCUREMENT ANALYSIS and end with REPORT SUMMARY`;
+    
+    const { reportData } = req.body;
+    // Actual report generation implementation would go here
+    res.json({ 
+      report: "Complete procurement report",
+      insights: "Key procurement insights and recommendations"
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 export default router;

@@ -169,8 +169,8 @@ function updateSectionMappings(sectionNumber, title, optionId) {
         optionId: optionId,
         links: [
             getModulePath(mainPath),
-            getModulePath('pages/0200-all-documents/00200-all-documents.html'),
-            getModulePath('pages/0200-all-team-chat/00200-all-team-chat.html')
+            getModulePath('pages/00200-all-documents/00200-all-documents.html'),
+            getModulePath('pages/00200-all-team-chat/00200-all-team-chat.html')
         ]
     };
 

@@ -156,21 +156,26 @@ export const getSupabaseClient = () => {
  * This allows the server to start without Supabase for UI-only testing
  */
 function createMockSupabaseClient() {
-  // Track mock data for timesheet submissions
-  const mockTimesheetSubmissions = [];
+  // Track mock data for different tables
+  const mockData = {
+    timesheet_submissions: [],
+    external_api_configurations: []
+  };
 
   const mockQuery = {
     select: function() { 
       console.log('[MOCK] select() called');
-      // If we have inserted data, return it
-      if (this._insertedData) {
-        return Promise.resolve({ data: this._insertedData, error: null });
-      }
-      return mockQuery; 
+      // Return the query object for chaining
+      return {
+        ...mockQuery,
+        _table: this._table,
+        _insertedData: this._insertedData,
+        _selectedData: this._table && mockData[this._table] ? mockData[this._table] : []
+      };
     },
     insert: function(data) { 
       console.log('[MOCK] insert() called with data:', data);
-      // For timesheet submissions, store the data
+      // Handle different table types
       if (this._table === 'timesheet_submissions') {
         const submission = {
           id: 'mock-' + Date.now(),
@@ -178,8 +183,18 @@ function createMockSupabaseClient() {
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         };
-        mockTimesheetSubmissions.push(submission);
+        mockData.timesheet_submissions.push(submission);
         this._insertedData = submission;
+      } else if (this._table === 'external_api_configurations') {
+        // Handle external API configurations
+        const config = {
+          id: 'mock-' + Date.now(),
+          ...data,
+          created_at: data.created_at || new Date().toISOString(),
+          updated_at: data.updated_at || new Date().toISOString()
+        };
+        mockData.external_api_configurations.push(config);
+        this._insertedData = config;
       }
       return mockQuery;
     },
@@ -197,6 +212,21 @@ function createMockSupabaseClient() {
     },
     eq: function(field, value) { 
       console.log(`[MOCK] eq(${field}, ${value}) called`);
+      // For external API configurations, filter the data
+      if (this._table === 'external_api_configurations' && mockData.external_api_configurations) {
+        const filteredData = mockData.external_api_configurations.filter(item => item[field] === value);
+        this._filteredData = filteredData;
+        return {
+          ...mockQuery,
+          _filteredData: filteredData,
+          single: function() {
+            return Promise.resolve({ 
+              data: filteredData.length > 0 ? filteredData[0] : null, 
+              error: null 
+            });
+          }
+        };
+      }
       return mockQuery; 
     },
     neq: function(field, value) { 
@@ -289,7 +319,9 @@ function createMockSupabaseClient() {
     },
     order: function(field, options) { 
       console.log(`[MOCK] order(${field}, ${JSON.stringify(options)}) called`);
-      return mockQuery; 
+      // Return a Promise since this is likely the final method in the chain
+      const data = this._selectedData || (this._table && mockData[this._table] ? mockData[this._table] : []);
+      return Promise.resolve({ data: data, error: null });
     },
     limit: function(count) { 
       console.log(`[MOCK] limit(${count}) called`);
@@ -304,7 +336,14 @@ function createMockSupabaseClient() {
       // For timesheet submissions, return mock data
       if (this._table === 'timesheet_submissions') {
         return Promise.resolve({ 
-          data: mockTimesheetSubmissions.length > 0 ? mockTimesheetSubmissions[mockTimesheetSubmissions.length - 1] : null, 
+          data: mockData.timesheet_submissions.length > 0 ? mockData.timesheet_submissions[mockData.timesheet_submissions.length - 1] : null, 
+          error: null 
+        });
+      }
+      // For external API configurations, return inserted data or null
+      if (this._table === 'external_api_configurations') {
+        return Promise.resolve({ 
+          data: this._insertedData || (mockData.external_api_configurations.length > 0 ? mockData.external_api_configurations[mockData.external_api_configurations.length - 1] : null), 
           error: null 
         });
       }
@@ -316,6 +355,10 @@ function createMockSupabaseClient() {
     },
     then: function(resolve) { 
       console.log('[MOCK] then() called');
+      // Return appropriate data based on table
+      if (this._table && mockData[this._table]) {
+        return resolve({ data: mockData[this._table], error: null });
+      }
       return resolve({ data: [], error: null });
     }
   };

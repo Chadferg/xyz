@@ -8,13 +8,16 @@ import { AccordionProvider } from "@modules/accordion/context/00200-accordion-co
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { useModal } from "@components/modal/hooks/00170-useModal.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
-import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
+import ChatbotBase from "../../../components/chatbots/base/ChatbotBase.js";
+import "../../../components/chatbots/base/chatbot-base.css";
+import { agentConfigurations, stateConfigurations } from './chatbots/01900-agent-configs.js';
 
 // Import page-specific CSS
 import "../../../common/css/pages/01900-procurement/01900-pages-style.css";
 
 const ProcurementPageComponent = () => {
   const [currentState, setCurrentState] = useState("agents"); // Default to agents
+  const [activeAgent, setActiveAgent] = useState(null);
   const [isButtonContainerVisible, setIsButtonContainerVisible] =
     useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
@@ -66,12 +69,26 @@ const ProcurementPageComponent = () => {
     console.log("[ProcurementPage] Current state before change:", currentState);
 
     setCurrentState(newState);
+    // Reset active agent when changing states
+    if (newState !== 'agents') {
+      setActiveAgent(null);
+    }
     console.log("[ProcurementPage] State change completed to:", newState);
   };
 
   const handleOpenModal = (modalId, modalProps = {}) => {
     console.log(`[ProcurementPage] Attempting to open modal: ${modalId}`);
     console.log(`[ProcurementPage] Modal Props:`, modalProps);
+    
+    // Set active agent for agent state
+    if (currentState === 'agents') {
+      const agentMap = {
+        'ContactScraperModal': 'supplier-analysis',
+        'ProcurementReportGeneratorModal': 'report-generation'
+      };
+      setActiveAgent(agentMap[modalId]);
+    }
+    
     openModal(modalId, modalProps);
   };
 
@@ -313,41 +330,58 @@ const ProcurementPageComponent = () => {
         </svg>
       </button>
 
-      {/* Procurement Chatbot - Using standardized 00435-style chatbot */}
-      <div className="document-chatbot-container-wrapper" style={{
-        position: 'fixed',
-        bottom: '70px',
-        right: '20px',
-        zIndex: 5999,
-        visibility: 'visible',
-        opacity: 1,
-        width: 'auto',
-        height: 'auto'
-      }}>
-        {createDocumentChatbot({
+      {/* Dynamic Chatbot Rendering */}
+      {(() => {
+        if (!currentState) return null;
+        
+        let config;
+        let chatbotProps = {
           pageId: "01900-procurement",
-          disciplineCode: "01900", // Use proper discipline code
+          disciplineCode: "01900", 
           userId: "demo-user-001",
-          title: "Procurement Documents",
-          welcomeMessage: "Ask me anything about your procurement documents. I can help you find information, summarize content, and answer questions about your uploaded files.",
-          exampleQueries: [
-            "What suppliers were added today?",
-            "Find contracts with specific terms",
-            "Summarize the latest procurement documents",
-            "Show me all vendor agreements from this month"
-          ],
-          autoFocus: false,
-          theme: {
-            primary: "#FF8C00",
-            secondary: "#FFA500",
-            accent: "#FF4500",
-            background: "#FFF8F0",
-            border: "#FFE8CC",
-            text: "#333",
-            welcome: "#8B4513"
+          enableCitations: true
+        };
+        
+        if (currentState === 'agents' && activeAgent) {
+          // Agent-specific chatbot based on modal button clicked
+          config = agentConfigurations[activeAgent];
+          if (config) {
+            chatbotProps = {
+              ...chatbotProps,
+              chatType: config.chatType,
+              title: config.title,
+              welcomeMessage: config.welcomeMessage,
+              exampleQueries: config.exampleQueries,
+              theme: config.theme
+            };
           }
-        })}
-      </div>
+        } else if (currentState === 'upserts') {
+          // Upsert-specific chatbot
+          config = stateConfigurations.upsert;
+          chatbotProps = {
+            ...chatbotProps,
+            chatType: config.chatType,
+            title: config.title, 
+            welcomeMessage: config.welcomeMessage,
+            exampleQueries: config.exampleQueries,
+            theme: config.theme,
+            enableDocumentCount: true
+          };
+        } else if (currentState === 'workspace') {
+          // Workspace-specific chatbot
+          config = stateConfigurations.workspace;
+          chatbotProps = {
+            ...chatbotProps,
+            chatType: config.chatType,
+            title: config.title,
+            welcomeMessage: config.welcomeMessage, 
+            exampleQueries: config.exampleQueries,
+            theme: config.theme
+          };
+        }
+        
+        return config ? <ChatbotBase {...chatbotProps} /> : null;
+      })()}
     </div>
   );
 };

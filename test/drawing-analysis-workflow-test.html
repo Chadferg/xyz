@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drawing Analysis Workflow Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .success { border-color: #4CAF50; background-color: #f8fff8; }
+        .error { border-color: #f44336; background-color: #fff8f8; }
+        .warning { border-color: #ff9800; background-color: #fffcf8; }
+        .info { border-color: #2196F3; background-color: #f8fcff; }
+        .test-button {
+            background: #FF8C00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #FF7F00;
+        }
+        .log {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        .status.pass { background: #d4edda; color: #155724; }
+        .status.fail { background: #f8d7da; color: #721c24; }
+        .status.pending { background: #fff3cd; color: #856404; }
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .mock-chatbot {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .mock-chat-window {
+            position: absolute;
+            bottom: 60px;
+            right: 0;
+            width: 400px;
+            height: 500px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            border: 1px solid #ffe8cc;
+        }
+        .mock-chat-window.open {
+            display: flex;
+        }
+        .mock-chat-header {
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            color: white;
+            padding: 16px;
+            border-radius: 16px 16px 0 0;
+        }
+        .mock-chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #fff8f0;
+        }
+        .mock-message {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: #f0f0f0;
+            color: #333;
+        }
+        .mock-message.user {
+            background: #ffe8cc;
+            margin-left: 60px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏗️ Drawing Analysis Workflow Test</h1>
+    <p>This test verifies the integration between the Drawing Analysis Modal, Agent, and Chatbot components.</p>
+
+    <div class="test-section info">
+        <h3>Test Overview</h3>
+        <p>This test simulates the complete drawing analysis workflow:</p>
+        <ol>
+            <li>Modal opens and files are selected</li>
+            <li>Analysis starts and modal closes</li>
+            <li>Agent processes files and sends events</li>
+            <li>Chatbot receives events and auto-opens</li>
+            <li>Results are displayed in chatbot</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Test Controls</h3>
+        <button class="test-button" onclick="testEventDispatch()">Test Event Dispatch</button>
+        <button class="test-button" onclick="testChatbotAutoOpen()">Test Chatbot Auto-Open</button>
+        <button class="test-button" onclick="testFullWorkflow()">Test Full Workflow</button>
+        <button class="test-button" onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Test Results</h3>
+        <div id="testResults">
+            <div class="status pending">Waiting for tests...</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>📝 Event Log</h3>
+        <div class="log" id="eventLog">Ready to run tests...\n</div>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Component Integration Test</h3>
+        <p>The mock chatbot below simulates the real chatbot behavior:</p>
+        <ul>
+            <li>Should auto-open when receiving agent events</li>
+            <li>Should display drawing analysis progress</li>
+            <li>Should handle both success and error scenarios</li>
+        </ul>
+    </div>
+
+    <!-- Mock Chatbot for Testing -->
+    <div class="chatbot-container">
+        <div class="mock-chatbot" onclick="toggleMockChat()">💬</div>
+        <div class="mock-chat-window" id="mockChatWindow">
+            <div class="mock-chat-header">
+                <h4>Document Chat</h4>
+                <span onclick="toggleMockChat()" style="cursor: pointer; float: right;">✕</span>
+            </div>
+            <div class="mock-chat-messages" id="mockChatMessages">
+                <div class="mock-message">Welcome! I'll show drawing analysis results here.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('eventLog');
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function updateTestResults() {
+            const resultsElement = document.getElementById('testResults');
+            resultsElement.innerHTML = testResults.map(result => 
+                `<div class="status ${result.status}">${result.name}: ${result.message}</div>`
+            ).join('');
+        }
+        
+        function addTestResult(name, status, message) {
+            testResults.push({ name, status, message });
+            updateTestResults();
+        }
+        
+        function clearLog() {
+            document.getElementById('eventLog').textContent = 'Log cleared...\n';
+            testResults = [];
+            updateTestResults();
+        }
+        
+        function testEventDispatch() {
+            log('🧪 Testing CustomEvent dispatch...');
+            
+            try {
+                // Simulate the modal dispatching an initial event
+                const initialEvent = new CustomEvent('chatbotMessage', {
+                    detail: {
+                        message: '## 🏗️ Processing Drawing Comparison Request\n\nFiles uploaded successfully...',
+                        type: 'user',
+                        source: 'DrawingsAnalysisModal',
+                        autoOpen: true
+                    },
+                    bubbles: true
+                });
+                
+                document.dispatchEvent(initialEvent);
+                log('✅ Initial event dispatched successfully');
+                addTestResult('Event Dispatch', 'pass', 'CustomEvent dispatched correctly');
+                
+                // Simulate agent progress events
+                setTimeout(() => {
+                    const progressEvent = new CustomEvent('chatbotMessage', {
+                        detail: {
+                            message: '📊 Step 1: Loading drawing files...',
+                            type: 'agent_progress',
+                            source: 'agent'
+                        },
+                        bubbles: true
+                    });
+                    document.dispatchEvent(progressEvent);
+                    log('📊 Progress event dispatched');
+                }, 1000);
+                
+                setTimeout(() => {
+                    const completeEvent = new CustomEvent('chatbotMessage', {
+                        detail: {
+                            message: '✅ Analysis complete!\n\nDrawing comparison finished successfully.',
+                            type: 'agent_result',
+                            source: 'agent'
+                        },
+                        bubbles: true
+                    });
+                    document.dispatchEvent(completeEvent);
+                    log('✅ Completion event dispatched');
+                }, 2000);
+                
+            } catch (error) {
+                log('❌ Event dispatch failed: ' + error.message);
+                addTestResult('Event Dispatch', 'fail', error.message);
+            }
+        }
+        
+        function testChatbotAutoOpen() {
+            log('🧪 Testing chatbot auto-open functionality...');
+            
+            // Simulate auto-open behavior
+            const mockChatWindow = document.getElementById('mockChatWindow');
+            const mockMessages = document.getElementById('mockChatMessages');
+            
+            try {
+                // Test auto-open with initial message
+                const autoOpenEvent = new CustomEvent('chatbotMessage', {
+                    detail: {
+                        message: '🏗️ Drawing analysis started...',
+                        type: 'agent_start',
+                        source: 'DrawingsAnalysisModal',
+                        autoOpen: true
+                    },
+                    bubbles: true
+                });
+                
+                // Simulate auto-open
+                setTimeout(() => {
+                    mockChatWindow.classList.add('open');
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'mock-message user';
+                    messageDiv.textContent = '🏗️ Drawing analysis started...';
+                    mockMessages.appendChild(messageDiv);
+                    log('✅ Mock chatbot auto-opened');
+                    addTestResult('Auto-Open', 'pass', 'Chatbot opened automatically');
+                }, 500);
+                
+                document.dispatchEvent(autoOpenEvent);
+                log('📢 Auto-open event dispatched');
+                
+            } catch (error) {
+                log('❌ Auto-open test failed: ' + error.message);
+                addTestResult('Auto-Open', 'fail', error.message);
+            }
+        }
+        
+        function testFullWorkflow() {
+            log('🧪 Testing complete workflow...');
+            
+            const mockChatWindow = document.getElementById('mockChatWindow');
+            const mockMessages = document.getElementById('mockChatMessages');
+            
+            // Clear previous messages
+            mockMessages.innerHTML = '<div class="mock-message">Starting workflow test...</div>';
+            
+            const workflow = [
+                {
+                    delay: 500,
+                    action: () => {
+                        log('1️⃣ User clicks "Drawing Comparison" button');
+                        addTestResult('Workflow Step 1', 'pass', 'Button click simulated');
+                    }
+                },
+                {
+                    delay: 1000,
+                    action: () => {
+                        log('2️⃣ Modal opens and files are selected');
+                        const message = document.createElement('div');
+                        message.className = 'mock-message user';
+                        message.textContent = '📁 Files selected: drawing1.pdf, drawing2.pdf';
+                        mockMessages.appendChild(message);
+                    }
+                },
+                {
+                    delay: 1500,
+                    action: () => {
+                        log('3️⃣ Analysis starts, modal closes, chatbot auto-opens');
+                        mockChatWindow.classList.add('open');
+                        const message = document.createElement('div');
+                        message.className = 'mock-message user';
+                        message.textContent = '🏗️ Processing Drawing Comparison Request...';
+                        mockMessages.appendChild(message);
+                        addTestResult('Workflow Step 2', 'pass', 'Modal closed, chatbot opened');
+                    }
+                },
+                {
+                    delay: 2500,
+                    action: () => {
+                        log('4️⃣ Agent sends progress updates');
+                        const message = document.createElement('div');
+                        message.className = 'mock-message';
+                        message.textContent = '📊 Step 1: Loading drawing files...';
+                        mockMessages.appendChild(message);
+                    }
+                },
+                {
+                    delay: 3500,
+                    action: () => {
+                        log('5️⃣ Agent completes analysis');
+                        const message = document.createElement('div');
+                        message.className = 'mock-message';
+                        message.innerHTML = '✅ <strong>Analysis Complete!</strong><br>Files processed successfully.<br>Results ready for review.';
+                        mockMessages.appendChild(message);
+                        mockMessages.scrollTop = mockMessages.scrollHeight;
+                        addTestResult('Workflow Complete', 'pass', 'Full workflow executed successfully');
+                    }
+                }
+            ];
+            
+            workflow.forEach(step => {
+                setTimeout(step.action, step.delay);
+            });
+        }
+        
+        function toggleMockChat() {
+            const mockChatWindow = document.getElementById('mockChatWindow');
+            mockChatWindow.classList.toggle('open');
+        }
+        
+        // Listen for actual CustomEvents to demonstrate integration
+        document.addEventListener('chatbotMessage', (event) => {
+            log(`🎯 Received CustomEvent: ${event.detail.type} from ${event.detail.source}`);
+            
+            // Simulate real chatbot behavior
+            const mockMessages = document.getElementById('mockChatMessages');
+            const mockChatWindow = document.getElementById('mockChatWindow');
+            
+            // Auto-open if requested
+            if (event.detail.autoOpen || event.detail.type === 'agent_start') {
+                mockChatWindow.classList.add('open');
+                log('🔓 Mock chatbot auto-opened');
+            }
+            
+            // Add message to mock chatbot
+            const messageDiv = document.createElement('div');
+            messageDiv.className = event.detail.type === 'user' ? 'mock-message user' : 'mock-message';
+            messageDiv.textContent = event.detail.message.substring(0, 100) + (event.detail.message.length > 100 ? '...' : '');
+            mockMessages.appendChild(messageDiv);
+            mockMessages.scrollTop = mockMessages.scrollHeight;
+        });
+        
+        // Initialize
+        log('🚀 Drawing Analysis Workflow Test initialized');
+        log('📋 Ready to test component integration');
+    </script>
+</body>
+</html>

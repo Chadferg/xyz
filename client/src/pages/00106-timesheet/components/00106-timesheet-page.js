@@ -27,14 +27,48 @@ const TimesheetPage = () => {
     window.location.hostname.startsWith("10.") ||
     window.location.hostname.includes(".local");
 
-  // Function to get or generate a proper UUID for guest users
-  const getValidUserId = () => {
+  // Function to get current user session
+  const getCurrentUser = async () => {
+    try {
+      const supabase = await getSupabase();
+      const { data: { session }, error } = await supabase.auth.getSession();
+      
+      if (error) {
+        console.warn("[TimesheetPage] Error getting session:", error);
+        return null;
+      }
+      
+      return session?.user || null;
+    } catch (error) {
+      console.warn("[TimesheetPage] Error getting current user:", error);
+      return null;
+    }
+  };
+
+  // Function to get or generate a proper UUID for users
+  const getValidUserId = async () => {
+    // First try to get actual authenticated user
+    const currentUser = await getCurrentUser();
+    if (currentUser?.id) {
+      console.log("[TimesheetPage] Using authenticated user ID:", currentUser.id);
+      return currentUser.id;
+    }
+    
     // If we have a current user ID that's already a UUID, use it
     if (window.currentUserId && window.currentUserId !== "guest") {
       return window.currentUserId;
     }
     
-    // For guest users, generate a consistent UUID
+    // In development mode, use a special development user ID to bypass auth constraints
+    if (isDevelopment) {
+      // Use a placeholder development user ID - in practice, this should be replaced 
+      // with an actual user ID that exists in your auth.users table for development
+      const DEVELOPMENT_USER_ID = "00000000-0000-0000-0000-000000000000";
+      console.log("[TimesheetPage] Using development user ID:", DEVELOPMENT_USER_ID);
+      return DEVELOPMENT_USER_ID;
+    }
+    
+    // For guest users in production, generate a consistent UUID
     const GUEST_UUID_KEY = "timesheet_guest_uuid";
     let guestUuid = localStorage.getItem(GUEST_UUID_KEY);
     
@@ -259,12 +293,13 @@ const TimesheetPage = () => {
   const loadSavedDraft = async (weekKey) => {
     try {
       const supabase = await getSupabase();
+      const userId = await getValidUserId();
       
       // Check Supabase for saved draft
       const { data: savedDraft, error } = await supabase
         .from("timesheet_submissions")
         .select("tasks")
-        .eq("user_id", getValidUserId())
+        .eq("user_id", userId)
         .eq("week_key", weekKey)
         .eq("status", "draft")
         .single();
@@ -643,6 +678,7 @@ const TimesheetPage = () => {
 
     try {
       const supabase = await getSupabase();
+      const userId = await getValidUserId();
       
       // Calculate total hours
       const totalHours = timesheetData.reduce((total, row) => {
@@ -672,7 +708,7 @@ const TimesheetPage = () => {
       const { data: existingSubmission, error: existingError } = await supabase
         .from("timesheet_submissions")
         .select("id")
-        .eq("user_id", getValidUserId())
+        .eq("user_id", userId)
         .eq("week_key", weekKey)
         .single();
 
@@ -700,7 +736,7 @@ const TimesheetPage = () => {
         const { data, error } = await supabase
           .from("timesheet_submissions")
           .insert([{
-            user_id: getValidUserId(),
+            user_id: userId,
             week_key: weekKey,
             week_start_date: week_start_date,
             week_end_date: week_end_date,
@@ -792,7 +828,8 @@ const TimesheetPage = () => {
       
       console.log("[TimesheetPage] Getting Supabase client...");
       const supabase = await getSupabase();
-      console.log("[TimesheetPage] Supabase client obtained successfully");
+      const userId = await getValidUserId();
+      console.log("[TimesheetPage] Supabase client obtained successfully, user ID:", userId);
       
       // Calculate total hours
       console.log("[TimesheetPage] Calculating total hours...");
@@ -842,7 +879,7 @@ const TimesheetPage = () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "X-User-ID": getValidUserId(), // Send guest user ID in header
+            "X-User-ID": userId, // Send valid user ID in header
           },
           body: JSON.stringify({
             weekKey: weekKey,
@@ -887,12 +924,12 @@ const TimesheetPage = () => {
           
           // Check if submission already exists
           console.log("[TimesheetPage] Checking for existing submission...");
-          console.log("[TimesheetPage] Query: user_id =", window.currentUserId || "guest", ", week_key =", weekKey);
+          console.log("[TimesheetPage] Query: user_id =", userId, ", week_key =", weekKey);
           
           const { data: existingSubmission, error: checkError } = await supabase
             .from("timesheet_submissions")
             .select("id, status")
-            .eq("user_id", getValidUserId())
+            .eq("user_id", userId)
             .eq("week_key", weekKey)
             .single();
 
@@ -946,7 +983,7 @@ const TimesheetPage = () => {
           } else {
             console.log("[TimesheetPage] No existing submission found, creating new submission...");
             const insertData = {
-              user_id: getValidUserId(),
+              user_id: userId,
               week_key: weekKey,
               week_start_date: week_start_date,
               week_end_date: week_end_date,
@@ -1048,11 +1085,12 @@ const TimesheetPage = () => {
     try {
       // Try to fetch from backend API first
       try {
+        const userId = await getValidUserId();
         const response = await fetch("/api/timesheet/submissions", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "X-User-ID": getValidUserId(), // Send guest user ID in header
+            "X-User-ID": userId, // Send valid user ID in header
           },
         });
 
@@ -1070,10 +1108,11 @@ const TimesheetPage = () => {
       
       // Fallback to direct Supabase query
       const supabase = await getSupabase();
+      const userId = await getValidUserId();
       const { data, error } = await supabase
         .from("timesheet_submissions")
         .select("*")
-        .eq("user_id", window.currentUserId || "guest")
+        .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -1190,7 +1229,6 @@ const TimesheetPage = () => {
                 {template.name}
               </h4>
               <p style={{ fontSize: "12px", color: "#666" }}>
-                {template.tasks?.length || 0} tasks • Created{" "}
                 {template.created
                   ? new Date(template.created).toLocaleDateString()
                   : "N/A"}
@@ -1916,6 +1954,7 @@ const TimesheetPage = () => {
                           className="grid-cell"
                           style={{
                             padding: "12px 10px",
+                            borderRight: "1px solid rgba(255, 165, 0, 0.3)",
                             display: "flex",
                             alignItems: "center",
                           }}
@@ -1947,7 +1986,9 @@ const TimesheetPage = () => {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            fontWeight: "600",
+                            fontWeight: "700",
+                            color: "#ffa500",
+                            fontSize: "16px",
                           }}
                         >
                           {totalHours.toFixed(1)}
@@ -1957,34 +1998,67 @@ const TimesheetPage = () => {
                   })
                 )}
               </div>
+            </div>
 
-              {/* Add New Row Form */}
-              <div
-                className="add-row-form"
+            {/* Add New Task Form */}
+            <div
+              className="add-task-form"
+              style={{
+                background: "rgba(255, 255, 255, 0.95)",
+                border: "1px solid #ffa500",
+                borderRadius: "12px",
+                padding: "25px",
+                marginBottom: "30px",
+                boxShadow: "0 4px 15px rgba(0, 0, 0, 0.2)",
+                backdropFilter: "blur(10px)",
+              }}
+            >
+              <h3
                 style={{
-                  background: "rgba(255, 165, 0, 0.1)",
-                  padding: "15px",
-                  borderTop: "1px solid #ffa500",
+                  fontSize: "18px",
+                  fontWeight: "700",
+                  marginBottom: "20px",
+                  color: "#000000",
                 }}
               >
-                <div
-                  className="new-row-grid"
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "2fr repeat(7, 1fr)",
-                    gap: "10px",
-                    alignItems: "end",
-                  }}
-                >
-                  <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
+                ➕ Add New Task
+              </h3>
+              <Row>
+                <Col md={6}>
+                  <div className="form-group" style={{ marginBottom: "15px" }}>
                     <Form.Label
                       style={{
-                        fontSize: "12px",
+                        fontSize: "14px",
                         fontWeight: "600",
-                        marginBottom: "4px",
+                        marginBottom: "8px",
+                        color: "#000000",
+                      }}
+                    >
+                      Task Description *
+                    </Form.Label>
+                    <Form.Control
+                      type="text"
+                      value={newTask.description}
+                      onChange={(e) =>
+                        setNewTask({ ...newTask, description: e.target.value })
+                      }
+                      placeholder="Enter task description..."
+                      style={{
+                        border: "1px solid #ced4da",
+                        borderRadius: "6px",
+                        padding: "12px",
+                        fontSize: "14px",
+                      }}
+                    />
+                  </div>
+                </Col>
+                <Col md={6}>
+                  <div className="form-group" style={{ marginBottom: "15px" }}>
+                    <Form.Label
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: "600",
+                        marginBottom: "8px",
                         color: "#000000",
                       }}
                     >
@@ -1992,358 +2066,268 @@ const TimesheetPage = () => {
                     </Form.Label>
                     <Form.Select
                       value={newTask.project}
-                      onChange={(e) => {
-                        console.log(
-                          "[TimesheetPage] Project dropdown onChange triggered, selected value:",
-                          e.target.value
-                        );
-                        const selectedProjectId = e.target.value;
-                        const selectedProject = projects.find(
-                          (p) => p.id === selectedProjectId
-                        );
-                        console.log(
-                          "[TimesheetPage] Found selected project:",
-                          selectedProject
-                        );
-                        setNewTask({
-                          ...newTask,
-                          project: selectedProjectId, // Store the project ID, not the name
-                        });
-                        setSelectedProject(selectedProjectId);
-                        console.log(
-                          "[TimesheetPage] Updated newTask.project to:",
-                          selectedProjectId
-                        );
+                      onChange={(e) =>
+                        setNewTask({ ...newTask, project: e.target.value })
+                      }
+                      style={{
+                        border: "1px solid #ced4da",
+                        borderRadius: "6px",
+                        padding: "12px",
+                        fontSize: "14px",
                       }}
-                      style={{ width: "100%", marginBottom: "5px" }}
                     >
-                      <option value="">Select a project...</option>
+                      <option value="">Select Project...</option>
                       {projects.map((project) => (
                         <option key={project.id} value={project.id}>
-                          {project.name} ({project.project_type || "N/A"})
+                          {project.name}
                         </option>
                       ))}
                     </Form.Select>
-
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Task Description
-                    </Form.Label>
-                    <Form.Select
-                      value={newTask.description}
-                      onChange={(e) => {
-                        const selectedDesc = filteredDescriptions.find(
-                          (d) => d.id === e.target.value
-                        );
-                        setNewTask({
-                          ...newTask,
-                          description: selectedDesc
-                            ? `${selectedDesc.code} - ${selectedDesc.description}`
-                            : e.target.value,
-                        });
-                      }}
-                      style={{
-                        width: "100%",
-                        fontSize: "12px",
-                        marginBottom: "5px",
-                      }}
-                    >
-                      <option value="">Select a task description...</option>
-                      {filteredDescriptions.map((description) => (
-                        <option key={description.id} value={description.id}>
-                          {description.code} - {description.description} (
-                          {description.category})
-                        </option>
-                      ))}
-                    </Form.Select>
-
-                    <Form.Control
-                      type="text"
-                      value={newTask.description}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, description: e.target.value })
-                      }
-                      placeholder="Or enter custom description..."
-                      className="description-input"
-                      style={{ width: "100%", fontSize: "12px" }}
-                    />
                   </div>
+                </Col>
+              </Row>
+              
+              <Row>
+                <Col md={12}>
                   <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Mon
-                    </Form.Label>
-                    <Form.Control
-                      type="number"
-                      value={newTask.mon}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, mon: e.target.value })
-                      }
-                      min="0"
-                      max="24"
-                      step="0.25"
-                      placeholder="0.0"
-                      className="hours-input"
-                      style={{
-                        width: "70px",
-                        padding: "8px 6px",
-                        textAlign: "center",
-                        border: "1px solid #ced4da",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                        minHeight: "38px",
-                      }}
-                    />
-                  </div>
-                  <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Tue
-                    </Form.Label>
-                    <Form.Control
-                      type="number"
-                      value={newTask.tue}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, tue: e.target.value })
-                      }
-                      min="0"
-                      max="24"
-                      step="0.25"
-                      placeholder="0.0"
-                      className="hours-input"
-                      style={{
-                        width: "70px",
-                        padding: "8px 6px",
-                        textAlign: "center",
-                        border: "1px solid #ced4da",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                        minHeight: "38px",
-                      }}
-                    />
-                  </div>
-                  <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Wed
-                    </Form.Label>
-                    <Form.Control
-                      type="number"
-                      value={newTask.wed}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, wed: e.target.value })
-                      }
-                      min="0"
-                      max="24"
-                      step="0.25"
-                      placeholder="0.0"
-                      className="hours-input"
-                      style={{
-                        width: "70px",
-                        padding: "8px 6px",
-                        textAlign: "center",
-                        border: "1px solid #ced4da",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                        minHeight: "38px",
-                      }}
-                    />
-                  </div>
-                  <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Thu
-                    </Form.Label>
-                    <Form.Control
-                      type="number"
-                      value={newTask.thu}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, thu: e.target.value })
-                      }
-                      min="0"
-                      max="24"
-                      step="0.25"
-                      placeholder="0.0"
-                      className="hours-input"
-                      style={{
-                        width: "70px",
-                        padding: "8px 6px",
-                        textAlign: "center",
-                        border: "1px solid #ced4da",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                        minHeight: "38px",
-                      }}
-                    />
-                  </div>
-                  <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Fri
-                    </Form.Label>
-                    <Form.Control
-                      type="number"
-                      value={newTask.fri}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, fri: e.target.value })
-                      }
-                      min="0"
-                      max="24"
-                      step="0.25"
-                      placeholder="0.0"
-                      className="hours-input"
-                      style={{
-                        width: "70px",
-                        padding: "8px 6px",
-                        textAlign: "center",
-                        border: "1px solid #ced4da",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                        minHeight: "38px",
-                      }}
-                    />
-                  </div>
-                  <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Sat
-                    </Form.Label>
-                    <Form.Control
-                      type="number"
-                      value={newTask.sat}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, sat: e.target.value })
-                      }
-                      min="0"
-                      max="24"
-                      step="0.25"
-                      placeholder="0.0"
-                      className="hours-input"
-                      style={{
-                        width: "70px",
-                        padding: "8px 6px",
-                        textAlign: "center",
-                        border: "1px solid #ced4da",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                        minHeight: "38px",
-                      }}
-                    />
-                  </div>
-                  <div
-                    className="form-group"
-                    style={{ display: "flex", flexDirection: "column" }}
-                  >
-                    <Form.Label
-                      style={{
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        marginBottom: "4px",
-                        color: "#000000",
-                      }}
-                    >
-                      Sun
-                    </Form.Label>
-                    <Form.Control
-                      type="number"
-                      value={newTask.sun}
-                      onChange={(e) =>
-                        setNewTask({ ...newTask, sun: e.target.value })
-                      }
-                      min="0"
-                      max="24"
-                      step="0.25"
-                      placeholder="0.0"
-                      className="hours-input"
-                      style={{
-                        width: "70px",
-                        padding: "8px 6px",
-                        textAlign: "center",
-                        border: "1px solid #ced4da",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                        minHeight: "38px",
-                      }}
-                    />
-                  </div>
-                </div>
-                <div style={{ marginTop: "20px", textAlign: "center" }}>
-                  <Button
-                    variant="primary"
-                    onClick={addNewRow}
+                    className="hours-input-grid"
                     style={{
-                      background: "#ffa500",
-                      color: "#000000",
-                      border: "1px solid #ffa500",
-                      padding: "15px 30px",
-                      borderRadius: "6px",
-                      fontSize: "16px",
-                      fontWeight: "600",
+                      display: "grid",
+                      gridTemplateColumns: "repeat(7, 1fr)",
+                      gap: "15px",
+                      marginBottom: "20px",
                     }}
                   >
-                    ➕ Add Task
-                  </Button>
-                </div>
+                    <div className="form-group">
+                      <Form.Label
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          marginBottom: "4px",
+                          color: "#000000",
+                        }}
+                      >
+                        Mon
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={newTask.mon}
+                        onChange={(e) =>
+                          setNewTask({ ...newTask, mon: e.target.value })
+                        }
+                        min="0"
+                        max="24"
+                        step="0.25"
+                        placeholder="0.0"
+                        style={{
+                          textAlign: "center",
+                          border: "1px solid #ced4da",
+                          borderRadius: "4px",
+                          fontSize: "14px",
+                          padding: "8px",
+                        }}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <Form.Label
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          marginBottom: "4px",
+                          color: "#000000",
+                        }}
+                      >
+                        Tue
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={newTask.tue}
+                        onChange={(e) =>
+                          setNewTask({ ...newTask, tue: e.target.value })
+                        }
+                        min="0"
+                        max="24"
+                        step="0.25"
+                        placeholder="0.0"
+                        style={{
+                          textAlign: "center",
+                          border: "1px solid #ced4da",
+                          borderRadius: "4px",
+                          fontSize: "14px",
+                          padding: "8px",
+                        }}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <Form.Label
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          marginBottom: "4px",
+                          color: "#000000",
+                        }}
+                      >
+                        Wed
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={newTask.wed}
+                        onChange={(e) =>
+                          setNewTask({ ...newTask, wed: e.target.value })
+                        }
+                        min="0"
+                        max="24"
+                        step="0.25"
+                        placeholder="0.0"
+                        style={{
+                          textAlign: "center",
+                          border: "1px solid #ced4da",
+                          borderRadius: "4px",
+                          fontSize: "14px",
+                          padding: "8px",
+                        }}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <Form.Label
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          marginBottom: "4px",
+                          color: "#000000",
+                        }}
+                      >
+                        Thu
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={newTask.thu}
+                        onChange={(e) =>
+                          setNewTask({ ...newTask, thu: e.target.value })
+                        }
+                        min="0"
+                        max="24"
+                        step="0.25"
+                        placeholder="0.0"
+                        style={{
+                          textAlign: "center",
+                          border: "1px solid #ced4da",
+                          borderRadius: "4px",
+                          fontSize: "14px",
+                          padding: "8px",
+                        }}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <Form.Label
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          marginBottom: "4px",
+                          color: "#000000",
+                        }}
+                      >
+                        Fri
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={newTask.fri}
+                        onChange={(e) =>
+                          setNewTask({ ...newTask, fri: e.target.value })
+                        }
+                        min="0"
+                        max="24"
+                        step="0.25"
+                        placeholder="0.0"
+                        style={{
+                          textAlign: "center",
+                          border: "1px solid #ced4da",
+                          borderRadius: "4px",
+                          fontSize: "14px",
+                          padding: "8px",
+                        }}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <Form.Label
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          marginBottom: "4px",
+                          color: "#000000",
+                        }}
+                      >
+                        Sat
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={newTask.sat}
+                        onChange={(e) =>
+                          setNewTask({ ...newTask, sat: e.target.value })
+                        }
+                        min="0"
+                        max="24"
+                        step="0.25"
+                        placeholder="0.0"
+                        style={{
+                          textAlign: "center",
+                          border: "1px solid #ced4da",
+                          borderRadius: "4px",
+                          fontSize: "14px",
+                          padding: "8px",
+                        }}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <Form.Label
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          marginBottom: "4px",
+                          color: "#000000",
+                        }}
+                      >
+                        Sun
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={newTask.sun}
+                        onChange={(e) =>
+                          setNewTask({ ...newTask, sun: e.target.value })
+                        }
+                        min="0"
+                        max="24"
+                        step="0.25"
+                        placeholder="0.0"
+                        style={{
+                          textAlign: "center",
+                          border: "1px solid #ced4da",
+                          borderRadius: "4px",
+                          fontSize: "14px",
+                          padding: "8px",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </Col>
+              </Row>
+              
+              <div style={{ textAlign: "center" }}>
+                <Button
+                  variant="primary"
+                  onClick={addNewRow}
+                  style={{
+                    background: "#ffa500",
+                    color: "#000000",
+                    border: "1px solid #ffa500",
+                    padding: "15px 30px",
+                    borderRadius: "6px",
+                    fontSize: "16px",
+                    fontWeight: "600",
+                  }}
+                >
+                  ➕ Add Task
+                </Button>
               </div>
             </div>
 
@@ -2706,111 +2690,111 @@ const TimesheetPage = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Template Management Modal */}
-      <Modal
-        show={showTemplateModal}
-        onHide={() => setShowTemplateModal(false)}
-        size="lg"
-      >
-        <div
-          className="modal-content"
-          style={{
-            background: "rgba(255, 255, 255, 0.95)",
-            margin: "10% auto",
-            padding: "30px",
-            border: "2px solid #ffa500",
-            borderRadius: "12px",
-            width: "80%",
-            maxWidth: "500px",
-            boxShadow: "0 8px 25px rgba(0, 0, 0, 0.3)",
-            backdropFilter: "blur(10px)",
-            color: "#000000",
-          }}
+        {/* Template Management Modal */}
+        <Modal
+          show={showTemplateModal}
+          onHide={() => setShowTemplateModal(false)}
+          size="lg"
         >
           <div
-            className="modal-header"
+            className="modal-content"
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "20px",
-              paddingBottom: "10px",
-              borderBottom: "1px solid #ffa500",
+              background: "rgba(255, 255, 255, 0.95)",
+              margin: "10% auto",
+              padding: "30px",
+              border: "2px solid #ffa500",
+              borderRadius: "12px",
+              width: "80%",
+              maxWidth: "500px",
+              boxShadow: "0 8px 25px rgba(0, 0, 0, 0.3)",
+              backdropFilter: "blur(10px)",
               color: "#000000",
             }}
           >
-            <h2 style={{ color: "#000000", fontSize: "20px" }}>
-              📋 Manage Templates
-            </h2>
-            <button
-              className="close"
-              onClick={() => setShowTemplateModal(false)}
+            <div
+              className="modal-header"
               style={{
-                background: "none",
-                border: "none",
-                fontSize: "24px",
-                cursor: "pointer",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "20px",
+                paddingBottom: "10px",
+                borderBottom: "1px solid #ffa500",
                 color: "#000000",
               }}
             >
-              &times;
-            </button>
-          </div>
-          <div className="modal-body" style={{ color: "#000000" }}>
-            <div style={{ marginBottom: "20px" }}>
-              <Form.Label style={{ color: "#000000" }}>
-                <strong>Template Name:</strong>
-              </Form.Label>
-              <Form.Control
-                type="text"
-                value={newTemplateName}
-                onChange={(e) => setNewTemplateName(e.target.value)}
-                placeholder="Enter template name..."
-                style={{ width: "100%", margin: "10px 0", color: "#000000" }}
-              />
-              <Button
-                variant="primary"
-                onClick={createTemplate}
+              <h2 style={{ color: "#000000", fontSize: "20px" }}>
+                📋 Manage Templates
+              </h2>
+              <button
+                className="close"
+                onClick={() => setShowTemplateModal(false)}
                 style={{
-                  background: "#ffa500",
+                  background: "none",
+                  border: "none",
+                  fontSize: "24px",
+                  cursor: "pointer",
                   color: "#000000",
-                  border: "1px solid #ffa500",
-                  padding: "12px 24px",
-                  borderRadius: "6px",
-                  fontSize: "14px",
-                  fontWeight: "600",
                 }}
               >
-                Create New Template
-              </Button>
+                &times;
+              </button>
             </div>
-            <div id="modal-templates-list">
-              <TemplateList
-                templates={templates}
-                onApply={(index) => {
-                  applyTemplate(index);
-                  setShowTemplateModal(false);
-                }}
-                onEdit={(index) => {
-                  // No edit functionality in modal, but we need to provide a function
-                  console.log("Edit not available in modal");
-                }}
-                onDelete={(index) => {
-                  deleteTemplate(index);
-                  // Refresh the templates list
-                  const savedTemplates = JSON.parse(
-                    localStorage.getItem("timesheetTemplates") || "[]"
-                  );
-                  setTemplates(savedTemplates);
-                }}
-                showEdit={true}
-              />
+            <div className="modal-body" style={{ color: "#000000" }}>
+              <div style={{ marginBottom: "20px" }}>
+                <Form.Label style={{ color: "#000000" }}>
+                  <strong>Template Name:</strong>
+                </Form.Label>
+                <Form.Control
+                  type="text"
+                  value={newTemplateName}
+                  onChange={(e) => setNewTemplateName(e.target.value)}
+                  placeholder="Enter template name..."
+                  style={{ width: "100%", margin: "10px 0", color: "#000000" }}
+                />
+                <Button
+                  variant="primary"
+                  onClick={createTemplate}
+                  style={{
+                    background: "#ffa500",
+                    color: "#000000",
+                    border: "1px solid #ffa500",
+                    padding: "12px 24px",
+                    borderRadius: "6px",
+                    fontSize: "14px",
+                    fontWeight: "600",
+                  }}
+                >
+                  Create New Template
+                </Button>
+              </div>
+              <div id="modal-templates-list">
+                <TemplateList
+                  templates={templates}
+                  onApply={(index) => {
+                    applyTemplate(index);
+                    setShowTemplateModal(false);
+                  }}
+                  onEdit={(index) => {
+                    // No edit functionality in modal, but we need to provide a function
+                    console.log("Edit not available in modal");
+                  }}
+                  onDelete={(index) => {
+                    deleteTemplate(index);
+                    // Refresh the templates list
+                    const savedTemplates = JSON.parse(
+                      localStorage.getItem("timesheetTemplates") || "[]"
+                    );
+                    setTemplates(savedTemplates);
+                  }}
+                  showEdit={true}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </Modal>
+        </Modal>
+      </div>
     </div>
   );
 };

@@ -646,6 +646,172 @@ const [modalConfig, setModalConfig] = useState({
 }
 ```
 
+## Grid Wrapper and Centering System
+
+### Overview
+The grid wrapper system provides consistent horizontal and vertical centering for modal buttons and content elements across complex accordion pages (00435-style). This system ensures that interactive elements are properly positioned in the viewport center, improving user experience and maintaining visual consistency.
+
+### Implementation Pattern
+
+The correct implementation follows this structure:
+
+```javascript
+return (
+  <div
+    className="page-class page-background"
+    style={{
+      backgroundImage: `url(${backgroundImagePath})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center bottom',
+      backgroundRepeat: 'no-repeat',
+      backgroundAttachment: 'fixed',
+      minHeight: '100vh',
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',  // Vertical centering
+      alignItems: 'center'        // Horizontal centering
+    }}
+  >
+    {/* Main Layout Structure */}
+    <div className="content-wrapper" style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      justifyContent: 'center', 
+      alignItems: 'center',
+      width: '100%',
+      flex: 1
+    }}>
+      <div className="main-content">
+        {/* Navigation Container */}
+        <div className="A-page-prefix-navigation-container">
+          <div className="A-page-prefix-nav-row">
+            {/* State Buttons */}
+            <button
+              type="button"
+              className={`state-button ${currentState === "agents" ? "active" : ""}`}
+              onClick={() => handleStateChange("agents")}
+            >
+              Agents
+            </button>
+            {/* ... other state buttons */}
+          </div>
+          <button className="nav-button primary">Page Title</button>
+        </div>
+
+        {/* Modal Button Container - Centered Grid System */}
+        <div className="content-wrapper-centered">
+          <div
+            className={`A-page-prefix-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+          >
+            {/* Action Buttons based on state */}
+            {currentState === "agents" && (
+              <>
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('ModalId', { 
+                    modalTitle: "Modal Title",
+                    triggerPage: "page-prefix"
+                  })}
+                >
+                  📝 Modal Button
+                </button>
+                {/* ... other buttons */}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+```
+
+### Key Components
+
+#### 1. Main Page Container Centering
+- `display: 'flex'` - Enables flexbox layout
+- `flexDirection: 'column'` - Vertical layout
+- `justifyContent: 'center'` - Vertical centering
+- `alignItems: 'center'` - Horizontal centering
+
+#### 2. Content Wrapper Structure
+- `content-wrapper` - Main content container with flex properties
+- `content-wrapper-centered` - Additional wrapper for precise centering
+- `A-page-prefix-button-container` - Page-specific button container
+
+#### 3. CSS Class Naming Convention
+- Navigation containers: `A-page-prefix-navigation-container`
+- Navigation rows: `A-page-prefix-nav-row`
+- Button containers: `A-page-prefix-button-container`
+- State buttons: `state-button` (with active states)
+
+### Centering Best Practices
+
+#### 1. Consistent HTML Structure
+Always wrap button containers in the `content-wrapper-centered` div to ensure proper centering:
+
+```html
+<div className="content-wrapper-centered">
+  <div className={`A-page-prefix-button-container ${isVisible ? "visible" : ""}`}>
+    <!-- Buttons go here -->
+  </div>
+</div>
+```
+
+#### 2. Flex Container Properties
+Use these essential flex properties for consistent centering:
+- Parent container: `display: flex`, `justifyContent: 'center'`, `alignItems: 'center'`
+- Child container: `display: grid` or `display: flex` for button layout
+
+#### 3. Responsive Centering
+The centering system automatically adapts to different screen sizes:
+- Desktop: Perfect centering in viewport
+- Mobile: Centered with appropriate padding
+- Tablet: Responsive centering with flexible layouts
+
+### Common Issues and Solutions
+
+#### 1. Buttons Not Centered
+**Problem**: Buttons appear at the top or bottom of the page
+**Solution**: Ensure the main page container has `display: 'flex'` and centering properties
+
+#### 2. Horizontal Alignment Issues
+**Problem**: Buttons don't center horizontally
+**Solution**: Check that `alignItems: 'center'` is applied to the flex container
+
+#### 3. Vertical Alignment Problems
+**Problem**: Buttons don't center vertically
+**Solution**: Verify `justifyContent: 'center'` is set on the flex container
+
+### CSS Grid vs Flexbox for Buttons
+
+For button layouts within the centered container, use CSS Grid for better control:
+
+```css
+.A-page-prefix-button-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 2rem;
+  width: 100%;
+  max-width: 800px; /* Optional max width */
+}
+
+@media (max-width: 768px) {
+  .A-page-prefix-button-container {
+    grid-template-columns: 1fr;
+  }
+}
+```
+
+### Working Examples
+Refer to these pages for correct implementation:
+- `client/src/pages/00300-construction/components/00300-construction-page.js` (Working example)
+- `client/src/pages/00435-contracts-post-award/components/00435-contracts-post-award-page.js` (Fixed implementation)
+- `client/src/pages/00425-contracts-pre-award/components/00425-contracts-pre-award-page.js` (Fixed implementation)
+
 ## AI Integration Standards
 
 ### Agent System Configuration

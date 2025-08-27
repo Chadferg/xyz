@@ -93,7 +93,8 @@ class DrawingsAnalysisAgent {
         onProgress(1, analysisOutput, { completed: true, fullResult: true });
       }
       
-      this.dispatchProgressEvent(`✅ **Drawing Analysis Complete**\n\n${analysisResult.substring(0, 500)}${analysisResult.length > 500 ? '...\n\n*[View full analysis above]*' : ''}`, 'agent_progress');
+      // Dispatch the full analysis result
+      this.dispatchProgressEvent(`✅ **Drawing Analysis Complete**\n\n${analysisResult}`, 'agent_progress');
       
       console.log('🎯 [DrawingsAnalysisAgent] Analysis completed successfully');
       console.log('📊 [DrawingsAnalysisAgent] Final analysis preview:', this.state.analysisResult.substring(0, 200) + '...');
@@ -149,9 +150,12 @@ class DrawingsAnalysisAgent {
             this.state.currentStep = "complete";
             return result.analysis;
           }
+        } else {
+          const errorText = await response.text();
+          console.log('📝 [DrawingsAnalysisAgent] API returned error:', response.status, errorText);
         }
       } catch (apiError) {
-        console.log('📝 [DrawingsAnalysisAgent] API unavailable, using actual file data for analysis...');
+        console.log('📝 [DrawingsAnalysisAgent] API unavailable, using actual file data for analysis...', apiError.message);
       }
       
       // Generate analysis using actual file information

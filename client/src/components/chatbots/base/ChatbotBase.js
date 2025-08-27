@@ -99,9 +99,6 @@ const ChatbotBase = ({
         "📢 [ChatbotBase] Received chatbotMessage CustomEvent:",
         event.detail
       );
-      console.log("📢 [ChatbotBase] Event source:", event.target);
-      console.log("📢 [ChatbotBase] Event type:", event.type);
-      console.log("📢 [ChatbotBase] Event bubbles:", event.bubbles);
 
       if (window.__CHATBOT_VERBOSE__) {
         console.log(
@@ -110,11 +107,12 @@ const ChatbotBase = ({
         );
       }
 
-      const { message, type, source } = event.detail;
+      const { message, type, source, autoOpen } = event.detail;
       console.log("📢 [ChatbotBase] Extracted message details:", {
         message: message?.substring(0, 100),
         type,
         source,
+        autoOpen
       });
 
       // Check if this is a streaming message
@@ -123,14 +121,11 @@ const ChatbotBase = ({
           "📢 [ChatbotBase] Processing streaming CustomEvent message"
         );
 
-        // ✅ FIX: Create separate message for each streaming step instead of overwriting
+        // Create separate message for each streaming step instead of overwriting
         setMessages((prev) => {
           console.log(
             "📢 [ChatbotBase] CustomEvent setMessages updater called, prev length:",
             prev.length
-          );
-          console.log(
-            "📢 [ChatbotBase] ✅ Creating NEW streaming message for each step (no overwriting)"
           );
 
           // Always create a new streaming message for each step
@@ -150,9 +145,10 @@ const ChatbotBase = ({
         // Handle regular messages
         const newMessage = {
           id: Date.now(),
-          role: type === "agent_result" ? "assistant" : "user",
+          role: type === "agent_result" || type === "agent_progress" || type === "agent_start" ? "assistant" : "user",
           content: message,
           timestamp: new Date().toISOString(),
+          isError: type === "error"
         };
 
         console.log("📢 [ChatbotBase] Adding regular message:", newMessage);
@@ -165,8 +161,8 @@ const ChatbotBase = ({
         });
       }
 
-      // Auto-open chat if it's closed
-      if (!isOpen) {
+      // Auto-open chat if explicitly requested or if it's closed and this is an important message
+      if (autoOpen || (!isOpen && (type === "agent_start" || type === "error"))) {
         console.log(
           "📢 [ChatbotBase] Auto-opening chat for CustomEvent message"
         );
@@ -419,12 +415,43 @@ const ChatbotBase = ({
       handleWebSocketMessage
     );
 
-    // Add event listeners
-    document.addEventListener("chatbotMessage", handleChatbotMessage);
-    document.addEventListener("toggleChat", handleToggleChat);
+    // Add event listeners with detailed logging
+    console.log("[ChatbotBase] Adding global event listeners...");
+    
+    const wrappedHandleChatbotMessage = (event) => {
+      console.log("📢 [ChatbotBase] GLOBAL EVENT LISTENER - chatbotMessage received:", {
+        eventType: event.type,
+        detail: event.detail,
+        target: event.target,
+        timestamp: new Date().toISOString()
+      });
+      return handleChatbotMessage(event);
+    };
+    
+    const wrappedHandleToggleChat = (event) => {
+      console.log("📢 [ChatbotBase] GLOBAL EVENT LISTENER - toggleChat received:", {
+        eventType: event.type,
+        target: event.target,
+        timestamp: new Date().toISOString()
+      });
+      return handleToggleChat(event);
+    };
+    
+    const wrappedHandleConnectToStreamingSession = (event) => {
+      console.log("📢 [ChatbotBase] GLOBAL EVENT LISTENER - connectToStreamingSession received:", {
+        eventType: event.type,
+        detail: event.detail,
+        target: event.target,
+        timestamp: new Date().toISOString()
+      });
+      return handleConnectToStreamingSession(event);
+    };
+    
+    document.addEventListener("chatbotMessage", wrappedHandleChatbotMessage);
+    document.addEventListener("toggleChat", wrappedHandleToggleChat);
     document.addEventListener(
       "connectToStreamingSession",
-      handleConnectToStreamingSession
+      wrappedHandleConnectToStreamingSession
     );
 
     // Cleanup event listeners and WebSocket subscriptions

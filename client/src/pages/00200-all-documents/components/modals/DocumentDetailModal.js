@@ -163,7 +163,15 @@ const DocumentDetailModal = ({ modalProps }) => {
 
   const handleDownloadDocument = async (event) => {
     try {
+      console.log("[DocumentDetailModal] Initiating document download:", {
+        documentId: document?.id,
+        documentTitle: document?.title,
+        eventType: event?.type,
+        target: event?.target?.tagName
+      });
+
       if (!document || !document.id) {
+        console.error("[DocumentDetailModal] No document provided for download:", document);
         alert('No document selected for download.');
         return;
       }
@@ -175,14 +183,52 @@ const DocumentDetailModal = ({ modalProps }) => {
         event.target.disabled = true;
       }
       
-      // Use the backend API to download the document
+      // First try using the document's direct URL or filePath if available
+      const directUrl = document.url || document.filePath;
+      if (directUrl && directUrl !== '#') {
+        console.log("[DocumentDetailModal] Using direct URL for download:", directUrl);
+        const link = document.createElement('a');
+        link.href = directUrl;
+        link.download = document.original_filename || document.title || 'document';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Restore button state
+        if (event?.target) {
+          event.target.textContent = originalText;
+          event.target.disabled = false;
+        }
+        
+        console.log("[DocumentDetailModal] Direct download completed for:", document.title);
+        return;
+      }
+
+      // Fallback to backend API download
+      if (!document.id) {
+        console.error("[DocumentDetailModal] Document missing ID for API download:", document);
+        throw new Error("Document ID missing for download");
+      }
+
+      console.log("[DocumentDetailModal] Using API download for document ID:", document.id);
       const downloadUrl = `/api/documents/${document.id}/download`;
       
       // Fetch the document to check if it exists and get headers
       const response = await fetch(downloadUrl);
+      console.log("[DocumentDetailModal] Download API response:", {
+        status: response.status,
+        statusText: response.statusText,
+        headers: Object.fromEntries(response.headers.entries())
+      });
       
       if (!response.ok) {
-        throw new Error(`Download failed with status ${response.status}: ${response.statusText}`);
+        const errorText = await response.text();
+        console.error("[DocumentDetailModal] Download API error:", {
+          status: response.status,
+          statusText: response.statusText,
+          errorText: errorText
+        });
+        throw new Error(`Download failed with status ${response.status}: ${response.statusText} - ${errorText}`);
       }
       
       // Get filename from headers or use default
@@ -194,6 +240,7 @@ const DocumentDetailModal = ({ modalProps }) => {
           filename = filenameMatch[1].replace(/['"]/g, '');
         }
       }
+      console.log("[DocumentDetailModal] Download filename:", filename);
       
       // Convert response to blob and create download
       const blob = await response.blob();
@@ -212,8 +259,14 @@ const DocumentDetailModal = ({ modalProps }) => {
         event.target.disabled = false;
       }
       
+      console.log("[DocumentDetailModal] API download completed for:", document.title);
+      
     } catch (error) {
-      console.error('Error initiating document download:', error);
+      console.error("[DocumentDetailModal] Error initiating document download:", {
+        document: document?.title || document?.id,
+        error: error.message,
+        stack: error.stack
+      });
       
       // Restore button state
       if (event?.target) {
@@ -223,11 +276,13 @@ const DocumentDetailModal = ({ modalProps }) => {
       
       // Provide more specific error message
       if (error.message.includes('404')) {
-        alert(`Document "${document.title}" not found. The file may have been moved or deleted.`);
+        alert(`Document "${document?.title}" not found. The file may have been moved or deleted.`);
       } else if (error.message.includes('403')) {
-        alert(`Access denied. You don't have permission to download "${document.title}".`);
+        alert(`Access denied. You don't have permission to download "${document?.title}".`);
+      } else if (error.message.includes('Failed to fetch')) {
+        alert(`Download functionality not available for: ${document?.title}. The document may not have a downloadable file associated with it.`);
       } else {
-        alert(`Failed to download "${document.title}". Please try again. Error: ${error.message}`);
+        alert(`Failed to download "${document?.title}". Please try again. Error: ${error.message}`);
       }
     }
   };
@@ -438,7 +493,13 @@ const DocumentDetailModal = ({ modalProps }) => {
             <Button variant="contained" size="small" fullWidth onClick={handleViewDocument} color="primary">
               View Document
             </Button>
-            <Button variant="outlined" size="small" fullWidth onClick={handleDownloadDocument}>
+            <Button 
+              variant="outlined" 
+              size="small" 
+              fullWidth 
+              onClick={handleDownloadDocument}
+              data-download-id={document?.id}
+            >
               Download Document
             </Button>
             <Button variant="outlined" size="small" fullWidth onClick={handleViewVersionHistory}>

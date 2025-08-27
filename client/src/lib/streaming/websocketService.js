@@ -103,6 +103,8 @@ class WebSocketService {
         messageText = data.toString();
       }
       
+      console.log('[WebSocketService] 📨 Raw message data:', messageText);
+      
       const message = JSON.parse(messageText);
       console.log('[WebSocketService] 📨 ✅ Parsed message:', message.type);
       
@@ -148,6 +150,8 @@ class WebSocketService {
 
   // Subscribe to message types
   subscribe(type, callback) {
+    console.log(`[WebSocketService] Subscribing to message type: ${type}`);
+    
     if (!this.listeners.has(type)) {
       this.listeners.set(type, new Set());
     }
@@ -155,6 +159,7 @@ class WebSocketService {
     
     // Return unsubscribe function
     return () => {
+      console.log(`[WebSocketService] Unsubscribing from message type: ${type}`);
       const callbacks = this.listeners.get(type);
       if (callbacks) {
         callbacks.delete(callback);

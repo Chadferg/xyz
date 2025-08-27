@@ -20,12 +20,14 @@ import emailSendRoutes from "./src/routes/email-send-routes.js";
 import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
 import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
+import drawingComparisonRouter from "./routes/drawing-analysis.js";
 import promptsRouter from "./src/routes/prompts-routes.js";
 import timesheetRouter from "./src/routes/timesheet-routes.js";
 import externalApiRouter from "./src/routes/external-api-routes.js";
 import simpleExternalApiRouter from "./src/routes/simple-external-api-routes.js";
 import testRouter from "./src/routes/test-routes.js";
 import tavilyTestRouter from "./src/routes/tavily-test-routes.js";
+import procurementRouter from "./src/routes/procurement-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -97,6 +99,9 @@ app.use("/api", approvalsRouter);
 // Use the drawing analysis router
 app.use("/api", drawingAnalysisRouter);
 
+// Use the drawing comparison router
+app.use("/api", drawingComparisonRouter);
+
 // Use the prompts router
 app.use("/api/prompts", promptsRouter);
 
@@ -114,6 +119,9 @@ app.use("/api", testRouter);
 
 // Use the Tavily test router
 app.use("/api/tavily", tavilyTestRouter);
+
+// Use the procurement router
+app.use("/api/procurement", procurementRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {

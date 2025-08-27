@@ -132,6 +132,19 @@ class ChatbotService {
         },
         disciplineName: "Information Technology",
         className: "chatbot-information-technology"
+      },
+      '01900': { // Procurement
+        theme: {
+          primary: "#FF8C00",
+          secondary: "#FFA500",
+          accent: "#FF4500",
+          background: "#FFF8F0",
+          border: "#FFE8CC",
+          text: "#333",
+          welcome: "#8B4513"
+        },
+        disciplineName: "Procurement",
+        className: "chatbot-contracts"
       }
     };
 
@@ -403,6 +416,21 @@ class ChatbotService {
           welcomeMessage: "Hello! This is the Information Technology Agent chatbot.",
           placeholder: "Ask the agent for assistance..."
         }
+      },
+      // Procurement (01900)
+      '01900': {
+        workspace: {
+          welcomeMessage: "Welcome to the Procurement Workspace chatbot. How can I assist with procurement activities today?",
+          placeholder: "Ask about supplier management, procurement processes, vendor relationships, etc."
+        },
+        upsert: {
+          welcomeMessage: "Welcome to the Procurement Upsert chatbot. How can I help with data entry or updates for procurement records?",
+          placeholder: "Ask about adding supplier information, updating contract details, etc."
+        },
+        agent: {
+          welcomeMessage: "Welcome to the Procurement Agent chatbot. Ask me anything about procurement strategies or supplier management.",
+          placeholder: "Ask about sourcing strategies, supplier evaluation, contract negotiation, etc."
+        }
       }
     };
 
@@ -422,7 +450,7 @@ class ChatbotService {
    * @returns {Array<string>} Supported discipline codes
    */
   static getSupportedDisciplines() {
-    return ['00435', '02250', '01700', '02500', '00872', '02050'];
+    return ['00435', '02250', '01700', '02500', '00872', '02050', '01900'];
   }
 
   /**

@@ -65,7 +65,7 @@ const uploadAreaStyle = {
   borderRadius: "8px",
   padding: "20px",
   textAlign: "center",
-  minHeight: "200px",
+  minHeight: "300px",
   display: "flex",
   flexDirection: "column",
   justifyContent: "center",
@@ -164,7 +164,7 @@ const DrawingsAnalysisModal = ({
       "image/jpg",
       "image/png",
       "image/gif",
-      "image/svg+xml"
+      "image/svg+xml",
     ];
     return previewableTypes.includes(file.type);
   };
@@ -235,55 +235,44 @@ const DrawingsAnalysisModal = ({
     try {
       console.log("🏗️ [DrawingsAnalysisModal] Starting drawing analysis...");
 
-      // Find the document chatbot container
-      const chatbotContainer = document.querySelector(
-        ".document-chatbot-container"
-      );
+      // Send initial processing message to chatbot first
+      const initialPromptMessage =
+        `## 🏗️ Processing Drawing Comparison Request\n\n` +
+        `**Files Uploaded:**\n` +
+        `• Drawing 1 (Original): ${files[0].name} (${(files[0].size / 1024 / 1024).toFixed(2)} MB)\n` +
+        `• Drawing 2 (Revised): ${files[1].name} (${(files[1].size / 1024 / 1024).toFixed(2)} MB)\n\n` +
+        `**Status:** Initializing drawing analysis workflow...\n` +
+        `**Workflow Steps:**\n` +
+        `1. File Processing & Content Extraction\n` +
+        `2. Drawing Element Detection\n` +
+        `3. Comparison Analysis\n` +
+        `4. Change Identification\n` +
+        `5. Results Summary\n\n` +
+        `Please wait while the agent processes your drawings...`;
 
-      // Send initial processing message to chatbot before starting agent processing
-      if (chatbotContainer) {
-        const initialPromptMessage =
-          `## 🏗️ Processing Drawing Comparison Request\n\n` +
-          `**Files Uploaded:**\n` +
-          `• Drawing 1 (Original): ${files[0].name} (${(files[0].size / 1024 / 1024).toFixed(2)} MB)\n` +
-          `• Drawing 2 (Revised): ${files[1].name} (${(files[1].size / 1024 / 1024).toFixed(2)} MB)\n\n` +
-          `**Status:** Initializing drawing analysis workflow...\n` +
-          `**Workflow Steps:**\n` +
-          `1. File Processing & Content Extraction\n` +
-          `2. Drawing Element Detection\n` +
-          `3. Comparison Analysis\n` +
-          `4. Change Identification\n` +
-          `5. Results Summary\n\n` +
-          `Please wait while the agent processes your drawings...`;
-
-        const initialEvent = new CustomEvent("chatbotMessage", {
-          detail: {
-            message: initialPromptMessage,
-            type: "user",
-            source: "DrawingsAnalysisModal",
-          },
-        });
-        document.dispatchEvent(initialEvent);
-        console.log("Initial processing message sent to chatbot");
-
-        // The chatbot should auto-open when it receives the message
-        setTimeout(() => {
-          const toggleEvent = new CustomEvent("toggleChat", { bubbles: true });
-          chatbotContainer.dispatchEvent(toggleEvent);
-          console.log("Chatbot toggle event dispatched");
-        }, 50);
-      }
-
-      // Wait for ChatbotBase to setup its event listeners before closing modal
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
+      // Dispatch event to auto-open and populate chatbot
+      const initialEvent = new CustomEvent("chatbotMessage", {
+        detail: {
+          message: initialPromptMessage,
+          type: "user",
+          source: "DrawingsAnalysisModal",
+          autoOpen: true, // Flag to auto-open chatbot
+        },
+        bubbles: true,
+      });
+      document.dispatchEvent(initialEvent);
       console.log(
-        "🔄 [DrawingsAnalysisModal] Closing modal after ChatbotBase setup delay"
+        "✅ [DrawingsAnalysisModal] Initial processing message sent to chatbot"
       );
-      closeModal();
 
-      // Additional delay to ensure UI updates are complete
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      // Close modal immediately after dispatching the event
+      closeModal();
+      console.log(
+        "🔄 [DrawingsAnalysisModal] Modal closed, analysis will continue in background"
+      );
+
+      // Small delay to ensure modal cleanup before starting heavy processing
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // Initialize the agent
       await drawingsAgent.current.initialize();
@@ -304,25 +293,23 @@ const DrawingsAnalysisModal = ({
     } catch (error) {
       console.error("❌ [DrawingsAnalysisModal] Error during analysis:", error);
 
-      // Send error message to chatbot if available
-      const chatbotContainer = document.querySelector(
-        ".document-chatbot-container"
-      );
-      if (chatbotContainer) {
-        const errorMessage =
-          `## ⚠️ Error Processing Drawing Analysis\n\n` +
-          `**Error:** ${error.message}\n\n` +
-          `**Status:** Analysis failed\n\n` +
-          `Please try again or contact support if the issue persists.`;
+      // Send error message to chatbot
+      const errorMessage =
+        `## ⚠️ Error Processing Drawing Analysis\n\n` +
+        `**Error:** ${error.message}\n\n` +
+        `**Status:** Analysis failed\n\n` +
+        `Please try again or contact support if the issue persists.`;
 
-        const errorEvent = new CustomEvent("chatbotMessage", {
-          detail: {
-            message: errorMessage,
-            type: "error",
-          },
-        });
-        chatbotContainer.dispatchEvent(errorEvent);
-      }
+      const errorEvent = new CustomEvent("chatbotMessage", {
+        detail: {
+          message: errorMessage,
+          type: "error",
+          source: "DrawingsAnalysisModal",
+          autoOpen: true,
+        },
+        bubbles: true,
+      });
+      document.dispatchEvent(errorEvent);
 
       setErrorMessage(`Analysis failed: ${error.message}`);
     } finally {
@@ -365,7 +352,8 @@ const DrawingsAnalysisModal = ({
           <div key={index} style={{ flex: 1 }}>
             <label style={labelStyle}>
               <i className="fas fa-file-pdf" style={{ marginRight: "5px" }}></i>
-              Drawing {index + 1} {index === 0 ? "(Original)" : "(Revised)"} (PDF/DWG)
+              Drawing {index + 1} {index === 0 ? "(Original)" : "(Revised)"}{" "}
+              (PDF/DWG)
             </label>
 
             <div
@@ -387,7 +375,7 @@ const DrawingsAnalysisModal = ({
                         src={getFilePreviewUrl(files[index])}
                         style={{
                           width: "100%",
-                          height: "150px",
+                          height: "400px",
                           border: "1px solid #ddd",
                           borderRadius: "4px",
                           marginBottom: "10px",
@@ -405,40 +393,6 @@ const DrawingsAnalysisModal = ({
                       }}
                     ></i>
                   )}
-                  <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
-                    {files[index].name}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.8rem",
-                      color: "#666",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    {formatFileSize(files[index].size)}
-                  </div>
-                  <button
-                    type="button"
-                    style={{
-                      ...secondaryButtonStyle,
-                      backgroundColor: "#ffa07a",
-                      color: "#000000",
-                      fontSize: "0.8rem",
-                      padding: "5px 10px",
-                    }}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      removeFile(index);
-                    }}
-                    disabled={isProcessing}
-                  >
-                    <i
-                      className="fas fa-times"
-                      style={{ marginRight: "5px" }}
-                    ></i>
-                    Remove
-                  </button>
                 </div>
               ) : (
                 <>
@@ -485,6 +439,44 @@ const DrawingsAnalysisModal = ({
                 </>
               )}
             </div>
+            {files[index] && (
+              <div style={{ textAlign: "center", marginTop: "10px" }}>
+                <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+                  {files[index].name}
+                </div>
+                <div
+                  style={{
+                    fontSize: "0.8rem",
+                    color: "#666",
+                    marginBottom: "10px",
+                  }}
+                >
+                  {formatFileSize(files[index].size)}
+                </div>
+                <button
+                  type="button"
+                  style={{
+                    ...secondaryButtonStyle,
+                    backgroundColor: "#ffa07a",
+                    color: "#000000",
+                    fontSize: "0.8rem",
+                    padding: "5px 10px",
+                  }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    removeFile(index);
+                  }}
+                  disabled={isProcessing}
+                >
+                  <i
+                    className="fas fa-times"
+                    style={{ marginRight: "5px" }}
+                  ></i>
+                  Remove
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>

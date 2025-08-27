@@ -59,17 +59,17 @@ const SupplierDirectoryPage = () => {
   };
 
   // Get the themed background image path for procurement
-  const backgroundImagePath = getThemedImagePath("01900.png");
+  // const backgroundImagePath = getThemedImagePath("01900.png");
 
   return (
     <div
       className="supplier-directory-page page-background"
       style={{
-        backgroundImage: `url(${backgroundImagePath})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center bottom",
-        backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed",
+        // backgroundImage: `url(${backgroundImagePath})`,
+        // backgroundSize: "cover",
+        // backgroundPosition: "center bottom",
+        // backgroundRepeat: "no-repeat",
+        // backgroundAttachment: "fixed",
         minHeight: "100vh",
         width: "100%",
         display: "flex",

@@ -57,6 +57,10 @@ const ContactScraperModal = safeImport(
   () => import("@pages/01900-procurement/components/modals/01900-ContactScraperModal"),
   "ContactScraperModal"
 );
+const SupplierDirectoryModal = safeImport(
+  () => import("@pages/01900-procurement/components/modals/01900-SupplierDirectoryModal"),
+  "SupplierDirectoryModal"
+);
 
 // Registry for statically known management modals
 const managementModals = {
@@ -65,6 +69,7 @@ const managementModals = {
   DuplicateModal: DuplicateModal, // Add DuplicateModal to registry
   ViewModalDetails: ViewModalDetails, // Add ViewModalDetails to registry
   ContactScraperModal: ContactScraperModal, // Add ContactScraperModal to registry
+  SupplierDirectoryModal: SupplierDirectoryModal, // Add SupplierDirectoryModal to registry
   // Add other internal/static modals here if needed
 };
 // --- End Static Imports ---
@@ -77,6 +82,7 @@ const initialState = {
 
 // Reducer function to handle modal state changes
 const modalReducer = (state, action) => {
+
   switch (action.type) {
     case "OPEN_MODAL":
       return {

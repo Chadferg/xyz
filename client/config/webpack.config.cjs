@@ -98,6 +98,9 @@ module.exports = (env, argv) => {
         'process.env.DEV_UI_ONLY_BYPASS': JSON.stringify(process.env.DEV_UI_ONLY_BYPASS || 'false'),
         'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development')
       }),
+      new webpack.ProvidePlugin({
+        process: 'process/browser.js',
+      }),
       new HtmlWebpackPlugin({
         template: './public/index.html',
         filename: 'index.html',
