@@ -83,13 +83,13 @@ class ChatbotService {
       },
       '01700': { // Logistics
         theme: {
-          primary: "#2196F3",
-          secondary: "#42A5F5",
-          accent: "#1976D2",
-          background: "#E3F2FD",
-          border: "#BBDEFB",
+          primary: "#FFFFFF",
+          secondary: "#FFFFFF",
+          accent: "#FFFFFF",
+          background: "#FFFFFF",
+          border: "#FFFFFF",
           text: "#333",
-          welcome: "#1565C0"
+          welcome: "#FFFFFF"
         },
         disciplineName: "Logistics",
         className: "chatbot-logistics"

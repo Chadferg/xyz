@@ -3,6 +3,7 @@ import Modal from "@components/modal/components/00170-Modal";
 import { useModal } from "@components/modal/hooks/00170-useModal";
 import { getTavilyApiConfiguration } from "../../../../services/externalApiConfigurationService.js";
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
+import SupplierAnalysisAgent from "../agents/01900-supplier-analysis-agent.js";
 import "./01900-ContactScraperModal.css";
 
 const ContactScraperModal = ({ modalProps = {} }) => {
@@ -155,29 +156,22 @@ const ContactScraperModal = ({ modalProps = {} }) => {
     if (isProcessing) return;
 
     setIsProcessing(true);
-
     const searchQuery = prepareSearchQuery();
     
     try {
-      // Send initial message to standard chat
-      const initialEvent = new CustomEvent("chatbotMessage", {
-        detail: {
-          message: `🔍 Starting contact search for: ${searchQuery}`,
-          type: "user",
-          source: "contact_scraper"
-        }
-      });
-      document.dispatchEvent(initialEvent);
+      // Initialize streaming updates to chatbot
+      const dispatchStreamingEvent = (message, type = 'streaming_update') => {
+        const event = new CustomEvent("chatbotMessage", {
+          detail: { message, type, source: "streaming" }
+        });
+        document.dispatchEvent(event);
+      };
 
-      // Quick interim fix: Use hardcoded Tavily API configuration
-      const progressEvent1 = new CustomEvent("chatbotMessage", {
-        detail: {
-          message: "⚙️ Checking API configuration...",
-          type: "assistant",
-          source: "contact_scraper"
-        }
-      });
-      document.dispatchEvent(progressEvent1);
+      // Start streaming updates
+      dispatchStreamingEvent('🔍 **Starting Contact Search...**\n\nInitializing contact scraper for procurement suppliers...', 'agent_start');
+
+      // Step 1: Configure APIs
+      dispatchStreamingEvent('⚙️ **Step 1: API Configuration**\n\nChecking Tavily API configuration...');
 
       const tavilyConfig = {
         api_type: "Tavily",
@@ -187,90 +181,99 @@ const ContactScraperModal = ({ modalProps = {} }) => {
       };
 
       if (!tavilyConfig || !tavilyConfig.api_key) {
-        const errorEvent = new CustomEvent("chatbotMessage", {
-          detail: {
-            message: "❌ Tavily API not configured. Please configure it in Developer Settings → External APIs.",
-            type: "assistant",
-            source: "contact_scraper"
-          }
-        });
-        document.dispatchEvent(errorEvent);
-        setIsProcessing(false);
+        dispatchStreamingEvent("❌ **Configuration Error**\n\nTavily API not configured. Please configure it in Developer Settings → External APIs.");
         return;
       }
 
-      const progressEvent2 = new CustomEvent("chatbotMessage", {
-        detail: {
-          message: "✅ API configuration found. Initializing search engine...",
-          type: "assistant",
-          source: "contact_scraper"
-        }
-      });
-      document.dispatchEvent(progressEvent2);
+      dispatchStreamingEvent('✅ **API Configuration Complete**\n\nTavily API found. Initializing search engine...');
 
-      // Import and initialize LangChain processor
+      // Step 2: Execute the real workflow with Supabase integration
       const langChainProcessor = new ContactScraperLangChain();
-
-      // Initialize with API keys from UI configuration
       await langChainProcessor.initialize({
         tavily: tavilyConfig.api_key,
       });
 
-      // Prepare search data based on active tab
       const searchData = {
         ...formData,
         industry: searchQuery,
         searchContext: activeTab,
       };
 
-      // Execute the workflow with real-time chat updates to standard chat
+      dispatchStreamingEvent('🚀 **Step 2: Searching Suppliers**\n\nExecuting search workflow with real-time Supabase integration...');
+
+      // Execute the workflow with real-time chat updates AND Supabase saving
       const result = await langChainProcessor.executeWorkflow(
         searchData,
         (message, agentName) => {
-          const progressEvent = new CustomEvent("chatbotMessage", {
-            detail: {
-              message: message,
-              type: "assistant",
-              source: "contact_scraper",
-              agent: agentName
-            }
-          });
-          document.dispatchEvent(progressEvent);
+          // Stream progress updates to chatbot
+          dispatchStreamingEvent(`**${agentName}:** ${message}`);
         }
       );
 
-      if (!result.success) {
-        const errorEvent = new CustomEvent("chatbotMessage", {
-          detail: {
-            message: `❌ Workflow failed: ${result.error}`,
-            type: "assistant",
-            source: "contact_scraper"
+      if (result.success) {
+        // Final success message with Supabase results
+        let finalMessage = `✅ **Contact Scraping Complete!**\n\n`;
+        finalMessage += `📊 **Results Summary:**\n`;
+        finalMessage += `• Found ${result.results?.length || 0} companies\n`;
+        finalMessage += `• Saved ${result.saveDetails?.savedRecords?.length || 0} new suppliers to Supabase\n`;
+        finalMessage += `• Detected ${result.saveDetails?.duplicateRecords?.length || 0} duplicates\n`;
+        finalMessage += `• ${result.saveDetails?.errorRecords?.length || 0} processing errors\n\n`;
+        
+        if (result.saveDetails?.savedRecords?.length > 0) {
+          finalMessage += `**✅ New Suppliers Added:**\n`;
+          result.saveDetails.savedRecords.slice(0, 5).forEach((record, index) => {
+            finalMessage += `${index + 1}. ${record.companyName}\n`;
+          });
+          if (result.saveDetails.savedRecords.length > 5) {
+            finalMessage += `... and ${result.saveDetails.savedRecords.length - 5} more\n`;
           }
-        });
-        document.dispatchEvent(errorEvent);
+        }
+
+        finalMessage += `\n🎯 **Database Status:** All suppliers saved with 'pending' approval status`;
+        dispatchStreamingEvent(finalMessage);
       } else {
-        const completionEvent = new CustomEvent("chatbotMessage", {
-          detail: {
-            message: "✅ Contact scraping workflow completed successfully!",
-            type: "assistant",
-            source: "contact_scraper"
-          }
-        });
-        document.dispatchEvent(completionEvent);
+        dispatchStreamingEvent(`❌ **Workflow Failed**\n\n${result.error || 'Unknown error occurred'}`);
       }
 
+      // Mark streaming as complete
+      const completeEvent = new CustomEvent("chatbotMessage", {
+        detail: {
+          message: '',
+          type: "streaming_complete",
+          source: "streaming"
+        }
+      });
+      document.dispatchEvent(completeEvent);
+
+      // Close modal
+      closeModal();
+
     } catch (error) {
+      console.error('[ContactScraperModal] Error during contact scraping:', error);
+      
+      // Dispatch error event
       const errorEvent = new CustomEvent("chatbotMessage", {
         detail: {
-          message: `❌ Processing error: ${error.message}`,
-          type: "assistant",
-          source: "contact_scraper"
+          message: `❌ **Contact Scraper Error**\n\nFailed to process supplier search: ${error.message}`,
+          type: "streaming_update",
+          source: "streaming"
         }
       });
       document.dispatchEvent(errorEvent);
+      
+      // Mark streaming as complete
+      const completeEvent = new CustomEvent("chatbotMessage", {
+        detail: {
+          message: '',
+          type: "streaming_complete",
+          source: "streaming"
+        }
+      });
+      document.dispatchEvent(completeEvent);
+      
+      closeModal();
     } finally {
       setIsProcessing(false);
-      closeModal();
     }
   };
 

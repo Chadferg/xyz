@@ -1,27 +1,86 @@
 import React, { useState, useEffect } from "react";
+import {
+  Card,
+  Button,
+  Alert,
+  Row,
+  Col,
+  Badge,
+  Spinner,
+  Modal,
+  Form,
+  Accordion,
+  Table,
+  InputGroup,
+} from "react-bootstrap";
+import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
-import "../../../../common/css/pages/01400-health/01400-pages-style.css";
+import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
+import "../css/02400-inspections.css";
 
 const InspectionsPage = () => {
   const [currentState, setCurrentState] = useState(null);
-  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
+  const [isButtonContainerVisible, setIsButtonContainerVisible] =
+    useState(false);
+  const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const [inspections, setInspections] = useState([]);
   const [selectedInspection, setSelectedInspection] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [priorityFilter, setPriorityFilter] = useState("all");
+  const [facilityFilter, setFacilityFilter] = useState("all");
 
-  // Effect to set page name and reset state on mount
+  // Effect to set page title and initialize settings
   useEffect(() => {
-    console.log("[InspectionsPage] Component mounting - setting page name and resetting state");
+    console.log("[InspectionsPage] Component mounting - setting title and initializing settings");
+    document.title = "Safety Inspections";
+    
     // Set page name for Accordion system
     window.pageName = "02400-inspections-page";
-    
+
+    // Initialize settings manager
+    const initSettings = async () => {
+      try {
+        console.log("[InspectionsPage] Initializing settings manager...");
+        if (!settingsManager) {
+          console.warn("[InspectionsPage] Settings manager is not available");
+          setIsSettingsInitialized(true);
+          return;
+        }
+        await settingsManager.initialize();
+        console.log("[InspectionsPage] Settings manager initialized");
+        try {
+          await settingsManager.applySettings();
+          console.log("[InspectionsPage] Settings applied successfully");
+        } catch (applyError) {
+          console.warn(
+            "[InspectionsPage] Could not apply settings, using defaults:",
+            applyError
+          );
+        }
+        setIsSettingsInitialized(true);
+      } catch (err) {
+        console.error("[InspectionsPage] Error initializing settings:", {
+          message: err.message,
+          stack: err.stack,
+          name: err.name,
+        });
+        setIsSettingsInitialized(true);
+      }
+    };
+
+    initSettings();
+
     // Reset state when component mounts (ensures clean state on navigation)
     setCurrentState(null);
     setIsButtonContainerVisible(false);
-    
+
     // Load mock inspection data
     loadMockInspectionData();
-    
+
     // Cleanup function to reset page name when component unmounts
     return () => {
       console.log("[InspectionsPage] Component unmounting");
@@ -49,7 +108,7 @@ const InspectionsPage = () => {
         inspector: "John Smith",
         type: "Safety Inspection",
         findings: 2,
-        priority: "High"
+        priority: "High",
       },
       {
         id: "INS-002",
@@ -59,7 +118,7 @@ const InspectionsPage = () => {
         inspector: "Sarah Johnson",
         type: "Equipment Check",
         findings: 1,
-        priority: "Medium"
+        priority: "Medium",
       },
       {
         id: "INS-003",
@@ -69,7 +128,7 @@ const InspectionsPage = () => {
         inspector: "Mike Davis",
         type: "Environmental",
         findings: 0,
-        priority: "Low"
+        priority: "Low",
       },
       {
         id: "INS-004",
@@ -79,7 +138,7 @@ const InspectionsPage = () => {
         inspector: "Lisa Wilson",
         type: "Electrical Safety",
         findings: 3,
-        priority: "High"
+        priority: "High",
       },
       {
         id: "INS-005",
@@ -89,11 +148,32 @@ const InspectionsPage = () => {
         inspector: "Robert Brown",
         type: "Fire Safety",
         findings: 1,
-        priority: "Medium"
-      }
+        priority: "Medium",
+      },
+      {
+        id: "INS-006",
+        date: "2025-08-15",
+        status: "In Progress",
+        facility: "Office Complex",
+        inspector: "Jennifer Lee",
+        type: "Safety Inspection",
+        findings: 4,
+        priority: "High",
+      },
+      {
+        id: "INS-007",
+        date: "2025-08-14",
+        status: "Pending",
+        facility: "Storage Area",
+        inspector: "David Wilson",
+        type: "Equipment Check",
+        findings: 0,
+        priority: "Medium",
+      },
     ];
-    
+
     setInspections(mockInspections);
+    setIsLoading(false);
   };
 
   const handleStateChange = (newState) => {
@@ -106,9 +186,9 @@ const InspectionsPage = () => {
   };
 
   const handleUpdateStatus = (inspectionId, newStatus) => {
-    setInspections(prev => 
-      prev.map(inspection => 
-        inspection.id === inspectionId 
+    setInspections((prev) =>
+      prev.map((inspection) =>
+        inspection.id === inspectionId
           ? { ...inspection, status: newStatus }
           : inspection
       )
@@ -128,9 +208,9 @@ const InspectionsPage = () => {
   const handleSaveInspection = (inspectionData) => {
     if (selectedInspection) {
       // Update existing inspection
-      setInspections(prev => 
-        prev.map(inspection => 
-          inspection.id === selectedInspection.id 
+      setInspections((prev) =>
+        prev.map((inspection) =>
+          inspection.id === selectedInspection.id
             ? { ...inspection, ...inspectionData }
             : inspection
         )
@@ -138,15 +218,57 @@ const InspectionsPage = () => {
     } else {
       // Add new inspection
       const newInspection = {
-        id: `INS-${String(inspections.length + 1).padStart(3, '0')}`,
+        id: `INS-${String(inspections.length + 1).padStart(3, "0")}`,
         ...inspectionData,
-        date: new Date().toISOString().split('T')[0],
-        status: "Pending"
+        date: new Date().toISOString().split("T")[0],
+        status: "Pending",
       };
-      setInspections(prev => [...prev, newInspection]);
+      setInspections((prev) => [...prev, newInspection]);
     }
     handleCloseModal();
   };
+
+  // Filter and sort inspections
+  const filteredAndSortedInspections = inspections
+    .filter((inspection) => {
+      const matchesSearch =
+        searchTerm === "" ||
+        inspection.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        inspection.facility.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        inspection.inspector.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        inspection.type.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesStatus =
+        statusFilter === "all" ||
+        inspection.status.toLowerCase() === statusFilter;
+
+      const matchesPriority =
+        priorityFilter === "all" ||
+        inspection.priority.toLowerCase() === priorityFilter;
+
+      const matchesFacility =
+        facilityFilter === "all" ||
+        inspection.facility
+          .toLowerCase()
+          .includes(facilityFilter.toLowerCase());
+
+      return (
+        matchesSearch && matchesStatus && matchesPriority && matchesFacility
+      );
+    })
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  // Calculate statistics
+  const stats = {
+    totalInspections: inspections.length,
+    completed: inspections.filter((i) => i.status === "Completed").length,
+    inProgress: inspections.filter((i) => i.status === "In Progress").length,
+    pending: inspections.filter((i) => i.status === "Pending").length,
+    highPriority: inspections.filter((i) => i.priority === "High").length,
+  };
+
+  // Get unique facilities for filter
+  const facilities = [...new Set(inspections.map((i) => i.facility))];
 
   // Logout handler using the global function (assuming it's available)
   const handleLogout = () => {
@@ -157,225 +279,299 @@ const InspectionsPage = () => {
     }
   };
 
-  return (
-    <div className="health-page">
-      <div className="content-wrapper">
-        <div className="main-content">
-          {/* State Navigation - Simplified version */}
-          <div className="A-1400-navigation-container">
-            <div className="A-1400-nav-row">
-              <button
-                type="button"
-                className={`state-button ${currentState === "agents" ? "active" : ""}`}
-                onClick={() => handleStateChange("agents")}
-              >
-                Agents
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "upsert" ? "active" : ""}`}
-                onClick={() => handleStateChange("upsert")}
-              >
-                Upsert
-              </button>
-              <button
-                type="button"
-                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
-                onClick={() => handleStateChange("workspace")}
-              >
-                Workspace
-              </button>
-            </div>
-            <button className="nav-button primary">Inspections</button>
-          </div>
-
-          {/* Inspections Summary Cards */}
-          <div className="financial-summary-container">
-            <div className="summary-card">
-              <h3>Total Inspections</h3>
-              <p className="summary-value">{inspections.length}</p>
-              <span className="summary-label">This period</span>
-            </div>
-            <div className="summary-card">
-              <h3>Completed</h3>
-              <p className="summary-value">{inspections.filter(i => i.status === 'Completed').length}</p>
-              <span className="summary-label">Finished</span>
-            </div>
-            <div className="summary-card">
-              <h3>In Progress</h3>
-              <p className="summary-value">{inspections.filter(i => i.status === 'In Progress').length}</p>
-              <span className="summary-label">Active</span>
-            </div>
-            <div className="summary-card">
-              <h3>Pending</h3>
-              <p className="summary-value">{inspections.filter(i => i.status === 'Pending').length}</p>
-              <span className="summary-label">To be started</span>
-            </div>
-          </div>
-
-          {/* Button container */}
-          <div
-            className={isButtonContainerVisible ? "A-01400-button-container visible" : "A-01400-button-container"}
-          >
-            {currentState === "upsert" && (
-              <>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={handleAddNew}
-                >
-                  Add New Inspection
-                </button>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => console.log("Bulk upload clicked")}
-                >
-                  Bulk Upload
-                </button>
-              </>
-            )}
-            {currentState === "agents" && (
-              <>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => console.log("Generate report clicked")}
-                >
-                  Generate Report
-                </button>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => console.log("Risk assessment clicked")}
-                >
-                  Risk Assessment
-                </button>
-              </>
-            )}
-            {currentState === "workspace" && (
-              <>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => console.log("Analytics clicked")}
-                >
-                  Inspection Analytics
-                </button>
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() => console.log("Settings clicked")}
-                >
-                  Inspection Settings
-                </button>
-              </>
-            )}
-          </div>
-
-          {/* Inspections Table */}
-          <div className="transactions-container">
-            <div className="table-header">
-              <h3>Inspection Records</h3>
-              <div className="table-actions">
-                <input
-                  type="text"
-                  placeholder="Search inspections..."
-                  className="search-input"
-                  onChange={(e) => console.log("Search:", e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="table-responsive">
-              <table className="transactions-table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Facility</th>
-                    <th>Inspector</th>
-                    <th>Type</th>
-                    <th>Findings</th>
-                    <th>Priority</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inspections.map((inspection) => (
-                    <tr key={inspection.id}>
-                      <td>{inspection.id}</td>
-                      <td>{inspection.date}</td>
-                      <td>
-                        <span className={`status-badge ${inspection.status.toLowerCase().replace(' ', '-')}`}>
-                          {inspection.status}
-                        </span>
-                      </td>
-                      <td className="facility-cell">
-                        <div className="facility-text" title={inspection.facility}>
-                          {inspection.facility}
-                        </div>
-                      </td>
-                      <td>{inspection.inspector}</td>
-                      <td>{inspection.type}</td>
-                      <td>{inspection.findings}</td>
-                      <td>
-                        <span className={`priority-badge ${inspection.priority.toLowerCase()}`}>
-                          {inspection.priority}
-                        </span>
-                      </td>
-                      <td className="actions-cell">
-                        <div className="action-buttons">
-                          <button 
-                            className="action-button view"
-                            onClick={() => handleViewDetails(inspection)}
-                            title="View details"
-                          >
-                            View
-                          </button>
-                          <button 
-                            className="action-button edit"
-                            onClick={() => handleViewDetails(inspection)}
-                            title="Edit inspection"
-                          >
-                            Edit
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            
-            {/* Table Summary */}
-            <div className="transactions-summary">
-              <div className="summary-row">
-                <span className="summary-label">Total Records:</span>
-                <span className="summary-value">{inspections.length}</span>
-              </div>
-              <div className="summary-row">
-                <span className="summary-label">High Priority:</span>
-                <span className="summary-value">
-                  {inspections.filter(i => i.priority === 'High').length}
-                </span>
-              </div>
-              <div className="summary-row">
-                <span className="summary-label">Requires Action:</span>
-                <span className="summary-value">
-                  {inspections.filter(i => i.status !== 'Completed').length}
-                </span>
-              </div>
-            </div>
+  if (isLoading && inspections.length === 0) {
+    return (
+      <div className="inspections-container">
+        <div
+          className="d-flex justify-content-center align-items-center"
+          style={{ minHeight: "300px" }}
+        >
+          <div className="text-center">
+            <Spinner animation="border" role="status" className="mb-3" />
+            <div>Loading Inspections...</div>
           </div>
         </div>
       </div>
-      
+    );
+  }
+
+  return (
+    <div className="inspections-container">
+      {/* Header */}
+      <div className="d-flex justify-content-between align-items-center mb-4 p-4 inspections-header">
+        <div>
+          <h4
+            className="mb-0"
+            style={{
+              color: "var(--text-color)",
+              fontWeight: "600",
+            }}
+          >
+            <i className="bi bi-clipboard-check me-2"></i>Safety Inspections
+          </h4>
+          <p className="mb-0 text-muted small">
+            Comprehensive safety inspection management and tracking system
+          </p>
+        </div>
+        <div className="d-flex gap-3">
+          <Button
+            variant="primary"
+            title="Add new inspection"
+            onClick={handleAddNew}
+          >
+            <i className="bi bi-plus-circle me-2"></i>New Inspection
+          </Button>
+          <Button
+            variant="outline-primary"
+            title="Refresh inspection list"
+            onClick={loadMockInspectionData}
+            disabled={isLoading}
+          >
+            <i className="bi bi-arrow-clockwise me-2"></i>
+            {isLoading ? "Refreshing..." : "Refresh"}
+          </Button>
+        </div>
+      </div>
+
+      {/* Status Messages */}
+      {error && (
+        <Alert
+          variant="danger"
+          dismissible
+          onClose={() => setError(null)}
+          className="mb-4"
+        >
+          {error}
+        </Alert>
+      )}
+
+      {/* Statistics Cards */}
+      <Row className="g-4 mb-4">
+        <Col md={3}>
+          <div className="settings-card p-3 text-center">
+            <i className="bi bi-clipboard-check fs-1 text-primary mb-2 d-block"></i>
+            <h6 className="mb-1">Total Inspections</h6>
+            <h4 className="mb-0 text-primary">{stats.totalInspections}</h4>
+            <small className="text-muted">All inspections</small>
+          </div>
+        </Col>
+        <Col md={3}>
+          <div className="settings-card p-3 text-center">
+            <i className="bi bi-check-circle fs-1 text-success mb-2 d-block"></i>
+            <h6 className="mb-1">Completed</h6>
+            <h4 className="mb-0 text-success">{stats.completed}</h4>
+            <small className="text-muted">Finished inspections</small>
+          </div>
+        </Col>
+        <Col md={3}>
+          <div className="settings-card p-3 text-center">
+            <i className="bi bi-clock-history fs-1 text-warning mb-2 d-block"></i>
+            <h6 className="mb-1">In Progress</h6>
+            <h4 className="mb-0 text-warning">{stats.inProgress}</h4>
+            <small className="text-muted">Active inspections</small>
+          </div>
+        </Col>
+        <Col md={3}>
+          <div className="settings-card p-3 text-center">
+            <i className="bi bi-exclamation-triangle fs-1 text-danger mb-2 d-block"></i>
+            <h6 className="mb-1">High Priority</h6>
+            <h4 className="mb-0 text-danger">{stats.highPriority}</h4>
+            <small className="text-muted">Critical issues</small>
+          </div>
+        </Col>
+      </Row>
+
+      {/* Search and Filters */}
+      <div className="settings-card p-3 mb-4">
+        <Row className="g-3 align-items-end">
+          <Col md={3}>
+            <Form.Label>Search Inspections</Form.Label>
+            <InputGroup>
+              <InputGroup.Text>
+                <i className="bi bi-search"></i>
+              </InputGroup.Text>
+              <Form.Control
+                type="text"
+                placeholder="Search by ID, facility, inspector..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </InputGroup>
+          </Col>
+          <Col md={2}>
+            <Form.Label>Status</Form.Label>
+            <Form.Select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="all">All Statuses</option>
+              <option value="completed">Completed</option>
+              <option value="in progress">In Progress</option>
+              <option value="pending">Pending</option>
+            </Form.Select>
+          </Col>
+          <Col md={2}>
+            <Form.Label>Priority</Form.Label>
+            <Form.Select
+              value={priorityFilter}
+              onChange={(e) => setPriorityFilter(e.target.value)}
+            >
+              <option value="all">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </Form.Select>
+          </Col>
+          <Col md={3}>
+            <Form.Label>Facility</Form.Label>
+            <Form.Select
+              value={facilityFilter}
+              onChange={(e) => setFacilityFilter(e.target.value)}
+            >
+              <option value="all">All Facilities</option>
+              {facilities.map((facility, index) => (
+                <option key={index} value={facility.toLowerCase()}>
+                  {facility}
+                </option>
+              ))}
+            </Form.Select>
+          </Col>
+          <Col md={2}>
+            <Button
+              variant="outline-secondary"
+              className="w-100"
+              onClick={() => {
+                setSearchTerm("");
+                setStatusFilter("all");
+                setPriorityFilter("all");
+                setFacilityFilter("all");
+              }}
+            >
+              Clear Filters
+            </Button>
+          </Col>
+        </Row>
+        <div className="mt-2 d-flex justify-content-between align-items-center">
+          <small className="text-muted">
+            Showing {filteredAndSortedInspections.length} of{" "}
+            {inspections.length} inspections
+          </small>
+        </div>
+      </div>
+
+      {/* Inspections Table */}
+      <div className="settings-card mb-4">
+        <div className="p-3 border-bottom">
+          <h5 className="mb-0">
+            <i className="bi bi-table me-2"></i>Inspection Records
+          </h5>
+        </div>
+        <div className="p-0">
+            {isLoading ? (
+              <div className="text-center py-4">
+                <Spinner animation="border" role="status" className="mb-3" />
+                <div>Loading inspections...</div>
+              </div>
+            ) : filteredAndSortedInspections.length === 0 ? (
+              <div className="text-center py-4">
+                <i className="bi bi-clipboard-check fs-1 text-muted mb-3 d-block"></i>
+                <p className="text-muted">
+                  No inspections found matching your criteria.
+                </p>
+                <Button variant="primary" onClick={handleAddNew}>
+                  <i className="bi bi-plus-circle me-2"></i>Add First Inspection
+                </Button>
+              </div>
+            ) : (
+              <div className="table-responsive">
+                <table className="inspections-table">
+                  <thead>
+                    <tr>
+                      <th className="col-id">ID</th>
+                      <th className="col-date">Date</th>
+                      <th className="col-status">Status</th>
+                      <th className="col-facility">Facility</th>
+                      <th className="col-inspector">Inspector</th>
+                      <th className="col-type">Type</th>
+                      <th className="col-findings">Findings</th>
+                      <th className="col-priority">Priority</th>
+                      <th className="col-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredAndSortedInspections.map((inspection) => (
+                      <tr
+                        key={inspection.id}
+                        className="inspection-row"
+                        onClick={() => handleViewDetails(inspection)}
+                      >
+                        <td className="col-id">{inspection.id}</td>
+                        <td className="col-date">{inspection.date}</td>
+                        <td className="col-status">
+                          <span
+                            className={`status-badge ${
+                              inspection.status === "Completed"
+                                ? "completed"
+                                : inspection.status === "In Progress"
+                                  ? "in-progress"
+                                  : "pending"
+                            }`}
+                          >
+                            {inspection.status}
+                          </span>
+                        </td>
+                        <td className="col-facility" title={inspection.facility}>
+                          {inspection.facility}
+                        </td>
+                        <td className="col-inspector">{inspection.inspector}</td>
+                        <td className="col-type">{inspection.type}</td>
+                        <td className="col-findings">{inspection.findings}</td>
+                        <td className="col-priority">
+                          <span
+                            className={`priority-badge ${inspection.priority.toLowerCase()}`}
+                          >
+                            {inspection.priority}
+                          </span>
+                        </td>
+                        <td
+                          className="col-actions"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="action-buttons">
+                            <button
+                              className="action-btn view-btn"
+                              onClick={() => handleViewDetails(inspection)}
+                              title="View details"
+                            >
+                              <i className="bi bi-eye"></i>
+                            </button>
+                            <button
+                              className="action-btn edit-btn"
+                              onClick={() => handleViewDetails(inspection)}
+                              title="Edit inspection"
+                            >
+                              <i className="bi bi-pencil"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+        </div>
+      </div>
+
       {/* Accordion Integration */}
-      <AccordionProvider>
-        <div>Accordion would load here</div>
-      </AccordionProvider>
-      
+      {isSettingsInitialized ? (
+        <AccordionProvider>
+          <AccordionComponent settingsManager={settingsManager} />
+        </AccordionProvider>
+      ) : (
+        <p>Loading Accordion...</p>
+      )}
+
       {/* Logout Button */}
       <button
         id="logout-button"
@@ -397,7 +593,7 @@ const InspectionsPage = () => {
 
       {/* Inspection Modal */}
       {isModalOpen && (
-        <InspectionModal 
+        <InspectionModal
           inspection={selectedInspection}
           onClose={handleCloseModal}
           onSave={handleSaveInspection}
@@ -410,19 +606,20 @@ const InspectionsPage = () => {
 // Inspection Modal Component
 const InspectionModal = ({ inspection, onClose, onSave }) => {
   const [formData, setFormData] = useState({
-    facility: inspection?.facility || '',
-    inspector: inspection?.inspector || '',
-    type: inspection?.type || '',
-    priority: inspection?.priority || 'Medium',
+    facility: inspection?.facility || "",
+    inspector: inspection?.inspector || "",
+    type: inspection?.type || "",
+    priority: inspection?.priority || "Medium",
     findings: inspection?.findings || 0,
-    notes: inspection?.notes || ''
+    notes: inspection?.notes || "",
+    status: inspection?.status || "Pending",
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -435,8 +632,10 @@ const InspectionModal = ({ inspection, onClose, onSave }) => {
     <div className="modal-overlay">
       <div className="modal-container">
         <div className="modal-header">
-          <h3>{inspection ? 'Edit Inspection' : 'New Inspection'}</h3>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <h3>{inspection ? "Edit Inspection" : "New Inspection"}</h3>
+          <button className="modal-close" onClick={onClose}>
+            ×
+          </button>
         </div>
         <div className="modal-body">
           <form onSubmit={handleSubmit}>
@@ -475,6 +674,21 @@ const InspectionModal = ({ inspection, onClose, onSave }) => {
                 <option value="Environmental">Environmental</option>
                 <option value="Electrical Safety">Electrical Safety</option>
                 <option value="Fire Safety">Fire Safety</option>
+                <option value="Structural">Structural</option>
+                <option value="Emergency Systems">Emergency Systems</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Status:</label>
+              <select
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                className="form-select"
+              >
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
               </select>
             </div>
             <div className="form-group">
@@ -516,7 +730,7 @@ const InspectionModal = ({ inspection, onClose, onSave }) => {
                 Cancel
               </button>
               <button type="submit" className="btn-primary">
-                {inspection ? 'Update' : 'Create'}
+                {inspection ? "Update" : "Create"}
               </button>
             </div>
           </form>

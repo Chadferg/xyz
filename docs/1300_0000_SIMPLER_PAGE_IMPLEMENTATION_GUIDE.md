@@ -7,22 +7,42 @@ This document provides a comprehensive guide for implementing simpler pages in t
 
 ### 1. Simpler Pages (Timesheet, Travel, All Documents, Email Management Style)
 These pages have:
-- May have background images (varies by page type)
+- **MANDATORY**: Settings manager integration with proper initialization
+- **MANDATORY**: Full accordion integration with AccordionComponent
+- **MANDATORY**: Standardized logout button
+- **BACKGROUND IMAGES**: **ONLY** for specific pages (see Background Image Decision Matrix below)
 - Tab-based or simple navigation
 - Simpler modal systems
-- Standard accordion integration
 - Grid-based or form-based layouts
-- Standardized logout button
 - Focus on single primary function
 
 ### 2. Complex Accordion Pages (00435-style)
 These pages have:
+- **MANDATORY**: All requirements from Simpler Pages PLUS:
 - Three-state button navigation (Agents, Upsert, Workspace)
-- Dynamic background image theming
+- **MANDATORY**: Dynamic background image theming with getThemedImagePath()
 - Complex modal systems
-- Full accordion integration
 - Advanced state management
 - Multiple integrated subsystems
+
+## ⚠️ CRITICAL: Background Image Decision Matrix
+
+### Pages WITH Background Images:
+- **Timesheet** (00106) - Has background
+- **Complex Accordion Pages** (00435, 00425, etc.) - Dynamic backgrounds
+- **Main Section Pages** with specific branding requirements
+
+### Pages WITHOUT Background Images:
+- **Travel Arrangements** (00105) - NO background
+- **All Documents** (00200) - NO background  
+- **Email Management** (03010) - NO background
+- **Inspections** (02400-inspections) - NO background
+- **Most utility/management pages** - NO background
+
+### Decision Rule:
+- **IF** page is a data management/utility page (inspections, documents, email) → **NO background**
+- **IF** page is a primary workflow page (timesheet, complex accordion) → **HAS background**
+- **WHEN IN DOUBT** → Check similar existing pages or ask for clarification
 
 **Note**: This guide focuses on simpler pages. For complex accordion pages, refer to [1300_00435_SAMPLE_PAGE_STRUCTURE.md](1300_00435_SAMPLE_PAGE_STRUCTURE.md).
 
@@ -44,7 +64,26 @@ client/src/pages/00106-timesheet/
     └── 00106.png                     # Background image (optional)
 ```
 
-### Base Component Structure
+## ⚠️ CRITICAL REQUIREMENTS FOR ALL PAGES
+
+### MANDATORY Imports (ALL PAGES MUST HAVE):
+```javascript
+// CRITICAL: These imports are REQUIRED for ALL pages
+import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
+import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
+import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
+```
+
+### MANDATORY State Variables (ALL PAGES MUST HAVE):
+```javascript
+// CRITICAL: Settings manager state is REQUIRED
+const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
+```
+
+## Template A: Simple Page WITHOUT Background Image
+
+**Use for**: Inspections, Travel, All Documents, Email Management, etc.
+
 ```javascript
 import React, { useState, useEffect } from "react";
 import {
@@ -58,20 +97,27 @@ import {
   Alert
 } from "react-bootstrap";
 
-// Core imports
+// MANDATORY: Core imports for ALL pages
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 
 // Page-specific imports
-import "./css/00106-timesheet-style.css";
+import "./css/page-prefix-style.css";
 
 const SimplerPageComponent = () => {
+  // MANDATORY: Settings manager state
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const [activeTab, setActiveTab] = useState("current");
   
-  // Initialize settings manager
+  // MANDATORY: Settings manager initialization
   useEffect(() => {
+    console.log("[PageName] Component mounting - setting title and initializing settings");
+    document.title = "Page Title";
+    
+    // Set page name for Accordion system
+    window.pageName = "page-prefix-page-name";
+
     const initSettings = async () => {
       try {
         console.log("[PageName] Initializing settings manager...");
@@ -101,44 +147,20 @@ const SimplerPageComponent = () => {
         setIsSettingsInitialized(true);
       }
     };
+
     initSettings();
+
+    // Cleanup function
+    return () => {
+      console.log("[PageName] Component unmounting");
+      window.pageName = null;
+    };
   }, []);
 
-  // Optional background image handling (varies by page)
-  // Some simpler pages have background images, others don't
-  const backgroundImagePath = "/assets/default/page-prefix.png"; // Optional
-
   return (
-    <div className="page-wrapper">
-      {/* Optional background image - varies by page type */}
-      {backgroundImagePath && (
-        <div
-          className="page-background"
-          style={{
-            backgroundImage: `url(${backgroundImagePath})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center bottom',
-            backgroundRepeat: 'no-repeat',
-            backgroundAttachment: 'fixed',
-            minHeight: '100vh',
-            width: '100%',
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            zIndex: -1
-          }}
-        />
-      )}
-      
-      {/* Accordion Integration */}
-      {isSettingsInitialized && (
-        <AccordionProvider>
-          <AccordionComponent settingsManager={settingsManager} />
-        </AccordionProvider>
-      )}
-      
-      {/* Main Content */}
-      <div className="content-wrapper" style={{ position: 'relative', zIndex: 1 }}>
+    <div className="page-container">
+      {/* Page Content */}
+      <div className="content-wrapper">
         <Card className="page-card">
           <Card.Header>
             <h3>Page Title</h3>
@@ -148,11 +170,106 @@ const SimplerPageComponent = () => {
           </Card.Body>
         </Card>
       </div>
+      
+      {/* MANDATORY: Accordion Integration */}
+      {isSettingsInitialized ? (
+        <AccordionProvider>
+          <AccordionComponent settingsManager={settingsManager} />
+        </AccordionProvider>
+      ) : (
+        <p>Loading Accordion...</p>
+      )}
+      
+      {/* MANDATORY: Logout Button */}
+      <button
+        id="logout-button"
+        onClick={() => {
+          if (window.handleLogout) {
+            window.handleLogout();
+          } else {
+            console.error("Global handleLogout function not found.");
+          }
+        }}
+        className="logout-button"
+      >
+        {/* SVG logout icon */}
+      </button>
     </div>
   );
 };
 
 export default SimplerPageComponent;
+```
+
+## Template B: Simple Page WITH Background Image
+
+**Use for**: Timesheet and other workflow-focused pages
+
+```javascript
+import React, { useState, useEffect } from "react";
+import {
+  Card,
+  Button,
+  Row,
+  Col,
+  Tabs,
+  Tab,
+  Spinner,
+  Alert
+} from "react-bootstrap";
+
+// MANDATORY: Core imports for ALL pages
+import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
+import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
+import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
+
+// Page-specific imports
+import "./css/page-prefix-style.css";
+
+const SimplerPageWithBackgroundComponent = () => {
+  // MANDATORY: Settings manager state
+  const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
+  
+  // MANDATORY: Settings manager initialization (same as Template A)
+  useEffect(() => {
+    // Same initialization logic as Template A
+  }, []);
+
+  // Background image for pages that require it
+  const backgroundImagePath = getThemedImagePath('page-prefix.png');
+
+  return (
+    <div className="page-wrapper">
+      {/* Background image for workflow pages */}
+      <div
+        className="page-background"
+        style={{
+          backgroundImage: `url(${backgroundImagePath})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center bottom',
+          backgroundRepeat: 'no-repeat',
+          backgroundAttachment: 'fixed',
+          minHeight: '100vh',
+          width: '100%',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          zIndex: -1
+        }}
+      />
+      
+      {/* Content wrapper with higher z-index */}
+      <div className="content-wrapper" style={{ position: 'relative', zIndex: 1 }}>
+        {/* Page content */}
+      </div>
+      
+      {/* MANDATORY: Same accordion and logout as Template A */}
+    </div>
+  );
+};
+
+export default SimplerPageWithBackgroundComponent;
 ```
 
 ## Implementation Patterns
@@ -615,35 +732,71 @@ const showToast = (message, variant = "success") => {
 )}
 ```
 
-## Implementation Checklist
+## ⚠️ CRITICAL IMPLEMENTATION CHECKLIST
+
+### MANDATORY Requirements (ALL PAGES MUST HAVE):
+- [ ] **CRITICAL**: AccordionComponent import and integration
+- [ ] **CRITICAL**: AccordionProvider import and wrapper
+- [ ] **CRITICAL**: settingsManager import and initialization
+- [ ] **CRITICAL**: isSettingsInitialized state variable
+- [ ] **CRITICAL**: Proper async settings initialization in useEffect
+- [ ] **CRITICAL**: Conditional accordion rendering based on isSettingsInitialized
+- [ ] **CRITICAL**: Logout button with proper styling and handler
+- [ ] **CRITICAL**: Console logging for debugging accordion integration
+- [ ] **CRITICAL**: document.title setting
+- [ ] **CRITICAL**: window.pageName setting for accordion system
+
+### Background Image Decision (CHOOSE ONE):
+- [ ] **Option A**: NO background image (use Template A)
+  - [ ] Import NO theming helpers
+  - [ ] Use simple div.page-container
+  - [ ] For: Inspections, Travel, All Documents, Email Management
+- [ ] **Option B**: WITH background image (use Template B)
+  - [ ] Import getThemedImagePath helper
+  - [ ] Use fixed background styling
+  - [ ] For: Timesheet, Complex workflow pages
 
 ### New Page Setup
 - [ ] Create page directory structure
 - [ ] Set up index.js with component import
-- [ ] Create main component file
+- [ ] Create main component file using correct template (A or B)
 - [ ] Add CSS file for styling
 - [ ] Register page in UI display mappings
 - [ ] Add route to App.js
-- [ ] Create background image asset (optional)
-- [ ] Test accordion integration
-- [ ] Verify settings manager integration
+- [ ] Create background image asset (only if using Template B)
 - [ ] Implement core functionality
 - [ ] Add error handling and fallbacks
 - [ ] Test responsive design
-- [ ] Document page-specific features
 
-### Common Features to Include
-- [ ] Accordion system integration
-- [ ] Settings manager initialization
-- [ ] Background image support (optional, varies by page)
-- [ ] Responsive grid layouts
-- [ ] Search and filtering capabilities
-- [ ] Modal system for detailed views
-- [ ] Bulk operation support
-- [ ] Error handling with fallbacks
-- [ ] Loading states and spinners
-- [ ] Toast notifications for user feedback
-- [ ] Export/import functionality where relevant
+### VERIFICATION CHECKLIST (Test These):
+- [ ] **CRITICAL**: Accordion loads and displays correctly
+- [ ] **CRITICAL**: Accordion links function properly
+- [ ] **CRITICAL**: Page loads without console errors
+- [ ] **CRITICAL**: Settings manager initializes successfully
+- [ ] **CRITICAL**: Logout button appears and functions
+- [ ] **CRITICAL**: Page works on both local and server environments
+- [ ] Background displays correctly (if applicable)
+- [ ] Mobile responsive design works
+- [ ] All page functionality works as expected
+
+## 🚨 COMMON MISTAKES TO AVOID
+
+### ❌ Critical Errors That Will Break Server Functionality:
+1. **Missing AccordionComponent integration** - Server accordion won't work
+2. **Missing settingsManager initialization** - Page won't connect to server properly  
+3. **Incomplete settings initialization** - Causes accordion loading failures
+4. **Wrong background pattern** - Using complex page styling for simple pages
+5. **Missing mandatory imports** - Causes build failures and runtime errors
+
+### ❌ Background Image Mistakes:
+1. **Adding background to utility pages** - Makes them look unprofessional
+2. **Missing background on workflow pages** - Breaks design consistency
+3. **Using getThemedImagePath for non-background pages** - Unnecessary complexity
+
+### ❌ Accordion Integration Mistakes:
+1. **Placeholder accordion text** - Shows "Loading..." permanently
+2. **Missing AccordionProvider wrapper** - Accordion won't render
+3. **Not waiting for isSettingsInitialized** - Accordion loads before settings
 
 ## Differences Between Page Types
 
@@ -697,6 +850,127 @@ const showToast = (message, variant = "success") => {
 - Advanced search and filtering
 - May have background image
 
+## Accordion Link vs Page-Level Button Implementation
+
+### ❌ Common Implementation Mistake
+
+**Problem**: Adding links as page-level buttons instead of proper accordion integration.
+
+**Incorrect Approach** (discovered in Safety page audit):
+```javascript
+// DON'T DO THIS - Adding links as page buttons bypasses accordion system
+{currentState === "agents" && (
+  <>
+    <button
+      type="button"
+      className="A-2400-modal-trigger-button"
+      onClick={() => window.location.href = '/inspections'}
+    >
+      Inspections
+    </button>
+  </>
+)}
+```
+
+### ✅ Correct Implementation Approach
+
+**Solution**: Add links to the server-side accordion template structure.
+
+**Correct Approach**:
+1. **Server-Side Template** (`server/src/routes/accordion-sections-routes.js`):
+```javascript
+{
+  id: 'accordion-button-02400',
+  title: 'Safety',
+  display_order: 2400,
+  sector: 'global',
+  links: [
+    { title: 'Safety', url: '/safety' },
+    { title: 'All Documents', url: '/all-documents' },
+    { title: 'Email Management', url: '/email-management' },
+    { title: 'Inspections', url: '/inspections' } // ✅ Properly added to accordion
+  ],
+  subsections: {}
+}
+```
+
+2. **Client-Side Integration** - NO additional buttons needed:
+```javascript
+// ✅ Accordion automatically renders links from server template
+{isSettingsInitialized ? (
+  <AccordionProvider>
+    <AccordionComponent settingsManager={settingsManager} />
+  </AccordionProvider>
+) : (<p>Loading Accordion...</p>)}
+```
+
+### Implementation Guidelines
+
+#### When to Use Accordion Links
+- **Navigation links**: Links to other pages/sections (Inspections, Timesheet, All Documents, Email Management)
+- **Standard functionality**: Common features available across multiple sections
+- **Hierarchical navigation**: Links that are part of the main site structure
+
+#### When to Use Page-Level Buttons
+- **Page-specific modals**: Buttons that open modals specific to the current page
+- **Page actions**: Actions that operate on the current page's data
+- **State-dependent functionality**: Features that depend on the page's current state
+
+### Audit Case Study: Safety/Inspections Link
+
+#### Problem Identified
+The Inspections link was incorrectly implemented as a page-level button in the Safety component:
+- Bypassed the established accordion architecture
+- Created inconsistency with other navigation links (like Timesheet in Administration)
+- Violated the template-based accordion system
+
+#### Resolution Applied
+1. **Removed improper button** from `client/src/pages/02400-safety/components/02400-safety-page.js`
+2. **Added proper link** to server-side template in `server/src/routes/accordion-sections-routes.js`
+3. **Followed same pattern** as Timesheet link in Administration section
+
+#### Comparison with Correct Implementation
+**Administration/Timesheet** (Correct):
+- Link defined in server-side MASTER_TEMPLATE
+- Appears in accordion structure under Administration
+- Uses standard accordion navigation system
+
+**Safety/Inspections** (Now Fixed):
+- Link properly added to server-side MASTER_TEMPLATE
+- Appears in accordion structure under Safety
+- Uses standard accordion navigation system
+
+### Best Practices for Link Implementation
+
+1. **Always check accordion first**: Before adding page-level buttons for navigation, verify if the link should be part of the accordion structure
+
+2. **Follow established patterns**: Look at similar implementations (like Timesheet under Administration) to ensure consistency
+
+3. **Server-side template updates**: Navigation links should be added to the MASTER_TEMPLATE in `server/src/routes/accordion-sections-routes.js`
+
+4. **Template inheritance**: Consider which template variations need the link (master, minimal, contractor, judicial)
+
+5. **Documentation updates**: Update relevant documentation when adding new accordion links
+
+### Template Structure Reference
+
+Standard accordion section with navigation links:
+```javascript
+{
+  id: 'accordion-button-XXXXX',
+  title: 'Section Name',
+  display_order: XXXX,
+  sector: 'global',
+  links: [
+    { title: 'Section Name', url: '/section-name' },           // Self-link
+    { title: 'All Documents', url: '/all-documents' },         // Standard link
+    { title: 'Email Management', url: '/email-management' },   // Standard link
+    { title: 'Specific Feature', url: '/specific-feature' }    // Feature-specific link
+  ],
+  subsections: {} // or nested structure for complex sections
+}
+```
+
 ## Related Documentation
 
 - [1300_00435_SAMPLE_PAGE_STRUCTURE.md](1300_00435_SAMPLE_PAGE_STRUCTURE.md) - Complex page structure example
@@ -708,3 +982,5 @@ const showToast = (message, variant = "success") => {
 - [1300_0000_DETAILED_PAGE_ACCESS_DOCUMENTATION.md](1300_0000_DETAILED_PAGE_ACCESS_DOCUMENTATION.md) - Detailed page access patterns
 
 This guide provides a foundation for implementing and maintaining simpler pages in the ConstructAI system while maintaining consistency with the overall architecture and user experience patterns. Use the 00106-timesheet example as a template for creating new simpler pages.
+
+**Important**: Always verify that navigation links follow the proper accordion template structure rather than being implemented as page-level buttons to maintain architectural consistency and user experience standards.

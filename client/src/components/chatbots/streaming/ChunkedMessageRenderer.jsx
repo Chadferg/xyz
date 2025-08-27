@@ -104,7 +104,7 @@ const ChunkedMessageRenderer = ({
               display: 'inline-block',
               width: '8px',
               height: '16px',
-              backgroundColor: '#007bff',
+              backgroundColor: '#FFFFFF',
               marginLeft: '2px',
               animation: 'blink 1s infinite',
               verticalAlign: 'middle'

@@ -66,12 +66,13 @@ class SupplierAnalysisAgent {
         detail: {
           message: '🏪 **Supplier Analysis Agent Starting...**\n\nSupplier research agent has been activated and is beginning analysis of your supplier data.',
           type: 'agent_start',
-          source: 'agent'
+          source: 'agent',
+          autoOpen: true // Auto-open chatbot when streaming starts
         },
         bubbles: true
       });
       document.dispatchEvent(initialEvent);
-      console.log('✅ [SupplierAnalysisAgent] Initial CustomEvent dispatched successfully');
+      console.log('✅ [SupplierAnalysisAgent] Initial CustomEvent dispatched successfully with autoOpen=true');
     } catch (eventError) {
       console.error('❌ [SupplierAnalysisAgent] Failed to dispatch initial CustomEvent:', eventError);
     }
@@ -83,7 +84,7 @@ class SupplierAnalysisAgent {
         onProgress(1, 'Loading and processing supplier data...', { started: true });
       }
       
-      this.dispatchProgressEvent('📄 **Step 1: Loading Supplier Data...**\n\nProcessing supplier information and extracting key metrics for analysis.', 'agent_progress');
+      this.dispatchProgressEvent('📄 **Step 1: Loading Supplier Data...**\n\nProcessing supplier information and extracting key metrics for analysis.', 'streaming_update', true);
       
       const analysisResult = await this.performSupplierAnalysis();
       console.log('✅ [SupplierAnalysisAgent] Step 1: Analysis completed, result length:', analysisResult.length);
@@ -93,8 +94,11 @@ class SupplierAnalysisAgent {
         onProgress(1, analysisOutput, { completed: true, fullResult: true });
       }
       
-      // Dispatch the full analysis result
-      this.dispatchProgressEvent(`✅ **Supplier Analysis Complete**\n\n${analysisResult}`, 'agent_progress');
+      // Dispatch the full analysis result as streaming update
+      this.dispatchProgressEvent(`✅ **Supplier Analysis Complete**\n\n${analysisResult}`, 'streaming_update');
+      
+      // Mark streaming as complete
+      this.dispatchStreamingComplete();
       
       console.log('🎯 [SupplierAnalysisAgent] Analysis completed successfully');
       console.log('📊 [SupplierAnalysisAgent] Final analysis preview:', this.state.analysisResult.substring(0, 200) + '...');
@@ -105,7 +109,7 @@ class SupplierAnalysisAgent {
       console.error('💥 [SupplierAnalysisAgent] Error stack:', error.stack);
       
       // Dispatch error event
-      this.dispatchProgressEvent(`❌ **Error During Analysis**\n\nAn error occurred while analyzing the suppliers: ${error.message}`, 'agent_error');
+      this.dispatchProgressEvent(`❌ **Error During Analysis**\n\nAn error occurred while analyzing the suppliers: ${error.message}`, 'streaming_update');
       throw error;
     } finally {
       this.state.isProcessing = false;
@@ -246,15 +250,17 @@ To enable complete supplier analysis including:
 *Analysis performed using ${supplierInfo.count} suppliers from the supplier directory*`;
   }
 
-  // Dispatch progress event to ChatbotBase
-  dispatchProgressEvent(message, type = 'agent_progress') {
-    console.log('📡 [SupplierAnalysisAgent] Dispatching progress event:', { message: message.substring(0, 100), type });
+  // Dispatch progress event to ChatbotBase - Enhanced streaming support
+  dispatchProgressEvent(message, type = 'agent_progress', autoOpen = false) {
+    console.log('📡 [SupplierAnalysisAgent] Dispatching progress event:', { message: message.substring(0, 100), type, autoOpen });
     try {
+      // Dispatch as streaming update for real-time display
       const progressEvent = new CustomEvent('chatbotMessage', {
         detail: {
           message,
-          type,
-          source: 'agent'
+          type: 'streaming_update', // Use streaming_update type for real-time updates
+          source: 'streaming', // Use streaming source to match ChatbotBase expectations
+          ...(autoOpen && { autoOpen: true })
         },
         bubbles: true
       });
@@ -262,6 +268,25 @@ To enable complete supplier analysis including:
       console.log('✅ [SupplierAnalysisAgent] Progress event dispatched successfully');
     } catch (error) {
       console.error('❌ [SupplierAnalysisAgent] Failed to dispatch progress event:', error);
+    }
+  }
+
+  // Dispatch streaming complete event
+  dispatchStreamingComplete() {
+    console.log('🏁 [SupplierAnalysisAgent] Dispatching streaming complete event');
+    try {
+      const completeEvent = new CustomEvent('chatbotMessage', {
+        detail: {
+          message: '',
+          type: 'streaming_complete',
+          source: 'streaming'
+        },
+        bubbles: true
+      });
+      document.dispatchEvent(completeEvent);
+      console.log('✅ [SupplierAnalysisAgent] Streaming complete event dispatched successfully');
+    } catch (error) {
+      console.error('❌ [SupplierAnalysisAgent] Failed to dispatch streaming complete event:', error);
     }
   }
 

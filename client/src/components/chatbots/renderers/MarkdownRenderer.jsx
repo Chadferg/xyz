@@ -33,7 +33,7 @@ const MarkdownRenderer = ({ content, className = '' }) => {
             color: '#2c3e50', 
             marginTop: level === 1 ? '20px' : '15px',
             marginBottom: '10px',
-            borderBottom: level <= 2 ? '2px solid #3498db' : 'none',
+            borderBottom: level <= 2 ? '2px solid #FFFFFF' : 'none',
             paddingBottom: level <= 2 ? '5px' : '0'
           }}>
             {headerText}
@@ -162,7 +162,7 @@ const MarkdownRenderer = ({ content, className = '' }) => {
                 <th key={idx} style={{
                   padding: '12px 8px',
                   textAlign: 'left',
-                  borderBottom: '2px solid #3498db',
+                  borderBottom: '2px solid #FFFFFF',
                   border: '1px solid #ddd',
                   fontWeight: 'bold',
                   color: '#2c3e50'

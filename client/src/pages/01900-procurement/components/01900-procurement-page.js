@@ -15,12 +15,16 @@ import { agentConfigurations, stateConfigurations } from './chatbots/01900-agent
 // Import page-specific CSS
 import "../../../common/css/pages/01900-procurement/01900-pages-style.css";
 
+// Import and initialize the supplier analysis agent
+import SupplierAnalysisAgent from './agents/01900-supplier-analysis-agent.js';
+
 const ProcurementPageComponent = () => {
   const [currentState, setCurrentState] = useState("agents"); // Default to agents
   const [activeAgent, setActiveAgent] = useState(null);
   const [isButtonContainerVisible, setIsButtonContainerVisible] =
     useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
+  const [supplierAgent, setSupplierAgent] = useState(null);
   const { openModal } = useModal();
 
   // Effect for initialization
@@ -51,8 +55,29 @@ const ProcurementPageComponent = () => {
     init();
     console.log("[ProcurementPage] Called init() function.");
 
+    // Initialize supplier analysis agent
+    const initializeAgent = async () => {
+      try {
+        const agent = new SupplierAnalysisAgent({
+          pageId: '01900',
+          disciplineCode: 'PROCUREMENT',
+          userId: 'demo-user-001'
+        });
+        await agent.initialize();
+        setSupplierAgent(agent);
+        console.log("[ProcurementPage] Supplier analysis agent initialized");
+      } catch (error) {
+        console.error("[ProcurementPage] Failed to initialize supplier analysis agent:", error);
+      }
+    };
+
+    initializeAgent();
+
     return () => {
       // Cleanup function
+      if (supplierAgent) {
+        supplierAgent.reset();
+      }
     };
   }, []);
 

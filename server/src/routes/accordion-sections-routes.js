@@ -803,7 +803,8 @@ const MASTER_TEMPLATE = [
     links: [
       { title: 'Safety', url: '/safety' },
       { title: 'All Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Inspections', url: '/inspections' }
     ],
     subsections: {}
   },

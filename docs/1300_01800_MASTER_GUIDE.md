@@ -10,48 +10,43 @@
 - v1.0 (2025-08-27): Initial Operations Page Guide
 
 ## Overview
-Documentation for the Operations Page (01800) showing organizational operational procedures and workflows.
+Documentation for the Operations page (01800) covering operational management, process optimization, and performance monitoring.
 
 ## Page Structure
 **File Location:** `client/src/pages/01800-operations`
 ```javascript
-// Main page component structure
 export default function OperationsPage() {
   return (
     <PageLayout>
-      <SectorTitle>01800 - Operations Management</SectorTitle>
-      <StandardAccordion sectionId="operations-section" />
-      <DocumentUploadZone sector="operations" />
+      <OperationsDashboard />
+      <ProcessOptimizationModule />
+      <PerformanceMonitoring />
     </PageLayout>
   );
 }
 ```
 
 ## Requirements
-1. Follow 01800-series component naming
-2. Use operations-specific color scheme (#2E7D32)
-3. Implement operational workflow diagrams
-4. Include real-time status tracking
+1. Use 01800-series operations components (01801-01899)
+2. Implement operational management workflows
+3. Support process optimization tools
+4. Maintain performance monitoring systems
 
 ## Implementation
-1. Create subcomponents with 01801-01899 prefixes
-2. Use shared OperationalComponents library
-3. Connect to operations database tables
-4. Implement audit logging:
-
 ```bash
-node scripts/audit-logging/configure.js --sector=operations
+node scripts/operations-system/setup.js --full-config
 ```
 
 ## Related Documentation
-- [0200_SYSTEM_ARCHITECTURE.md](../docs/0200_SYSTEM_ARCHITECTURE.md)
-- [0950_ACCORDION_MANAGEMENT.md](../docs/0950_ACCORDION_MANAGEMENT.md)
+- [0600_OPERATIONAL_MANAGEMENT.md](../docs/0600_OPERATIONAL_MANAGEMENT.md)
+- [0700_PROCESS_OPTIMIZATION.md](../docs/0700_PROCESS_OPTIMIZATION.md)
+- [0800_PERFORMANCE_MONITORING.md](../docs/0800_PERFORMANCE_MONITORING.md)
 
 ## Status
-- [x] Core functionality implemented
-- [x] Sector-specific theming complete
-- [ ] End-to-end testing
-- [ ] User acceptance testing
+- [x] Core operations dashboard implemented
+- [ ] Process optimization module integration
+- [ ] Performance monitoring tools
+- [ ] Operational management system
 
 ## Version History
 - v1.0 (2025-08-27): Initial operations page structure

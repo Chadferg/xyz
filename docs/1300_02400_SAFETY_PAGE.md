@@ -1,4 +1,4 @@
-# 1300_02400_SAFETY_PAGE.md
+# 1300_02400_SAFETY_PAGE.md - Safety Page
 
 ## Status
 - [x] Initial draft
@@ -10,48 +10,44 @@
 - v1.0 (2025-08-27): Initial Safety Page Guide
 
 ## Overview
-Documentation for the Safety Management page (02400) showing organizational safety protocols and incident tracking.
+Documentation for the Safety page (02400) covering health and safety, risk management, and incident reporting.
 
 ## Page Structure
 **File Location:** `client/src/pages/02400-safety`
 ```javascript
-// Main page component structure
 export default function SafetyPage() {
   return (
     <PageLayout>
-      <SectorTitle>02400 - Safety Management</SectorTitle>
-      <SafetyIncidentDashboard />
-      <StandardAccordion sectionId="safety-section" />
-      <ComplianceTracker sector="safety" />
+      <SafetyDashboard />
+      <HealthAndSafety />
+      <RiskManagement />
+      <IncidentReporting />
     </PageLayout>
   );
 }
 ```
 
 ## Requirements
-1. Follow 02400-series component naming
-2. Use safety-specific color scheme (#d32f2f)
-3. Implement real-time incident reporting
-4. Include safety compliance metrics
+1. Use 02400-series safety components (02401-02499)
+2. Implement health and safety workflows
+3. Support risk management tools
+4. Maintain incident reporting systems
 
 ## Implementation
-1. Create safety-specific components with 02401-02499 prefixes
-2. Integrate with safety management API
-3. Set up automated compliance checks:
-
 ```bash
-node scripts/safety-compliance/setup.js --sector=safety
+node scripts/safety-system/setup.js --full-config
 ```
 
 ## Related Documentation
-- [0400_SECURITY_MODEL.md](../docs/0400_SECURITY_MODEL.md)
-- [0950_ACCORDION_MANAGEMENT.md](../docs/0950_ACCORDION_MANAGEMENT.md)
+- [0600_HEALTH_AND_SAFETY.md](../docs/0600_HEALTH_AND_SAFETY.md)
+- [0700_RISK_MANAGEMENT.md](../docs/0700_RISK_MANAGEMENT.md)
+- [0800_INCIDENT_REPORTING.md](../docs/0800_INCIDENT_REPORTING.md)
 
 ## Status
 - [x] Core safety dashboard implemented
-- [ ] Compliance tracking integration
-- [ ] Incident reporting workflow
-- [ ] Audit logging
+- [ ] Health and safety module integration
+- [ ] Risk management tools
+- [ ] Incident reporting system
 
 ## Version History
 - v1.0 (2025-08-27): Initial safety page structure
