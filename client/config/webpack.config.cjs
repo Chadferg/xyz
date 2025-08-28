@@ -96,7 +96,10 @@ module.exports = (env, argv) => {
       }),
       new webpack.DefinePlugin({
         'process.env.DEV_UI_ONLY_BYPASS': JSON.stringify(process.env.DEV_UI_ONLY_BYPASS || 'false'),
-        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development')
+        'process.env.NODE_ENV': JSON.stringify(isProduction ? 'production' : 'development'),
+        'process.env.REACT_APP_NODE_ENV': JSON.stringify(isProduction ? 'production' : 'development'),
+        __DEV__: !isProduction,
+        __REACT_DEVTOOLS_GLOBAL_HOOK__: '({ isDisabled: true })'
       }),
       new webpack.ProvidePlugin({
         process: 'process/browser.js',

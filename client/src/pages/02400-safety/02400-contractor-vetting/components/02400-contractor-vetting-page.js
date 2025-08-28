@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import { useModal } from "@components/modal/hooks/00170-useModal";
 // Import CSS
 import "./css/02400-contractor-vetting.css";
@@ -229,97 +228,74 @@ const ContractorVettingPageComponent = () => {
     return 'danger';
   };
 
-  // Get the themed background image path
-  const backgroundImagePath = getThemedImagePath('02400.png');
-
   return (
-    <div
-      className="contractor-vetting-page page-background"
-      style={{
-        backgroundImage: `url(${backgroundImagePath})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center bottom',
-        backgroundRepeat: 'no-repeat',
-        backgroundAttachment: 'fixed',
-        minHeight: '100vh',
-        width: '100%',
-        zIndex: -1,
-      }}
-    >
+    <div className="contractor-vetting-page">
       <div className="content-wrapper">
         <div className="main-content">
-          {/* Dashboard Stats */}
-          <div className="dashboard-stats-container mb-4">
-            <div className="row text-center">
-              <div className="col-md-3">
-                <div className="stat-card">
-                  <h3>{dashboardStats.totalContractors}</h3>
-                  <p>Total Contractors</p>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <div className="stat-card">
-                  <h3>{dashboardStats.avgScore}%</h3>
-                  <p>Average Score</p>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <div className="stat-card">
-                  <h3>{dashboardStats.highScores}</h3>
-                  <p>High Scores (85+)</p>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <div className="stat-card">
-                  <h3>{dashboardStats.pendingReviews}</h3>
-                  <p>Pending Reviews</p>
+          {/* Compact Dashboard and Contractor Selection */}
+          <div className="row mb-4">
+            {/* Compact Dashboard Stats */}
+            <div className="col-md-6">
+              <div className="dashboard-stats-container">
+                <div className="row text-center">
+                  <div className="col-6">
+                    <div className="stat-card">
+                      <h4>{dashboardStats.totalContractors}</h4>
+                      <small>Total Contractors</small>
+                    </div>
+                  </div>
+                  <div className="col-6">
+                    <div className="stat-card">
+                      <h4>{dashboardStats.avgScore}%</h4>
+                      <small>Avg Score</small>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Contractor Selection */}
-          <div className="contractor-selection-container mb-4">
-            <div className="card">
-              <div className="card-header">
-                <h4>Select Contractor for Vetting</h4>
-              </div>
-              <div className="card-body">
-                <div className="row">
-                  <div className="col-md-6">
-                    <div className="form-group">
-                      <label htmlFor="contractorSelect" className="form-label">Choose Contractor:</label>
-                      <select 
-                        id="contractorSelect"
-                        className="form-select"
-                        value={selectedContractor?.id || ""}
-                        onChange={handleContractorChange}
-                        disabled={loadingContractors}
-                      >
-                        <option value="">-- Select a Contractor --</option>
-                        {contractors.map(contractor => (
-                          <option key={contractor.id} value={contractor.id}>
-                            {contractor.name}
-                          </option>
-                        ))}
-                      </select>
-                      {loadingContractors && (
-                        <div className="mt-2">
-                          <span className="text-muted">Loading contractors...</span>
+            
+            {/* Compact Contractor Selection */}
+            <div className="col-md-6">
+              <div className="contractor-selection-container">
+                <div className="card">
+                  <div className="card-body p-3">
+                    <div className="row align-items-center">
+                      <div className="col-8">
+                        <div className="form-group mb-0">
+                          <label htmlFor="contractorSelect" className="form-label mb-1">Select Contractor:</label>
+                          <select 
+                            id="contractorSelect"
+                            className="form-select form-select-sm"
+                            value={selectedContractor?.id || ""}
+                            onChange={handleContractorChange}
+                            disabled={loadingContractors}
+                          >
+                            <option value="">-- Choose --</option>
+                            {contractors.map(contractor => (
+                              <option key={contractor.id} value={contractor.id}>
+                                {contractor.name}
+                              </option>
+                            ))}
+                          </select>
                         </div>
-                      )}
+                      </div>
+                      <div className="col-4">
+                        {selectedContractor && (
+                          <div className="text-center">
+                            <button 
+                              className="btn btn-sm btn-primary"
+                              onClick={() => console.log('Start vetting for:', selectedContractor)}
+                              title={`Start vetting ${selectedContractor.name}`}
+                            >
+                              Start
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="col-md-6">
-                    {selectedContractor && (
-                      <div className="selected-contractor-info">
-                        <h6>Selected Contractor: <strong>{selectedContractor.name}</strong></h6>
-                        <button 
-                          className="btn btn-sm btn-primary mt-2"
-                          onClick={() => console.log('Start vetting for:', selectedContractor)}
-                        >
-                          Start Vetting Process
-                        </button>
+                    {loadingContractors && (
+                      <div className="mt-1">
+                        <small className="text-muted">Loading...</small>
                       </div>
                     )}
                   </div>

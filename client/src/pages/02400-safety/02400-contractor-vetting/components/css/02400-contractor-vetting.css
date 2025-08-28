@@ -211,28 +211,72 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-color: #FFA500;
   border: none;
+  color: #000000;
   padding: 10px 20px;
   font-weight: 500;
   transition: all 0.3s ease;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+  background-color: #E59400;
+  color: #000000;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.4);
 }
 
 .btn-outline-primary {
-  border-color: #667eea;
-  color: #667eea;
+  border-color: #FFA500;
+  color: #FFA500;
 }
 
 .btn-outline-primary:hover {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border-color: #667eea;
+  background-color: #FFA500;
+  color: #000000;
+  border-color: #FFA500;
+}
+
+/* Ensure all text is black */
+.contractor-vetting-page {
+  color: #000000;
+}
+
+.contractor-vetting-page h1,
+.contractor-vetting-page h2,
+.contractor-vetting-page h3,
+.contractor-vetting-page h4,
+.contractor-vetting-page h5,
+.contractor-vetting-page h6,
+.contractor-vetting-page p,
+.contractor-vetting-page span,
+.contractor-vetting-page small,
+.contractor-vetting-page label {
+  color: #000000;
+}
+
+/* Modal text should be black */
+.modal-content {
+  color: #000000;
+}
+
+.modal-content .modal-header,
+.modal-content .modal-body,
+.modal-content .modal-footer {
+  color: #000000;
+}
+
+.modal-content h1,
+.modal-content h2,
+.modal-content h3,
+.modal-content h4,
+.modal-content h5,
+.modal-content h6,
+.modal-content p,
+.modal-content span,
+.modal-content small,
+.modal-content label {
+  color: #000000;
 }
 
 .form-control {
