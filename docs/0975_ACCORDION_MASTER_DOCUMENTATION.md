@@ -11,17 +11,60 @@
 ## 🚨 Critical Implementation Warnings
 
 - ⚠️ **Structure is template-based, NOT database-driven**
-- ⚠️ **Edit MASTER_TEMPLATE in accordion-sections-routes.js for changes**
+- ⚠️ **DUAL TEMPLATE SYSTEM: Changes must be made in TWO places**
+- ⚠️ **Server/Production template: `server/src/routes/accordion-sections-routes.js` (MASTER_TEMPLATE)**
+- ⚠️ **Local development template: `client/src/common/js/data/accordion-fallback-data.js` (masterTemplate)**
+- ⚠️ **Templates MUST be kept in sync manually - discrepancies cause prod/dev differences**
 - ⚠️ **Supabase stores only org/collaboration config, not structure**
-- ⚠️ **Development fallback: client/public/templates/master-template.json**
 
 ## 📋 Common Task Checklist
 
-- [ ] Need new section? → Edit MASTER_TEMPLATE in accordion-sections-routes.js
+- [ ] Need new section? → Edit MASTER_TEMPLATE in accordion-sections-routes.js **AND** masterTemplate in accordion-fallback-data.js
 - [ ] Organization mapping? → Update ORGANIZATION_TEMPLATES
 - [ ] Collaboration issue? → Check organization_collaborations table
 - [ ] Not loading? → Verify AccordionComponent import path
 - [ ] Wrong template? → Check ORGANIZATION_TEMPLATES mapping
+- [ ] Dev/prod differences? → Check both templates are synchronized
+
+## 🔄 Dual Template System Explained
+
+**The accordion system uses TWO separate template files that MUST be kept in sync:**
+
+### 1. Server/Production Template
+**File:** `server/src/routes/accordion-sections-routes.js`
+**Variable:** `MASTER_TEMPLATE` 
+**Used when:** Production environment, server API calls
+**Format:** JavaScript object array
+
+### 2. Local Development Template  
+**File:** `client/src/common/js/data/accordion-fallback-data.js`
+**Variable:** `masterTemplate`
+**Used when:** Local development, API fallback, offline mode
+**Format:** JavaScript object array (exported)
+
+### ⚠️ Critical Synchronization Requirements
+
+**When adding/modifying accordion sections:**
+1. ✅ **Always update BOTH templates** with identical changes
+2. ✅ **Verify section IDs, titles, and URLs match exactly**  
+3. ✅ **Maintain same display_order values**
+4. ✅ **Test in both local development and production**
+
+**Common sync issues:**
+- ❌ Adding links to only one template → Missing links in prod/dev
+- ❌ Different URLs between templates → Broken navigation  
+- ❌ Mismatched section titles → UI inconsistencies
+- ❌ Different display orders → Sections appear in wrong order
+
+### 🛠️ Template Update Workflow
+
+1. **Identify the change needed** (add section, modify links, etc.)
+2. **Update server template** in `accordion-sections-routes.js`
+3. **Update local template** in `accordion-fallback-data.js` 
+4. **Verify both changes are identical**
+5. **Test locally** - check accordion loads correctly
+6. **Deploy and test production** - verify changes appear
+7. **Document the change** if significant
 
 ## Overview
 

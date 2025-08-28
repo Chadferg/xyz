@@ -49,15 +49,25 @@ This guide provides an overview of the project's documentation, including its st
 
 **🚨 CRITICAL: The accordion structure is controlled by SERVER-SIDE templates, NOT client-side configuration files.**
 
+**⚠️ DUAL TEMPLATE SYSTEM WARNING:**
+The accordion uses **TWO separate template files** that MUST be kept in sync:
+- **Server/Production**: `server/src/routes/accordion-sections-routes.js` (MASTER_TEMPLATE)
+- **Local Development**: `client/src/common/js/data/accordion-fallback-data.js` (masterTemplate)
+
 #### To Add/Modify Accordion Links:
 1. **Primary Location**: Edit `server/src/routes/accordion-sections-routes.js`
    - Update the `MASTER_TEMPLATE` constant with your changes
    - Restart the server for changes to take effect
-2. **Secondary (Legacy)**: The client-side file `client/src/common/js/config/00200-ui-display-mappings.js` is used for some client-side routing but does NOT control accordion structure
+2. **MANDATORY**: Also edit `client/src/common/js/data/accordion-fallback-data.js`
+   - Update the `masterTemplate` array with identical changes
+   - Failure to sync both templates causes production/development differences
+3. **Secondary (Legacy)**: The client-side file `client/src/common/js/config/00200-ui-display-mappings.js` is used for some client-side routing but does NOT control accordion structure
 
-#### Common Misconception:
+#### Common Misconceptions:
+❌ **Wrong**: Modifying only one template file
 ❌ **Wrong**: Modifying `client/src/common/js/config/00200-ui-display-mappings.js` will change accordion navigation
-✅ **Correct**: Modify `server/src/routes/accordion-sections-routes.js` MASTER_TEMPLATE to change accordion structure
+✅ **Correct**: Modify BOTH template files with identical changes
+✅ **Correct**: Server template for production, fallback template for local development
 
 ### Accordion System Components
 

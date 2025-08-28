@@ -577,7 +577,9 @@ const MASTER_TEMPLATE = [
   links: [
     { title: 'Finance', url: '/finance' },
     { title: 'All Documents', url: '/all-documents' },
-    { title: 'Email Management', url: '/email-management' }
+    { title: 'Email Management', url: '/email-management' },
+    { title: 'Financial Dashboard', url: '/financial-dashboard' },
+    { title: 'Financial Management', url: '/financial-management' }
   ],
   subsections: {}
 },
