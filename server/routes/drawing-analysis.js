@@ -73,7 +73,10 @@ router.post('/agents/drawing-analysis', upload.fields([
     const model = new ChatOpenAI({ 
       modelName: "gpt-4o",
       temperature: 0.2,
-      openAIApiKey: process.env.OPENAI_API_KEY
+      openAIApiKey: process.env.OPENAI_API_KEY,
+      configuration: {
+        organization: null // Remove organization header to avoid mismatch
+      }
     });
 
     // Comprehensive architectural analysis system message with complete user requirements
