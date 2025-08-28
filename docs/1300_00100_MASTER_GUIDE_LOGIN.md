@@ -1,4 +1,4 @@
-# 1300_00100_MASTER_GUIDE.md - Login Page
+# 1300_00100_MASTER_GUIDE.md - Home Page
 
 ## Status
 - [x] Initial draft
@@ -7,45 +7,46 @@
 - [ ] Audit completed
 
 ## Version History
-- v1.0 (2025-08-27): Initial Login Guide
+- v1.0 (2025-08-27): Initial Home Page Guide
 
 ## Overview
-Secure authentication entry point for system access.
+Core entry point for all organizational functions with dynamic sector-based navigation.
 
 ## Page Structure
-**File Location:** `client/src/pages/00100-login`
+**File Location:** `client/src/pages/00100-home`
 ```javascript
-export default function LoginPage() {
+export default function HomePage() {
   return (
-    <AuthLayout>
-      <LoginForm />
-      <SSOIntegration />
-      <PasswordRecovery />
-    </AuthLayout>
+    <PageLayout>
+      <GlobalNavigation />
+      <SectorCarousel />
+      <QuickAccessPanel />
+      <AnnouncementFeed />
+    </PageLayout>
   );
 }
 ```
 
 ## Requirements
-1. Use 00100-series authentication components
-2. Follow OAuth 2.0 security standards
-3. Implement MFA integration points
-4. Maintain audit logging
+1. Maintain 00100-series component naming
+2. Use primary brand colors (#1976D2 Blue)
+3. Dynamically load sector-specific content
+4. Responsive across all viewports
 
 ## Implementation
 ```bash
-node scripts/auth-system/configure-login.js --prod
+node scripts/home-page/configure.js --core --navigation
 ```
 
 ## Related Documentation
-- [0400_SECURITY_MODEL.md](../docs/0400_SECURITY_MODEL.md)
-- [0500_SUPABASE.md](../docs/0500_SUPABASE.md)
+- [0200_SYSTEM_ARCHITECTURE.md](../docs/0200_SYSTEM_ARCHITECTURE.md)
+- [0950_ACCORDION_MANAGEMENT.md](../docs/0950_ACCORDION_MANAGEMENT.md)
 
 ## Status
-- [x] Core authentication flow
-- [ ] MFA implementation
-- [ ] Session management
-- [ ] Security audit
+- [x] Core layout implemented
+- [ ] Dynamic content loading
+- [ ] Accessibility audit
+- [ ] Performance optimization
 
 ## Version History
-- v1.0 (2025-08-27): Initial login structure
+- v1.0 (2025-08-27): Initial home page structure
