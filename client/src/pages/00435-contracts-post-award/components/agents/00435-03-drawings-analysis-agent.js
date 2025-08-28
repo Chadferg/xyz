@@ -142,17 +142,31 @@ class DrawingsAnalysisAgent {
           body: formData
         });
         
+        console.log('📊 [DrawingsAnalysisAgent] API response status:', response.status);
+        console.log('📊 [DrawingsAnalysisAgent] API response ok:', response.ok);
+        
         if (response.ok) {
           const result = await response.json();
+          console.log('📊 [DrawingsAnalysisAgent] API result success:', result.success);
+          console.log('📊 [DrawingsAnalysisAgent] API result preview:', result.analysis?.substring(0, 200));
+          
           if (result.success) {
             console.log('✅ [DrawingsAnalysisAgent] API analysis completed successfully');
+            
+            // Dispatch detailed API success message
+            this.dispatchProgressEvent(`🎯 **API Analysis Successful**\n\nFull drawing analysis completed using OpenAI integration.\n\n**Analysis Preview:**\n${result.analysis.substring(0, 300)}...`, 'api_success');
+            
             this.state.analysisResult = result.analysis;
             this.state.currentStep = "complete";
             return result.analysis;
+          } else {
+            console.log('❌ [DrawingsAnalysisAgent] API returned success=false:', result);
+            this.dispatchProgressEvent(`⚠️ **API Analysis Failed**\n\nAPI returned success=false: ${result.error || 'Unknown error'}`, 'api_error');
           }
         } else {
           const errorText = await response.text();
           console.log('📝 [DrawingsAnalysisAgent] API returned error:', response.status, errorText);
+          this.dispatchProgressEvent(`🚨 **API Request Failed**\n\nStatus: ${response.status}\nError: ${errorText.substring(0, 200)}`, 'api_error');
         }
       } catch (apiError) {
         console.log('📝 [DrawingsAnalysisAgent] API unavailable, using actual file data for analysis...', apiError.message);
