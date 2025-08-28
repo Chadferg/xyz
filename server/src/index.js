@@ -1,8 +1,13 @@
-// Load environment variables FIRST, before any other imports or code execution
-import 'dotenv/config'; // This loads .env variables into process.env immediately
-
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import dotenv from 'dotenv';
+
+// Load environment variables FIRST, before any other imports or code execution
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load .env from root directory (two levels up from server/src/)
+dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
 import express from "express";
 import fs from "node:fs";
 import cors from "cors";
@@ -19,9 +24,6 @@ process.on('unhandledRejection', (reason, promise) => {
   console.error('UNHANDLED REJECTION:', reason);
   process.exit(1);
 });
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Comprehensive logging function
 function logWithTimestamp(message, level = 'info') {
