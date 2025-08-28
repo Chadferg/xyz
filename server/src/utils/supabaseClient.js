@@ -159,7 +159,55 @@ function createMockSupabaseClient() {
   // Track mock data for different tables
   const mockData = {
     timesheet_submissions: [],
-    external_api_configurations: []
+    external_api_configurations: [],
+    prompts: [
+      {
+        id: 'mock-prompt-1',
+        name: 'Code Review Assistant',
+        content: 'You are a senior software engineer conducting a code review...',
+        description: 'AI prompt for conducting thorough code reviews',
+        organization_id: null,
+        sector_id: null,
+        type: 'coding',
+        category: 'development',
+        tags: ['code-review', 'quality', 'feedback'],
+        is_active: true,
+        metadata: {},
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      },
+      {
+        id: 'mock-prompt-2',
+        name: 'Contract Analysis Assistant',
+        content: 'Analyze the following contract document and provide...',
+        description: 'Analyze contracts for construction projects',
+        organization_id: null,
+        sector_id: null,
+        type: 'analysis',
+        category: 'legal',
+        tags: ['contracts', 'legal', 'analysis'],
+        is_active: true,
+        metadata: {},
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+    ],
+    sectors: [
+      {
+        sector_id: 'epcm-sector-uuid',
+        sector_name: 'EPCM',
+        page_number_prefix_start: 200,
+        page_number_prefix_end: 9999,
+        is_active: true
+      },
+      {
+        sector_id: 'contractor-sector-uuid',
+        sector_name: 'Contractor',
+        page_number_prefix_start: 20000,
+        page_number_prefix_end: 29999,
+        is_active: true
+      }
+    ]
   };
 
   const mockQuery = {
@@ -195,8 +243,28 @@ function createMockSupabaseClient() {
         };
         mockData.external_api_configurations.push(config);
         this._insertedData = config;
+      } else if (this._table === 'prompts') {
+        // Handle prompts
+        const prompt = {
+          id: 'mock-' + Date.now(),
+          ...data,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+        mockData.prompts.push(prompt);
+        this._insertedData = prompt;
       }
-      return mockQuery;
+      return {
+        ...mockQuery,
+        _table: this._table,
+        _insertedData: this._insertedData || prompt,
+        select: function() {
+          return Promise.resolve({ data: [this._insertedData], error: null });
+        },
+        single: function() {
+          return Promise.resolve({ data: this._insertedData, error: null });
+        }
+      };
     },
     update: function(data) { 
       console.log('[MOCK] update() called with data:', data);

@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment & Plant Maintenance Management - Phase 1 MVP</title>
+    <style>
+        /* Equipment & Plant Maintenance Management System Styles */
+        :root {
+            --light-orange: #FFDAB9;
+            --dark-orange: #FFA500;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --border-color: #ddd;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --primary-gradient: linear-gradient(135deg, #2c3e50, #34495e);
+            --black-text: #000000;
+        }
+
+        /* Global Styles */
+        body {
+            background-color: #f8f9fa;
+            color: var(--black-text);
+            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: white;
+        }
+
+        /* Dashboard Cards */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--dark-orange);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: var(--black-text);
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--black-text);
+        }
+
+        .card .trend {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            color: var(--black-text);
+        }
+
+        .trend.positive {
+            color: var(--success);
+        }
+
+        .trend.negative {
+            color: var(--danger);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 1rem;
+            background: white;
+            color: var(--black-text);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .btn-primary {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-orange);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--black-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-danger {
+            background-color: #f8d7da;
+            color: var(--black-text);
+        }
+
+        .btn-danger:hover {
+            background-color: #f5c6cb;
+        }
+
+        .btn-success {
+            background-color: #d4edda;
+            color: var(--black-text);
+        }
+
+        .btn-success:hover {
+            background-color: #c3e6cb;
+        }
+
+        .btn-warning {
+            background-color: #fff3cd;
+            color: var(--black-text);
+        }
+
+        .btn-warning:hover {
+            background-color: #ffeaa7;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--black-text);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--black-text);
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--black-text);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        th:hover {
+            background-color: #e9ecef;
+        }
+
+        th.sortable::after {
+            content: '↕';
+            position: absolute;
+            right: 10px;
+            opacity: 0.5;
+        }
+
+        th.sort-asc::after {
+            content: '↑';
+            opacity: 1;
+        }
+
+        th.sort-desc::after {
+            content: '↓';
+            opacity: 1;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-cell {
+            font-weight: bold;
+        }
+
+        .status-operational {
+            color: var(--success);
+        }
+
+        .status-maintenance {
+            color: var(--warning);
+        }
+
+        .status-breakdown {
+            color: var(--danger);
+        }
+
+        .priority-high {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .priority-medium {
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .priority-low {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-small {
+            max-width: 500px;
+        }
+
+        .modal-medium {
+            max-width: 700px;
+        }
+
+        .modal-large {
+            max-width: 900px;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-height: 95vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 20px;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: white;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: var(--light-orange);
+        }
+
+        .modal-body {
+            padding: 20px;
+            color: var(--black-text);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            color: var(--black-text);
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--dark-orange);
+            box-shadow: 0 0 0 2px rgba(255, 165, 0, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+
+        .chatbot-toggle {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-window {
+            display: none;
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 400px;
+            height: 500px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            margin: 0;
+            color: white;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--black-text);
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--light-orange);
+            border-bottom-right-radius: 0;
+            color: var(--black-text);
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background-color: #f1f1f1;
+            border-bottom-left-radius: 0;
+            color: var(--black-text);
+        }
+
+        .agent-message {
+            align-self: flex-start;
+            background-color: #e3f2fd;
+            border-bottom-left-radius: 0;
+            color: var(--black-text);
+            border-left: 3px solid #2196F3;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            background: white;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            margin-right: 10px;
+            color: var(--black-text);
+        }
+
+        .chatbot-input button {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+            border: none;
+            border-radius: 20px;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            color: var(--black-text);
+        }
+
+        .file-upload:hover {
+            border-color: var(--dark-orange);
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .file-upload p {
+            margin: 0;
+            color: var(--black-text);
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-operational-indicator {
+            background-color: var(--success);
+        }
+
+        .status-maintenance-indicator {
+            background-color: var(--warning);
+        }
+
+        .status-breakdown-indicator {
+            background-color: var(--danger);
+        }
+
+        /* Charts */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 15px;
+            color: var(--black-text);
+        }
+
+        #maintenanceChart, #equipmentStatusChart {
+            width: 100% !important;
+            height: 200px !important;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--black-text);
+            transition: all 0.3s ease;
+        }
+
+        .tab:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        .tab:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        .tab.active {
+            background: var(--light-orange);
+            color: var(--black-text);
+        }
+
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .chatbot-window {
+                width: 350px;
+                height: 450px;
+                right: -20px;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 2% auto;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                border-radius: 0 !important;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .header,
+            .chatbot-container,
+            .modal,
+            .btn {
+                display: none;
+            }
+            
+            .table-container {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>Equipment & Plant Maintenance Management - Phase 1 MVP</h1>
+            <button class="btn btn-primary" onclick="openModal('addAsset')">Add New Asset</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard Cards -->
+        <div class="dashboard">
+            <div class="card">
+                <h3>Total Assets</h3>
+                <div class="value" id="totalAssetsCount">0</div>
+                <div class="trend">Registered equipment</div>
+            </div>
+            <div class="card">
+                <h3>Operational</h3>
+                <div class="value" id="operationalCount">0</div>
+                <div class="trend positive" id="operationalTrend">Ready for use</div>
+            </div>
+            <div class="card">
+                <h3>Under Maintenance</h3>
+                <div class="value" id="maintenanceCount">0</div>
+                <div class="trend" id="maintenanceTrend">Scheduled maintenance</div>
+            </div>
+            <div class="card">
+                <h3>Breakdown/Repair</h3>
+                <div class="value" id="breakdownCount">0</div>
+                <div class="trend negative" id="breakdownTrend">Requires attention</div>
+            </div>
+            <div class="card">
+                <h3>Pending Work Orders</h3>
+                <div class="value" id="pendingWorkOrdersCount">0</div>
+                <div class="trend" id="workOrdersTrend">Active tasks</div>
+            </div>
+            <div class="card">
+                <h3>Overdue Maintenance</h3>
+                <div class="value" id="overdueMaintenanceCount">0</div>
+                <div class="trend negative" id="overdueTrend">Needs immediate attention</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>Maintenance Schedule Overview</h3>
+                <canvas id="maintenanceChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Equipment Status Distribution</h3>
+                <canvas id="equipmentStatusChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('assets')">Asset Management</button>
+            <button class="tab" onclick="switchTab('workorders')">Work Orders</button>
+            <button class="tab" onclick="switchTab('maintenance')">Preventive Maintenance</button>
+        </div>
+
+        <!-- Assets Tab Content -->
+        <div id="assetsTab" class="tab-content active">
+            <!-- Controls -->
+            <div class="controls" style="padding: 20px; border-bottom: 1px solid var(--border-color);">
+                <div class="search-box">
+                    <i>🔍</i>
+                    <input type="text" id="assetSearchInput" placeholder="Search assets by name, type, location, or status..." onkeyup="searchAssets()">
+                </div>
+                <button class="btn btn-primary" onclick="openModal('addAsset')">Add Asset</button>
+                <button class="btn btn-secondary" onclick="openModal('assetReports')">Generate Report</button>
+            </div>
+
+            <!-- Assets Table -->
+            <div class="table-container" style="border-radius: 0 0 10px 10px;">
+                <table id="assetsTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllAssets" onchange="toggleSelectAllAssets()"></th>
+                            <th class="sortable" onclick="sortAssetsTable(1)">Asset ID</th>
+                            <th class="sortable" onclick="sortAssetsTable(2)">Equipment Name</th>
+                            <th class="sortable" onclick="sortAssetsTable(3)">Type</th>
+                            <th class="sortable" onclick="sortAssetsTable(4)">Status</th>
+                            <th class="sortable" onclick="sortAssetsTable(5)">Location</th>
+                            <th class="sortable" onclick="sortAssetsTable(6)">Last Maintenance</th>
+                            <th class="sortable" onclick="sortAssetsTable(7)">Next Due</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assetsTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Work Orders Tab Content -->
+        <div id="workordersTab" class="tab-content">
+            <!-- Controls -->
+            <div class="controls" style="padding: 20px; border-bottom: 1px solid var(--border-color);">
+                <div class="search-box">
+                    <i>🔍</i>
+                    <input type="text" id="workOrderSearchInput" placeholder="Search work orders by ID, asset, or technician..." onkeyup="searchWorkOrders()">
+                </div>
+                <button class="btn btn-primary" onclick="openModal('addWorkOrder')">Create Work Order</button>
+                <button class="btn btn-secondary" onclick="openModal('workOrderReports')">Generate Report</button>
+            </div>
+
+            <!-- Work Orders Table -->
+            <div class="table-container" style="border-radius: 0 0 10px 10px;">
+                <table id="workOrdersTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllWorkOrders" onchange="toggleSelectAllWorkOrders()"></th>
+                            <th class="sortable" onclick="sortWorkOrdersTable(1)">Work Order ID</th>
+                            <th class="sortable" onclick="sortWorkOrdersTable(2)">Asset</th>
+                            <th class="sortable" onclick="sortWorkOrdersTable(3)">Type</th>
+                            <th class="sortable" onclick="sortWorkOrdersTable(4)">Priority</th>
+                            <th class="sortable" onclick="sortWorkOrdersTable(5)">Status</th>
+                            <th class="sortable" onclick="sortWorkOrdersTable(6)">Assigned To</th>
+                            <th class="sortable" onclick="sortWorkOrdersTable(7)">Due Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workOrdersTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Preventive Maintenance Tab Content -->
+        <div id="maintenanceTab" class="tab-content">
+            <!-- Controls -->
+            <div class="controls" style="padding: 20px; border-bottom: 1px solid var(--border-color);">
+                <div class="search-box">
+                    <i>🔍</i>
+                    <input type="text" id="maintenanceSearchInput" placeholder="Search maintenance schedules..." onkeyup="searchMaintenance()">
+                </div>
+                <button class="btn btn-primary" onclick="openModal('addMaintenanceSchedule')">Schedule Maintenance</button>
+                <button class="btn btn-secondary" onclick="openModal('maintenanceReports')">Generate Report</button>
+            </div>
+
+            <!-- Maintenance Schedule Table -->
+            <div class="table-container" style="border-radius: 0 0 10px 10px;">
+                <table id="maintenanceTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllMaintenance" onchange="toggleSelectAllMaintenance()"></th>
+                            <th class="sortable" onclick="sortMaintenanceTable(1)">Schedule ID</th>
+                            <th class="sortable" onclick="sortMaintenanceTable(2)">Asset</th>
+                            <th class="sortable" onclick="sortMaintenanceTable(3)">Maintenance Type</th>
+                            <th class="sortable" onclick="sortMaintenanceTable(4)">Frequency</th>
+                            <th class="sortable" onclick="sortMaintenanceTable(5)">Last Completed</th>
+                            <th class="sortable" onclick="sortMaintenanceTable(6)">Next Due</th>
+                            <th class="sortable" onclick="sortMaintenanceTable(7)">Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maintenanceTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Asset Modal -->
+    <div id="assetModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="assetModalTitle">Add New Asset</h2>
+                <span class="close" onclick="closeModal('assetModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="assetForm">
+                    <input type="hidden" id="assetId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="assetName">Equipment Name *</label>
+                            <input type="text" id="assetName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="assetType">Equipment Type *</label>
+                            <select id="assetType" required>
+                                <option value="">Select Type</option>
+                                <option value="Excavator">Excavator</option>
+                                <option value="Bulldozer">Bulldozer</option>
+                                <option value="Crane">Crane</option>
+                                <option value="Dump Truck">Dump Truck</option>
+                                <option value="Concrete Mixer">Concrete Mixer</option>
+                                <option value="Generator">Generator</option>
+                                <option value="Compressor">Compressor</option>
+                                <option value="Forklift">Forklift</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="assetManufacturer">Manufacturer</label>
+                            <input type="text" id="assetManufacturer">
+                        </div>
+                        <div class="form-group">
+                            <label for="assetModel">Model</label>
+                            <input type="text" id="assetModel">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="assetSerialNumber">Serial Number</label>
+                            <input type="text" id="assetSerialNumber">
+                        </div>
+                        <div class="form-group">
+                            <label for="assetYear">Year</label>
+                            <input type="number" id="assetYear" min="1990" max="2030">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="assetLocation">Current Location *</label>
+                            <input type="text" id="assetLocation" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="assetStatus">Status *</label>
+                            <select id="assetStatus" required>
+                                <option value="Operational">Operational</option>
+                                <option value="Under Maintenance">Under Maintenance</option>
+                                <option value="Breakdown">Breakdown</option>
+                                <option value="Out of Service">Out of Service</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="assetDescription">Description</label>
+                        <textarea id="assetDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="assetImage">Equipment Image</label>
+                        <div class="file-upload" onclick="document.getElementById('assetImage').click()">
+                            <i>📁</i>
+                            <p>Click to upload image or drag and drop</p>
+                            <input type="file" id="assetImage" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('assetModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAsset()">Save Asset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Work Order Modal -->
+    <div id="workOrderModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="workOrderModalTitle">Create Work Order</h2>
+                <span class="close" onclick="closeModal('workOrderModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="workOrderForm">
+                    <input type="hidden" id="workOrderId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workOrderAsset">Asset *</label>
+                            <select id="workOrderAsset" required>
+                                <option value="">Select Asset</option>
+                                <!-- Assets will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="workOrderType">Work Order Type *</label>
+                            <select id="workOrderType" required>
+                                <option value="">Select Type</option>
+                                <option value="Preventive">Preventive Maintenance</option>
+                                <option value="Corrective">Corrective Maintenance</option>
+                                <option value="Emergency">Emergency Repair</option>
+                                <option value="Inspection">Inspection</option>
+                                <option value="Installation">Installation</option>
+                                <option value="Modification">Modification</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workOrderPriority">Priority *</label>
+                            <select id="workOrderPriority" required>
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="workOrderStatus">Status *</label>
+                            <select id="workOrderStatus" required>
+                                <option value="Open">Open</option>
+                                <option value="Assigned">Assigned</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="On Hold">On Hold</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workOrderAssignedTo">Assigned To</label>
+                            <input type="text" id="workOrderAssignedTo" placeholder="Technician name">
+                        </div>
+                        <div class="form-group">
+                            <label for="workOrderDueDate">Due Date</label>
+                            <input type="date" id="workOrderDueDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="workOrderDescription">Description *</label>
+                        <textarea id="workOrderDescription" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="workOrderAttachments">Attachments</label>
+                        <div class="file-upload" onclick="document.getElementById('workOrderAttachments').click()">
+                            <i>📎</i>
+                            <p>Click to upload documents or drag and drop</p>
+                            <input type="file" id="workOrderAttachments" multiple accept=".pdf,.doc,.docx,.jpg,.png" style="display: none;">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('workOrderModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveWorkOrder()">Save Work Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Maintenance Schedule Modal -->
+    <div id="maintenanceScheduleModal" class="modal">
+        <div class="modal-content modal-medium">
+            <div class="modal-header">
+                <h2 id="maintenanceScheduleModalTitle">Schedule Preventive Maintenance</h2>
+                <span class="close" onclick="closeModal('maintenanceScheduleModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="maintenanceScheduleForm">
+                    <input type="hidden" id="maintenanceScheduleId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="maintenanceAsset">Asset *</label>
+                            <select id="maintenanceAsset" required>
+                                <option value="">Select Asset</option>
+                                <!-- Assets will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenanceType">Maintenance Type *</label>
+                            <select id="maintenanceType" required>
+                                <option value="">Select Type</option>
+                                <option value="Daily">Daily</option>
+                                <option value="Weekly">Weekly</option>
+                                <option value="Monthly">Monthly</option>
+                                <option value="Quarterly">Quarterly</option>
+                                <option value="Semi-Annual">Semi-Annual</option>
+                                <option value="Annual">Annual</option>
+                                <option value="Custom">Custom</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="maintenanceFrequency">Frequency (days)</label>
+                            <input type="number" id="maintenanceFrequency" min="1" max="365">
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenanceNextDue">Next Due Date *</label>
+                            <input type="date" id="maintenanceNextDue" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="maintenanceStatus">Status *</label>
+                            <select id="maintenanceStatus" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Overdue">Overdue</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenanceAssignedTo">Assigned To</label>
+                            <input type="text" id="maintenanceAssignedTo" placeholder="Technician name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenanceDescription">Description</label>
+                        <textarea id="maintenanceDescription" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('maintenanceScheduleModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveMaintenanceSchedule()">Save Schedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Modal -->
+    <div id="reportsModal" class="modal">
+        <div class="modal-content modal-medium">
+            <div class="modal-header">
+                <h2 id="reportsModalTitle">Generate Reports</h2>
+                <span class="close" onclick="closeModal('reportsModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="reportType">Report Type *</label>
+                    <select id="reportType" required>
+                        <option value="">Select Report Type</option>
+                        <option value="asset_inventory">Asset Inventory</option>
+                        <option value="work_orders">Work Orders</option>
+                        <option value="maintenance_schedule">Maintenance Schedule</option>
+                        <option value="maintenance_history">Maintenance History</option>
+                        <option value="equipment_status">Equipment Status</option>
+                        <option value="cost_analysis">Cost Analysis</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reportStartDate">Start Date</label>
+                        <input type="date" id="reportStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="reportEndDate">End Date</label>
+                        <input type="date" id="reportEndDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reportFormat">Format</label>
+                    <select id="reportFormat">
+                        <option value="pdf">PDF</option>
+                        <option value="excel">Excel</option>
+                        <option value="csv">CSV</option>
+                        <option value="html">HTML</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Include Options</label>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                        <label><input type="checkbox" id="includeCharts" checked> Include Charts</label>
+                        <label><input type="checkbox" id="includeImages"> Include Images</label>
+                        <label><input type="checkbox" id="includeAttachments"> Include Attachments</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('reportsModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Interface -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" onclick="toggleChatbot()">💬</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>Maintenance Assistant</h3>
+                <span class="close" onclick="toggleChatbot()">×</span>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    Hello! I'm your maintenance management assistant. How can I help you today?
+                </div>
+                <div class="message bot-message">
+                    You can ask me about equipment status, work orders, maintenance schedules, or generate reports.
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="Ask about maintenance management..." onkeypress="handleChatbotInput(event)">
+                <button onclick="sendChatbotMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock data for equipment and plant maintenance
+        const assetsData = [
+            {id: 1, name: "Excavator CAT 320D", type: "Excavator", manufacturer: "Caterpillar", model: "320D", serialNumber: "CAT320D001", year: 2022, location: "Site A - Zone 1", status: "Operational", lastMaintenance: "2025-08-15", nextDue: "2025-09-15", description: "Primary excavation equipment"},
+            {id: 2, name: "Bulldozer Komatsu D65", type: "Bulldozer", manufacturer: "Komatsu", model: "D65", serialNumber: "KOMD65002", year: 2021, location: "Site B - Zone 2", status: "Under Maintenance", lastMaintenance: "2025-08-10", nextDue: "2025-09-10", description: "Earthmoving operations"},
+            {id: 3, name: "Crane Liebherr LTM 1120", type: "Crane", manufacturer: "Liebherr", model: "LTM 1120", serialNumber: "LIE1120003", year: 2023, location: "Site C - Yard", status: "Breakdown", lastMaintenance: "2025-07-20", nextDue: "2025-08-20", description: "Heavy lifting operations"},
+            {id: 4, name: "Dump Truck Volvo A40F", type: "Dump Truck", manufacturer: "Volvo", model: "A40F", serialNumber: "VOLA40F004", year: 2022, location: "Site A - Yard", status: "Operational", lastMaintenance: "2025-08-12", nextDue: "2025-09-12", description: "Material transport"},
+            {id: 5, name: "Concrete Mixer Schwing Stetter", type: "Concrete Mixer", manufacturer: "Schwing Stetter", model: "S40", serialNumber: "SCHS40005", year: 2024, location: "Site B - Concrete Plant", status: "Operational", lastMaintenance: "2025-08-18", nextDue: "2025-09-18", description: "Concrete mixing operations"},
+            {id: 6, name: "Generator Cummins C2000", type: "Generator", manufacturer: "Cummins", model: "C2000", serialNumber: "CUMC2000006", year: 2023, location: "Site C - Power House", status: "Under Maintenance", lastMaintenance: "2025-08-05", nextDue: "2025-09-05", description: "Backup power supply"},
+            {id: 7, name: "Compressor Atlas Copco GA250", type: "Compressor", manufacturer: "Atlas Copco", model: "GA250", serialNumber: "ATLGA250007", year: 2022, location: "Site A - Workshop", status: "Operational", lastMaintenance: "2025-08-14", nextDue: "2025-09-14", description: "Air compression for tools"},
+            {id: 8, name: "Forklift Toyota 8FGCU25", type: "Forklift", manufacturer: "Toyota", model: "8FGCU25", serialNumber: "TOY8FG008", year: 2024, location: "Site B - Warehouse", status: "Breakdown", lastMaintenance: "2025-08-01", nextDue: "2025-09-01", description: "Material handling"}
+        ];
+
+        const workOrdersData = [
+            {id: 1001, assetId: 3, assetName: "Crane Liebherr LTM 1120", type: "Emergency", priority: "Critical", status: "In Progress", assignedTo: "John Smith", dueDate: "2025-08-26", description: "Hydraulic system failure requiring immediate repair"},
+            {id: 1002, assetId: 8, assetName: "Forklift Toyota 8FGCU25", type: "Corrective", priority: "High", status: "Assigned", assignedTo: "Mike Johnson", dueDate: "2025-08-28", description: "Forklift mast repair and hydraulic cylinder replacement"},
+            {id: 1003, assetId: 2, assetName: "Bulldozer Komatsu D65", type: "Preventive", priority: "Medium", status: "Open", assignedTo: "", dueDate: "2025-08-30", description: "Scheduled 100-hour maintenance service"},
+            {id: 1004, assetId: 6, assetName: "Generator Cummins C2000", type: "Preventive", priority: "Medium", status: "In Progress", assignedTo: "Sarah Wilson", dueDate: "2025-08-27", description: "Routine oil change and filter replacement"},
+            {id: 1005, assetId: 1, assetName: "Excavator CAT 320D", type: "Inspection", priority: "Low", status: "Completed", assignedTo: "Tom Brown", dueDate: "2025-08-20", description: "Monthly safety inspection and documentation"},
+            {id: 1006, assetId: 4, assetName: "Dump Truck Volvo A40F", type: "Corrective", priority: "High", status: "Assigned", assignedTo: "David Lee", dueDate: "2025-08-29", description: "Brake system inspection and pad replacement"}
+        ];
+
+        const maintenanceSchedulesData = [
+            {id: 2001, assetId: 1, assetName: "Excavator CAT 320D", maintenanceType: "Monthly", frequency: 30, lastCompleted: "2025-08-15", nextDue: "2025-09-15", status: "Active", assignedTo: "Tom Brown", description: "Monthly inspection and lubrication"},
+            {id: 2002, assetId: 2, assetName: "Bulldozer Komatsu D65", maintenanceType: "Weekly", frequency: 7, lastCompleted: "2025-08-10", nextDue: "2025-08-17", status: "Overdue", assignedTo: "Mike Johnson", description: "Weekly inspection and cleaning"},
+            {id: 2003, assetId: 3, assetName: "Crane Liebherr LTM 1120", maintenanceType: "Quarterly", frequency: 90, lastCompleted: "2025-07-20", nextDue: "2025-10-20", status: "Inactive", assignedTo: "John Smith", description: "Quarterly major service"},
+            {id: 2004, assetId: 4, assetName: "Dump Truck Volvo A40F", maintenanceType: "Monthly", frequency: 30, lastCompleted: "2025-08-12", nextDue: "2025-09-12", status: "Active", assignedTo: "David Lee", description: "Monthly inspection and tire check"},
+            {id: 2005, assetId: 5, assetName: "Concrete Mixer Schwing Stetter", maintenanceType: "Weekly", frequency: 7, lastCompleted: "2025-08-18", nextDue: "2025-08-25", status: "Active", assignedTo: "Sarah Wilson", description: "Weekly cleaning and blade inspection"},
+            {id: 2006, assetId: 6, assetName: "Generator Cummins C2000", maintenanceType: "Monthly", frequency: 30, lastCompleted: "2025-08-05", nextDue: "2025-09-05", status: "Active", assignedTo: "Tom Brown", description: "Monthly oil change and filter replacement"},
+            {id: 2007, assetId: 7, assetName: "Compressor Atlas Copco GA250", maintenanceType: "Weekly", frequency: 7, lastCompleted: "2025-08-14", nextDue: "2025-08-21", status: "Active", assignedTo: "Mike Johnson", description: "Weekly air filter check and oil level inspection"},
+            {id: 2008, assetId: 8, assetName: "Forklift Toyota 8FGCU25", maintenanceType: "Monthly", frequency: 30, lastCompleted: "2025-08-01", nextDue: "2025-09-01", status: "Overdue", assignedTo: "David Lee", description: "Monthly safety inspection and hydraulic check"}
+        ];
+
+        // Global variables
+        let currentSortColumn = {assets: -1, workOrders: -1, maintenance: -1};
+        let sortDirection = {assets: 1, workOrders: 1, maintenance: 1};
+        let selectedAssets = [];
+        let selectedWorkOrders = [];
+        let selectedMaintenance = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            populateAssetsTable();
+            populateWorkOrdersTable();
+            populateMaintenanceTable();
+            populateAssetDropdowns();
+            setDefaultDates();
+            updateDashboard();
+            initializeCharts();
+        });
+
+        // Set default dates for reports
+        function setDefaultDates() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+            
+            document.getElementById('reportStartDate').valueAsDate = thirtyDaysAgo;
+            document.getElementById('reportEndDate').valueAsDate = today;
+        }
+
+        // Populate assets table
+        function populateAssetsTable(data = assetsData) {
+            const tbody = document.getElementById('assetsTableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(asset => {
+                const row = document.createElement('tr');
+                const isOverdue = asset.status === "Breakdown" || (asset.nextDue && new Date(asset.nextDue) < new Date());
+                
+                row.innerHTML = `
+                    <td><input type="checkbox" class="asset-checkbox" data-id="${asset.id}" onchange="toggleAssetSelection(${asset.id})"></td>
+                    <td>EQ-${asset.id.toString().padStart(3, '0')}</td>
+                    <td>${asset.name}</td>
+                    <td>${asset.type}</td>
+                    <td class="status-cell status-${asset.status.toLowerCase().replace(' ', '-')}">${asset.status}</td>
+                    <td>${asset.location}</td>
+                    <td>${asset.lastMaintenance || 'N/A'}</td>
+                    <td>${asset.nextDue || 'N/A'}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-secondary" onclick="viewAsset(${asset.id})">View</button>
+                        <button class="btn btn-warning" onclick="editAsset(${asset.id})">Edit</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Populate work orders table
+        function populateWorkOrdersTable(data = workOrdersData) {
+            const tbody = document.getElementById('workOrdersTableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(workOrder => {
+                const row = document.createElement('tr');
+                const isOverdue = workOrder.dueDate && new Date(workOrder.dueDate) < new Date() && workOrder.status !== 'Completed';
+                
+                row.innerHTML = `
+                    <td><input type="checkbox" class="workorder-checkbox" data-id="${workOrder.id}" onchange="toggleWorkOrderSelection(${workOrder.id})"></td>
+                    <td>WO-${workOrder.id}</td>
+                    <td>${workOrder.assetName}</td>
+                    <td>${workOrder.type}</td>
+                    <td class="priority-${workOrder.priority.toLowerCase()}">${workOrder.priority}</td>
+                    <td class="status-cell status-${workOrder.status.toLowerCase().replace(' ', '-')}">${workOrder.status}</td>
+                    <td>${workOrder.assignedTo || 'Unassigned'}</td>
+                    <td>${workOrder.dueDate || 'N/A'}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-secondary" onclick="viewWorkOrder(${workOrder.id})">View</button>
+                        <button class="btn btn-warning" onclick="editWorkOrder(${workOrder.id})">Edit</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Populate maintenance table
+        function populateMaintenanceTable(data = maintenanceSchedulesData) {
+            const tbody = document.getElementById('maintenanceTableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(schedule => {
+                const row = document.createElement('tr');
+                const isOverdue = schedule.status === "Overdue" || (schedule.nextDue && new Date(schedule.nextDue) < new Date());
+                
+                row.innerHTML = `
+                    <td><input type="checkbox" class="maintenance-checkbox" data-id="${schedule.id}" onchange="toggleMaintenanceSelection(${schedule.id})"></td>
+                    <td>MS-${schedule.id}</td>
+                    <td>${schedule.assetName}</td>
+                    <td>${schedule.maintenanceType}</td>
+                    <td>${schedule.frequency ? schedule.frequency + ' days' : 'N/A'}</td>
+                    <td>${schedule.lastCompleted || 'N/A'}</td>
+                    <td>${schedule.nextDue || 'N/A'}</td>
+                    <td class="status-cell status-${schedule.status.toLowerCase()}">${schedule.status}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-secondary" onclick="viewMaintenanceSchedule(${schedule.id})">View</button>
+                        <button class="btn btn-warning" onclick="editMaintenanceSchedule(${schedule.id})">Edit</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Populate asset dropdowns
+        function populateAssetDropdowns() {
+            const assetDropdowns = document.querySelectorAll('select[id$="Asset"]');
+            assetDropdowns.forEach(dropdown => {
+                dropdown.innerHTML = '<option value="">Select Asset</option>';
+                assetsData.forEach(asset => {
+                    const option = document.createElement('option');
+                    option.value = asset.id;
+                    option.textContent = `${asset.name} (EQ-${asset.id.toString().padStart(3, '0')})`;
+                    dropdown.appendChild(option);
+                });
+            });
+        }
+
+        // Search functionality
+        function searchAssets() {
+            const searchTerm = document.getElementById('assetSearchInput').value.toLowerCase();
+            const filteredData = assetsData.filter(asset => 
+                asset.name.toLowerCase().includes(searchTerm) ||
+                asset.type.toLowerCase().includes(searchTerm) ||
+                asset.location.toLowerCase().includes(searchTerm) ||
+                asset.status.toLowerCase().includes(searchTerm)
+            );
+            populateAssetsTable(filteredData);
+        }
+
+        function searchWorkOrders() {
+            const searchTerm = document.getElementById('workOrderSearchInput').value.toLowerCase();
+            const filteredData = workOrdersData.filter(workOrder => 
+                workOrder.id.toString().includes(searchTerm) ||
+                workOrder.assetName.toLowerCase().includes(searchTerm) ||
+                workOrder.assignedTo.toLowerCase().includes(searchTerm) ||
+                workOrder.status.toLowerCase().includes(searchTerm)
+            );
+            populateWorkOrdersTable(filteredData);
+        }
+
+        function searchMaintenance() {
+            const searchTerm = document.getElementById('maintenanceSearchInput').value.toLowerCase();
+            const filteredData = maintenanceSchedulesData.filter(schedule => 
+                schedule.id.toString().includes(searchTerm) ||
+                schedule.assetName.toLowerCase().includes(searchTerm) ||
+                schedule.maintenanceType.toLowerCase().includes(searchTerm) ||
+                schedule.status.toLowerCase().includes(searchTerm)
+            );
+            populateMaintenanceTable(filteredData);
+        }
+
+        // Sort table functionality
+        function sortAssetsTable(columnIndex) {
+            if (currentSortColumn.assets === columnIndex) {
+                sortDirection.assets = -sortDirection.assets;
+            } else {
+                sortDirection.assets = 1;
+                currentSortColumn.assets = columnIndex;
+            }
+
+            const sortedData = [...assetsData].sort((a, b) => {
+                let aValue, bValue;
+                
+                switch(columnIndex) {
+                    case 1: // Asset ID
+                        aValue = a.id;
+                        bValue = b.id;
+                        break;
+                    case 2: // Equipment Name
+                        aValue = a.name.toLowerCase();
+                        bValue = b.name.toLowerCase();
+                        break;
+                    case 3: // Type
+                        aValue = a.type.toLowerCase();
+                        bValue = b.type.toLowerCase();
+                        break;
+                    case 4: // Status
+                        aValue = a.status.toLowerCase();
+                        bValue = b.status.toLowerCase();
+                        break;
+                    case 5: // Location
+                        aValue = a.location.toLowerCase();
+                        bValue = b.location.toLowerCase();
+                        break;
+                    case 6: // Last Maintenance
+                        aValue = new Date(a.lastMaintenance || '1900-01-01');
+                        bValue = new Date(b.lastMaintenance || '1900-01-01');
+                        break;
+                    case 7: // Next Due
+                        aValue = new Date(a.nextDue || '1900-01-01');
+                        bValue = new Date(b.nextDue || '1900-01-01');
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                if (aValue < bValue) return -1 * sortDirection.assets;
+                if (aValue > bValue) return 1 * sortDirection.assets;
+                return 0;
+            });
+            
+            populateAssetsTable(sortedData);
+            
+            // Update sort indicators
+            updateSortIndicators('assetsTable', columnIndex, sortDirection.assets);
+        }
+
+        function sortWorkOrdersTable(columnIndex) {
+            if (currentSortColumn.workOrders === columnIndex) {
+                sortDirection.workOrders = -sortDirection.workOrders;
+            } else {
+                sortDirection.workOrders = 1;
+                currentSortColumn.workOrders = columnIndex;
+            }
+
+            const sortedData = [...workOrdersData].sort((a, b) => {
+                let aValue, bValue;
+                
+                switch(columnIndex) {
+                    case 1: // Work Order ID
+                        aValue = a.id;
+                        bValue = b.id;
+                        break;
+                    case 2: // Asset
+                        aValue = a.assetName.toLowerCase();
+                        bValue = b.assetName.toLowerCase();
+                        break;
+                    case 3: // Type
+                        aValue = a.type.toLowerCase();
+                        bValue = b.type.toLowerCase();
+                        break;
+                    case 4: // Priority
+                        const priorityOrder = {'Critical': 4, 'High': 3, 'Medium': 2, 'Low': 1};
+                        aValue = priorityOrder[a.priority] || 0;
+                        bValue = priorityOrder[b.priority] || 0;
+                        break;
+                    case 5: // Status
+                        aValue = a.status.toLowerCase();
+                        bValue = b.status.toLowerCase();
+                        break;
+                    case 6: // Assigned To
+                        aValue = (a.assignedTo || '').toLowerCase();
+                        bValue = (b.assignedTo || '').toLowerCase();
+                        break;
+                    case 7: // Due Date
+                        aValue = new Date(a.dueDate || '1900-01-01');
+                        bValue = new Date(b.dueDate || '1900-01-01');
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                if (aValue < bValue) return -1 * sortDirection.workOrders;
+                if (aValue > bValue) return 1 * sortDirection.workOrders;
+                return 0;
+            });
+            
+            populateWorkOrdersTable(sortedData);
+            
+            // Update sort indicators
+            updateSortIndicators('workOrdersTable', columnIndex, sortDirection.workOrders);
+        }
+
+        function sortMaintenanceTable(columnIndex) {
+            if (currentSortColumn.maintenance === columnIndex) {
+                sortDirection.maintenance = -sortDirection.maintenance;
+            } else {
+                sortDirection.maintenance = 1;
+                currentSortColumn.maintenance = columnIndex;
+            }
+
+            const sortedData = [...maintenanceSchedulesData].sort((a, b) => {
+                let aValue, bValue;
+                
+                switch(columnIndex) {
+                    case 1: // Schedule ID
+                        aValue = a.id;
+                        bValue = b.id;
+                        break;
+                    case 2: // Asset
+                        aValue = a.assetName.toLowerCase();
+                        bValue = b.assetName.toLowerCase();
+                        break;
+                    case 3: // Maintenance Type
+                        aValue = a.maintenanceType.toLowerCase();
+                        bValue = b.maintenanceType.toLowerCase();
+                        break;
+                    case 4: // Frequency
+                        aValue = a.frequency || 0;
+                        bValue = b.frequency || 0;
+                        break;
+                    case 5: // Last Completed
+                        aValue = new Date(a.lastCompleted || '1900-01-01');
+                        bValue = new Date(b.lastCompleted || '1900-01-01');
+                        break;
+                    case 6: // Next Due
+                        aValue = new Date(a.nextDue || '1900-01-01');
+                        bValue = new Date(b.nextDue || '1900-01-01');
+                        break;
+                    case 7: // Status
+                        aValue = a.status.toLowerCase();
+                        bValue = b.status.toLowerCase();
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                if (aValue < bValue) return -1 * sortDirection.maintenance;
+                if (aValue > bValue) return 1 * sortDirection.maintenance;
+                return 0;
+            });
+            
+            populateMaintenanceTable(sortedData);
+            
+            // Update sort indicators
+            updateSortIndicators('maintenanceTable', columnIndex, sortDirection.maintenance);
+        }
+
+        function updateSortIndicators(tableId, columnIndex, direction) {
+            const table = document.getElementById(tableId);
+            const headers = table.querySelectorAll('th.sortable');
+            headers.forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            if (columnIndex >= 0) {
+                const header = headers[columnIndex - 1];
+                if (header) {
+                    header.classList.add(direction === 1 ? 'sort-asc' : 'sort-desc');
+                }
+            }
+        }
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Add active class to selected tab
+            event.target.classList.add('active');
+        }
+
+        // Modal functions
+        function openModal(modalType, itemId = null) {
+            switch(modalType) {
+                case 'addAsset':
+                case 'editAsset':
+                    document.getElementById('assetModalTitle').textContent = itemId ? 'Edit Asset' : 'Add New Asset';
+                    if (!itemId) {
+                        document.getElementById('assetForm').reset();
+                        document.getElementById('assetId').value = '';
+                    } else {
+                        const asset = assetsData.find(a => a.id === itemId);
+                        if (asset) {
+                            document.getElementById('assetId').value = asset.id;
+                            document.getElementById('assetName').value = asset.name;
+                            document.getElementById('assetType').value = asset.type;
+                            document.getElementById('assetManufacturer').value = asset.manufacturer || '';
+                            document.getElementById('assetModel').value = asset.model || '';
+                            document.getElementById('assetSerialNumber').value = asset.serialNumber || '';
+                            document.getElementById('assetYear').value = asset.year || '';
+                            document.getElementById('assetLocation').value = asset.location;
+                            document.getElementById('assetStatus').value = asset.status;
+                            document.getElementById('assetDescription').value = asset.description || '';
+                        }
+                    }
+                    document.getElementById('assetModal').style.display = 'block';
+                    break;
+                case 'addWorkOrder':
+                case 'editWorkOrder':
+                    document.getElementById('workOrderModalTitle').textContent = itemId ? 'Edit Work Order' : 'Create Work Order';
+                    if (!itemId) {
+                        document.getElementById('workOrderForm').reset();
+                        document.getElementById('workOrderId').value = '';
+                    } else {
+                        const workOrder = workOrdersData.find(wo => wo.id === itemId);
+                        if (workOrder) {
+                            document.getElementById('workOrderId').value = workOrder.id;
+                            document.getElementById('workOrderAsset').value = workOrder.assetId;
+                            document.getElementById('workOrderType').value = workOrder.type;
+                            document.getElementById('workOrderPriority').value = workOrder.priority;
+                            document.getElementById('workOrderStatus').value = workOrder.status;
+                            document.getElementById('workOrderAssignedTo').value = workOrder.assignedTo || '';
+                            document.getElementById('workOrderDueDate').value = workOrder.dueDate || '';
+                            document.getElementById('workOrderDescription').value = workOrder.description;
+                        }
+                    }
+                    document.getElementById('workOrderModal').style.display = 'block';
+                    break;
+                case 'addMaintenanceSchedule':
+                case 'editMaintenanceSchedule':
+                    document.getElementById('maintenanceScheduleModalTitle').textContent = itemId ? 'Edit Maintenance Schedule' : 'Schedule Preventive Maintenance';
+                    if (!itemId) {
+                        document.getElementById('maintenanceScheduleForm').reset();
+                        document.getElementById('maintenanceScheduleId').value = '';
+                    } else {
+                        const schedule = maintenanceSchedulesData.find(ms => ms.id === itemId);
+                        if (schedule) {
+                            document.getElementById('maintenanceScheduleId').value = schedule.id;
+                            document.getElementById('maintenanceAsset').value = schedule.assetId;
+                            document.getElementById('maintenanceType').value = schedule.maintenanceType;
+                            document.getElementById('maintenanceFrequency').value = schedule.frequency || '';
+                            document.getElementById('maintenanceNextDue').value = schedule.nextDue || '';
+                            document.getElementById('maintenanceStatus').value = schedule.status;
+                            document.getElementById('maintenanceAssignedTo').value = schedule.assignedTo || '';
+                            document.getElementById('maintenanceDescription').value = schedule.description || '';
+                        }
+                    }
+                    document.getElementById('maintenanceScheduleModal').style.display = 'block';
+                    break;
+                case 'assetReports':
+                case 'workOrderReports':
+                case 'maintenanceReports':
+                    document.getElementById('reportsModalTitle').textContent = 'Generate Reports';
+                    document.getElementById('reportsModal').style.display = 'block';
+                    break;
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Asset management functions
+        function saveAsset() {
+            const assetId = document.getElementById('assetId').value;
+            const assetData = {
+                id: assetId ? parseInt(assetId) : Math.max(...assetsData.map(a => a.id)) + 1,
+                name: document.getElementById('assetName').value,
+                type: document.getElementById('assetType').value,
+                manufacturer: document.getElementById('assetManufacturer').value,
+                model: document.getElementById('assetModel').value,
+                serialNumber: document.getElementById('assetSerialNumber').value,
+                year: parseInt(document.getElementById('assetYear').value) || null,
+                location: document.getElementById('assetLocation').value,
+                status: document.getElementById('assetStatus').value,
+                lastMaintenance: document.getElementById('assetLastMaintenance').value || null,
+                nextDue: document.getElementById('assetNextDue').value || null,
+                description: document.getElementById('assetDescription').value
+            };
+
+            if (assetId) {
+                // Update existing asset
+                const index = assetsData.findIndex(a => a.id === parseInt(assetId));
+                if (index !== -1) {
+                    assetsData[index] = assetData;
+                }
+            } else {
+                // Add new asset
+                assetsData.push(assetData);
+            }
+
+            populateAssetsTable();
+            populateAssetDropdowns();
+            updateDashboard();
+            initializeCharts();
+            closeModal('assetModal');
+            
+            // Add to chatbot
+            addChatbotMessage(`Asset "${assetData.name}" has been ${assetId ? 'updated' : 'added'} successfully.`, 'bot');
+        }
+
+        function viewAsset(assetId) {
+            const asset = assetsData.find(a => a.id === assetId);
+            if (asset) {
+                openModal('editAsset', assetId);
+            }
+        }
+
+        function editAsset(assetId) {
+            openModal('editAsset', assetId);
+        }
+
+        // Work order management functions
+        function saveWorkOrder() {
+            const workOrderId = document.getElementById('workOrderId').value;
+            const workOrderData = {
+                id: workOrderId ? parseInt(workOrderId) : Math.max(...workOrdersData.map(wo => wo.id)) + 1,
+                assetId: parseInt(document.getElementById('workOrderAsset').value),
+                assetName: assetsData.find(a => a.id === parseInt(document.getElementById('workOrderAsset').value))?.name || 'Unknown Asset',
+                type: document.getElementById('workOrderType').value,
+                priority: document.getElementById('workOrderPriority').value,
+                status: document.getElementById('workOrderStatus').value,
+                assignedTo: document.getElementById('workOrderAssignedTo').value,
+                dueDate: document.getElementById('workOrderDueDate').value,
+                description: document.getElementById('workOrderDescription').value
+            };
+
+            if (workOrderId) {
+                // Update existing work order
+                const index = workOrdersData.findIndex(wo => wo.id === parseInt(workOrderId));
+                if (index !== -1) {
+                    workOrdersData[index] = workOrderData;
+                }
+            } else {
+                // Add new work order
+                workOrdersData.push(workOrderData);
+            }
+
+            populateWorkOrdersTable();
+            updateDashboard();
+            closeModal('workOrderModal');
+            
+            // Add to chatbot
+            addChatbotMessage(`Work Order WO-${workOrderData.id} has been ${workOrderId ? 'updated' : 'created'} successfully.`, 'bot');
+        }
+
+        function viewWorkOrder(workOrderId) {
+            const workOrder = workOrdersData.find(wo => wo.id === workOrderId);
+            if (workOrder) {
+                openModal('editWorkOrder', workOrderId);
+            }
+        }
+
+        function editWorkOrder(workOrderId) {
+            openModal('editWorkOrder', workOrderId);
+        }
+
+        // Maintenance schedule functions
+        function saveMaintenanceSchedule() {
+            const scheduleId = document.getElementById('maintenanceScheduleId').value;
+            const scheduleData = {
+                id: scheduleId ? parseInt(scheduleId) : Math.max(...maintenanceSchedulesData.map(ms => ms.id)) + 1,
+                assetId: parseInt(document.getElementById('maintenanceAsset').value),
+                assetName: assetsData.find(a => a.id === parseInt(document.getElementById('maintenanceAsset').value))?.name || 'Unknown Asset',
+                maintenanceType: document.getElementById('maintenanceType').value,
+                frequency: parseInt(document.getElementById('maintenanceFrequency').value) || null,
+                lastCompleted: document.getElementById('maintenanceLastCompleted').value || null,
+                nextDue: document.getElementById('maintenanceNextDue').value,
+                status: document.getElementById('maintenanceStatus').value,
+                assignedTo: document.getElementById('maintenanceAssignedTo').value,
+                description: document.getElementById('maintenanceDescription').value
+            };
+
+            if (scheduleId) {
+                // Update existing schedule
+                const index = maintenanceSchedulesData.findIndex(ms => ms.id === parseInt(scheduleId));
+                if (index !== -1) {
+                    maintenanceSchedulesData[index] = scheduleData;
+                }
+            } else {
+                // Add new schedule
+                maintenanceSchedulesData.push(scheduleData);
+            }
+
+            populateMaintenanceTable();
+            updateDashboard();
+            closeModal('maintenanceScheduleModal');
+            
+            // Add to chatbot
+            addChatbotMessage(`Maintenance Schedule MS-${scheduleData.id} has been ${scheduleId ? 'updated' : 'created'} successfully.`, 'bot');
+        }
+
+        function viewMaintenanceSchedule(scheduleId) {
+            const schedule = maintenanceSchedulesData.find(ms => ms.id === scheduleId);
+            if (schedule) {
+                openModal('editMaintenanceSchedule', scheduleId);
+            }
+        }
+
+        function editMaintenanceSchedule(scheduleId) {
+            openModal('editMaintenanceSchedule', scheduleId);
+        }
+
+        // Report generation
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+            const format = document.getElementById('reportFormat').value;
+            
+            if (!reportType) {
+                addChatbotMessage('Please select a report type first.', 'bot');
+                return;
+            }
+            
+            addChatbotMessage(`Generating ${document.getElementById('reportType').options[document.getElementById('reportType').selectedIndex].text} report from ${startDate || 'beginning'} to ${endDate || 'today'} in ${format.toUpperCase()} format...`, 'bot');
+            
+            // Simulate report generation
+            setTimeout(() => {
+                addChatbotMessage(`✅ Report generated successfully! The ${format.toUpperCase()} file has been downloaded.`, 'bot');
+                closeModal('reportsModal');
+            }, 2000);
+        }
+
+        // Selection functions
+        function toggleSelectAllAssets() {
+            const checkboxes = document.querySelectorAll('.asset-checkbox');
+            const selectAll = document.getElementById('selectAllAssets').checked;
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll;
+                const assetId = parseInt(checkbox.dataset.id);
+                if (selectAll) {
+                    if (!selectedAssets.includes(assetId)) {
+                        selectedAssets.push(assetId);
+                    }
+                } else {
+                    selectedAssets = selectedAssets.filter(id => id !== assetId);
+                }
+            });
+        }
+
+        function toggleAssetSelection(assetId) {
+            const index = selectedAssets.indexOf(assetId);
+            if (index === -1) {
+                selectedAssets.push(assetId);
+            } else {
+                selectedAssets.splice(index, 1);
+            }
+        }
+
+        function toggleSelectAllWorkOrders() {
+            const checkboxes = document.querySelectorAll('.workorder-checkbox');
+            const selectAll = document.getElementById('selectAllWorkOrders').checked;
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll;
+                const workOrderId = parseInt(checkbox.dataset.id);
+                if (selectAll) {
+                    if (!selectedWorkOrders.includes(workOrderId)) {
+                        selectedWorkOrders.push(workOrderId);
+                    }
+                } else {
+                    selectedWorkOrders = selectedWorkOrders.filter(id => id !== workOrderId);
+                }
+            });
+        }
+
+        function toggleWorkOrderSelection(workOrderId) {
+            const index = selectedWorkOrders.indexOf(workOrderId);
+            if (index === -1) {
+                selectedWorkOrders.push(workOrderId);
+            } else {
+                selectedWorkOrders.splice(index, 1);
+            }
+        }
+
+        function toggleSelectAllMaintenance() {
+            const checkboxes = document.querySelectorAll('.maintenance-checkbox');
+            const selectAll = document.getElementById('selectAllMaintenance').checked;
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll;
+                const scheduleId = parseInt(checkbox.dataset.id);
+                if (selectAll) {
+                    if (!selectedMaintenance.includes(scheduleId)) {
+                        selectedMaintenance.push(scheduleId);
+                    }
+                } else {
+                    selectedMaintenance = selectedMaintenance.filter(id => id !== scheduleId);
+                }
+            });
+        }
+
+        function toggleMaintenanceSelection(scheduleId) {
+            const index = selectedMaintenance.indexOf(scheduleId);
+            if (index === -1) {
+                selectedMaintenance.push(scheduleId);
+            } else {
+                selectedMaintenance.splice(index, 1);
+            }
+        }
+
+        // Chatbot functions
+        function toggleChatbot() {
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            chatbotWindow.style.display = chatbotWindow.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function addChatbotMessage(message, sender, agentName = null) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            
+            if (agentName) {
+                messageDiv.className = 'message agent-message';
+                messageDiv.textContent = `[${agentName}] ${message}`;
+            } else {
+                messageDiv.className = `message ${sender}-message`;
+                messageDiv.textContent = message;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function sendChatbotMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addChatbotMessage(message, 'user');
+                input.value = '';
+                
+                // Simulate bot response with multi-agent streaming
+                setTimeout(() => {
+                    let response = "I understand your request. ";
+                    
+                    if (message.toLowerCase().includes('asset') || message.toLowerCase().includes('equipment')) {
+                        const operationalCount = assetsData.filter(a => a.status === 'Operational').length;
+                        const maintenanceCount = assetsData.filter(a => a.status === 'Under Maintenance').length;
+                        const breakdownCount = assetsData.filter(a => a.status === 'Breakdown').length;
+                        response += `We currently have ${assetsData.length} total assets: ${operationalCount} operational, ${maintenanceCount} under maintenance, and ${breakdownCount} in breakdown status.`;
+                        addChatbotMessage(response, 'bot');
+                        
+                        // Simulate agent response
+                        setTimeout(() => {
+                            addChatbotMessage("I'm analyzing the asset data for you...", 'bot', 'AssetManagementAgent');
+                        }, 500);
+                        
+                        setTimeout(() => {
+                            addChatbotMessage("Found 2 assets requiring immediate attention: Crane Liebherr LTM 1120 (Breakdown) and Forklift Toyota 8FGCU25 (Breakdown).", 'bot', 'AssetManagementAgent');
+                        }, 1500);
+                    } else if (message.toLowerCase().includes('work order') || message.toLowerCase().includes('workorder')) {
+                        const openCount = workOrdersData.filter(wo => wo.status === 'Open' || wo.status === 'Assigned').length;
+                        const inProgressCount = workOrdersData.filter(wo => wo.status === 'In Progress').length;
+                        const completedCount = workOrdersData.filter(wo => wo.status === 'Completed').length;
+                        response += `There are currently ${workOrdersData.length} work orders: ${openCount} open, ${inProgressCount} in progress, and ${completedCount} completed.`;
+                        addChatbotMessage(response, 'bot');
+                        
+                        // Simulate agent response
+                        setTimeout(() => {
+                            addChatbotMessage("Checking work order priorities...", 'bot', 'WorkOrderAgent');
+                        }, 500);
+                        
+                        setTimeout(() => {
+                            addChatbotMessage("Identified 2 critical work orders: WO-1001 (Crane repair) and WO-1002 (Forklift repair) require immediate attention.", 'bot', 'WorkOrderAgent');
+                        }, 1500);
+                    } else if (message.toLowerCase().includes('maintenance') || message.toLowerCase().includes('schedule')) {
+                        const activeCount = maintenanceSchedulesData.filter(ms => ms.status === 'Active').length;
+                        const overdueCount = maintenanceSchedulesData.filter(ms => ms.status === 'Overdue').length;
+                        response += `We have ${maintenanceSchedulesData.length} maintenance schedules: ${activeCount} active and ${overdueCount} overdue.`;
+                        addChatbotMessage(response, 'bot');
+                        
+                        // Simulate agent response
+                        setTimeout(() => {
+                            addChatbotMessage("Analyzing maintenance schedules...", 'bot', 'MaintenanceAgent');
+                        }, 500);
+                        
+                        setTimeout(() => {
+                            addChatbotMessage("2 maintenance schedules are overdue: Bulldozer Komatsu D65 (Weekly) and Forklift Toyota 8FGCU25 (Monthly).", 'bot', 'MaintenanceAgent');
+                        }, 1500);
+                    } else if (message.toLowerCase().includes('report')) {
+                        response += "I can help you generate various reports. Would you like to see asset inventory, work orders, maintenance schedules, or equipment status reports?";
+                        addChatbotMessage(response, 'bot');
+                    } else {
+                        response += "How else can I assist with your maintenance management today?";
+                        addChatbotMessage(response, 'bot');
+                    }
+                }, 1000);
+            }
+        }
+
+        function handleChatbotInput(event) {
+            if (event.key === 'Enter') {
+                sendChatbotMessage();
+            }
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            // Update total assets count
+            document.getElementById('totalAssetsCount').textContent = assetsData.length;
+            
+            // Update operational count
+            const operationalCount = assetsData.filter(a => a.status === 'Operational').length;
+            document.getElementById('operationalCount').textContent = operationalCount;
+            
+            // Update maintenance count
+            const maintenanceCount = assetsData.filter(a => a.status === 'Under Maintenance').length;
+            document.getElementById('maintenanceCount').textContent = maintenanceCount;
+            
+            // Update breakdown count
+            const breakdownCount = assetsData.filter(a => a.status === 'Breakdown').length;
+            document.getElementById('breakdownCount').textContent = breakdownCount;
+            
+            // Update pending work orders count
+            const pendingWorkOrdersCount = workOrdersData.filter(wo => wo.status !== 'Completed' && wo.status !== 'Cancelled').length;
+            document.getElementById('pendingWorkOrdersCount').textContent = pendingWorkOrdersCount;
+            
+            // Update overdue maintenance count
+            const overdueMaintenanceCount = maintenanceSchedulesData.filter(ms => ms.status === 'Overdue').length;
+            document.getElementById('overdueMaintenanceCount').textContent = overdueMaintenanceCount;
+            
+            // Update trends
+            document.getElementById('operationalTrend').textContent = `${operationalCount} ready for use`;
+            document.getElementById('maintenanceTrend').textContent = `${maintenanceCount} scheduled`;
+            document.getElementById('breakdownTrend').textContent = `${breakdownCount} require attention`;
+            document.getElementById('workOrdersTrend').textContent = `${pendingWorkOrdersCount} active tasks`;
+            document.getElementById('overdueTrend').textContent = `${overdueMaintenanceCount} need attention`;
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Initialize maintenance chart
+            const maintenanceCanvas = document.getElementById('maintenanceChart');
+            if (maintenanceCanvas) {
+                const ctx = maintenanceCanvas.getContext('2d');
+                drawMaintenanceChart(ctx);
+            }
+            
+            // Initialize equipment status chart
+            const equipmentStatusCanvas = document.getElementById('equipmentStatusChart');
+            if (equipmentStatusCanvas) {
+                const ctx = equipmentStatusCanvas.getContext('2d');
+                drawEquipmentStatusChart(ctx);
+            }
+        }
+
+        // Draw maintenance chart
+        function drawMaintenanceChart(ctx) {
+            // Clear canvas
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            
+            // Mock data for maintenance schedule overview
+            const months = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+            const scheduled = [12, 15, 18, 22, 25, 28]; // Scheduled maintenance
+            const completed = [10, 14, 16, 20, 23, 25]; // Completed maintenance
+            const overdue = [2, 1, 2, 2, 2, 3]; // Overdue maintenance
+            
+            // Chart dimensions and styling
+            const margin = { top: 40, right: 30, bottom: 40, left: 50 };
+            const chartWidth = ctx.canvas.width - margin.left - margin.right;
+            const chartHeight = ctx.canvas.height - margin.top - margin.bottom;
+            
+            // Find max values for scaling
+            const maxCount = Math.max(...scheduled, ...completed, ...overdue);
+            
+            // Draw chart title
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 14px Segoe UI, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Maintenance Schedule Overview', ctx.canvas.width / 2, 20);
+            
+            // Draw grid lines and labels
+            ctx.strokeStyle = '#e9ecef';
+            ctx.lineWidth = 1;
+            ctx.font = '10px Segoe UI, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            
+            // Vertical grid lines and month labels
+            months.forEach((month, index) => {
+                const x = margin.left + (index * chartWidth / (months.length - 1));
+                
+                // Grid line
+                ctx.beginPath();
+                ctx.moveTo(x, margin.top);
+                ctx.lineTo(x, margin.top + chartHeight);
+                ctx.stroke();
+                
+                // Month label
+                ctx.fillStyle = '#495057';
+                ctx.fillText(month, x, margin.top + chartHeight + 20);
+            });
+            
+            // Horizontal grid lines and value labels
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            
+            for (let i = 0; i <= 5; i++) {
+                const value = Math.round((maxCount * i / 5) / 5) * 5; // Round to nearest 5
+                const y = margin.top + chartHeight - (i * chartHeight / 5);
+                
+                // Grid line
+                ctx.beginPath();
+                ctx.moveTo(margin.left, y);
+                ctx.lineTo(margin.left + chartWidth, y);
+                ctx.stroke();
+                
+                // Value label
+                ctx.fillStyle = '#495057';
+                ctx.fillText(value.toString(), margin.left - 10, y);
+            }
+            
+            // Draw scheduled maintenance line
+            ctx.beginPath();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#2196F3';
+            
+            scheduled.forEach((count, index) => {
+                const x = margin.left + (index * chartWidth / (months.length - 1));
+                const y = margin.top + chartHeight - (count / maxCount) * chartHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            // Draw data points for scheduled maintenance
+            ctx.fillStyle = '#2196F3';
+            scheduled.forEach((count, index) => {
+                const x = margin.left + (index * chartWidth / (months.length - 1));
+                const y = margin.top + chartHeight - (count / maxCount) * chartHeight;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Data point label
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 10px Segoe UI, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(count.toString(), x, y - 15);
+                ctx.fillStyle = '#2196F3';
+            });
+            
+            // Draw completed maintenance line
+            ctx.beginPath();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#4CAF50';
+            
+            completed.forEach((count, index) => {
+                const x = margin.left + (index * chartWidth / (months.length - 1));
+                const y = margin.top + chartHeight - (count / maxCount) * chartHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            // Draw data points for completed maintenance
+            ctx.fillStyle = '#4CAF50';
+            completed.forEach((count, index) => {
+                const x = margin.left + (index * chartWidth / (months.length - 1));
+                const y = margin.top + chartHeight - (count / maxCount) * chartHeight;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Data point label
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 10px Segoe UI, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(count.toString(), x, y - 15);
+                ctx.fillStyle = '#4CAF50';
+            });
+            
+            // Draw overdue maintenance line
+            ctx.beginPath();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#f44336';
+            ctx.setLineDash([5, 3]); // Dashed line
+            
+            overdue.forEach((count, index) => {
+                const x = margin.left + (index * chartWidth / (months.length - 1));
+                const y = margin.top + chartHeight - (count / maxCount) * chartHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            ctx.setLineDash([]); // Reset line dash
+            
+            // Draw data points for overdue maintenance
+            ctx.fillStyle = '#f44336';
+            overdue.forEach((count, index) => {
+                const x = margin.left + (index * chartWidth / (months.length - 1));
+                const y = margin.top + chartHeight - (count / maxCount) * chartHeight;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Data point label
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 10px Segoe UI, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(count.toString(), x, y - 15);
+                ctx.fillStyle = '#f44336';
+            });
+            
+            // Draw legend
+            ctx.font = '11px Segoe UI, Arial, sans-serif';
+            ctx.textAlign = 'left';
+            
+            // Scheduled legend
+            ctx.fillStyle = '#2196F3';
+            ctx.fillRect(margin.left, ctx.canvas.height - 45, 15, 3);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillText('Scheduled', margin.left + 20, ctx.canvas.height - 43);
+            
+            // Completed legend
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(margin.left + 100, ctx.canvas.height - 45, 15, 3);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillText('Completed', margin.left + 120, ctx.canvas.height - 43);
+            
+            // Overdue legend
+            ctx.fillStyle = '#f44336';
+            ctx.fillRect(margin.left + 200, ctx.canvas.height - 45, 15, 3);
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(margin.left + 200, ctx.canvas.height - 43.5);
+            ctx.lineTo(margin.left + 215, ctx.canvas.height - 43.5);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillText('Overdue', margin.left + 220, ctx.canvas.height - 43);
+        }
+
+        // Draw equipment status chart
+        function drawEquipmentStatusChart(ctx) {
+            // Clear canvas
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            
+            // Calculate status counts
+            const statusCounts = {
+                'Operational': assetsData.filter(a => a.status === 'Operational').length,
+                'Under Maintenance': assetsData.filter(a => a.status === 'Under Maintenance').length,
+                'Breakdown': assetsData.filter(a => a.status === 'Breakdown').length,
+                'Out of Service': assetsData.filter(a => a.status === 'Out of Service').length
+            };
+            
+            // Chart dimensions and styling
+            const margin = { top: 30, right: 180, bottom: 30, left: 30 };
+            const chartWidth = ctx.canvas.width - margin.left - margin.right;
+            const chartHeight = ctx.canvas.height - margin.top - margin.bottom;
+            
+            const centerX = margin.left + chartWidth / 2;
+            const centerY = margin.top + chartHeight / 2;
+            const radius = Math.min(chartWidth, chartHeight) * 0.35;
+            const totalAssets = assetsData.length;
+            
+            const statuses = Object.keys(statusCounts);
+            
+            // Draw chart title
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 14px Segoe UI, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Equipment Status Distribution', ctx.canvas.width / 2, 20);
+            
+            // Draw pie chart if we have data
+            if (statuses.length > 0 && totalAssets > 0) {
+                let startAngle = -Math.PI / 2; // Start from top
+                
+                // Draw pie slices with better spacing
+                statuses.forEach((status, index) => {
+                    const count = statusCounts[status];
+                    if (count > 0) {
+                        const sliceAngle = (count / totalAssets) * 2 * Math.PI;
+                        const endAngle = startAngle + sliceAngle;
+                        const midAngle = startAngle + sliceAngle / 2;
+                        
+                        // Draw slice with gradient
+                        const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+                        const baseColor = getStatusColor(status);
+                        gradient.addColorStop(0, lightenColor(baseColor, 30));
+                        gradient.addColorStop(1, baseColor);
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(centerX, centerY);
+                        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                        ctx.closePath();
+                        ctx.fillStyle = gradient;
+                        ctx.fill();
+                        
+                        // Draw white border
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        
+                        // Draw value label on slice if large enough
+                        if (sliceAngle > 0.5) { // Show labels for significant slices
+                            const labelRadius = radius * 0.7;
+                            const labelX = centerX + labelRadius * Math.cos(midAngle);
+                            const labelY = centerY + labelRadius * Math.sin(midAngle);
+                            
+                            const percentage = Math.round((count / totalAssets) * 100);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.font = 'bold 12px Segoe UI, Arial, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(`${percentage}%`, labelX, labelY);
+                        }
+                        
+                        startAngle = endAngle;
+                    }
+                });
+            } else {
+                // Draw "No data" message
+                ctx.fillStyle = '#6c757d';
+                ctx.font = '14px Segoe UI, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data available', centerX, centerY);
+            }
+            
+            // Draw clean legend on the right side
+            const legendX = ctx.canvas.width - margin.right + 20;
+            let legendY = 60;
+            const legendBoxSize = 12;
+            const legendSpacing = 30;
+            
+            ctx.font = '11px Segoe UI, Arial, sans-serif';
+            ctx.textAlign = 'left';
+            
+            // Legend title
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 12px Segoe UI, Arial, sans-serif';
+            ctx.fillText('Status', legendX, legendY - 15);
+            ctx.font = '11px Segoe UI, Arial, sans-serif';
+            
+            statuses.forEach((status, index) => {
+                const count = statusCounts[status];
+                const percentage = totalAssets > 0 ? Math.round((count / totalAssets) * 100) : 0;
+                
+                // Draw color box
+                ctx.fillStyle = getStatusColor(status);
+                ctx.fillRect(legendX, legendY - 8, legendBoxSize, legendBoxSize);
+                
+                // Draw border around color box
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(legendX, legendY - 8, legendBoxSize, legendBoxSize);
+                
+                // Draw status name and stats
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = '11px Segoe UI, Arial, sans-serif';
+                ctx.fillText(status, legendX + legendBoxSize + 8, legendY);
+                
+                // Draw percentage and count
+                ctx.fillStyle = '#6c757d';
+                ctx.font = '10px Segoe UI, Arial, sans-serif';
+                ctx.fillText(`${count} assets (${percentage}%)`, legendX + legendBoxSize + 8, legendY + 12);
+                
+                legendY += legendSpacing;
+            });
+            
+            // Draw total summary
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 11px Segoe UI, Arial, sans-serif';
+            ctx.fillText(`Total: ${totalAssets} assets`, legendX, legendY + 5);
+        }
+
+        // Get color for status
+        function getStatusColor(status) {
+            const colors = {
+                'Operational': '#4CAF50',
+                'Under Maintenance': '#FF9800',
+                'Breakdown': '#f44336',
+                'Out of Service': '#9E9E9E'
+            };
+            return colors[status] || '#666666';
+        }
+
+        // Helper function to lighten a color
+        function lightenColor(color, percent) {
+            // Remove # if present
+            let hex = color.replace('#', '');
+            
+            // Parse r, g, b values
+            let r = parseInt(hex.substring(0, 2), 16);
+            let g = parseInt(hex.substring(2, 4), 16);
+            let b = parseInt(hex.substring(4, 6), 16);
+            
+            // Lighten each component
+            r = Math.min(255, Math.floor(r + (255 - r) * (percent / 100)));
+            g = Math.min(255, Math.floor(g + (255 - g) * (percent / 100)));
+            b = Math.min(255, Math.floor(b + (255 - b) * (percent / 100)));
+            
+            // Convert back to hex
+            return '#' + r.toString(16).padStart(2, '0') + 
+                         g.toString(16).padStart(2, '0') + 
+                         b.toString(16).padStart(2, '0');
+        }
+
+        // Global functions for inline event handlers
+        function openAddAssetModal() {
+            openModal('addAsset');
+        }
+
+        function openAddWorkOrderModal() {
+            openModal('addWorkOrder');
+        }
+
+        function openAddMaintenanceScheduleModal() {
+            openModal('addMaintenanceSchedule');
+        }
+    </script>
+</body>
+</html>

@@ -26,6 +26,7 @@ import LocalContentPage from "./pages/01600-local-content/components/01600-local
 import LogisticsPage from "./pages/01700-logistics/components/01700-logistics-page.js";
 import OperationsPage from "./pages/01800-operations/components/01800-operations-page.js";
 import StockManagementPage from "./pages/01800-operations/components/01800-stock-management-page.js";
+import MaintenanceManagementPage from "./pages/01800-operations/01800-maintenance-management-index.js";
 import OtherPartiesPage from "./pages/01850-other-parties/components/01850-other-parties-page.js";
 import InformationTechnologyPage from "./pages/02050-information-technology/components/02050-information-technology-page.js";
 import InspectionPage from "./pages/02075-inspection/components/02075-inspection-page.js";
@@ -216,6 +217,8 @@ function App() {
               <Route path="/legal" element={<LegalPage />} />
               <Route path="/operations" element={<OperationsPage />} />
               <Route path="/stock-management" element={<StockManagementPage />} />
+              <Route path="/maintenance-management" element={<MaintenanceManagementPage />} />
+              <Route path="/01800-maintenance-management" element={<MaintenanceManagementPage />} />
               <Route path="/other-parties" element={<OtherPartiesPage />} />
               <Route path="/procurement" element={<ProcurementPage />} />
               <Route

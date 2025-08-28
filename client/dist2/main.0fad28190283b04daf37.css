@@ -35919,6 +35919,382 @@ body {
     }
 }
 
+/* Maintenance Management Page Styles */
+
+.maintenance-management-page {
+  min-height: 100vh;
+  /* background-color: #f8f9fa; */
+  color: #000000;
+}
+
+/* Dashboard Cards */
+
+.dashboard-card {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  margin-bottom: 1rem;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #000000;
+  line-height: 1;
+}
+
+.dashboard-label {
+  font-size: 0.9rem;
+  color: #6c757d;
+  margin-top: 5px;
+}
+
+/* Main Content Card */
+
+.maintenance-card {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+}
+
+.maintenance-card .card-header {
+  background: linear-gradient(135deg, #FF8C00, #FFA500);
+  color: white;
+  border-radius: 12px 12px 0 0;
+  padding: 1rem 1.5rem;
+  border-bottom: none;
+}
+
+.maintenance-card .card-header h3 {
+  color: #000000;
+  font-weight: 600;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Tab Styling */
+
+.maintenance-tabs .nav-link {
+  color: #000000;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-bottom: none;
+  padding: 15px 20px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.maintenance-tabs .nav-link:hover {
+  background-color: #e9ecef;
+  color: #000000;
+}
+
+.maintenance-tabs .nav-link.active {
+  background-color: #FF8C00;
+  color: white;
+  border-color: #FF8C00;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3);
+}
+
+.tab-content-wrapper {
+  background: white;
+  border-radius: 0 0 10px 10px;
+}
+
+.controls-section {
+  border-bottom: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+}
+
+/* Orange Button Styling - Primary requirement */
+
+/* Orange Button Styling - Primary requirement */
+
+.maintenance-btn {
+  background: linear-gradient(135deg, #FF8C00, #FFA500);
+  color: #000000; /* Changed to black text */
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.2);
+}
+
+.maintenance-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 140, 0, 0.3);
+  background: linear-gradient(135deg, #FF7F00, #FF9500);
+  color: #000000; /* Ensure text remains black on hover */
+}
+
+.maintenance-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(255, 140, 0, 0.2);
+  color: #000000; /* Ensure text remains black on active */
+}
+
+.maintenance-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  color: #000000; /* Ensure text remains black on disabled */
+}
+
+/* Specific button variants (if needed, otherwise use .maintenance-btn directly) */
+
+.maintenance-btn-primary {
+  background: linear-gradient(135deg, #FF8C00, #FFA500) !important;
+  color: #000000 !important;
+}
+
+.maintenance-btn-primary:hover,
+.maintenance-btn-primary:focus,
+.maintenance-btn-primary:active {
+  background: linear-gradient(135deg, #FF7F00, #FF9500) !important;
+  color: #000000 !important;
+}
+
+.maintenance-btn-secondary {
+  background-color: #f0f0f0 !important;
+  color: #000000 !important;
+  border: 1px solid #ccc !important;
+  box-shadow: none !important;
+}
+
+.maintenance-btn-secondary:hover,
+.maintenance-btn-secondary:focus,
+.maintenance-btn-secondary:active {
+  background-color: #e0e0e0 !important;
+  color: #000000 !important;
+  border-color: #bbb !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1) !important;
+}
+
+.maintenance-btn-warning {
+  background-color: #ffc107 !important;
+  color: #000000 !important;
+  border: 1px solid #ffc107 !important;
+}
+
+.maintenance-btn-warning:hover,
+.maintenance-btn-warning:focus,
+.maintenance-btn-warning:active {
+  background-color: #e0a800 !important;
+  color: #000000 !important;
+  border-color: #e0a800 !important;
+}
+
+/* Table Styling */
+
+.maintenance-table {
+  color: #000000;
+  margin-bottom: 0;
+}
+
+.maintenance-table thead th {
+  background-color: #f0f0f0;
+  color: #000000;
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+  padding: 15px;
+}
+
+.maintenance-table tbody td {
+  padding: 15px;
+  color: #000000;
+  border-bottom: 1px solid #dee2e6;
+  vertical-align: middle;
+}
+
+.maintenance-table tbody tr:hover {
+  background-color: #fff3cd;
+}
+
+.sortable-header {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+.sortable-header:hover {
+  background-color: #e9ecef;
+}
+
+/* Search Input Styling */
+
+.input-group-text {
+  background-color: #f8f9fa;
+  border-color: #dee2e6;
+  color: #6c757d;
+}
+
+.form-control:focus {
+  border-color: #FF8C00;
+  box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+}
+
+/* Badge Styling */
+
+.badge {
+  font-size: 0.8rem;
+  padding: 5px 8px;
+  font-weight: 500;
+}
+
+/* Status-specific styling */
+
+.text-success {
+  color: #28a745 !important;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+}
+
+.text-danger {
+  color: #dc3545 !important;
+}
+
+.text-info {
+  color: #17a2b8 !important;
+}
+
+/* Loading Spinner */
+
+.page-container {
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Logout Button */
+
+.logout-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF8C00, #FFA500);
+  color: #000000;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 6000;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(135deg, #FF7F00, #FF9500);
+}
+
+.logout-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Checkbox Styling */
+
+.form-check-input:checked {
+  background-color: #FF8C00;
+  border-color: #FF8C00;
+}
+
+.form-check-input:focus {
+  border-color: #FF8C00;
+  box-shadow: 0 0 0 0.25rem rgba(255, 140, 0, 0.25);
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+  .dashboard-card {
+    margin-bottom: 1rem;
+  }
+  
+  .maintenance-card {
+    margin: 1rem;
+  }
+  
+  .maintenance-table {
+    font-size: 0.9rem;
+  }
+  
+  .maintenance-btn {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+  }
+  
+  .controls-section .row {
+    flex-direction: column;
+  }
+  
+  .controls-section .text-end {
+    text-align: left !important;
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard-value {
+    font-size: 1.5rem;
+  }
+  
+  .maintenance-tabs .nav-link {
+    padding: 10px 15px;
+    font-size: 0.9rem;
+  }
+  
+  .maintenance-table thead th,
+  .maintenance-table tbody td {
+    padding: 10px;
+  }
+}
+
+/* Print Styles */
+
+@media print {
+  .logout-button,
+  .maintenance-btn,
+  .form-check-input {
+    display: none;
+  }
+  
+  .maintenance-card {
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+  
+  body {
+    background: white;
+    color: black;
+  }
+  
+  .maintenance-table {
+    border: 1px solid #000;
+  }
+}
+
 /* Base Styles */
 
 /* Import Layout System */
@@ -121988,4 +122364,4 @@ button,
 }
 
 
-/*# sourceMappingURL=main.da2262ac6342544a1476.css.map*/
+/*# sourceMappingURL=main.0fad28190283b04daf37.css.map*/

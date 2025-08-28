@@ -115,7 +115,7 @@ const PromptsManagement = () => {
   // Fetch sectors from API
   const fetchSectors = async () => {
     try {
-      const response = await fetch('/api/sector-management/sectors');
+      const response = await fetch('/api/sectors');
       if (!response.ok) {
         console.warn(`Sectors API response not ok: ${response.status}`);
         throw new Error(`HTTP error! status: ${response.status}`);

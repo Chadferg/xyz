@@ -664,7 +664,8 @@ const MASTER_TEMPLATE = [
       { title: 'Operations', url: '/operations' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
-      { title: 'Stock Management', url: '/stock-management' }
+      { title: 'Stock Management', url: '/stock-management' },
+      { title: 'Maintenance Management', url: '/maintenance-management' }
     ],
     subsections: {}
   },

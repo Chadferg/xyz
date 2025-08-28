@@ -29,6 +29,7 @@ import testRouter from "./src/routes/test-routes.js";
 import tavilyTestRouter from "./src/routes/tavily-test-routes.js";
 import procurementRouter from "./src/routes/procurement-routes.js";
 import contractorsRouter from "./src/routes/contractors-routes.js";
+import maintenanceRouter from "./src/routes/maintenance-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -126,6 +127,9 @@ app.use("/api/procurement", procurementRouter);
 
 // Use the contractors router
 app.use("/api/contractors", contractorsRouter);
+
+// Use the maintenance router
+app.use("/api/maintenance", maintenanceRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {
