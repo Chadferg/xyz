@@ -62,15 +62,8 @@ const ContractorVettingPageComponent = () => {
         }
         await settingsManager.initialize();
         console.log("[ContractorVetting] Settings manager initialized");
-        try {
-          await settingsManager.applySettings();
-          console.log("[ContractorVetting] Settings applied successfully");
-        } catch (applyError) {
-          console.warn(
-            "[ContractorVetting] Could not apply settings, using defaults:",
-            applyError
-          );
-        }
+        // await settingsManager.applySettings(); // DO NOT CALL as per documentation
+        console.log("[ContractorVetting] Settings manager initialized - using defaults");
         setIsSettingsInitialized(true);
       } catch (err) {
         console.error("[ContractorVetting] Error initializing settings:", {

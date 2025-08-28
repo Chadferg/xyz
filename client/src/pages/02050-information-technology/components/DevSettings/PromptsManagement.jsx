@@ -117,31 +117,30 @@ const PromptsManagement = () => {
     try {
       const response = await fetch('/api/sector-management/sectors');
       if (!response.ok) {
+        console.warn(`Sectors API response not ok: ${response.status}`);
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const result = await response.json();
       if (result.sectors && Array.isArray(result.sectors)) {
         setSectors(result.sectors);
+        console.log('Sectors loaded successfully:', result.sectors.length);
       } else if (Array.isArray(result)) {
         // Handle direct array response
         setSectors(result);
+        console.log('Sectors loaded successfully (direct array):', result.length);
       } else {
         console.warn('Sectors data format unexpected:', result);
         setSectors([]);
       }
     } catch (error) {
-      console.error('Error fetching sectors:', error);
-      // Only fallback to mock data in development mode
-      if (process.env.NODE_ENV === 'development') {
-        setSectors([
-          { sector_id: 'epcm-sector-uuid', sector_name: 'EPCM' },
-          { sector_id: 'contractor-sector-uuid', sector_name: 'Contractor' },
-          { sector_id: 'legal-sector-uuid', sector_name: 'Legal' },
-          { sector_id: 'finance-sector-uuid', sector_name: 'Finance' }
-        ]);
-      } else {
-        setSectors([]);
-      }
+      console.warn('Error fetching sectors, using fallback:', error.message);
+      // Always provide fallback data to prevent UI issues
+      setSectors([
+        { sector_id: 'epcm-sector-uuid', sector_name: 'EPCM' },
+        { sector_id: 'contractor-sector-uuid', sector_name: 'Contractor' },
+        { sector_id: 'legal-sector-uuid', sector_name: 'Legal' },
+        { sector_id: 'finance-sector-uuid', sector_name: 'Finance' }
+      ]);
     }
   };
 
@@ -244,52 +243,62 @@ const PromptsManagement = () => {
 
   const handleSave = async (values) => {
     try {
+      // Validate and parse metadata JSON
+      let parsedMetadata = {};
+      if (values.metadata && values.metadata.trim()) {
+        try {
+          parsedMetadata = JSON.parse(values.metadata);
+        } catch (jsonError) {
+          console.warn('Invalid JSON in metadata, using empty object:', jsonError);
+          message.warning('Invalid JSON in metadata field, using empty metadata instead');
+          parsedMetadata = {};
+        }
+      }
+
       // Ensure organization_id is properly handled
       const promptData = {
         ...values,
         organization_id: values.organization_id || null,
-        metadata: values.metadata ? JSON.parse(values.metadata) : {}
+        sector_id: values.sector_id || null,
+        metadata: parsedMetadata
       };
 
-      let result;
+      console.log('Saving prompt data:', promptData);
+
+      let response, result;
       
       if (editingPrompt) {
         // Update existing prompt
-        const response = await fetch(`/api/prompts/${editingPrompt.id}`, {
+        response = await fetch(`/api/prompts/${editingPrompt.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(promptData)
         });
-        
-        result = await response.json();
-        
-        if (result.success) {
-          message.success('Prompt updated successfully');
-        } else {
-          throw new Error(result.error || 'Failed to update prompt');
-        }
       } else {
         // Create new prompt
-        const response = await fetch('/api/prompts', {
+        response = await fetch('/api/prompts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(promptData)
         });
-        
-        result = await response.json();
-        
-        if (result.success) {
-          message.success('Prompt created successfully');
-        } else {
-          throw new Error(result.error || 'Failed to create prompt');
-        }
+      }
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
       
-      setModalVisible(false);
-      form.resetFields();
-      fetchPrompts(currentPage, pageSize);
+      result = await response.json();
+      
+      if (result.success) {
+        message.success(`Prompt ${editingPrompt ? 'updated' : 'created'} successfully`);
+        setModalVisible(false);
+        form.resetFields();
+        fetchPrompts(currentPage, pageSize);
+      } else {
+        throw new Error(result.error || `Failed to ${editingPrompt ? 'update' : 'create'} prompt`);
+      }
     } catch (error) {
-      console.error('Error saving prompt:', error);
+      console.warn('Error saving prompt:', error.message);
       message.error(`Failed to save prompt: ${error.message}`);
     }
   };

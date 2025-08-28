@@ -43,6 +43,10 @@ const SupplierDirectoryPage = () => {
   const [showExportModal, setShowExportModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editFormData, setEditFormData] = useState({});
+  const [availableProjects, setAvailableProjects] = useState([]);
+  const [selectedProjects, setSelectedProjects] = useState([]);
 
   // Import states
   const [importFile, setImportFile] = useState(null);
@@ -227,10 +231,62 @@ const SupplierDirectoryPage = () => {
     }
   }, [supabaseClient, currentUser]);
 
-  // Fetch suppliers when dependencies are ready
+  // Fetch projects from Supabase
+  const fetchProjects = useCallback(async () => {
+    if (!supabaseClient) {
+      console.log("[SupplierDirectory] Supabase client not ready for projects");
+      return;
+    }
+
+    try {
+      console.log("[SupplierDirectory] Fetching projects from Supabase...");
+
+      // Fetch projects from Supabase
+      const { data, error } = await supabaseClient
+        .from('projects')
+        .select('id, name, project_code, description, status')
+        .order('name', { ascending: true });
+
+      if (error) {
+        console.error("[SupplierDirectory] Projects Supabase error:", error);
+        // Use mock projects as fallback
+        setAvailableProjects([
+          { id: 'proj_001', name: 'Office Complex Alpha', project_code: 'OCA-001', description: 'Large office complex development' },
+          { id: 'proj_002', name: 'Residential Tower Beta', project_code: 'RTB-001', description: 'High-rise residential development' },
+          { id: 'proj_003', name: 'Industrial Park Gamma', project_code: 'IPG-001', description: 'Industrial park construction' },
+          { id: 'proj_004', name: 'Shopping Center Delta', project_code: 'SCD-001', description: 'Retail shopping center' },
+        ]);
+        return;
+      }
+
+      // Transform projects data
+      const transformedProjects = data.map(project => ({
+        id: project.id,
+        name: project.name,
+        project_code: project.project_code || '',
+        description: project.description || '',
+        status: project.status || 'active',
+      }));
+
+      setAvailableProjects(transformedProjects);
+      console.log("[SupplierDirectory] Projects loaded:", transformedProjects.length);
+    } catch (error) {
+      console.error("[SupplierDirectory] Error fetching projects:", error);
+      // Use mock projects as fallback
+      setAvailableProjects([
+        { id: 'proj_001', name: 'Office Complex Alpha', project_code: 'OCA-001', description: 'Large office complex development' },
+        { id: 'proj_002', name: 'Residential Tower Beta', project_code: 'RTB-001', description: 'High-rise residential development' },
+        { id: 'proj_003', name: 'Industrial Park Gamma', project_code: 'IPG-001', description: 'Industrial park construction' },
+        { id: 'proj_004', name: 'Shopping Center Delta', project_code: 'SCD-001', description: 'Retail shopping center' },
+      ]);
+    }
+  }, [supabaseClient]);
+
+  // Fetch suppliers and projects when dependencies are ready
   useEffect(() => {
     fetchSuppliers();
-  }, [fetchSuppliers]);
+    fetchProjects();
+  }, [fetchSuppliers, fetchProjects]);
 
   // Filter and sort suppliers
   const filteredAndSortedSuppliers = suppliers
@@ -721,6 +777,158 @@ const SupplierDirectoryPage = () => {
     setImportStep('upload');
     setImportProgress(0);
     setImportErrors([]);
+  };
+
+  // Compliance status options
+  const complianceStatuses = [
+    { value: "compliant", label: "Compliant", color: "success" },
+    { value: "non_compliant", label: "Non-Compliant", color: "danger" },
+    { value: "pending_review", label: "Pending Review", color: "warning" },
+    { value: "under_review", label: "Under Review", color: "info" },
+    { value: "expired", label: "Expired", color: "secondary" },
+  ];
+
+  // Handle edit mode functions
+  const handleEditSupplier = (supplier) => {
+    setEditFormData({
+      name: supplier.name,
+      contact_person: supplier.contact_person,
+      email: supplier.email,
+      phone: supplier.phone,
+      website: supplier.website || '',
+      supplier_type: supplier.supplier_type,
+      address: supplier.address,
+      tax_number: supplier.tax_number,
+      compliance_status: supplier.compliance_status,
+      goods_services: supplier.goods_services || '',
+    });
+    
+    // Set selected projects - for now using mock project assignment
+    // In a real implementation, this would fetch supplier-project associations
+    const currentProjects = availableProjects.filter(project => 
+      project.id === supplier.project_id
+    );
+    setSelectedProjects(currentProjects.map(p => p.id));
+    
+    setIsEditMode(true);
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditMode(false);
+    setEditFormData({});
+    setSelectedProjects([]);
+  };
+
+  const handleSaveSupplier = async () => {
+    try {
+      console.log('[SupplierDirectory] Saving supplier:', editFormData);
+      
+      if (!supabaseClient) {
+        // Fallback to mock behavior
+        setSuppliers((prev) =>
+          prev.map((s) =>
+            s.id === selectedSupplier.id
+              ? {
+                  ...s,
+                  ...editFormData,
+                  last_activity: new Date().toISOString().split('T')[0],
+                }
+              : s
+          )
+        );
+        
+        // Update selectedSupplier for immediate UI update
+        setSelectedSupplier(prev => ({
+          ...prev,
+          ...editFormData,
+          last_activity: new Date().toISOString().split('T')[0],
+        }));
+        
+        addToast({
+          title: "Supplier Updated",
+          message: `${editFormData.name} has been updated successfully`,
+          variant: "success",
+        });
+        
+        setIsEditMode(false);
+        setEditFormData({});
+        setSelectedProjects([]);
+        return;
+      }
+
+      // Update supplier in Supabase
+      const { error } = await supabaseClient
+        .from('suppliers')
+        .update({
+          ...editFormData,
+          last_activity: new Date().toISOString()
+        })
+        .eq('id', selectedSupplier.id);
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      // Update local state
+      setSuppliers((prev) =>
+        prev.map((s) =>
+          s.id === selectedSupplier.id
+            ? {
+                ...s,
+                ...editFormData,
+                last_activity: new Date().toISOString().split('T')[0],
+              }
+            : s
+        )
+      );
+
+      // Update selectedSupplier for immediate UI update
+      setSelectedSupplier(prev => ({
+        ...prev,
+        ...editFormData,
+        last_activity: new Date().toISOString().split('T')[0],
+      }));
+
+      addToast({
+        title: "Supplier Updated",
+        message: `${editFormData.name} has been updated successfully`,
+        variant: "success",
+      });
+
+      setIsEditMode(false);
+      setEditFormData({});
+      setSelectedProjects([]);
+
+      // Refresh suppliers list
+      setTimeout(() => {
+        fetchSuppliers();
+      }, 1000);
+
+    } catch (error) {
+      console.error('[SupplierDirectory] Error saving supplier:', error);
+      addToast({
+        title: "Error",
+        message: `Failed to update supplier. Please try again.`,
+        variant: "danger",
+      });
+    }
+  };
+
+  const handleEditInputChange = (field, value) => {
+    setEditFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleProjectToggle = (projectId) => {
+    setSelectedProjects(prev => {
+      if (prev.includes(projectId)) {
+        return prev.filter(id => id !== projectId);
+      } else {
+        return [...prev, projectId];
+      }
+    });
   };
 
   if (isLoading && suppliers.length === 0) {
@@ -1477,15 +1685,21 @@ const SupplierDirectoryPage = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* Supplier Detail Modal */}
+      {/* Enhanced Supplier Detail/Edit Modal */}
       <Modal
         show={showSupplierDetailModal}
-        onHide={() => setShowSupplierDetailModal(false)}
-        size="xl"
+        onHide={() => {
+          setShowSupplierDetailModal(false);
+          handleCancelEdit();
+        }}
+        className="supplier-edit-modal-enhanced"
+        backdrop="static"
+        keyboard={false}
       >
         <Modal.Header closeButton>
-          <Modal.Title>
-            <i className="bi bi-building me-2"></i>Supplier Details
+          <Modal.Title className="text-black">
+            <i className="bi bi-building me-2 text-black"></i>
+            {isEditMode ? "Edit Supplier" : "Supplier Details"}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
@@ -1493,81 +1707,269 @@ const SupplierDirectoryPage = () => {
             <Row className="g-4">
               <Col md={8}>
                 <Card>
-                  <Card.Header>
-                    <h5 className="mb-0">
-                      {selectedSupplier.name}
-                      <Badge
-                        bg={
-                          approvalStatuses.find(
-                            (s) => s.value === selectedSupplier.approval_status
-                          )?.color || "secondary"
-                        }
-                        className="ms-2"
-                      >
-                        {selectedSupplier.approval_status.replace("_", " ")}
-                      </Badge>
+                  <Card.Header className="bg-primary text-white">
+                    <h5 className="mb-0 text-white">
+                      {isEditMode ? (
+                        <Form.Control
+                          type="text"
+                          value={editFormData.name || ''}
+                          onChange={(e) => handleEditInputChange('name', e.target.value)}
+                          className="form-control-lg fw-bold text-black"
+                          style={{ color: '#000000 !important' }}
+                        />
+                      ) : (
+                        selectedSupplier.name
+                      )}
+                      {!isEditMode && (
+                        <Badge
+                          bg={
+                            approvalStatuses.find(
+                              (s) => s.value === selectedSupplier.approval_status
+                            )?.color || "secondary"
+                          }
+                          className="ms-2"
+                        >
+                          {selectedSupplier.approval_status.replace("_", " ")}
+                        </Badge>
+                      )}
                     </h5>
                   </Card.Header>
                   <Card.Body>
                     <Row className="g-3">
                       <Col md={6}>
-                        <strong>Contact Person:</strong>
-                        <p className="mb-0">{selectedSupplier.contact_person}</p>
+                        <Form.Label className="fw-bold text-black">Contact Person:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Control
+                            type="text"
+                            value={editFormData.contact_person || ''}
+                            onChange={(e) => handleEditInputChange('contact_person', e.target.value)}
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          />
+                        ) : (
+                          <p className="mb-0 text-black">{selectedSupplier.contact_person}</p>
+                        )}
                       </Col>
                       <Col md={6}>
-                        <strong>Email:</strong>
-                        <p className="mb-0">
-                          <a href={`mailto:${selectedSupplier.email}`}>
-                            {selectedSupplier.email}
-                          </a>
-                        </p>
+                        <Form.Label className="fw-bold text-black">Email:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Control
+                            type="email"
+                            value={editFormData.email || ''}
+                            onChange={(e) => handleEditInputChange('email', e.target.value)}
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          />
+                        ) : (
+                          <p className="mb-0">
+                            <a href={`mailto:${selectedSupplier.email}`} className="text-black">
+                              {selectedSupplier.email}
+                            </a>
+                          </p>
+                        )}
                       </Col>
                       <Col md={6}>
-                        <strong>Phone:</strong>
-                        <p className="mb-0">
-                          <a href={`tel:${selectedSupplier.phone}`}>
-                            {selectedSupplier.phone}
-                          </a>
-                        </p>
+                        <Form.Label className="fw-bold text-black">Phone:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Control
+                            type="tel"
+                            value={editFormData.phone || ''}
+                            onChange={(e) => handleEditInputChange('phone', e.target.value)}
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          />
+                        ) : (
+                          <p className="mb-0">
+                            <a href={`tel:${selectedSupplier.phone}`} className="text-black">
+                              {selectedSupplier.phone}
+                            </a>
+                          </p>
+                        )}
                       </Col>
                       <Col md={6}>
-                        <strong>Supplier Type:</strong>
-                        <p className="mb-0 text-capitalize">
-                          {selectedSupplier.supplier_type.replace("_", " ")}
-                        </p>
+                        <Form.Label className="fw-bold text-black">Website:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Control
+                            type="url"
+                            value={editFormData.website || ''}
+                            onChange={(e) => handleEditInputChange('website', e.target.value)}
+                            placeholder="https://example.com"
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          />
+                        ) : (
+                          <p className="mb-0">
+                            {selectedSupplier.website && (
+                              <a 
+                                href={selectedSupplier.website.startsWith('http') ? selectedSupplier.website : `https://${selectedSupplier.website}`}
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-black"
+                              >
+                                {selectedSupplier.website}
+                              </a>
+                            )}
+                          </p>
+                        )}
+                      </Col>
+                      <Col md={6}>
+                        <Form.Label className="fw-bold text-black">Supplier Type:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Select
+                            value={editFormData.supplier_type || ''}
+                            onChange={(e) => handleEditInputChange('supplier_type', e.target.value)}
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          >
+                            {supplierTypes.filter(t => t.value !== "all").map((type) => (
+                              <option key={type.value} value={type.value} className="text-black">
+                                {type.label}
+                              </option>
+                            ))}
+                          </Form.Select>
+                        ) : (
+                          <p className="mb-0 text-capitalize text-black">
+                            {selectedSupplier.supplier_type.replace("_", " ")}
+                          </p>
+                        )}
+                      </Col>
+                      <Col md={6}>
+                        <Form.Label className="fw-bold text-black">Compliance Status:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Select
+                            value={editFormData.compliance_status || ''}
+                            onChange={(e) => handleEditInputChange('compliance_status', e.target.value)}
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          >
+                            {complianceStatuses.map((status) => (
+                              <option key={status.value} value={status.value} className="text-black">
+                                {status.label}
+                              </option>
+                            ))}
+                          </Form.Select>
+                        ) : (
+                          <p className="mb-0">
+                            <Badge
+                              bg={
+                                complianceStatuses.find(s => s.value === selectedSupplier.compliance_status)?.color || "warning"
+                              }
+                            >
+                              {selectedSupplier.compliance_status.replace("_", " ")}
+                            </Badge>
+                          </p>
+                        )}
                       </Col>
                       <Col md={12}>
-                        <strong>Address:</strong>
-                        <p className="mb-0">{selectedSupplier.address}</p>
+                        <Form.Label className="fw-bold text-black">Address:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Control
+                            as="textarea"
+                            rows={2}
+                            value={editFormData.address || ''}
+                            onChange={(e) => handleEditInputChange('address', e.target.value)}
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          />
+                        ) : (
+                          <p className="mb-0 text-black">{selectedSupplier.address}</p>
+                        )}
                       </Col>
                       <Col md={6}>
-                        <strong>Tax Number:</strong>
-                        <p className="mb-0">{selectedSupplier.tax_number}</p>
+                        <Form.Label className="fw-bold text-black">Tax Number:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Control
+                            type="text"
+                            value={editFormData.tax_number || ''}
+                            onChange={(e) => handleEditInputChange('tax_number', e.target.value)}
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          />
+                        ) : (
+                          <p className="mb-0 text-black">{selectedSupplier.tax_number}</p>
+                        )}
                       </Col>
                       <Col md={6}>
-                        <strong>Compliance Status:</strong>
-                        <p className="mb-0">
-                          <Badge
-                            bg={
-                              selectedSupplier.compliance_status === "compliant"
-                                ? "success"
-                                : selectedSupplier.compliance_status === "non_compliant"
-                                  ? "danger"
-                                  : "warning"
-                            }
-                          >
-                            {selectedSupplier.compliance_status.replace("_", " ")}
-                          </Badge>
-                        </p>
+                        <Form.Label className="fw-bold text-black">Goods & Services:</Form.Label>
+                        {isEditMode ? (
+                          <Form.Control
+                            as="textarea"
+                            rows={1}
+                            value={editFormData.goods_services || ''}
+                            onChange={(e) => handleEditInputChange('goods_services', e.target.value)}
+                            placeholder="Describe goods and services provided"
+                            className="text-black"
+                            style={{ color: '#000000 !important' }}
+                          />
+                        ) : (
+                          <p className="mb-0 text-black">{selectedSupplier.goods_services}</p>
+                        )}
                       </Col>
                     </Row>
+
+                    {/* Associated Projects Multi-Select Section */}
+                    <div className="mt-4 border-top pt-4">
+                      <Form.Label className="fw-bold text-black mb-3">
+                        <i className="bi bi-diagram-3 me-2"></i>Associated Projects:
+                      </Form.Label>
+                      {isEditMode ? (
+                        <div className="projects-multi-select p-3 border rounded" style={{ maxHeight: "300px", overflowY: "auto" }}>
+                          {availableProjects.length === 0 ? (
+                            <p className="text-muted text-black">Loading projects...</p>
+                          ) : (
+                            availableProjects.map((project) => (
+                              <Form.Check
+                                key={project.id}
+                                type="checkbox"
+                                id={`project-${project.id}`}
+                                label={
+                                  <div className="text-black">
+                                    <strong className="text-black">{project.name}</strong>
+                                    {project.project_code && (
+                                      <Badge bg="info" className="ms-2">{project.project_code}</Badge>
+                                    )}
+                                    {project.description && (
+                                      <div className="small text-muted text-black mt-1">{project.description}</div>
+                                    )}
+                                  </div>
+                                }
+                                checked={selectedProjects.includes(project.id)}
+                                onChange={() => handleProjectToggle(project.id)}
+                                className="mb-3 text-black"
+                              />
+                            ))
+                          )}
+                          {selectedProjects.length > 0 && (
+                            <div className="mt-3 pt-3 border-top">
+                              <small className="text-muted text-black">
+                                Selected {selectedProjects.length} project{selectedProjects.length !== 1 ? 's' : ''}
+                              </small>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="projects-display">
+                          {selectedSupplier.project_name ? (
+                            <div className="d-flex align-items-center">
+                              <i className="bi bi-folder me-2 text-primary"></i>
+                              <div>
+                                <h6 className="mb-0 text-primary text-black">{selectedSupplier.project_name}</h6>
+                                <small className="text-muted text-black">Project ID: {selectedSupplier.project_id}</small>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-muted text-black mb-0">No projects assigned</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </Card.Body>
                 </Card>
               </Col>
               <Col md={4}>
                 <Card>
                   <Card.Header>
-                    <h6 className="mb-0">Performance Metrics</h6>
+                    <h6 className="mb-0 text-black">Performance Metrics</h6>
                   </Card.Header>
                   <Card.Body>
                     <div className="text-center mb-3">
@@ -1584,35 +1986,66 @@ const SupplierDirectoryPage = () => {
                           ></i>
                         ))}
                       </div>
-                      <small className="text-muted">Average Rating</small>
+                      <small className="text-muted text-black">Average Rating</small>
                     </div>
                     
                     <div className="border-top pt-3">
                       <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span>Completed Projects:</span>
+                        <span className="text-black">Completed Projects:</span>
                         <Badge bg="info">{selectedSupplier.completed_projects}</Badge>
                       </div>
                       <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span>Registration Date:</span>
-                        <small>{selectedSupplier.registration_date}</small>
+                        <span className="text-black">Registration Date:</span>
+                        <small className="text-black">{selectedSupplier.registration_date}</small>
                       </div>
                       <div className="d-flex justify-content-between align-items-center">
-                        <span>Last Activity:</span>
-                        <small>{selectedSupplier.last_activity}</small>
+                        <span className="text-black">Last Activity:</span>
+                        <small className="text-black">{selectedSupplier.last_activity}</small>
                       </div>
                     </div>
                   </Card.Body>
                 </Card>
                 
-                <Card className="mt-3">
-                  <Card.Header>
-                    <h6 className="mb-0">Associated Project</h6>
-                  </Card.Header>
-                  <Card.Body>
-                    <h6 className="text-primary">{selectedSupplier.project_name}</h6>
-                    <small className="text-muted">Project ID: {selectedSupplier.project_id}</small>
-                  </Card.Body>
-                </Card>
+                {!isEditMode && (
+                  <Card className="mt-3">
+                    <Card.Header>
+                      <h6 className="mb-0 text-black">Quick Actions</h6>
+                    </Card.Header>
+                    <Card.Body>
+                      <div className="d-grid gap-2">
+                        {selectedSupplier.approval_status === "pending" && (
+                          <>
+                            <Button
+                              variant="success"
+                              size="sm"
+                              onClick={() => {
+                                handleApprovalAction(selectedSupplier, "approved");
+                              }}
+                            >
+                              <i className="bi bi-check-circle me-2"></i>Approve
+                            </Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => {
+                                handleApprovalAction(selectedSupplier, "rejected");
+                              }}
+                            >
+                              <i className="bi bi-x-circle me-2"></i>Reject
+                            </Button>
+                          </>
+                        )}
+                        <Button
+                          variant="info"
+                          size="sm"
+                          onClick={() => handleApprovalAction(selectedSupplier, "under_review")}
+                        >
+                          <i className="bi bi-clock me-2"></i>Mark for Review
+                        </Button>
+                      </div>
+                    </Card.Body>
+                  </Card>
+                )}
               </Col>
             </Row>
           )}
@@ -1620,34 +2053,32 @@ const SupplierDirectoryPage = () => {
         <Modal.Footer>
           <div className="d-flex justify-content-between w-100">
             <div className="d-flex gap-2">
-              {selectedSupplier?.approval_status === "pending" && (
+              {!isEditMode ? (
+                <Button 
+                  variant="outline-primary"
+                  onClick={() => handleEditSupplier(selectedSupplier)}
+                >
+                  <i className="bi bi-pencil me-2"></i>Edit Supplier
+                </Button>
+              ) : (
                 <>
-                  <Button
-                    variant="success"
-                    onClick={() => {
-                      handleApprovalAction(selectedSupplier, "approved");
-                      setShowSupplierDetailModal(false);
-                    }}
-                  >
-                    <i className="bi bi-check-circle me-2"></i>Approve
+                  <Button variant="success" onClick={handleSaveSupplier}>
+                    <i className="bi bi-check-lg me-2"></i>Save Changes
                   </Button>
-                  <Button
-                    variant="danger"
-                    onClick={() => {
-                      handleApprovalAction(selectedSupplier, "rejected");
-                      setShowSupplierDetailModal(false);
-                    }}
-                  >
-                    <i className="bi bi-x-circle me-2"></i>Reject
+                  <Button variant="outline-secondary" onClick={handleCancelEdit}>
+                    <i className="bi bi-x-lg me-2"></i>Cancel
                   </Button>
                 </>
               )}
-              <Button variant="outline-primary">
-                <i className="bi bi-pencil me-2"></i>Edit
-              </Button>
             </div>
-            <Button variant="secondary" onClick={() => setShowSupplierDetailModal(false)}>
-              Close
+            <Button 
+              variant="secondary" 
+              onClick={() => {
+                setShowSupplierDetailModal(false);
+                handleCancelEdit();
+              }}
+            >
+              <i className="bi bi-arrow-left me-2"></i>Close
             </Button>
           </div>
         </Modal.Footer>
