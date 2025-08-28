@@ -1,112 +1,121 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
+import {
+  Card,
+  Button,
+  Row,
+  Col,
+  Tabs,
+  Tab,
+  Table,
+  Form,
+  Modal,
+  Alert
+} from "react-bootstrap";
+
+// MANDATORY: Core imports for ALL pages
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { useModal } from "@components/modal/hooks/00170-useModal";
-// Import CSS
+
+// Page-specific imports
 import "./css/02400-contractor-vetting.css";
 
-const PAGE_ID = "2400-contractor-vetting";
-
 const ContractorVettingPageComponent = () => {
-  const [currentState, setCurrentState] = useState(null);
-  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
+  // MANDATORY: Settings manager state
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  const [chatData, setChatData] = useState(null);
-  const [sessionId, setSessionId] = useState(null);
-  const { openModal } = useModal();
-
-  const [activeAgentFlowId, setActiveAgentFlowId] = useState(null);
-  const [isLoadingAgentFlowId, setIsLoadingAgentFlowId] = useState(false);
-  const [agentFlowIdError, setAgentFlowIdError] = useState(null);
-
-  const [evaluationResults, setEvaluationResults] = useState([]);
+  
+  // Page state
+  const [activeTab, setActiveTab] = useState("details");
+  const [contractors, setContractors] = useState([]);
+  const [selectedContractor, setSelectedContractor] = useState(null);
   const [dashboardStats, setDashboardStats] = useState({
     totalContractors: 0,
     avgScore: 0,
     highScores: 0,
     pendingReviews: 0
   });
+  const [evaluationResults, setEvaluationResults] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedContractor, setSelectedContractor] = useState(null);
-  const [contractors, setContractors] = useState([]);
-  const [loadingContractors, setLoadingContractors] = useState(true);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatInput, setChatInput] = useState("");
+  
+  // Modal states
+  const [showModal, setShowModal] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
 
-  // Effect to set page title
+  // MANDATORY: Settings manager initialization
   useEffect(() => {
+    console.log("[ContractorVetting] Component mounting - setting title and initializing settings");
     document.title = "Contractor Vetting System";
-  }, []);
+    
+    // Set page name for Accordion system
+    window.pageName = "02400-contractor-vetting";
 
-  // Load contractors from database
-  useEffect(() => {
-    const loadContractors = async () => {
+    const initSettings = async () => {
       try {
-        setLoadingContractors(true);
-        
-        // Fetch contractors from the database
-        const response = await fetch('/api/contractors', {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          }
+        console.log("[ContractorVetting] Initializing settings manager...");
+        if (!settingsManager) {
+          console.warn("[ContractorVetting] Settings manager is not available");
+          setIsSettingsInitialized(true);
+          return;
+        }
+        await settingsManager.initialize();
+        console.log("[ContractorVetting] Settings manager initialized");
+        try {
+          await settingsManager.applySettings();
+          console.log("[ContractorVetting] Settings applied successfully");
+        } catch (applyError) {
+          console.warn(
+            "[ContractorVetting] Could not apply settings, using defaults:",
+            applyError
+          );
+        }
+        setIsSettingsInitialized(true);
+      } catch (err) {
+        console.error("[ContractorVetting] Error initializing settings:", {
+          message: err.message,
+          stack: err.stack,
+          name: err.name,
         });
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch contractors: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
-        console.log('[ContractorVetting] API Response:', data);
-        
-        if (data.success && Array.isArray(data.contractors)) {
-          setContractors(data.contractors);
-        } else {
-          throw new Error('Invalid API response format');
-        }
-      } catch (error) {
-        console.error('Error loading contractors:', error);
-        // Fallback to mock data if API fails
-        const mockContractors = [
-          { id: 1, name: 'ABC Construction Ltd' },
-          { id: 2, name: 'Global Engineering Solutions' },
-          { id: 3, name: 'Premier Infrastructure Corp' },
-          { id: 4, name: 'Metropolitan Builders Group' },
-          { id: 5, name: 'Apex Construction Services' }
-        ];
-        setContractors(mockContractors);
-      } finally {
-        setLoadingContractors(false);
+        setIsSettingsInitialized(true);
       }
     };
 
-    loadContractors();
-  }, []);
+    initSettings();
 
-  useEffect(() => {
-    const newSessionId = `session_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
-    setSessionId(newSessionId);
-  }, []);
-
-  useEffect(() => {
-    const init = async () => {
-      await settingsManager.initialize();
-      setIsSettingsInitialized(true);
+    // Cleanup function
+    return () => {
+      console.log("[ContractorVetting] Component unmounting");
+      window.pageName = null;
     };
-    init();
   }, []);
 
+  // Load mock data
   useEffect(() => {
-    setIsButtonContainerVisible(false);
-    const timer = setTimeout(() => setIsButtonContainerVisible(true), 100);
-    return () => clearTimeout(timer);
-  }, [currentState]);
-
-  // Load mock evaluation data
-  useEffect(() => {
-    loadMockEvaluationData();
+    loadMockData();
+    // Initialize chat with welcome message
+    setChatMessages([
+      {
+        type: 'agent',
+        sender: 'System Agent',
+        message: 'Welcome to the Contractor Vetting System! I\'ll help you evaluate contractors and provide real-time analysis of uploaded documents.'
+      }
+    ]);
   }, []);
 
-  const loadMockEvaluationData = () => {
+  const loadMockData = () => {
+    // Load mock contractors
+    const mockContractors = [
+      { id: 1, name: 'ABC Construction Ltd' },
+      { id: 2, name: 'Global Engineering Solutions' },
+      { id: 3, name: 'Premier Infrastructure Corp' },
+      { id: 4, name: 'Metropolitan Builders Group' },
+      { id: 5, name: 'Apex Construction Services' }
+    ];
+    setContractors(mockContractors);
+
+    // Load mock evaluation results
     const mockResults = [
       {
         id: 1,
@@ -139,7 +148,6 @@ const ContractorVettingPageComponent = () => {
         commentary: 'All required licenses present. One certification expires within 6 months - renewal required.'
       }
     ];
-
     setEvaluationResults(mockResults);
     
     // Update dashboard stats
@@ -148,300 +156,438 @@ const ContractorVettingPageComponent = () => {
     const highScores = mockResults.filter(result => result.score >= 85).length;
     
     setDashboardStats({
-      totalContractors: 3,
+      totalContractors: mockContractors.length,
       avgScore: avgScore,
       highScores: highScores,
       pendingReviews: 0
     });
   };
 
-  const fetchAgentFlowId = useCallback(async (agentStateName) => {
-    setIsLoadingAgentFlowId(true);
-    setAgentFlowIdError(null);
-    setActiveAgentFlowId(null);
-    console.log(`[ContractorVettingPage DEBUG] Fetching flow ID for page '${PAGE_ID}', state '${agentStateName}'`);
-    try {
-      const apiBaseUrl = (typeof window !== 'undefined' && window.location)
-          ? `${window.location.protocol}//${window.location.host}`
-          : (process.env.REACT_APP_API_BASE_URL || '');
-      const response = await fetch(`${apiBaseUrl}/api/chatbots/${PAGE_ID}/${agentStateName}`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch Agent chatbot ID for state '${agentStateName}': ${response.statusText} (${response.status})`);
-      }
-      const data = await response.json();
-      if (!data.flow_id) {
-        throw new Error(`Agent flow_id not found in API response for state '${agentStateName}'.`);
-      }
-      console.log(`[ContractorVettingPage DEBUG] Fetched flow ID '${data.flow_id}' for state '${agentStateName}'`);
-      setActiveAgentFlowId(data.flow_id);
-      return data.flow_id;
-    } catch (err) {
-      console.error(`Error fetching Agent flow ID for state '${agentStateName}':`, err);
-      setAgentFlowIdError(err.message);
-      setActiveAgentFlowId(null);
-      return null;
-    } finally {
-      setIsLoadingAgentFlowId(false);
-    }
-  }, []);
-
-  const handleStateChange = useCallback(async (newState, specificAgentState = null) => {
-    if (currentState === newState && !specificAgentState) {
-      setCurrentState(null);
-      setActiveAgentFlowId(null);
-      return;
-    }
-
-    setCurrentState(newState);
-
-    if (newState === "agents") {
-      const agentStateToFetch = specificAgentState || "agent";
-      await fetchAgentFlowId(agentStateToFetch);
-    } else {
-      setActiveAgentFlowId(null);
-    }
-  }, [currentState, fetchAgentFlowId]);
-
-  const handleLogout = () => {
-    if (window.handleLogout) window.handleLogout();
-    else console.error("Global handleLogout function not found.");
-  };
-
-  // Handle contractor selection
   const handleContractorChange = (event) => {
     const contractorId = parseInt(event.target.value);
     const contractor = contractors.find(c => c.id === contractorId);
     setSelectedContractor(contractor);
   };
 
-  // Filter results based on search
+  const openModal = (type, title) => {
+    setModalType(type);
+    setModalTitle(title);
+    setShowModal(true);
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setModalType("");
+    setModalTitle("");
+  };
+
+  const analyzeSection = (section) => {
+    const sectionNames = {
+      'details': 'Contractor Details',
+      'financial': 'Financial Information',
+      'licensing': 'Licensing and Certifications',
+      'performance': 'Past Performance',
+      'safety': 'Health and Safety',
+      'compliance': 'Legal Compliance',
+      'employees': 'Employee Details',
+      'qualification': 'Pre-Qualification',
+      'agreements': 'Agreements'
+    };
+
+    const sectionName = sectionNames[section] || section;
+    
+    // Add user message to chat
+    const userMessage = {
+      type: 'user',
+      sender: 'User',
+      message: `Analyze ${sectionName}`
+    };
+    setChatMessages(prev => [...prev, userMessage]);
+    
+    // Simulate agent response
+    setTimeout(() => {
+      const responses = [
+        `Analyzing ${sectionName}... Found 3 potential compliance issues that require review.`,
+        `${sectionName} evaluation complete. Score: 87%. Recommend additional verification of submitted documents.`,
+        `Processing ${sectionName} documents. Extracted key information and cross-referenced with database.`,
+        `${sectionName} assessment finished. All required fields completed with 92% confidence in data accuracy.`
+      ];
+      
+      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+      const agentMessage = {
+        type: 'agent',
+        sender: 'Document Analysis Agent',
+        message: randomResponse
+      };
+      setChatMessages(prev => [...prev, agentMessage]);
+    }, 1500);
+  };
+
+  const sendChatMessage = () => {
+    if (chatInput.trim()) {
+      const userMessage = {
+        type: 'user',
+        sender: 'User',
+        message: chatInput.trim()
+      };
+      setChatMessages(prev => [...prev, userMessage]);
+      setChatInput("");
+
+      // Simulate agent response
+      setTimeout(() => {
+        const responses = [
+          "I've analyzed the contractor documentation and found several compliance issues that need attention.",
+          "The financial statements look good, but I recommend reviewing the bonding capacity evidence more closely.",
+          "Based on the safety documentation, this contractor meets our minimum requirements with a score of 85%.",
+          "I've processed the licensing certificates and everything appears to be in order."
+        ];
+        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+        const agentMessage = {
+          type: 'agent',
+          sender: 'Vetting Assistant',
+          message: randomResponse
+        };
+        setChatMessages(prev => [...prev, agentMessage]);
+      }, 1000);
+    }
+  };
+
+  const handleChatKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      sendChatMessage();
+    }
+  };
+
+  const copyLastMessage = () => {
+    if (chatMessages.length > 0) {
+      const lastMessage = chatMessages[chatMessages.length - 1];
+      navigator.clipboard.writeText(lastMessage.message).then(() => {
+        // Could add toast notification here
+        console.log('Message copied to clipboard');
+      }).catch(err => {
+        console.error('Failed to copy message:', err);
+      });
+    }
+  };
+
+  const getScoreClass = (score) => {
+    if (score >= 85) return 'score-high';
+    if (score >= 70) return 'score-medium';
+    return 'score-low';
+  };
+
   const filteredResults = evaluationResults.filter(result => 
     result.contractor.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.documentType.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.commentary.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Get score badge class
-  const getScoreClass = (score) => {
-    if (score >= 85) return 'success';
-    if (score >= 70) return 'warning';
-    return 'danger';
-  };
-
   return (
-    <div className="contractor-vetting-page">
-      <div className="content-wrapper">
-        <div className="main-content">
-          {/* Compact Dashboard and Contractor Selection */}
-          <div className="row mb-4">
-            {/* Compact Dashboard Stats */}
-            <div className="col-md-6">
-              <div className="dashboard-stats-container">
-                <div className="row text-center">
-                  <div className="col-6">
-                    <div className="stat-card">
-                      <h4>{dashboardStats.totalContractors}</h4>
-                      <small>Total Contractors</small>
-                    </div>
-                  </div>
-                  <div className="col-6">
-                    <div className="stat-card">
-                      <h4>{dashboardStats.avgScore}%</h4>
-                      <small>Avg Score</small>
-                    </div>
-                  </div>
+    <div className="contractor-vetting-page-container">
+      {/* Header */}
+      <div className="page-header">
+        <Card className="header-card">
+          <Card.Body className="text-center">
+            <h1>Contractor Vetting System</h1>
+            <p>Comprehensive evaluation and documentation management for contractor qualification</p>
+          </Card.Body>
+        </Card>
+      </div>
+
+      {/* Dashboard Stats */}
+      <div className="dashboard-section">
+        <Card className="dashboard-card">
+          <Card.Body>
+            <Row className="dashboard-stats">
+              <Col md={3} className="text-center">
+                <div className="stat-card">
+                  <h3>{dashboardStats.totalContractors}</h3>
+                  <p>Total Contractors</p>
                 </div>
-              </div>
-            </div>
-            
-            {/* Compact Contractor Selection */}
-            <div className="col-md-6">
-              <div className="contractor-selection-container">
-                <div className="card">
-                  <div className="card-body p-3">
-                    <div className="row align-items-center">
-                      <div className="col-8">
-                        <div className="form-group mb-0">
-                          <label htmlFor="contractorSelect" className="form-label mb-1">Select Contractor:</label>
-                          <select 
-                            id="contractorSelect"
-                            className="form-select form-select-sm"
-                            value={selectedContractor?.id || ""}
-                            onChange={handleContractorChange}
-                            disabled={loadingContractors}
-                          >
-                            <option value="">-- Choose --</option>
-                            {contractors.map(contractor => (
-                              <option key={contractor.id} value={contractor.id}>
-                                {contractor.name}
-                              </option>
-                            ))}
-                          </select>
+              </Col>
+              <Col md={3} className="text-center">
+                <div className="stat-card">
+                  <h3>{dashboardStats.avgScore}%</h3>
+                  <p>Average Score</p>
+                </div>
+              </Col>
+              <Col md={3} className="text-center">
+                <div className="stat-card">
+                  <h3>{dashboardStats.highScores}</h3>
+                  <p>High Scores (85+)</p>
+                </div>
+              </Col>
+              <Col md={3} className="text-center">
+                <div className="stat-card">
+                  <h3>{dashboardStats.pendingReviews}</h3>
+                  <p>Pending Reviews</p>
+                </div>
+              </Col>
+            </Row>
+          </Card.Body>
+        </Card>
+      </div>
+
+      {/* Main Content */}
+      <div className="main-content-section">
+        <Row>
+          {/* Left Column - Tabbed Interface */}
+          <Col lg={8}>
+            <Card className="content-card">
+              <Card.Body>
+                <Tabs
+                  activeKey={activeTab}
+                  onSelect={(key) => setActiveTab(key)}
+                  className="contractor-tabs"
+                  justify
+                >
+                  <Tab eventKey="details" title="Contractor Details">
+                    <div className="tab-content-area">
+                      <div className="section-header">
+                        <h4>Contractor Details</h4>
+                        <Button
+                          variant="primary"
+                          onClick={() => openModal('details', 'Contractor Details')}
+                        >
+                          Edit Details
+                        </Button>
+                      </div>
+                      <div className="agent-output">
+                        <h5>Agent Analysis Output</h5>
+                        <p>No analysis performed yet. Click "Analyze Contractor Details" to process.</p>
+                      </div>
+                      <Button
+                        variant="primary"
+                        onClick={() => analyzeSection('details')}
+                        className="mt-3"
+                      >
+                        Analyze Contractor Details
+                      </Button>
+                    </div>
+                  </Tab>
+                  
+                  <Tab eventKey="financial" title="Financial Info">
+                    <div className="tab-content-area">
+                      <div className="section-header">
+                        <h4>Financial Information</h4>
+                        <Button
+                          variant="primary"
+                          onClick={() => openModal('financial', 'Financial Information')}
+                        >
+                          Upload Documents
+                        </Button>
+                      </div>
+                      <div className="agent-output">
+                        <h5>Agent Analysis Output</h5>
+                        <p>No analysis performed yet. Upload documents and click "Analyze Financial Info" to process.</p>
+                      </div>
+                      <Button
+                        variant="primary"
+                        onClick={() => analyzeSection('financial')}
+                        className="mt-3"
+                      >
+                        Analyze Financial Info
+                      </Button>
+                    </div>
+                  </Tab>
+                  
+                  <Tab eventKey="licensing" title="Licensing">
+                    <div className="tab-content-area">
+                      <div className="section-header">
+                        <h4>Licensing and Certifications</h4>
+                        <Button
+                          variant="primary"
+                          onClick={() => openModal('licensing', 'Licensing and Certifications')}
+                        >
+                          Upload Documents
+                        </Button>
+                      </div>
+                      <div className="agent-output">
+                        <h5>Agent Analysis Output</h5>
+                        <p>No analysis performed yet. Upload documents and click "Analyze Licensing" to process.</p>
+                      </div>
+                      <Button
+                        variant="primary"
+                        onClick={() => analyzeSection('licensing')}
+                        className="mt-3"
+                      >
+                        Analyze Licensing
+                      </Button>
+                    </div>
+                  </Tab>
+                  
+                  <Tab eventKey="performance" title="Performance">
+                    <div className="tab-content-area">
+                      <div className="section-header">
+                        <h4>Past Performance & References</h4>
+                        <Button
+                          variant="primary"
+                          onClick={() => openModal('performance', 'Past Performance & References')}
+                        >
+                          Upload Documents
+                        </Button>
+                      </div>
+                      <div className="agent-output">
+                        <h5>Agent Analysis Output</h5>
+                        <p>No analysis performed yet. Upload documents and click "Analyze Performance" to process.</p>
+                      </div>
+                      <Button
+                        variant="primary"
+                        onClick={() => analyzeSection('performance')}
+                        className="mt-3"
+                      >
+                        Analyze Performance
+                      </Button>
+                    </div>
+                  </Tab>
+                  
+                  <Tab eventKey="safety" title="Safety">
+                    <div className="tab-content-area">
+                      <div className="section-header">
+                        <h4>Health and Safety Documentation</h4>
+                        <Button
+                          variant="primary"
+                          onClick={() => openModal('safety', 'Health and Safety Documentation')}
+                        >
+                          Upload Documents
+                        </Button>
+                      </div>
+                      <div className="agent-output">
+                        <h5>Agent Analysis Output</h5>
+                        <p>No analysis performed yet. Upload documents and click "Analyze Safety" to process.</p>
+                      </div>
+                      <Button
+                        variant="primary"
+                        onClick={() => analyzeSection('safety')}
+                        className="mt-3"
+                      >
+                        Analyze Safety
+                      </Button>
+                    </div>
+                  </Tab>
+                </Tabs>
+              </Card.Body>
+            </Card>
+          </Col>
+
+          {/* Right Column - Chat Assistant */}
+          <Col lg={4}>
+            <Card className="chatbot-card">
+              <Card.Header className="chat-header">
+                <h4>Vetting Assistant</h4>
+              </Card.Header>
+              <Card.Body className="d-flex flex-column p-0">
+                <div className="chat-messages">
+                  {chatMessages.map((message, index) => (
+                    <div key={index} className={`message ${message.type}-message`}>
+                      <div className="message-header">{message.sender}</div>
+                      <div className="message-content">{message.message}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="chat-input">
+                  <Form.Control
+                    type="text"
+                    placeholder="Ask about contractor evaluation..."
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    onKeyPress={handleChatKeyPress}
+                  />
+                  <Button variant="primary" onClick={copyLastMessage} className="ms-2">
+                    Copy
+                  </Button>
+                </div>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+      </div>
+
+      {/* Results Table */}
+      <div className="results-section">
+        <Card className="results-card">
+          <Card.Header>
+            <h4>Evaluation Results</h4>
+            <Form.Control
+              type="text"
+              placeholder="Search contractors, document types, or keywords..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="mt-3"
+            />
+          </Card.Header>
+          <Card.Body>
+            <div className="table-responsive">
+              <Table striped hover>
+                <thead>
+                  <tr>
+                    <th>Contractor</th>
+                    <th>Document Type</th>
+                    <th>Document Path</th>
+                    <th>Data Processing</th>
+                    <th>Score</th>
+                    <th>Confidence</th>
+                    <th>Commentary</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredResults.map((result) => (
+                    <tr key={result.id}>
+                      <td>{result.contractor}</td>
+                      <td>{result.documentType}</td>
+                      <td><small className="text-muted">{result.path}</small></td>
+                      <td>{result.processing}</td>
+                      <td>
+                        <span className={`score-badge ${getScoreClass(result.score)}`}>
+                          {result.score}%
+                        </span>
+                      </td>
+                      <td>
+                        <div className="confidence-bar">
+                          <div 
+                            className="confidence-fill" 
+                            style={{ width: `${result.confidence}%` }}
+                          ></div>
                         </div>
-                      </div>
-                      <div className="col-4">
-                        {selectedContractor && (
-                          <div className="text-center">
-                            <button 
-                              className="btn btn-sm btn-primary"
-                              onClick={() => console.log('Start vetting for:', selectedContractor)}
-                              title={`Start vetting ${selectedContractor.name}`}
-                            >
-                              Start
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    {loadingContractors && (
-                      <div className="mt-1">
-                        <small className="text-muted">Loading...</small>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="A-2400-navigation-container">
-            <div className="A-2400-nav-row">
-              <button type="button" className={`state-button ${currentState === "agents" ? "active" : ""}`} onClick={() => handleStateChange("agents")}>Agents</button>
-              <button type="button" className={`state-button ${currentState === "upsert" ? "active" : ""}`} onClick={() => handleStateChange("upsert")}>Upsert</button>
-              <button type="button" className={`state-button ${currentState === "workspace" ? "active" : ""}`} onClick={() => handleStateChange("workspace")}>Workspace</button>
-            </div>
-            <button className="nav-button primary">Contractor Vetting</button>
-          </div>
-
-          <div className={`A-2400-button-container ${isButtonContainerVisible ? "visible" : ""}`}>
-            {currentState === "upsert" && selectedContractor && (
-              <>
-                <button type="button" className="A-2400-modal-trigger-button" onClick={() => openModal("ContractorVettingUpsertUrlModal", { 
-                  triggerPage: PAGE_ID,
-                  contractorId: selectedContractor.id,
-                  contractorName: selectedContractor.name
-                })}>Upsert URL</button>
-                <button type="button" className="A-2400-modal-trigger-button" onClick={() => openModal("ContractorVettingUpsertPdfModal", { 
-                  triggerPage: PAGE_ID,
-                  contractorId: selectedContractor.id,
-                  contractorName: selectedContractor.name
-                })}>Upsert PDF</button>
-              </>
-            )}
-            {currentState === "agents" && selectedContractor && (
-              <>
-                <button
-                  type="button"
-                  className="A-2400-modal-trigger-button"
-                  onClick={() => openModal("ContractorVettingAnalysisModal", {
-                    triggerPage: PAGE_ID,
-                    sessionId: sessionId,
-                    contractorId: selectedContractor.id,
-                    contractorName: selectedContractor.name,
-                    config: {
-                      chatbot_id: "contractor-vetting-agent-123",
-                    }
-                  })}
-                >
-                  Analyze Contractor
-                </button>
-                <button
-                  type="button"
-                  className="A-2400-modal-trigger-button"
-                  onClick={() => openModal("ContractorVettingReportModal", {
-                    triggerPage: PAGE_ID,
-                    sessionId: sessionId,
-                    contractorId: selectedContractor.id,
-                    contractorName: selectedContractor.name
-                  })}
-                >
-                  Generate Report
-                </button>
-              </>
-            )}
-            {currentState === "workspace" && (
-              <button type="button" className="A-2400-modal-trigger-button" onClick={() => openModal("developmentModal", { triggerPage: PAGE_ID })}>Development Info</button>
-            )}
-            {!selectedContractor && (currentState === "upsert" || currentState === "agents") && (
-              <div className="alert alert-warning">
-                Please select a contractor from the dropdown above to enable vetting actions.
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Results Section */}
-      <div className="results-section mt-4">
-        <div className="container-fluid">
-          <div className="card">
-            <div className="card-header">
-              <h4>Contractor Evaluation Results</h4>
-              <div className="search-container mb-3">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Search contractors, document types, or keywords..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="card-body">
-              <div className="table-responsive">
-                <table className="table table-striped table-hover">
-                  <thead>
-                    <tr>
-                      <th>Contractor</th>
-                      <th>Document Type</th>
-                      <th>Document Path</th>
-                      <th>Data Processing</th>
-                      <th>Score</th>
-                      <th>Confidence</th>
-                      <th>Commentary</th>
-                      <th>Actions</th>
+                        <small>{result.confidence}%</small>
+                      </td>
+                      <td><small>{result.commentary}</small></td>
+                      <td>
+                        <Button size="sm" variant="outline-primary" className="me-1">
+                          View
+                        </Button>
+                        <Button size="sm" variant="outline-secondary">
+                          Copy
+                        </Button>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {filteredResults.map((result) => (
-                      <tr key={result.id}>
-                        <td>{result.contractor}</td>
-                        <td>{result.documentType}</td>
-                        <td><small className="text-muted">{result.path}</small></td>
-                        <td>{result.processing}</td>
-                        <td>
-                          <span className={`badge bg-${getScoreClass(result.score)}`}>
-                            {result.score}%
-                          </span>
-                        </td>
-                        <td>
-                          <div className="progress" style={{ height: '10px' }}>
-                            <div 
-                              className="progress-bar bg-info" 
-                              role="progressbar" 
-                              style={{ width: `${result.confidence}%` }}
-                            ></div>
-                          </div>
-                          <small>{result.confidence}%</small>
-                        </td>
-                        <td><small>{result.commentary}</small></td>
-                        <td>
-                          <button className="btn btn-sm btn-outline-primary me-1">
-                            View
-                          </button>
-                          <button className="btn btn-sm btn-outline-secondary">
-                            Copy
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </Table>
             </div>
-          </div>
-        </div>
+          </Card.Body>
+        </Card>
       </div>
+
+      {/* Generic Modal */}
+      <Modal show={showModal} onHide={closeModal} size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>{modalTitle}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>This would contain the form for {modalTitle.toLowerCase()}.</p>
+          <p>File upload areas and form fields would be implemented here.</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={closeModal}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={closeModal}>
+            Save Changes
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       {/* MANDATORY: Accordion Integration */}
       {isSettingsInitialized ? (
@@ -453,25 +599,23 @@ const ContractorVettingPageComponent = () => {
       )}
       
       {/* MANDATORY: Logout Button */}
-      <button id="logout-button" onClick={handleLogout} className="A-2400-logout-button">
+      <button
+        id="logout-button"
+        onClick={() => {
+          if (window.handleLogout) {
+            window.handleLogout();
+          } else {
+            console.error("Global handleLogout function not found.");
+          }
+        }}
+        className="logout-button"
+      >
         <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
-
-      {/* Chatbot Container */}
-      <div className="chatbot-container">
-        {currentState === "workspace" && (<div>Workspace Chatbot</div>)}
-        {currentState === "upsert" && (<div>Upsert Chatbot</div>)}
-
-        {currentState === "agents" && isLoadingAgentFlowId && (<p>Loading Agent Chatbot...</p>)}
-        {currentState === "agents" && agentFlowIdError && (<p>Error loading Agent Chatbot: {agentFlowIdError}</p>)}
-        {currentState === "agents" && activeAgentFlowId && !isLoadingAgentFlowId && !agentFlowIdError && (
-          <div>Agent Chatbot Active: {activeAgentFlowId}</div>
-        )}
-      </div>
     </div>
   );
 };
