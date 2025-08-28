@@ -1,53 +1,32 @@
-# 1300_02200_MASTER_GUIDE.md - Logistics Page
+# 2200 Master Guide Index - High-Numbered Pages
 
-## Status
-- [x] Initial draft
-- [ ] Tech review
-- [ ] Approved for use
-- [ ] Audit completed
+## Purpose
+This document serves as an index for pages with IDs ≥ 02100, providing cross-linking and foundational standards.
 
-## Version History
-- v1.0 (2025-08-27): Initial Logistics Page Guide
+## Documentation Index
+| Page ID | Page Name              | Documentation Link                          | Implementation Type |
+|---------|------------------------|---------------------------------------------|---------------------|
+| 02100   | Public Relations       | [1300_02100_PUBLIC_RELATIONS_PAGE.md]       | Simple Page          |
+| 02200   | Quality Assurance      | [1300_02200_QUALITY_ASSURANCE_PAGE.md]      | Complex Accordion    |
+| 02250   | Quality Control        | [1300_02250_QUALITY_CONTROL_PAGE.md]        | Simple Page          |
+| 02400   | Safety                 | [1300_02400_SAFETY_PAGE.md]                 | Section Hub          |
+| 02400-1 | Contractor Vetting     | [1300_02400_CONTRACTOR_VETTING.md]          | Simple Page          |
 
-## Overview
-Documentation for the Logistics page (02200) covering supply chain management, inventory control, and transportation.
-
-## Page Structure
-**File Location:** `client/src/pages/02200-logistics`
-```javascript
-export default function LogisticsPage() {
-  return (
-    <PageLayout>
-      <LogisticsDashboard />
-      <SupplyChainManagement />
-      <InventoryControl />
-      <Transportation />
-    </PageLayout>
-  );
-}
-```
-
-## Requirements
-1. Use 02200-series logistics components (02201-02299)
-2. Implement supply chain management workflows
-3. Support inventory control tools
-4. Maintain transportation systems
-
-## Implementation
+## Universal Standards
+1. **ID Convention**: 5-digit prefix + optional suffix
+2. **File Structure**:
 ```bash
-node scripts/logistics-system/setup.js --full-config
+client/src/pages/{pageId}-page-name/
+├── components/
+├── modals/
+└── css/
 ```
-
-## Related Documentation
-- [0600_SUPPLY_CHAIN_MANAGEMENT.md](../docs/0600_SUPPLY_CHAIN_MANAGEMENT.md)
-- [0700_INVENTORY_CONTROL.md](../docs/0700_INVENTORY_CONTROL.md)
-- [0800_TRANSPORTATION.md](../docs/0800_TRANSPORTATION.md)
-
-## Status
-- [x] Core logistics dashboard implemented
-- [ ] Supply chain management module integration
-- [ ] Inventory control tools
-- [ ] Transportation system
+3. **Documentation Requirements**:
+   - Cross-link to related pages
+   - Include SQL schema samples
+   - Detail RBAC settings
+   - List all dependent components
 
 ## Version History
-- v1.0 (2025-08-27): Initial logistics page structure
+- v2.0 (2025-08-28): Converted to index format with linked sub-documents
+- v1.0 (2025-08-28): Initial master guide

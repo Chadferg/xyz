@@ -20,10 +20,12 @@ import EnvironmentalPage from "./pages/01000-environmental/components/01000-envi
 import GovernancePage from "./pages/01300-governance/components/01300-governance-page.js";
 import HealthPage from "./pages/01400-health/components/01400-health-page.js";
 import InspectionsPage from "./pages/02400-safety/02400-inspections/index.js";
+import ContractorVettingPage from "./pages/02400-safety/02400-contractor-vetting/index.js";
 import HumanResourcesPage from "./pages/01500-human-resources/components/01500-human-resources-page.js";
 import LocalContentPage from "./pages/01600-local-content/components/01600-local-content-page.js";
 import LogisticsPage from "./pages/01700-logistics/components/01700-logistics-page.js";
 import OperationsPage from "./pages/01800-operations/components/01800-operations-page.js";
+import StockManagementPage from "./pages/01800-operations/components/01800-stock-management-page.js";
 import OtherPartiesPage from "./pages/01850-other-parties/components/01850-other-parties-page.js";
 import InformationTechnologyPage from "./pages/02050-information-technology/components/02050-information-technology-page.js";
 import InspectionPage from "./pages/02075-inspection/components/02075-inspection-page.js";
@@ -213,6 +215,7 @@ function App() {
               <Route path="/logistics" element={<LogisticsPage />} />
               <Route path="/legal" element={<LegalPage />} />
               <Route path="/operations" element={<OperationsPage />} />
+              <Route path="/stock-management" element={<StockManagementPage />} />
               <Route path="/other-parties" element={<OtherPartiesPage />} />
               <Route path="/procurement" element={<ProcurementPage />} />
               <Route
@@ -234,6 +237,7 @@ function App() {
               />
               <Route path="/quality-control" element={<QualityControlPage />} />
               <Route path="/safety" element={<SafetyPage />} />
+              <Route path="/contractor-vetting" element={<ContractorVettingPage />} />
               <Route path="/security" element={<SecurityPage />} />
               <Route path="/landscaping" element={<LandscapingPage />} />
 

@@ -569,19 +569,32 @@ const MASTER_TEMPLATE = [
     ],
     subsections: {}
   },
-  {
-    id: 'accordion-button-01200',
-    title: 'Finance',
-    display_order: 1200,
-    sector: 'global',
-    links: [
-      { title: 'Finance', url: '/finance' },
-      { title: 'All Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' },
-      { title: 'Financial dashboard', url: '/financial-dashboard' }
-    ],
-    subsections: {}
-  },
+{
+  id: 'accordion-button-01200',
+  title: 'Finance',
+  display_order: 1200,
+  sector: 'global',
+  links: [
+    { title: 'Finance', url: '/finance' },
+    { title: 'All Documents', url: '/all-documents' },
+    { title: 'Email Management', url: '/email-management' }
+  ],
+  subsections: {}
+},
+{
+  id: 'accordion-button-02400',
+  title: 'Safety',
+  display_order: 2400,
+  sector: 'global',
+  links: [
+    { title: 'Safety', url: '/safety' },
+    { title: 'Inspections', url: '/inspections' },
+    { title: 'Contractor Vetting', url: '/contractor-vetting' },
+    { title: 'All Documents', url: '/all-documents' },
+    { title: 'Email Management', url: '/email-management' }
+  ],
+  subsections: {}
+},
   {
     id: 'accordion-button-01300',
     title: 'Governance',
@@ -650,7 +663,8 @@ const MASTER_TEMPLATE = [
     links: [
       { title: 'Operations', url: '/operations' },
       { title: 'All Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Stock Management', url: '/stock-management' }
     ],
     subsections: {}
   },
@@ -804,7 +818,8 @@ const MASTER_TEMPLATE = [
       { title: 'Safety', url: '/safety' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
-      { title: 'Inspections', url: '/inspections' }
+      { title: 'Inspections', url: '/inspections' },
+      { title: 'Contractor Vetting', url: '/contractor-vetting' }
     ],
     subsections: {}
   },

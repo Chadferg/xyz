@@ -1,4 +1,4 @@
-# 1300_02400_SAFETY_PAGE.md - Safety Page
+# 02400 Safety Guide
 
 ## Status
 - [x] Initial draft
@@ -11,6 +11,22 @@
 
 ## Overview
 Documentation for the Safety page (02400) covering health and safety, risk management, and incident reporting.
+
+## Accordion Integration
+Added contractor vetting sub-section:
+```javascript
+{
+  id: 'accordion-button-02400',
+  title: 'Safety',
+  display_order: 2400,
+  subsections: {
+    '02400-1': {
+      title: 'Contractor Vetting',
+      links: [{ url: '/contractor-vetting' }]
+    }
+  }
+}
+```
 
 ## Page Structure
 **File Location:** `client/src/pages/02400-safety`
