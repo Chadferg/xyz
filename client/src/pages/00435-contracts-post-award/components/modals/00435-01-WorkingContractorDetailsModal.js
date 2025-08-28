@@ -47,8 +47,9 @@ const buttonBaseStyle = {
 
 const primaryButtonStyle = {
   ...buttonBaseStyle,
-  backgroundColor: "#FFDAB9", // Light Orange (PeachPuff)
+  backgroundColor: "#FFA500", // Light orange
   color: "#000000", // Black text
+  border: "1px solid #FF8C00",
 };
 
 const secondaryButtonStyle = {
@@ -104,15 +105,18 @@ const WorkingContractorDetailsModal = ({ modalProps }) => {
   const triggerPage = modalProps?.triggerPage || "Unknown Page"; // Added triggerPage
   const [supabaseClient, setSupabaseClient] = useState(null); // State for the client instance
 
+   // State for entity type selection
+   const [entityType, setEntityType] = useState("contractor"); // contractor or consultant
+   
    // State for form fields
-   const [selectedContractorId, setSelectedContractorId] = useState(''); // NEW: For Supabase dropdown
+   const [selectedContractorId, setSelectedContractorId] = useState(''); // For both contractors and consultants
    // const [selectedCategory, setSelectedCategory] = useState("Public information"); // REMOVED Category state
    const [selectedContractType, setSelectedContractType] = useState("Contract type 1"); // Default from legacy HTML
    const [workingZoneValues, setWorkingZoneValues] = useState({}); // State for checked zones
    const [contractNo, setContractNo] = useState("");
 
    // State for dynamic options
-   const [contractorOptions, setContractorOptions] = useState([]); // NEW: Fetched from Supabase
+   const [contractorOptions, setContractorOptions] = useState([]); // For both contractors and consultants
    // const [categoryOptions, setCategoryOptions] = useState([ // REMOVED Category options state
    //   { id: "Public information", name: "Contracts information" },
    // ]);
@@ -158,43 +162,38 @@ const WorkingContractorDetailsModal = ({ modalProps }) => {
     return () => { isMounted = false; };
   }, []);
 
-  // --- Fetch Contractor Options from Supabase ---
+  // --- Fetch Entity Options from Supabase ---
   useEffect(() => {
     if (!supabaseClient || typeof supabaseClient.from !== 'function') {
       console.log("[WorkingContractorDetailsModal] Supabase client not ready or invalid for fetching options.");
       return;
     }
-    console.log("[WorkingContractorDetailsModal] Supabase client is ready, fetching contractor options...");
+    console.log(`[WorkingContractorDetailsModal] Supabase client is ready, fetching ${entityType} options...`);
 
-    const fetchContractors = async () => {
+    const fetchEntityOptions = async () => {
       let isEffectMounted = true; // Cleanup flag
       try {
-        console.log("Fetching contractors from contractors table...");
-         // Fetch id and name (corrected column name)
+        const tableName = entityType === 'contractor' ? 'contractors' : 'consultants';
+        console.log(`Fetching from ${tableName} table...`);
+         
          const { data, error } = await supabaseClient
-           .from('contractors')
-           .select('id, name'); // Fetch ID and correct name column
+           .from(tableName)
+           .select('id, name'); // Fetch ID and name column
 
          if (error) {
-          console.error("Supabase error fetching contractors:", error);
+          console.error(`Supabase error fetching ${entityType}s:`, error);
            throw error;
           }
-           // console.log("[WorkingContractorDetailsModal] Fetched contractors raw data:", data); // Removed log
-           if (isEffectMounted && Array.isArray(data)) { // Check if data is an array
-               // Removed internal checks/logs for brevity now that it's working
-               // Map to { id: id, name: name } format
+           
+           if (isEffectMounted && Array.isArray(data)) {
                const mappedOptions = data.map(item => ({ id: item.id, name: item.name }));
-               // console.log("[WorkingContractorDetailsModal] Mapped contractor options:", mappedOptions); // Removed log
                setContractorOptions(mappedOptions);
          } else if (isEffectMounted) {
-             console.log("[WorkingContractorDetailsModal] No contractor data found or component unmounted.");
+             console.log(`[WorkingContractorDetailsModal] No ${entityType} data found or component unmounted.`);
              setContractorOptions([]); // Ensure state is empty array if no data
-         } else if (isEffectMounted) {
-             console.log("[WorkingContractorDetailsModal] No contractor data found or component unmounted or data is not an array.");
-             setContractorOptions([]); // Ensure state is empty array if no data or invalid data
          }
        } catch (error) {
-         console.error("Error fetching contractor options:", error.message);
+         console.error(`Error fetching ${entityType} options:`, error.message);
          if (isEffectMounted) {
            setContractorOptions([]);
          }
@@ -202,9 +201,9 @@ const WorkingContractorDetailsModal = ({ modalProps }) => {
        return () => { isEffectMounted = false; }; // Ensure cleanup function is active
      };
 
-    fetchContractors();
+    fetchEntityOptions();
 
-  }, [supabaseClient]);
+  }, [supabaseClient, entityType]);
 
 
    // --- Handlers for Form Elements ---
@@ -526,44 +525,44 @@ const WorkingContractorDetailsModal = ({ modalProps }) => {
      }
 
      if (!selectedContractorId) {
-        alert("Please select a contractor.");
+        alert(`Please select a ${entityType}.`);
         return;
      }
 
      const selectedZones = Object.keys(workingZoneValues).filter(key => workingZoneValues[key]);
 
      const submissionData = {
-       contractor_id: selectedContractorId,
-       contract_type: selectedContractType, // Assuming type ID matches the text for now
+       [entityType === 'contractor' ? 'contractor_id' : 'consultant_id']: selectedContractorId,
+       contract_type: selectedContractType,
        working_zones: selectedZones, // Array of selected zone values
        contract_number: contractNo || null, // Use null if empty string
-       // Add other relevant fields if they exist in your 'contracts' table
-       // e.g., created_by, company_id, etc.
+       entity_type: entityType, // Track which type of entity this contract is for
+       // Add timestamps
+       created_at: new Date().toISOString(),
+       updated_at: new Date().toISOString(),
      };
 
-     console.log("Attempting to insert into 'contracts':", submissionData);
+     console.log(`Attempting to insert ${entityType} contract into 'contracts':`, submissionData);
 
      try {
-       // Assuming your table is named 'contracts'
+       // Insert into contracts table (assuming it supports both entity types)
        const { data, error } = await supabaseClient
          .from('contracts')
-         .insert([submissionData]) // insert expects an array of objects
-         .select(); // Optionally select the inserted data back
+         .insert([submissionData])
+         .select();
 
        if (error) {
          console.error("Supabase insert error:", error);
-         throw error; // Re-throw to be caught by the catch block
+         throw error;
        }
 
-       console.log("Successfully inserted contract data:", data);
-       alert("Contract details submitted successfully!");
-       closeModal(); // Close modal on success
+       console.log(`Successfully inserted ${entityType} contract data:`, data);
+       alert(`${entityType.charAt(0).toUpperCase() + entityType.slice(1)} contract details submitted successfully!`);
+       closeModal();
 
      } catch (error) {
-       console.error("Error submitting contract details:", error.message);
+       console.error(`Error submitting ${entityType} contract details:`, error.message);
        alert(`Error submitting details: ${error.message}`);
-       // Decide if you want to close the modal on error or keep it open
-       // closeModal();
      }
 
    }, [
@@ -583,13 +582,42 @@ const WorkingContractorDetailsModal = ({ modalProps }) => {
       <Modal>
       {/* Using h2 and styles from CorrespondenceReplyModal */}
       <h2 style={{ color: "#000000", marginBottom: "20px" }}>
-        Contract details
+        {entityType === "contractor" ? "Contract Details" : "Consultant Contract Details"}
       </h2>
       <form id="workingContractorDetailsForm" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} style={formStyle}>
+        
+        {/* Entity Type Selection */}
+        <div style={checkboxRadioContainerStyle}>
+          <label style={labelStyle}>Entity Type</label>
+          <label style={checkRadioLabelStyle}>
+            <input
+              type="radio"
+              name="entityType"
+              value="contractor"
+              checked={entityType === "contractor"}
+              onChange={(e) => setEntityType(e.target.value)}
+              style={checkRadioInputStyle}
+            />
+            Contractor
+          </label>
+          <label style={checkRadioLabelStyle}>
+            <input
+              type="radio"
+              name="entityType"
+              value="consultant"
+              checked={entityType === "consultant"}
+              onChange={(e) => setEntityType(e.target.value)}
+              style={checkRadioInputStyle}
+            />
+            Consultant
+          </label>
+        </div>
 
-        {/* Contractor Dropdown (Fetched from Supabase) */}
+        {/* Entity Dropdown (Fetched from Supabase) */}
         <div>
-          <label htmlFor="wcd-contractor" style={labelStyle}>Contractor</label>
+          <label htmlFor="wcd-contractor" style={labelStyle}>
+            {entityType === "contractor" ? "Contractor" : "Consultant"}
+          </label>
           <select
             id="wcd-contractor"
             style={selectStyle}
@@ -597,7 +625,7 @@ const WorkingContractorDetailsModal = ({ modalProps }) => {
             onChange={(e) => handleContractorChange(e.target.value)}
             required // Make required if necessary
           >
-            <option value="" disabled>Select Contractor...</option>
+            <option value="" disabled>Select {entityType === "contractor" ? "Contractor" : "Consultant"}...</option>
             {contractorOptions.map(opt => (
               <option key={opt.id} value={opt.id}>{opt.name}</option>
             ))}

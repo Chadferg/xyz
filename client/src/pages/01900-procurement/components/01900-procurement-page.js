@@ -18,6 +18,10 @@ import "../../../common/css/pages/01900-procurement/01900-pages-style.css";
 // Import and initialize the supplier analysis agent
 import SupplierAnalysisAgent from './agents/01900-supplier-analysis-agent.js';
 
+// Import new supplier/consultant modals
+import "./modals/01900-SupplierSetupModal.js";
+import "./modals/01900-WorkingSupplierDetailsModal.js";
+
 const ProcurementPageComponent = () => {
   const [currentState, setCurrentState] = useState("agents"); // Default to agents
   const [activeAgent, setActiveAgent] = useState(null);
@@ -280,6 +284,32 @@ const ProcurementPageComponent = () => {
             )}
             {currentState === "workspace" && (
               <>
+                {/* --- Supplier Setup Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("SupplierSetupModal", {
+                      modalTitle: "Supplier/Consultant Setup",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  📝 Supplier/Consultant Setup
+                </button>
+                {/* --- Working Supplier Details Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("WorkingSupplierDetailsModal", {
+                      modalTitle: "Working Supplier/Consultant Details",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  👷 Working Supplier/Consultant
+                </button>
                 {/* --- Procurement Dashboard Setup Button --- */}
                 <button
                   type="button"
@@ -292,32 +322,6 @@ const ProcurementPageComponent = () => {
                   }
                 >
                   📊 Dashboard Setup
-                </button>
-                {/* --- Working Procurement Details Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() =>
-                    handleOpenModal("WorkingProcurementDetailsModal", {
-                      modalTitle: "Working Procurement Details",
-                      triggerPage: "01900-procurement",
-                    })
-                  }
-                >
-                  💰 Working Procurement
-                </button>
-                {/* --- Procurement Comparison Button --- */}
-                <button
-                  type="button"
-                  className="modal-trigger-button"
-                  onClick={() =>
-                    handleOpenModal("ProcurementComparisonModal", {
-                      modalTitle: "Procurement Comparison Analysis",
-                      triggerPage: "01900-procurement",
-                    })
-                  }
-                >
-                  📈 Procurement Comparison
                 </button>
               </>
             )}
