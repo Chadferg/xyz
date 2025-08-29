@@ -147,8 +147,8 @@ export const masterTemplate = [
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Financial Dashboard', url: '/financial-dashboard' },
-      { title: 'Financial Management', url: '/financial-management' }
-
+      { title: 'Financial Management', url: '/financial-management' },
+      { title: 'Petty Cash Management', url: '/petty-cash' }
     ],
     subsections: {}
   },

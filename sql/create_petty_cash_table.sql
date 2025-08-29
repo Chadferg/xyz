@@ -1,49 +1,57 @@
--- Create petty cash table for reimbursement workflow
+-- Petty Cash Management System Database Schema
+-- Creation sequence: 1 of 3 (Petty Cash Tables)
+
+-- =====================================================
+-- PETTY CASH TABLE CREATION
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS petty_cash (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    project_id UUID, -- Optional project association
-    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    project_id TEXT,
+    user_id UUID REFERENCES auth.users(id),
     date DATE NOT NULL,
-    amount DECIMAL(10,2) NOT NULL,
-    category VARCHAR(50) NOT NULL, -- office-supplies, travel, meals, transport, miscellaneous
+    amount DECIMAL(10,2) NOT NULL CHECK (amount > 0),
+    category VARCHAR(50) NOT NULL CHECK (category IN ('office-supplies', 'travel', 'meals', 'transport', 'miscellaneous')),
     description TEXT NOT NULL,
-    receipt_url TEXT, -- URL to stored receipt file
-    receipt_filename VARCHAR(255), -- Original filename of receipt
-    status VARCHAR(20) DEFAULT 'pending', -- pending, approved, rejected
+    receipt_url TEXT,
+    receipt_filename VARCHAR(255),
+    status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
     submitted_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     approved_at TIMESTAMP WITH TIME ZONE,
     rejected_at TIMESTAMP WITH TIME ZONE,
     approver_id UUID REFERENCES auth.users(id),
     rejection_reason TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    project_name VARCHAR(255),
+    user_name VARCHAR(255),
+    
+    -- Constraints
+    CONSTRAINT valid_approval_state CHECK (
+        (status = 'approved' AND approved_at IS NOT NULL AND approver_id IS NOT NULL) OR
+        (status = 'rejected' AND rejected_at IS NOT NULL AND approver_id IS NOT NULL AND rejection_reason IS NOT NULL) OR
+        (status = 'pending' AND approved_at IS NULL AND rejected_at IS NULL)
+    )
 );
 
--- Create indexes for better performance
+-- =====================================================
+-- INDEXES for Performance
+-- =====================================================
+
 CREATE INDEX IF NOT EXISTS idx_petty_cash_user_id ON petty_cash(user_id);
-CREATE INDEX IF NOT EXISTS idx_petty_cash_project_id ON petty_cash(project_id);
 CREATE INDEX IF NOT EXISTS idx_petty_cash_status ON petty_cash(status);
-CREATE INDEX IF NOT EXISTS idx_petty_cash_date ON petty_cash(date);
-CREATE INDEX IF NOT EXISTS idx_petty_cash_created_at ON petty_cash(created_at);
+CREATE INDEX IF NOT EXISTS idx_petty_cash_date ON petty_cash(date DESC);
+CREATE INDEX IF NOT EXISTS idx_petty_cash_category ON petty_cash(category);
+CREATE INDEX IF NOT EXISTS idx_petty_cash_project_id ON petty_cash(project_id);
+CREATE INDEX IF NOT EXISTS idx_petty_cash_approver ON petty_cash(approver_id);
+CREATE INDEX IF NOT EXISTS idx_petty_cash_submitted_at ON petty_cash(submitted_at DESC);
 
--- Enable RLS
-ALTER TABLE petty_cash ENABLE ROW LEVEL SECURITY;
+-- =====================================================
+-- TRIGGERS for automatic updates
+-- =====================================================
 
--- Create policies
-CREATE POLICY "Users can view their own petty cash requests" ON petty_cash
-    FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own petty cash requests" ON petty_cash
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own petty cash requests" ON petty_cash
-    FOR UPDATE USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own petty cash requests" ON petty_cash
-    FOR DELETE USING (auth.uid() = user_id);
-
--- Create trigger to update updated_at timestamp
-CREATE OR REPLACE FUNCTION update_petty_cash_updated_at()
+-- Update timestamp trigger
+CREATE OR REPLACE FUNCTION update_petty_cash_timestamp()
 RETURNS TRIGGER AS $$
 BEGIN
     NEW.updated_at = NOW();
@@ -51,25 +59,97 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trigger_update_petty_cash_updated_at
+CREATE TRIGGER trigger_update_petty_cash_timestamp
     BEFORE UPDATE ON petty_cash
     FOR EACH ROW
-    EXECUTE FUNCTION update_petty_cash_updated_at();
+    EXECUTE FUNCTION update_petty_cash_timestamp();
 
--- Add comments for documentation
-COMMENT ON TABLE petty_cash IS 'Petty cash reimbursement requests';
-COMMENT ON COLUMN petty_cash.id IS 'Unique identifier for the request';
-COMMENT ON COLUMN petty_cash.project_id IS 'Optional project association';
-COMMENT ON COLUMN petty_cash.user_id IS 'Reference to the user who submitted';
-COMMENT ON COLUMN petty_cash.date IS 'Date of the expense';
-COMMENT ON COLUMN petty_cash.amount IS 'Amount of the expense';
-COMMENT ON COLUMN petty_cash.category IS 'Category of expense: office-supplies, travel, meals, transport, miscellaneous';
-COMMENT ON COLUMN petty_cash.description IS 'Description of the expense';
-COMMENT ON COLUMN petty_cash.receipt_url IS 'URL to stored receipt file';
-COMMENT ON COLUMN petty_cash.receipt_filename IS 'Original filename of receipt';
-COMMENT ON COLUMN petty_cash.status IS 'Current status: pending, approved, rejected';
-COMMENT ON COLUMN petty_cash.submitted_at IS 'When the request was submitted';
-COMMENT ON COLUMN petty_cash.approved_at IS 'When the request was approved';
-COMMENT ON COLUMN petty_cash.rejected_at IS 'When the request was rejected';
-COMMENT ON COLUMN petty_cash.approver_id IS 'Reference to the approver';
-COMMENT ON COLUMN petty_cash.rejection_reason IS 'Reason for rejection if rejected';
+-- Automatic approval timestamp trigger
+CREATE OR REPLACE FUNCTION set_petty_cash_approval_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Set approved_at when status changes to approved
+    IF NEW.status = 'approved' AND OLD.status != 'approved' THEN
+        NEW.approved_at = NOW();
+        NEW.rejected_at = NULL;
+    END IF;
+    
+    -- Set rejected_at when status changes to rejected
+    IF NEW.status = 'rejected' AND OLD.status != 'rejected' THEN
+        NEW.rejected_at = NOW();
+        NEW.approved_at = NULL;
+    END IF;
+    
+    -- Clear timestamps when status changes to pending
+    IF NEW.status = 'pending' THEN
+        NEW.approved_at = NULL;
+        NEW.rejected_at = NULL;
+        NEW.rejection_reason = NULL;
+    END IF;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_set_petty_cash_approval_timestamp
+    BEFORE UPDATE ON petty_cash
+    FOR EACH ROW
+    EXECUTE FUNCTION set_petty_cash_approval_timestamp();
+
+-- =====================================================
+-- ROW LEVEL SECURITY POLICIES
+-- =====================================================
+
+-- Enable RLS
+ALTER TABLE petty_cash ENABLE ROW LEVEL SECURITY;
+
+-- Users can view their own requests
+CREATE POLICY "users_can_view_own_requests" ON petty_cash
+    FOR SELECT USING (auth.uid() = user_id);
+
+-- Users can create their own requests
+CREATE POLICY "users_can_create_requests" ON petty_cash
+    FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- Users can update their own pending requests
+CREATE POLICY "users_can_update_own_pending_requests" ON petty_cash
+    FOR UPDATE USING (
+        auth.uid() = user_id AND 
+        status = 'pending'
+    );
+
+-- Approvers can view all requests (managers/admins)
+CREATE POLICY "approvers_can_view_all_requests" ON petty_cash
+    FOR SELECT USING (
+        EXISTS (
+            SELECT 1 FROM user_management um 
+            WHERE um.user_id = auth.uid() 
+            AND (um.role IN ('admin', 'manager', 'finance_admin', 'approver'))
+        )
+    );
+
+-- Approvers can update request status
+CREATE POLICY "approvers_can_update_status" ON petty_cash
+    FOR UPDATE USING (
+        EXISTS (
+            SELECT 1 FROM user_management um 
+            WHERE um.user_id = auth.uid() 
+            AND (um.role IN ('admin', 'manager', 'finance_admin', 'approver'))
+        )
+    );
+
+-- =====================================================
+-- COMMENTS for documentation
+-- =====================================================
+
+COMMENT ON TABLE petty_cash IS 'Petty cash reimbursement requests with approval workflow';
+COMMENT ON COLUMN petty_cash.id IS 'Unique identifier for petty cash request';
+COMMENT ON COLUMN petty_cash.project_id IS 'Associated project identifier';
+COMMENT ON COLUMN petty_cash.user_id IS 'User who submitted the request';
+COMMENT ON COLUMN petty_cash.date IS 'Date when the expense occurred';
+COMMENT ON COLUMN petty_cash.amount IS 'Amount in local currency (ZAR)';
+COMMENT ON COLUMN petty_cash.category IS 'Expense category for reporting';
+COMMENT ON COLUMN petty_cash.description IS 'Detailed description of the expense';
+COMMENT ON COLUMN petty_cash.receipt_url IS 'URL to uploaded receipt document';
+COMMENT ON COLUMN petty_cash.status IS 'Current approval status of the request';
+COMMENT ON COLUMN petty_cash.rejection_reason IS 'Reason provided when request is rejected';
