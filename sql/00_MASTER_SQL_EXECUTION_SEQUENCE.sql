@@ -21,14 +21,35 @@ PREREQUISITES:
 - User authentication system in place
 
 EXECUTION ORDER:
-1. create_petty_cash_table.sql       (Petty Cash Schema)
-2. populate_petty_cash_test_data.sql (Petty Cash Test Data)
-3. create_approval_system_tables.sql (Enterprise Approval Schema)  
-4. populate_approval_system_test_data.sql (Enterprise Approval Test Data)
-5. legacy_system_extensions.sql     (Legacy System Integration Support)
+1. populate_user_management_test_data.sql (User Management Test Data - REQUIRED FIRST)
+2. create_petty_cash_table.sql       (Petty Cash Schema)
+3. fix_petty_cash_user_constraints.sql   (Fix Foreign Key Constraints - IF NEEDED)
+4. populate_petty_cash_test_data.sql (Petty Cash Test Data)
+5. create_approval_system_tables.sql (Enterprise Approval Schema)  
+6. populate_approval_system_test_data.sql (Enterprise Approval Test Data)
+7. legacy_system_extensions.sql     (Legacy System Integration Support)
 
 =================================================================
 */
+
+-- =====================================================
+-- STEP 0: POPULATE USER MANAGEMENT TEST DATA
+-- =====================================================
+
+/*
+File: sql/populate_user_management_test_data.sql
+Purpose: Creates test users in user_management table for foreign key references
+Dependencies: user_management table must exist (part of your schema)
+Expected Result: 9 test users (7 employees + 2 managers/approvers)
+*/
+
+\echo '==================================================================='
+\echo 'STEP 0: Creating User Management Test Data...'
+\echo 'File: populate_user_management_test_data.sql'
+\echo '==================================================================='
+
+-- Uncomment the line below to execute:
+-- \i sql/populate_user_management_test_data.sql
 
 -- =====================================================
 -- STEP 1: CREATE PETTY CASH SYSTEM
@@ -48,6 +69,27 @@ Expected Result: 1 table, 2 indexes, 1 trigger, 3 RLS policies
 
 -- Uncomment the line below to execute:
 -- \i sql/create_petty_cash_table.sql
+
+-- =====================================================
+-- STEP 1A: FIX PETTY CASH FOREIGN KEY CONSTRAINTS (IF NEEDED)
+-- =====================================================
+
+/*
+File: sql/fix_petty_cash_user_constraints.sql
+Purpose: Fixes foreign key constraints that may point to wrong table
+Dependencies: Step 1 must be completed successfully
+Expected Result: Correct foreign key constraints pointing to user_management table
+Note: Only run this if you get foreign key constraint errors
+*/
+
+\echo '==================================================================='
+\echo 'STEP 1A: Fixing Petty Cash Foreign Key Constraints...'
+\echo 'File: fix_petty_cash_user_constraints.sql'
+\echo 'Note: Only needed if foreign key constraint errors occur'
+\echo '==================================================================='
+
+-- Uncomment the line below to execute:
+-- \i sql/fix_petty_cash_user_constraints.sql
 
 -- =====================================================
 -- STEP 2: POPULATE PETTY CASH TEST DATA
@@ -156,9 +198,9 @@ Expected Result:
 
 -- Check all tables exist and have data
 SELECT 
-    'petty_cash_requests' as table_name,
+    'petty_cash' as table_name,
     COUNT(*) as record_count
-FROM petty_cash_requests
+FROM petty_cash
 
 UNION ALL
 
@@ -222,22 +264,16 @@ ORDER BY table_name;
 /*
 SELECT 
     id,
-    request_date,
+    date,
     amount,
-    purpose,
+    description,
     status,
-    priority,
-    requested_by_name
-FROM petty_cash_requests 
+    category,
+    user_name
+FROM petty_cash 
 WHERE status = 'pending'
 ORDER BY 
-    CASE priority 
-        WHEN 'urgent' THEN 1 
-        WHEN 'high' THEN 2 
-        WHEN 'normal' THEN 3 
-        WHEN 'low' THEN 4 
-    END,
-    request_date ASC;
+    submitted_at DESC;
 */
 
 -- Get petty cash summary by status
@@ -247,7 +283,7 @@ SELECT
     COUNT(*) as request_count,
     SUM(amount) as total_amount,
     AVG(amount) as avg_amount
-FROM petty_cash_requests 
+FROM petty_cash 
 GROUP BY status 
 ORDER BY request_count DESC;
 */
@@ -332,7 +368,7 @@ HOW TO USE THIS FILE:
    - DROP TABLE approval_steps CASCADE;
    - DROP TABLE approval_instances CASCADE;
    - DROP TABLE approval_workflow_templates CASCADE;
-   - DROP TABLE petty_cash_requests CASCADE;
+   - DROP TABLE petty_cash CASCADE;
 
 EXPECTED FINAL STATE:
 - 8 tables total

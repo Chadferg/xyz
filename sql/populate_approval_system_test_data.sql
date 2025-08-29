@@ -29,7 +29,7 @@ INSERT INTO approval_workflow_templates (
 ) VALUES 
 -- PROCUREMENT TEMPLATES
 (
-    'template-proc-rfq',
+    '11111111-2222-3333-4444-555555555555',
     'Test RFQ Approval Workflow',
     'procurement',
     'rfq',
@@ -52,7 +52,7 @@ INSERT INTO approval_workflow_templates (
     '99999999-9999-9999-9999-999999999999'
 ),
 (
-    'template-proc-po',
+    '22222222-3333-4444-5555-666666666666',
     'Test Purchase Order Approval',
     'procurement',
     'purchase_order',
@@ -76,7 +76,7 @@ INSERT INTO approval_workflow_templates (
 
 -- SAFETY TEMPLATES
 (
-    'template-safety-insp',
+    '33333333-4444-5555-6666-777777777777',
     'Test Inspection Report Approval',
     'safety',
     'inspection_report',
@@ -449,7 +449,7 @@ BEGIN
     SELECT COUNT(*) INTO step_count FROM approval_steps WHERE approval_instance_id IN (SELECT id FROM approval_instances WHERE document_reference LIKE 'TEST-%');
     SELECT COUNT(*) INTO notification_count FROM internal_notifications WHERE title LIKE 'Test%';
     SELECT COUNT(*) INTO signature_count FROM esignature_audit WHERE approval_instance_id IN (SELECT id FROM approval_instances WHERE document_reference LIKE 'TEST-%');
-    SELECT COUNT(*) INTO delegation_count FROM approval_delegations WHERE delegator_user_id LIKE '%-%-%-%-%' AND reason LIKE 'Test%';
+    SELECT COUNT(*) INTO delegation_count FROM approval_delegations WHERE delegator_user_id::text LIKE '%-%-%-%-%' AND reason LIKE 'Test%';
     SELECT COUNT(*) INTO history_count FROM approval_history_log WHERE approval_instance_id IN (SELECT id FROM approval_instances WHERE document_reference LIKE 'TEST-%');
 
     -- Display summary
