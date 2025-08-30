@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Supplier Analysis Default",
+    "key": "procurement_supplier_analysis_default",
+    "type": "analysis",
+    "category": "procurement",
+    "content": "Analyze supplier data for procurement decisions, focusing on: supplier reliability, pricing competitiveness, delivery performance, quality standards, and risk assessment. Provide supplier comparison and recommendations.",
+    "description": "Default prompt for supplier analysis and evaluation",
+    "is_active": true,
+    "tags": ["procurement", "supplier", "analysis", "evaluation", "comparison"],
+    "metadata": {
+      "temperature": 0.3,
+      "max_tokens": 1500,
+      "focus_areas": ["reliability", "pricing", "delivery", "quality", "risk"]
+    }
+  },
+  {
+    "name": "Procurement Risk Assessment",
+    "key": "procurement_risk_assessment",
+    "type": "analysis",
+    "category": "procurement",
+    "content": "Assess procurement risks including: supplier financial stability, market volatility, supply chain disruptions, quality issues, and contract compliance. Provide risk mitigation strategies.",
+    "description": "Prompt for procurement risk assessment and mitigation",
+    "is_active": true,
+    "tags": ["procurement", "risk", "assessment", "mitigation", "supply_chain"],
+    "metadata": {
+      "temperature": 0.2,
+      "max_tokens": 1200,
+      "focus_areas": ["financial", "market", "supply_chain", "quality", "compliance"]
+    }
+  },
+  {
+    "name": "Contract Negotiation Guidance",
+    "key": "procurement_contract_negotiation",
+    "type": "chat",
+    "category": "procurement",
+    "content": "Provide guidance on contract negotiation strategies, focusing on: terms and conditions, pricing structures, delivery schedules, quality requirements, and dispute resolution mechanisms.",
+    "description": "Prompt for contract negotiation support",
+    "is_active": true,
+    "tags": ["procurement", "contract", "negotiation", "terms", "pricing"],
+    "metadata": {
+      "temperature": 0.4,
+      "max_tokens": 1800,
+      "focus_areas": ["terms", "pricing", "delivery", "quality", "dispute_resolution"]
+    }
+  }
+]

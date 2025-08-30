@@ -5,6 +5,7 @@
  */
 
 // Note: LangChain imports removed - processing handled server-side via API calls
+import PromptsService from "@common/js/services/promptsService.js";
 
 class DrawingsAnalysisAgent {
   constructor(config = {}) {
@@ -199,8 +200,11 @@ class DrawingsAnalysisAgent {
     };
   }
 
-  // Generate analysis based on actual file data
+  // Generate analysis based on actual file data using dynamic prompts
   async generateFileBasedAnalysis(file1Info, file2Info) {
+    // Get the dynamic prompt from the database
+    const prompt = await PromptsService.getContractsPromptByType('drawingComparison');
+    
     const analysisDate = new Date().toLocaleDateString();
     const analysisTime = new Date().toLocaleTimeString();
     
@@ -211,6 +215,7 @@ class DrawingsAnalysisAgent {
 **Project:** ${this.projectName}  
 **Discipline:** ${this.disciplineCode}  
 **Analysis Type:** Drawing Comparison  
+**Prompt Used:** ${prompt.substring(0, 100)}...
 
 ## File Information
 
@@ -235,6 +240,9 @@ class DrawingsAnalysisAgent {
 
 ### Content Analysis Status
 ${this.generateContentAnalysisSection(file1Info, file2Info)}
+
+## Analysis Based on Dynamic Prompt
+${prompt}
 
 ## Processing Results
 

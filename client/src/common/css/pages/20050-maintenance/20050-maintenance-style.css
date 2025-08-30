@@ -1,4 +1,611 @@
-/* Styles for Maintenance page */
-.20050-maintenance-page {
-    /* Add your page-specific styles here */
+/* =============================================================================
+   20050 MAINTENANCE MANAGEMENT - TEMPLATE A STANDARDIZED
+   =============================================================================
+   Standardized maintenance management page styling using Template A system
+   Orange color scheme with responsive design and accessibility features
+   ============================================================================= */
+
+@import '../../templates/template-a-standard.css';
+
+/* =============================================================================
+   MAINTENANCE DASHBOARD STYLING
+   ============================================================================= */
+
+.maintenance-dashboard {
+  padding: var(--template-a-spacing-md);
+  background: var(--template-a-bg-light);
+  min-height: 100vh;
+}
+
+.maintenance-header {
+  background: var(--template-a-bg-gradient);
+  color: var(--template-a-text-on-primary);
+  padding: var(--template-a-spacing-lg);
+  border-radius: var(--template-a-border-radius);
+  margin-bottom: var(--template-a-spacing-lg);
+  box-shadow: var(--template-a-shadow);
+}
+
+.maintenance-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.maintenance-header p {
+  margin: 0.5rem 0 0 0;
+  opacity: 0.9;
+  font-size: 1.1rem;
+}
+
+/* =============================================================================
+   MAINTENANCE CARDS GRID
+   ============================================================================= */
+
+.maintenance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--template-a-spacing-lg);
+  margin-bottom: var(--template-a-spacing-xl);
+}
+
+.maintenance-card {
+  background: var(--template-a-card-bg);
+  border-radius: var(--template-a-border-radius);
+  box-shadow: var(--template-a-shadow);
+  padding: var(--template-a-spacing-lg);
+  transition: var(--template-a-transition);
+  border: 1px solid var(--template-a-border);
+}
+
+.maintenance-card:hover {
+  box-shadow: var(--template-a-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.maintenance-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--template-a-spacing-md);
+  padding-bottom: var(--template-a-spacing-sm);
+  border-bottom: 2px solid var(--template-a-primary);
+}
+
+.maintenance-card-title {
+  color: var(--template-a-primary);
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.maintenance-card-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--template-a-primary);
+}
+
+.maintenance-card-content {
+  color: var(--template-a-text);
+  line-height: 1.6;
+}
+
+.maintenance-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--template-a-spacing-md);
+  padding-top: var(--template-a-spacing-sm);
+  border-top: 1px solid var(--template-a-border);
+}
+
+.maintenance-stat {
+  text-align: center;
+}
+
+.maintenance-stat-number {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--template-a-primary);
+}
+
+.maintenance-stat-label {
+  font-size: 0.9rem;
+  color: var(--template-a-text-muted);
+  margin-top: 0.25rem;
+}
+
+/* =============================================================================
+   MAINTENANCE WORK ORDERS
+   ============================================================================= */
+
+.work-orders-section {
+  background: var(--template-a-card-bg);
+  border-radius: var(--template-a-border-radius);
+  box-shadow: var(--template-a-shadow);
+  padding: var(--template-a-spacing-lg);
+  margin-bottom: var(--template-a-spacing-xl);
+}
+
+.work-orders-header {
+  background: var(--template-a-bg-gradient);
+  color: var(--template-a-text-on-primary);
+  padding: var(--template-a-spacing-md);
+  margin: calc(-1 * var(--template-a-spacing-lg)) calc(-1 * var(--template-a-spacing-lg)) var(--template-a-spacing-lg) calc(-1 * var(--template-a-spacing-lg));
+  border-radius: var(--template-a-border-radius) var(--template-a-border-radius) 0 0;
+}
+
+.work-orders-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.work-orders-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--template-a-spacing-sm);
+  margin-bottom: var(--template-a-spacing-md);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.work-order-filters {
+  display: flex;
+  gap: var(--template-a-spacing-sm);
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--template-a-border);
+  border-radius: var(--template-a-border-radius);
+  background: var(--template-a-card-bg);
+  color: var(--template-a-text);
+  font-size: 0.9rem;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--template-a-primary);
+  box-shadow: 0 0 0 3px rgba(255, 139, 53, 0.1);
+}
+
+/* =============================================================================
+   WORK ORDERS TABLE
+   ============================================================================= */
+
+.work-orders-table-container {
+  overflow-x: auto;
+  margin-top: var(--template-a-spacing-md);
+}
+
+.work-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--template-a-card-bg);
+}
+
+.work-orders-table th {
+  background: var(--template-a-bg-gradient);
+  color: var(--template-a-text-on-primary);
+  padding: var(--template-a-spacing-md);
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 2px solid var(--template-a-primary);
+}
+
+.work-orders-table td {
+  padding: var(--template-a-spacing-md);
+  border-bottom: 1px solid var(--template-a-border);
+  color: var(--template-a-text);
+}
+
+.work-orders-table tr:hover {
+  background-color: rgba(255, 139, 53, 0.05);
+}
+
+.work-order-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #856404;
+}
+
+.status-in-progress {
+  background-color: rgba(0, 123, 255, 0.2);
+  color: #004085;
+}
+
+.status-completed {
+  background-color: rgba(40, 167, 69, 0.2);
+  color: #155724;
+}
+
+.status-urgent {
+  background-color: rgba(220, 53, 69, 0.2);
+  color: #721c24;
+}
+
+.work-order-priority {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.priority-high {
+  background-color: rgba(220, 53, 69, 0.2);
+  color: #721c24;
+}
+
+.priority-medium {
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #856404;
+}
+
+.priority-low {
+  background-color: rgba(40, 167, 69, 0.2);
+  color: #155724;
+}
+
+/* =============================================================================
+   MAINTENANCE MODAL
+   ============================================================================= */
+
+.maintenance-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.maintenance-modal-content {
+  background: var(--template-a-card-bg);
+  border-radius: var(--template-a-border-radius);
+  box-shadow: var(--template-a-shadow-elevated);
+  width: 98vw;
+  max-width: 1200px;
+  max-height: 95vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.maintenance-modal-header {
+  background: var(--template-a-bg-gradient);
+  color: var(--template-a-text-on-primary);
+  padding: var(--template-a-spacing-lg);
+  border-radius: var(--template-a-border-radius) var(--template-a-border-radius) 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.maintenance-modal-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.maintenance-modal-body {
+  padding: var(--template-a-spacing-lg);
+}
+
+/* =============================================================================
+   MAINTENANCE FORMS
+   ============================================================================= */
+
+.maintenance-form {
+  display: grid;
+  gap: var(--template-a-spacing-md);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--template-a-spacing-md);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  color: var(--template-a-text);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 0.75rem;
+  border: 1px solid var(--template-a-border);
+  border-radius: var(--template-a-border-radius);
+  background: var(--template-a-card-bg);
+  color: var(--template-a-text);
+  font-size: 0.95rem;
+  transition: var(--template-a-transition);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--template-a-primary);
+  box-shadow: 0 0 0 3px rgba(255, 139, 53, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* =============================================================================
+   ACTION BUTTONS
+   ============================================================================= */
+
+.maintenance-actions {
+  display: flex;
+  gap: var(--template-a-spacing-sm);
+  flex-wrap: wrap;
+  margin-top: var(--template-a-spacing-lg);
+}
+
+.action-btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: var(--template-a-border-radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--template-a-transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.action-btn:active {
+  transform: translateY(0);
+}
+
+.action-btn.primary {
+  background: var(--template-a-btn-gradient);
+  color: var(--template-a-text-on-primary);
+  box-shadow: var(--template-a-shadow);
+}
+
+.action-btn.primary:hover {
+  box-shadow: var(--template-a-shadow-hover);
+}
+
+.action-btn.secondary {
+  background: var(--template-a-card-bg);
+  color: var(--template-a-text);
+  border: 1px solid var(--template-a-border);
+}
+
+.action-btn.secondary:hover {
+  background-color: var(--template-a-bg-light);
+}
+
+.action-btn.danger {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+  color: white;
+}
+
+.action-btn.danger:hover {
+  background: linear-gradient(135deg, #c82333, #a71e2a);
+}
+
+.action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =============================================================================
+   MAINTENANCE CALENDAR
+   ============================================================================= */
+
+.maintenance-calendar {
+  background: var(--template-a-card-bg);
+  border-radius: var(--template-a-border-radius);
+  box-shadow: var(--template-a-shadow);
+  padding: var(--template-a-spacing-lg);
+  margin-bottom: var(--template-a-spacing-xl);
+}
+
+.calendar-header {
+  background: var(--template-a-bg-gradient);
+  color: var(--template-a-text-on-primary);
+  padding: var(--template-a-spacing-md);
+  margin: calc(-1 * var(--template-a-spacing-lg)) calc(-1 * var(--template-a-spacing-lg)) var(--template-a-spacing-lg) calc(-1 * var(--template-a-spacing-lg));
+  border-radius: var(--template-a-border-radius) var(--template-a-border-radius) 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--template-a-spacing-sm);
+}
+
+.calendar-nav-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: var(--template-a-text-on-primary);
+  padding: 0.5rem;
+  border-radius: var(--template-a-border-radius);
+  cursor: pointer;
+  transition: var(--template-a-transition);
+}
+
+.calendar-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* =============================================================================
+   RESPONSIVE DESIGN
+   ============================================================================= */
+
+@media (max-width: 768px) {
+  .maintenance-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .work-orders-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .work-order-filters {
+    justify-content: center;
+  }
+  
+  .maintenance-actions {
+    justify-content: center;
+  }
+  
+  .maintenance-modal-content {
+    width: 95vw;
+    margin: 2.5vh;
+    max-height: 95vh;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 576px) {
+  .maintenance-dashboard {
+    padding: var(--template-a-spacing-sm);
+  }
+  
+  .maintenance-header {
+    padding: var(--template-a-spacing-md);
+  }
+  
+  .maintenance-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .maintenance-card {
+    padding: var(--template-a-spacing-md);
+  }
+  
+  .maintenance-stats {
+    flex-direction: column;
+    gap: var(--template-a-spacing-sm);
+  }
+  
+  .work-orders-table-container {
+    font-size: 0.85rem;
+  }
+  
+  .maintenance-modal-body {
+    padding: var(--template-a-spacing-md);
+  }
+}
+
+/* =============================================================================
+   ACCESSIBILITY FEATURES
+   ============================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .maintenance-card,
+  .action-btn,
+  .maintenance-modal {
+    transition: none;
+  }
+  
+  .maintenance-card:hover,
+  .action-btn:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .work-orders-table tr:hover {
+    background-color: rgba(255, 139, 53, 0.1);
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .maintenance-card,
+  .work-orders-section,
+  .maintenance-modal-content {
+    border: 2px solid var(--template-a-primary);
+  }
+  
+  .action-btn.primary {
+    border: 2px solid var(--template-a-primary);
+  }
+}
+
+/* Focus management for accessibility */
+.maintenance-card:focus,
+.action-btn:focus,
+.filter-select:focus {
+  outline: 3px solid var(--template-a-primary);
+  outline-offset: 2px;
+}
+
+/* Screen reader support */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* =============================================================================
+   PRINT STYLES
+   ============================================================================= */
+
+@media print {
+  .maintenance-modal,
+  .action-btn,
+  .calendar-nav-btn {
+    display: none !important;
+  }
+  
+  .maintenance-card,
+  .work-orders-section {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+  
+  .work-orders-table {
+    font-size: 0.8rem;
+  }
 }

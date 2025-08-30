@@ -18,8 +18,8 @@ DO $$
 BEGIN
     -- Add legacy system columns if they don't exist
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns 
-                   WHERE table_name = 'petty_cash_requests' AND column_name = 'legacy_system_id') THEN
-        ALTER TABLE petty_cash_requests 
+                   WHERE table_name = 'petty_cash' AND column_name = 'legacy_system_id') THEN
+        ALTER TABLE petty_cash 
         ADD COLUMN legacy_system_id VARCHAR(100),
         ADD COLUMN legacy_sync_status VARCHAR(20) DEFAULT 'pending',
         ADD COLUMN legacy_last_sync TIMESTAMPTZ,
@@ -29,11 +29,11 @@ BEGIN
         ADD COLUMN sync_direction VARCHAR(20) DEFAULT 'bidirectional';
         
         -- Add indexes for performance
-        CREATE INDEX idx_petty_cash_legacy_system_id ON petty_cash_requests(legacy_system_id);
-        CREATE INDEX idx_petty_cash_legacy_sync_status ON petty_cash_requests(legacy_sync_status);
-        CREATE INDEX idx_petty_cash_is_legacy_originated ON petty_cash_requests(is_legacy_originated);
+        CREATE INDEX idx_petty_cash_legacy_system_id ON petty_cash(legacy_system_id);
+        CREATE INDEX idx_petty_cash_legacy_sync_status ON petty_cash(legacy_sync_status);
+        CREATE INDEX idx_petty_cash_is_legacy_originated ON petty_cash(is_legacy_originated);
         
-        RAISE NOTICE 'Added legacy system extensions to petty_cash_requests table';
+        RAISE NOTICE 'Added legacy system extensions to petty_cash table';
     END IF;
 END $$;
 
@@ -179,7 +179,7 @@ RETURNS TRIGGER AS $$
 BEGIN
     -- Prevent duplicate entries from sync issues
     IF NEW.legacy_system_id IS NOT NULL AND EXISTS (
-        SELECT 1 FROM petty_cash_requests 
+        SELECT 1 FROM petty_cash 
         WHERE legacy_system_id = NEW.legacy_system_id 
         AND id != NEW.id
     ) THEN
@@ -201,9 +201,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Apply trigger to petty cash table
-DROP TRIGGER IF EXISTS petty_cash_legacy_validation ON petty_cash_requests;
+DROP TRIGGER IF EXISTS petty_cash_legacy_validation ON petty_cash;
 CREATE TRIGGER petty_cash_legacy_validation
-    BEFORE INSERT OR UPDATE ON petty_cash_requests
+    BEFORE INSERT OR UPDATE ON petty_cash
     FOR EACH ROW EXECUTE FUNCTION validate_petty_cash_legacy_sync();
 
 -- Validation trigger for approval instances
@@ -323,12 +323,12 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE VIEW unified_petty_cash_view AS
 SELECT 
     id,
-    request_date,
+    date as request_date,
     amount,
-    purpose,
+    description as purpose,
     status,
-    priority,
-    requested_by_name,
+    'normal' as priority,
+    user_name as requested_by_name,
     CASE 
         WHEN is_legacy_originated THEN legacy_system_name
         ELSE 'new_system'
@@ -337,7 +337,7 @@ SELECT
     legacy_sync_status,
     created_at,
     updated_at
-FROM petty_cash_requests;
+FROM petty_cash;
 
 -- Unified view for approval instances
 CREATE OR REPLACE VIEW unified_approval_instances_view AS
@@ -551,7 +551,7 @@ BEGIN
     -- Count new columns in petty cash table
     SELECT COUNT(*) INTO petty_cash_cols
     FROM information_schema.columns
-    WHERE table_name = 'petty_cash_requests' 
+    WHERE table_name = 'petty_cash' 
       AND column_name IN ('legacy_system_id', 'legacy_sync_status', 'is_legacy_originated');
     
     -- Count new columns in approval instances

@@ -8,8 +8,15 @@ import { AccordionProvider } from "@modules/accordion/context/00200-accordion-co
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; // Import getThemedImagePath
 import { useModal } from "@components/modal/hooks/00170-useModal";
+import SafetyImageAnalysisAgent from "./agents/02400-safety-image-analysis-agent.js";
 // Import CSS
 import "../../../common/css/pages/02400-safety/02400-pages-style.css"; // Added CSS import
+
+// 01 State Workspace Imports
+import VideoAnalysisAgent from "./agents/02400-video-analysis-agent.js";
+
+// Prompt Service for dynamic prompt management
+import PromptsService from "@common/js/services/promptsService.js";
 
 const PAGE_ID = "2400-safety";
 
@@ -142,6 +149,7 @@ const SafetyPageComponent = () => {
               <button type="button" className={`state-button ${currentState === "agents" ? "active" : ""}`} onClick={() => handleStateChange("agents")}>Agents</button>
               <button type="button" className={`state-button ${currentState === "upsert" ? "active" : ""}`} onClick={() => handleStateChange("upsert")}>Upsert</button>
               <button type="button" className={`state-button ${currentState === "workspace" ? "active" : ""}`} onClick={() => handleStateChange("workspace")}>Workspace</button>
+              <button type="button" className={`state-button ${currentState === "video" ? "active" : ""}`} onClick={() => handleStateChange("video")}>Video Analysis</button>
             </div>
             {/* Page Title */}
             <button className="nav-button primary">Safety</button>
@@ -183,10 +191,48 @@ const SafetyPageComponent = () => {
                 >
                   Risk Assessment
                 </button>
+                <button
+                  type="button"
+                  className="A-2400-modal-trigger-button"
+                  onClick={() =>
+                    openModal("SafetyImageAnalysisModal", {
+                      triggerPage: PAGE_ID,
+                      sessionId: sessionId,
+                      onSubmissionSuccess: (result) => {
+                        console.log("[SafetyPage LOGGING] SafetyImageAnalysisModal onSubmissionSuccess triggered.");
+                        setChatData(result);
+                        // Trigger the agents state to show results in chatbot
+                        handleStateChange("agents", "agent_safety_analysis");
+                      }
+                    })
+                  }
+                >
+                  Safety Image Analysis
+                </button>
               </>
             )}
             {currentState === "workspace" && (
               <button type="button" className="A-2400-modal-trigger-button" onClick={() => openModal("developmentModal", { triggerPage: PAGE_ID })}>Development Info</button>
+            )}
+            {currentState === "video" && (
+              <button
+                type="button"
+                className="A-2400-modal-trigger-button"
+                onClick={() =>
+                  openModal("VideoAnalysisModal", {
+                    triggerPage: PAGE_ID,
+                    sessionId: sessionId,
+                    onSubmissionSuccess: (result) => {
+                      console.log("[SafetyPage LOGGING] VideoAnalysisModal onSubmissionSuccess triggered.");
+                      setChatData(result);
+                      // Trigger the agents state to show results in chatbot
+                      handleStateChange("agents", "agent_video_analysis");
+                    }
+                  })
+                }
+              >
+                Analyze Video
+              </button>
             )}
           </div>
         </div>

@@ -8,7 +8,7 @@
 CREATE TABLE IF NOT EXISTS petty_cash (
     id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     project_id TEXT,
-    user_id UUID REFERENCES auth.users(id),
+    user_id UUID REFERENCES user_management(user_id),
     date DATE NOT NULL,
     amount DECIMAL(10,2) NOT NULL CHECK (amount > 0),
     category VARCHAR(50) NOT NULL CHECK (category IN ('office-supplies', 'travel', 'meals', 'transport', 'miscellaneous')),
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS petty_cash (
     submitted_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     approved_at TIMESTAMP WITH TIME ZONE,
     rejected_at TIMESTAMP WITH TIME ZONE,
-    approver_id UUID REFERENCES auth.users(id),
+    approver_id UUID REFERENCES user_management(user_id),
     rejection_reason TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -33,6 +33,11 @@ CREATE TABLE IF NOT EXISTS petty_cash (
         (status = 'pending' AND approved_at IS NULL AND rejected_at IS NULL)
     )
 );
+
+-- Add missing columns if they don't exist (for existing tables)
+ALTER TABLE petty_cash 
+    ADD COLUMN IF NOT EXISTS project_name VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS user_name VARCHAR(255);
 
 -- =====================================================
 -- INDEXES for Performance
@@ -59,6 +64,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trigger_update_petty_cash_timestamp ON petty_cash;
 CREATE TRIGGER trigger_update_petty_cash_timestamp
     BEFORE UPDATE ON petty_cash
     FOR EACH ROW
@@ -91,6 +97,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trigger_set_petty_cash_approval_timestamp ON petty_cash;
 CREATE TRIGGER trigger_set_petty_cash_approval_timestamp
     BEFORE UPDATE ON petty_cash
     FOR EACH ROW
@@ -104,14 +111,17 @@ CREATE TRIGGER trigger_set_petty_cash_approval_timestamp
 ALTER TABLE petty_cash ENABLE ROW LEVEL SECURITY;
 
 -- Users can view their own requests
+DROP POLICY IF EXISTS "users_can_view_own_requests" ON petty_cash;
 CREATE POLICY "users_can_view_own_requests" ON petty_cash
     FOR SELECT USING (auth.uid() = user_id);
 
 -- Users can create their own requests
+DROP POLICY IF EXISTS "users_can_create_requests" ON petty_cash;
 CREATE POLICY "users_can_create_requests" ON petty_cash
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
 -- Users can update their own pending requests
+DROP POLICY IF EXISTS "users_can_update_own_pending_requests" ON petty_cash;
 CREATE POLICY "users_can_update_own_pending_requests" ON petty_cash
     FOR UPDATE USING (
         auth.uid() = user_id AND 
@@ -119,6 +129,7 @@ CREATE POLICY "users_can_update_own_pending_requests" ON petty_cash
     );
 
 -- Approvers can view all requests (managers/admins)
+DROP POLICY IF EXISTS "approvers_can_view_all_requests" ON petty_cash;
 CREATE POLICY "approvers_can_view_all_requests" ON petty_cash
     FOR SELECT USING (
         EXISTS (
@@ -129,6 +140,7 @@ CREATE POLICY "approvers_can_view_all_requests" ON petty_cash
     );
 
 -- Approvers can update request status
+DROP POLICY IF EXISTS "approvers_can_update_status" ON petty_cash;
 CREATE POLICY "approvers_can_update_status" ON petty_cash
     FOR UPDATE USING (
         EXISTS (

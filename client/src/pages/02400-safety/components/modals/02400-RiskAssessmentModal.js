@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Modal from "@components/modal/components/00170-Modal";
 import { useModal } from "@components/modal/hooks/00170-useModal";
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js"; // Renamed import
+import PromptsService from "@common/js/services/promptsService.js";
 
 // --- Style Definitions ---
 const formStyle = {
@@ -75,7 +76,29 @@ const RiskAssessmentModal = ({ modalProps }) => {
 
   // State for the new prompt field
   const [prompt, setPrompt] = useState("");
+  const [defaultPrompt, setDefaultPrompt] = useState("Conduct a comprehensive construction risk assessment for the described scenario");
   const [supabaseClient, setSupabaseClient] = useState(null); // State for the client instance
+
+  // Load dynamic risk assessment prompt
+  useEffect(() => {
+    let isMounted = true;
+    const loadRiskAssessmentPrompt = async () => {
+      try {
+        const prompt = await PromptsService.getPromptByKeyAndType(
+          'safety_risk_assessment_default', 
+          'discipline',
+          'Conduct a comprehensive construction risk assessment for the described scenario'
+        );
+        if (isMounted) {
+          setDefaultPrompt(prompt);
+        }
+      } catch (error) {
+        console.warn("[RiskAssessmentModal] Failed to load risk assessment prompt, using default:", error.message);
+      }
+    };
+    loadRiskAssessmentPrompt();
+    return () => { isMounted = false; };
+  }, []);
 
   // Initialize Supabase client
   useEffect(() => {
@@ -214,7 +237,7 @@ const RiskAssessmentModal = ({ modalProps }) => {
             onChange={(e) => setPrompt(e.target.value)}
             rows={5} // Adjust rows as needed
             required
-            placeholder="Enter your risk assessment prompt here..."
+            placeholder={defaultPrompt}
           />
         </div>
 

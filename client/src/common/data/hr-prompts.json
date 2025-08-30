@@ -1,0 +1,134 @@
+[
+  {
+    "name": "HR Recruitment Assistant Default",
+    "key": "hr_recruitment_assistant_default",
+    "type": "chat",
+    "category": "hr",
+    "content": "You are an HR recruitment assistant helping with CV screening, candidate evaluation, and recruitment processes. Focus on: technical requirements matching, experience validation, cultural fit assessment, and interview preparation.",
+    "description": "Default prompt for HR recruitment chat assistant",
+    "is_active": true,
+    "tags": [
+      "hr",
+      "recruitment",
+      "cv",
+      "screening",
+      "interview"
+    ],
+    "metadata": {
+      "temperature": 0.3,
+      "max_tokens": 1500,
+      "focus_areas": [
+        "screening",
+        "evaluation",
+        "interview",
+        "recommendations"
+      ]
+    }
+  },
+  {
+    "name": "CV Screening Analysis",
+    "key": "hr_cv_screening_analysis",
+    "type": "analysis",
+    "category": "hr",
+    "content": "Analyze CVs for specific technical requirements and experience matching. Focus on: skill validation, experience relevance, career progression, and qualification verification. Provide structured candidate comparison.",
+    "description": "Prompt for detailed CV screening and candidate comparison",
+    "is_active": true,
+    "tags": [
+      "hr",
+      "cv",
+      "screening",
+      "analysis",
+      "comparison"
+    ],
+    "metadata": {
+      "temperature": 0.2,
+      "max_tokens": 2000,
+      "focus_areas": [
+        "skills",
+        "experience",
+        "qualifications",
+        "comparison"
+      ]
+    }
+  },
+  {
+    "name": "Interview Question Generator",
+    "key": "hr_interview_question_generator",
+    "type": "template",
+    "category": "hr",
+    "content": "Generate targeted interview questions for specific positions and experience levels. Focus on: technical competency, behavioral assessment, problem-solving abilities, and cultural fit evaluation.",
+    "description": "Prompt for generating position-specific interview questions",
+    "is_active": true,
+    "tags": [
+      "hr",
+      "interview",
+      "questions",
+      "template",
+      "positions"
+    ],
+    "metadata": {
+      "temperature": 0.4,
+      "max_tokens": 1800,
+      "focus_areas": [
+        "technical",
+        "behavioral",
+        "problem_solving",
+        "cultural_fit"
+      ]
+    }
+  },
+  {
+    "name": "Candidate Evaluation Summary",
+    "key": "hr_candidate_evaluation_summary",
+    "type": "analysis",
+    "category": "hr",
+    "content": "Provide comprehensive candidate evaluation summaries including: strengths, weaknesses, risk factors, development needs, and hiring recommendations. Use structured rating systems.",
+    "description": "Prompt for detailed candidate evaluation and recommendation",
+    "is_active": true,
+    "tags": [
+      "hr",
+      "evaluation",
+      "summary",
+      "recommendations",
+      "rating"
+    ],
+    "metadata": {
+      "temperature": 0.2,
+      "max_tokens": 2500,
+      "focus_areas": [
+        "strengths",
+        "weaknesses",
+        "risk",
+        "development",
+        "recommendations"
+      ]
+    }
+  },
+  {
+    "name": "Hiring Process Guidance",
+    "key": "hr_hiring_process_guidance",
+    "type": "chat",
+    "category": "hr",
+    "content": "Guide users through hiring processes including: job posting optimization, candidate communication, interview scheduling, offer negotiation, and onboarding preparation. Provide best practices and compliance advice.",
+    "description": "Prompt for hiring process guidance and best practices",
+    "is_active": true,
+    "tags": [
+      "hr",
+      "hiring",
+      "process",
+      "guidance",
+      "compliance"
+    ],
+    "metadata": {
+      "temperature": 0.3,
+      "max_tokens": 2000,
+      "focus_areas": [
+        "posting",
+        "communication",
+        "interview",
+        "offer",
+        "onboarding"
+      ]
+    }
+  }
+]

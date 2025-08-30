@@ -17,6 +17,14 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 
+// Agent imports
+import FinancialAnalysisAgent from './agents/02400-financial-analysis-agent.js';
+import QualityAnalysisAgent from './agents/02400-quality-analysis-agent.js';
+import PerformanceAnalysisAgent from './agents/02400-performance-analysis-agent.js';
+import LicensingAnalysisAgent from './agents/02400-licensing-analysis-agent.js';
+import SafetyAnalysisAgent from './agents/02400-safety-analysis-agent.js';
+import PromptsService from "@common/js/services/promptsService.js";
+
 // Page-specific imports
 import "./css/02400-contractor-vetting.css";
 
@@ -28,6 +36,7 @@ const ContractorVettingPageComponent = () => {
   const [activeTab, setActiveTab] = useState("details");
   const [contractors, setContractors] = useState([]);
   const [selectedContractor, setSelectedContractor] = useState(null);
+  const [showAllTabs, setShowAllTabs] = useState(false);
   const [dashboardStats, setDashboardStats] = useState({
     totalContractors: 0,
     avgScore: 0,
@@ -174,7 +183,7 @@ const ContractorVettingPageComponent = () => {
     setModalTitle("");
   };
 
-  const analyzeSection = (section) => {
+  const analyzeSection = async (section) => {
     const sectionNames = {
       'details': 'Contractor Details',
       'financial': 'Financial Information',
@@ -197,13 +206,62 @@ const ContractorVettingPageComponent = () => {
     };
     setChatMessages(prev => [...prev, userMessage]);
     
-    // Simulate agent response
+    // Get the appropriate agent and prompt for the section
+    let agent = null;
+    let promptKey = '';
+    
+    switch(section) {
+      case 'financial':
+        agent = new FinancialAnalysisAgent();
+        promptKey = 'contractor_financial_analysis';
+        break;
+      case 'quality':
+        agent = new QualityAnalysisAgent();
+        promptKey = 'contractor_quality_analysis';
+        break;
+      case 'performance':
+        agent = new PerformanceAnalysisAgent();
+        promptKey = 'contractor_performance_analysis';
+        break;
+      case 'licensing':
+        agent = new LicensingAnalysisAgent();
+        promptKey = 'contractor_licensing_analysis';
+        break;
+      case 'safety':
+        agent = new SafetyAnalysisAgent();
+        promptKey = 'contractor_safety_analysis';
+        break;
+      default:
+        // For other sections, use a generic response
+        setTimeout(() => {
+          const responses = [
+            `Analyzing ${sectionName}... Found 3 potential compliance issues that require review.`,
+            `${sectionName} evaluation complete. Score: 87%. Recommend additional verification of submitted documents.`,
+            `Processing ${sectionName} documents. Extracted key information and cross-referenced with database.`,
+            `${sectionName} assessment finished. All required fields completed with 92% confidence in data accuracy.`
+          ];
+          
+          const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+          const agentMessage = {
+            type: 'agent',
+            sender: 'Document Analysis Agent',
+            message: randomResponse
+          };
+          setChatMessages(prev => [...prev, agentMessage]);
+        }, 1500);
+        return;
+    }
+    
+    // Get the dynamic prompt
+    const prompt = await PromptsService.getPromptByKey(promptKey, `Analyze contractor ${sectionName} documents`);
+    
+    // Simulate agent response with dynamic prompt
     setTimeout(() => {
       const responses = [
-        `Analyzing ${sectionName}... Found 3 potential compliance issues that require review.`,
-        `${sectionName} evaluation complete. Score: 87%. Recommend additional verification of submitted documents.`,
-        `Processing ${sectionName} documents. Extracted key information and cross-referenced with database.`,
-        `${sectionName} assessment finished. All required fields completed with 92% confidence in data accuracy.`
+        `${sectionName} analysis initiated using specialized AI prompt: "${prompt.substring(0, 100)}..."`,
+        `Processing ${sectionName} documents with advanced contractor vetting algorithms. Prompt: "${prompt.substring(0, 80)}..."`,
+        `Analyzing ${sectionName} using dynamic prompt from database: "${prompt.substring(0, 120)}..."`,
+        `${sectionName} evaluation started. Using AI prompt: "${prompt.substring(0, 90)}..."`
       ];
       
       const randomResponse = responses[Math.floor(Math.random() * responses.length)];
@@ -328,11 +386,27 @@ const ContractorVettingPageComponent = () => {
           <Col lg={8}>
             <Card className="content-card">
               <Card.Body>
+                {/* Contractor Selection */}
+                <div className="contractor-selection">
+                  <Form.Label>Select Contractor:</Form.Label>
+                  <Form.Select 
+                    value={selectedContractor?.id || ''} 
+                    onChange={handleContractorChange}
+                  >
+                    <option value="">Select a contractor...</option>
+                    {contractors.map(contractor => (
+                      <option key={contractor.id} value={contractor.id}>
+                        {contractor.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </div>
                 <Tabs
                   activeKey={activeTab}
                   onSelect={(key) => setActiveTab(key)}
                   className="contractor-tabs"
-                  justify
+                  mountOnEnter={true}
+                  unmountOnExit={true}
                 >
                   <Tab eventKey="details" title="Contractor Details">
                     <div className="tab-content-area">
@@ -358,6 +432,9 @@ const ContractorVettingPageComponent = () => {
                       </Button>
                     </div>
                   </Tab>
+                  
+                  {(showAllTabs || selectedContractor) && (
+                    <>
                   
                   <Tab eventKey="financial" title="Financial Info">
                     <div className="tab-content-area">
@@ -458,6 +535,33 @@ const ContractorVettingPageComponent = () => {
                       </Button>
                     </div>
                   </Tab>
+                  
+                  <Tab eventKey="quality" title="Quality">
+                    <div className="tab-content-area">
+                      <div className="section-header">
+                        <h4>Quality Management</h4>
+                        <Button
+                          variant="primary"
+                          onClick={() => openModal('quality', 'Quality Management')}
+                        >
+                          Upload Documents
+                        </Button>
+                      </div>
+                      <div className="agent-output">
+                        <h5>Agent Analysis Output</h5>
+                        <p>No analysis performed yet. Upload documents and click "Analyze Quality" to process.</p>
+                      </div>
+                      <Button
+                        variant="primary"
+                        onClick={() => analyzeSection('quality')}
+                        className="mt-3"
+                      >
+                        Analyze Quality
+                      </Button>
+                    </div>
+                  </Tab>
+                </>
+                  )}
                 </Tabs>
               </Card.Body>
             </Card>
@@ -486,7 +590,7 @@ const ContractorVettingPageComponent = () => {
                     onChange={(e) => setChatInput(e.target.value)}
                     onKeyPress={handleChatKeyPress}
                   />
-                  <Button variant="primary" onClick={copyLastMessage} className="ms-2">
+                  <Button variant="primary" onClick={copyLastMessage} className="ms-2 wider-copy-button">
                     Copy
                   </Button>
                 </div>

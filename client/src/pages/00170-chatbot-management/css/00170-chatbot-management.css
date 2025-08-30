@@ -1,0 +1,464 @@
+/* ============= CHATBOT MANAGEMENT PAGE STYLES ============= */
+/* Template A Standardized Implementation */
+/* Based on Template A Standard for consistent appearance */
+
+/* Import Template A Standard Styles */
+@import '../../../common/css/templates/template-a-standard.css';
+
+/* ============= PAGE-SPECIFIC EXTENSIONS ============= */
+/* Additional styles specific to Chatbot Management functionality */
+
+/* Main Page Container - Using Template A */
+.chatbot-management-page {
+  background: var(--template-a-bg-gradient);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--template-a-text-primary) !important;
+  padding: 2rem;
+}
+
+/* Override any existing background images - Template A standard */
+.chatbot-management-page,
+.chatbot-management-page * {
+  background-image: none !important;
+  color: var(--template-a-text-primary) !important;
+}
+
+/* Content Wrapper */
+.chatbot-management-page .content-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.chatbot-management-page .main-content {
+  background: var(--template-a-card-bg);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: var(--template-a-shadow-md);
+  border: 1px solid var(--template-a-border);
+}
+
+/* ============= HEADER SECTION ============= */
+.chatbot-management-page h1 {
+  color: var(--template-a-text-primary) !important;
+  font-weight: 700;
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+  background: var(--template-a-header-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.chatbot-management-page h2 {
+  color: var(--template-a-text-primary) !important;
+  font-weight: 600;
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+.chatbot-management-page p {
+  color: var(--template-a-text-secondary) !important;
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+/* ============= PAGE HEADER SECTION ============= */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--template-a-header-gradient);
+  color: var(--template-a-text-white);
+  padding: 1.5rem 2rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  box-shadow: var(--template-a-shadow-sm);
+}
+
+.page-header h2 {
+  color: var(--template-a-text-white) !important;
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+/* ============= CHATBOT MANAGEMENT SECTION ============= */
+.chatbot-management-section {
+  background: var(--template-a-card-bg);
+  border: 1px solid var(--template-a-border);
+  border-radius: 8px;
+  box-shadow: var(--template-a-shadow-sm);
+  overflow: hidden;
+}
+
+/* ============= TABLE STYLES ============= */
+.chatbotTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--template-a-card-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--template-a-shadow-sm);
+}
+
+.chatbotTable thead {
+  background: var(--template-a-header-gradient);
+}
+
+.chatbotTable thead th {
+  color: var(--template-a-text-white) !important;
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+  text-align: left;
+  border: none;
+  font-size: 0.95rem;
+}
+
+.chatbotTable tbody td {
+  color: var(--template-a-text-primary) !important;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--template-a-border);
+  vertical-align: middle;
+}
+
+.chatbotTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.chatbotTable tbody tr:hover {
+  background-color: rgba(255, 140, 0, 0.05);
+}
+
+/* ============= BUTTON STYLES - Template A Standard ============= */
+.chatbot-management-page .btn,
+.chatbot-management-page .btn-primary,
+.chatbot-management-page .btn-success,
+.chatbot-management-page .btn-secondary,
+.chatbot-management-page .btn-danger {
+  background: linear-gradient(135deg, var(--template-a-primary), var(--template-a-secondary)) !important;
+  border: none !important;
+  color: var(--template-a-text-white) !important;
+  font-weight: 600 !important;
+  padding: 12px 24px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.2) !important;
+  transition: all 0.3s ease !important;
+  cursor: pointer;
+}
+
+.chatbot-management-page .btn:hover,
+.chatbot-management-page .btn-primary:hover,
+.chatbot-management-page .btn-success:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--template-a-shadow-lg) !important;
+  background: linear-gradient(135deg, #FF7F00, #FF9500) !important;
+  color: var(--template-a-text-white) !important;
+}
+
+/* Danger button variation */
+.chatbot-management-page .btn-danger {
+  background: linear-gradient(135deg, #dc3545, #c82333) !important;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2) !important;
+}
+
+.chatbot-management-page .btn-danger:hover {
+  background: linear-gradient(135deg, #c82333, #bd2130) !important;
+  box-shadow: 0 8px 24px rgba(220, 53, 69, 0.3) !important;
+}
+
+/* Secondary button variation */
+.chatbot-management-page .btn-secondary {
+  background-color: transparent !important;
+  border: 2px solid var(--template-a-text-secondary) !important;
+  color: var(--template-a-text-secondary) !important;
+  box-shadow: none !important;
+}
+
+.chatbot-management-page .btn-secondary:hover {
+  background-color: var(--template-a-text-secondary) !important;
+  color: var(--template-a-text-white) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3) !important;
+}
+
+/* Small button sizes */
+.chatbot-management-page .btn.btn-sm {
+  padding: 8px 16px !important;
+  font-size: 0.875rem !important;
+}
+
+/* Button group spacing */
+.chatbot-management-page .btn + .btn {
+  margin-left: 0.5rem;
+}
+
+/* ============= MODAL STYLES - Template A Standard ============= */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background: var(--template-a-card-bg);
+  border-radius: 12px;
+  box-shadow: var(--template-a-shadow-xl);
+  padding: 2rem;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--template-a-border);
+}
+
+.modal-content h2 {
+  color: var(--template-a-text-primary) !important;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--template-a-primary);
+}
+
+/* Modal Form Styling */
+.modal-input-group {
+  margin-bottom: 1.5rem;
+}
+
+.modal-input-group label {
+  color: var(--template-a-text-primary) !important;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--template-a-border);
+  border-radius: 6px;
+  background: var(--template-a-card-bg);
+  color: var(--template-a-text-primary) !important;
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.modal-input:focus {
+  outline: none;
+  border-color: var(--template-a-primary);
+  box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+}
+
+.modal-input-readonly {
+  background-color: #f8f9fa;
+  color: var(--template-a-text-secondary) !important;
+  cursor: not-allowed;
+}
+
+.modal-button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--template-a-border);
+}
+
+.modal-error {
+  color: #dc3545 !important;
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+/* ============= ERROR AND LOADING STATES ============= */
+.error-message {
+  color: #721c24 !important;
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.loading-message {
+  color: var(--template-a-text-secondary) !important;
+  text-align: center;
+  padding: 2rem;
+  font-size: 1.1rem;
+}
+
+/* ============= RESPONSIVE DESIGN - Template A Standard ============= */
+@media (max-width: 768px) {
+  .chatbot-management-page {
+    padding: 1rem;
+  }
+  
+  .chatbot-management-page .main-content {
+    padding: 1.5rem;
+  }
+  
+  .page-header {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  
+  .page-header-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .page-header-actions .btn {
+    width: 100%;
+  }
+  
+  .chatbotTable {
+    font-size: 0.875rem;
+  }
+  
+  .chatbotTable thead th,
+  .chatbotTable tbody td {
+    padding: 0.75rem 0.5rem;
+  }
+  
+  .modal-content {
+    width: 95%;
+    padding: 1.5rem;
+  }
+  
+  .modal-button-group {
+    flex-direction: column;
+  }
+  
+  .modal-button-group .btn {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .chatbot-management-page h1 {
+    font-size: 1.8rem;
+  }
+  
+  .chatbot-management-page h2 {
+    font-size: 1.5rem;
+  }
+  
+  .chatbotTable {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .chatbotTable thead,
+  .chatbotTable tbody,
+  .chatbotTable th,
+  .chatbotTable td,
+  .chatbotTable tr {
+    display: block;
+  }
+  
+  .chatbotTable thead tr {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+  }
+  
+  .chatbotTable tr {
+    border: 1px solid var(--template-a-border);
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  .chatbotTable td {
+    border: none !important;
+    position: relative;
+    padding-left: 50% !important;
+    white-space: normal;
+  }
+  
+  .chatbotTable td:before {
+    content: attr(data-label);
+    position: absolute;
+    left: 6px;
+    width: 45%;
+    padding-right: 10px;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--template-a-text-secondary) !important;
+  }
+}
+
+/* ============= ACCESSIBILITY FEATURES - Template A Standard ============= */
+.chatbot-management-page *:focus {
+  outline: 2px solid var(--template-a-primary);
+  outline-offset: 2px;
+}
+
+/* ============= HIGH CONTRAST SUPPORT ============= */
+@media (prefers-contrast: high) {
+  .chatbot-management-page .btn {
+    border-width: 3px !important;
+  }
+  
+  .page-header {
+    border-bottom: 3px solid var(--template-a-primary);
+  }
+}
+
+/* ============= REDUCED MOTION SUPPORT ============= */
+@media (prefers-reduced-motion: reduce) {
+  .chatbot-management-page .btn,
+  .modal-content {
+    transition: none !important;
+  }
+  
+  .chatbot-management-page .btn:hover {
+    transform: none !important;
+  }
+}
+
+/* ============= PRINT STYLES ============= */
+@media print {
+  .chatbot-management-page {
+    background: white !important;
+  }
+  
+  .page-header {
+    background: white !important;
+    color: black !important;
+    box-shadow: none;
+    border-bottom: 2px solid black;
+  }
+  
+  .chatbot-management-page .btn {
+    background: white !important;
+    color: black !important;
+    border: 2px solid black !important;
+  }
+  
+  .modal-overlay,
+  .modal-content {
+    display: none !important;
+  }
+}

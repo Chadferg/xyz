@@ -26,7 +26,7 @@ import { AccordionProvider } from "@modules/accordion/context/00200-accordion-co
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
 import { useModalContext } from "@components/modal/context/00170-ModalContext.js";
-import "../styles/financial-dashboard.css";
+import "../../styles/financial-dashboard.css";
 
 const PettyCashPage = () => {
   // State management
@@ -1454,7 +1454,7 @@ const PettyCashPage = () => {
               </div>
             </div>
           )}
-        </Modal0>
+        </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setShowDocumentUploadModal(false)}>
             Close

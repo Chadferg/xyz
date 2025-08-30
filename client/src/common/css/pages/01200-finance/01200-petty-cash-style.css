@@ -1,0 +1,502 @@
+/* ============= TEMPLATE A - PETTY CASH PAGE ============= */
+/* Import Template A Standard Styles */
+@import "../../templates/template-a-standard.css";
+
+/* Petty Cash specific customizations */
+
+/* Petty Cash Main Container */
+.petty-cash-main-container {
+  min-height: 100vh;
+  background: var(--template-a-bg-gradient);
+  padding: 0;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Header Section */
+.petty-cash-header-section {
+  background: var(--template-a-header-gradient);
+  color: var(--template-a-text-white);
+  padding: 2rem 0;
+  margin-bottom: 2rem;
+  box-shadow: var(--template-a-shadow-md);
+}
+
+.petty-cash-header-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.petty-cash-header-icon {
+  font-size: 2.5rem;
+  color: var(--template-a-text-white);
+  margin-right: 1rem;
+}
+
+.petty-cash-header-text h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  color: var(--template-a-text-white);
+}
+
+.petty-cash-header-text p {
+  font-size: 1.1rem;
+  margin: 0;
+  color: var(--template-a-text-muted);
+  font-weight: 300;
+}
+
+/* Content Wrapper */
+.petty-cash-content-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Balance Card */
+.petty-cash-balance-card {
+  background: var(--template-a-card-bg);
+  border-radius: 8px;
+  box-shadow: var(--template-a-shadow-sm);
+  border: 1px solid var(--template-a-border);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.petty-cash-balance-header {
+  background: var(--template-a-header-gradient);
+  color: var(--template-a-text-white);
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.petty-cash-balance-body {
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.petty-cash-current-balance {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--template-a-primary);
+  margin-bottom: 0.5rem;
+}
+
+.petty-cash-balance-label {
+  color: var(--template-a-text-secondary);
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Transaction Form */
+.petty-cash-form-container {
+  background: var(--template-a-card-bg);
+  border-radius: 8px;
+  box-shadow: var(--template-a-shadow-sm);
+  border: 1px solid var(--template-a-border);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.petty-cash-form-header {
+  background: var(--template-a-header-gradient);
+  color: var(--template-a-text-white);
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.petty-cash-form-body {
+  padding: 1.5rem;
+}
+
+.petty-cash-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.petty-cash-form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.petty-cash-form-label {
+  margin-bottom: 0.5rem;
+  color: var(--template-a-text-primary);
+  font-weight: 500;
+}
+
+.petty-cash-form-input {
+  padding: 0.75rem;
+  border: 1px solid var(--template-a-border);
+  border-radius: 6px;
+  color: var(--template-a-text-primary);
+  background: var(--template-a-card-bg);
+}
+
+.petty-cash-form-input:focus {
+  border-color: var(--template-a-primary);
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+}
+
+.petty-cash-form-textarea {
+  padding: 0.75rem;
+  border: 1px solid var(--template-a-border);
+  border-radius: 6px;
+  color: var(--template-a-text-primary);
+  background: var(--template-a-card-bg);
+  min-height: 100px;
+  resize: vertical;
+}
+
+.petty-cash-form-textarea:focus {
+  border-color: var(--template-a-primary);
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+}
+
+/* Action Buttons */
+.petty-cash-form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.petty-cash-btn-primary {
+  background: linear-gradient(135deg, var(--template-a-primary), var(--template-a-secondary));
+  color: var(--template-a-text-white);
+  border: none;
+  padding: 16px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.2);
+  font-size: 1rem;
+}
+
+.petty-cash-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--template-a-shadow-lg);
+  background: linear-gradient(135deg, #FF7F00, #FF9500);
+}
+
+.petty-cash-btn-secondary {
+  background-color: transparent;
+  border: 2px solid var(--template-a-text-secondary);
+  color: var(--template-a-text-secondary);
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.petty-cash-btn-secondary:hover {
+  background-color: var(--template-a-text-secondary);
+  color: var(--template-a-text-white);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+}
+
+/* Transaction History */
+.petty-cash-history-container {
+  background: var(--template-a-card-bg);
+  border-radius: 8px;
+  box-shadow: var(--template-a-shadow-sm);
+  border: 1px solid var(--template-a-border);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.petty-cash-history-header {
+  background: var(--template-a-header-gradient);
+  color: var(--template-a-text-white);
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.petty-cash-history-filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.petty-cash-filter-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--template-a-text-white);
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.petty-cash-filter-btn:hover,
+.petty-cash-filter-btn.active {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Transaction Table */
+.petty-cash-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.petty-cash-table th {
+  background: var(--template-a-header-gradient);
+  color: var(--template-a-text-white);
+  font-weight: 600;
+  padding: 1rem;
+  text-align: left;
+}
+
+.petty-cash-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--template-a-border);
+  color: var(--template-a-text-primary);
+}
+
+.petty-cash-table tr:hover {
+  background: rgba(255, 140, 0, 0.05);
+}
+
+.petty-cash-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Transaction Types */
+.petty-cash-transaction-type {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.petty-cash-transaction-type.income {
+  background: rgba(40, 167, 69, 0.1);
+  color: #28a745;
+  border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.petty-cash-transaction-type.expense {
+  background: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.petty-cash-transaction-type.transfer {
+  background: rgba(255, 140, 0, 0.1);
+  color: var(--template-a-primary);
+  border: 1px solid rgba(255, 140, 0, 0.3);
+}
+
+/* Amount Display */
+.petty-cash-amount {
+  font-weight: 600;
+}
+
+.petty-cash-amount.positive {
+  color: #28a745;
+}
+
+.petty-cash-amount.negative {
+  color: #dc3545;
+}
+
+/* Receipt Upload */
+.petty-cash-receipt-upload {
+  border: 2px dashed var(--template-a-primary);
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  background: rgba(255, 140, 0, 0.05);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.petty-cash-receipt-upload:hover,
+.petty-cash-receipt-upload.dragover {
+  background: rgba(255, 140, 0, 0.1);
+  border-color: var(--template-a-secondary);
+}
+
+.petty-cash-receipt-icon {
+  font-size: 3rem;
+  color: var(--template-a-primary);
+  margin-bottom: 1rem;
+}
+
+.petty-cash-receipt-text {
+  color: var(--template-a-text-primary);
+  font-weight: 500;
+}
+
+/* Summary Cards */
+.petty-cash-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.petty-cash-summary-card {
+  background: var(--template-a-card-bg);
+  border-radius: 8px;
+  box-shadow: var(--template-a-shadow-sm);
+  border: 1px solid var(--template-a-border);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.petty-cash-summary-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.petty-cash-summary-value.income {
+  color: #28a745;
+}
+
+.petty-cash-summary-value.expense {
+  color: #dc3545;
+}
+
+.petty-cash-summary-value.balance {
+  color: var(--template-a-primary);
+}
+
+.petty-cash-summary-label {
+  color: var(--template-a-text-secondary);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Modal Styling */
+.petty-cash-modal .modal-dialog {
+  max-width: 98vw !important;
+  width: 98vw !important;
+  margin: 1rem auto !important;
+}
+
+.petty-cash-modal .modal-content {
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--template-a-shadow-xl);
+  height: 95vh;
+}
+
+.petty-cash-modal .modal-header {
+  background: var(--template-a-header-gradient) !important;
+  border-radius: 12px 12px 0 0;
+  border-bottom: none;
+  padding: 1rem 1.5rem;
+}
+
+.petty-cash-modal .modal-title,
+.petty-cash-modal .modal-title * {
+  color: var(--template-a-text-primary) !important;
+  font-weight: 600 !important;
+  font-size: 1.25rem !important;
+}
+
+.petty-cash-modal .modal-body {
+  padding: 1.5rem !important;
+  background: var(--template-a-modal-bg);
+  max-height: calc(95vh - 140px);
+  overflow-y: auto;
+}
+
+.petty-cash-modal *,
+.petty-cash-modal .form-control,
+.petty-cash-modal p,
+.petty-cash-modal div,
+.petty-cash-modal span,
+.petty-cash-modal label {
+  color: var(--template-a-text-primary) !important;
+}
+
+/* Loading States */
+.petty-cash-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  color: var(--template-a-text-secondary);
+}
+
+.petty-cash-loading .spinner-border {
+  color: var(--template-a-primary);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .petty-cash-form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .petty-cash-form-actions {
+    flex-direction: column;
+  }
+  
+  .petty-cash-btn-primary,
+  .petty-cash-btn-secondary {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  .petty-cash-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .petty-cash-history-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .petty-cash-history-filters {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 576px) {
+  .petty-cash-header-text h1 {
+    font-size: 1.5rem;
+  }
+  
+  .petty-cash-current-balance {
+    font-size: 2rem;
+  }
+  
+  .petty-cash-form-body {
+    padding: 1rem;
+  }
+  
+  .petty-cash-table {
+    font-size: 0.8rem;
+  }
+  
+  .petty-cash-table th,
+  .petty-cash-table td {
+    padding: 0.5rem;
+  }
+}

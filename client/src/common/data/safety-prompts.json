@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Safety Image Analysis Default",
+    "key": "safety_image_analysis_default",
+    "type": "analysis",
+    "category": "safety",
+    "content": "Analyze these construction images for safety hazards, focusing on: equipment condition, PPE compliance, environmental risks, and regulatory violations. Provide specific recommendations.",
+    "description": "Default prompt for construction safety image analysis",
+    "is_active": true,
+    "tags": [
+      "safety",
+      "construction",
+      "image",
+      "hazards",
+      "ppe"
+    ],
+    "metadata": {
+      "temperature": 0.3,
+      "max_tokens": 1500,
+      "focus_areas": [
+        "equipment",
+        "ppe",
+        "environment",
+        "compliance"
+      ]
+    }
+  },
+  {
+    "name": "Safety Video Analysis Default",
+    "key": "safety_video_analysis_default",
+    "type": "analysis",
+    "category": "safety",
+    "content": "Analyze this construction video for safety hazards, focusing on: real-time equipment monitoring, PPE compliance verification, environmental safety risks, and procedural violations. Provide timestamped observations.",
+    "description": "Default prompt for construction safety video analysis",
+    "is_active": true,
+    "tags": [
+      "safety",
+      "construction",
+      "video",
+      "hazards",
+      "ppe",
+      "monitoring"
+    ],
+    "metadata": {
+      "temperature": 0.3,
+      "max_tokens": 2000,
+      "focus_areas": [
+        "equipment",
+        "ppe",
+        "environment",
+        "compliance",
+        "monitoring"
+      ]
+    }
+  },
+  {
+    "name": "Equipment Inspection Safety",
+    "key": "safety_equipment_inspection",
+    "type": "analysis",
+    "category": "safety",
+    "content": "Inspect construction equipment for safety compliance and potential hazards. Focus on: structural integrity, safety features, maintenance status, and operational protocols.",
+    "description": "Prompt for detailed equipment safety inspection",
+    "is_active": true,
+    "tags": [
+      "safety",
+      "equipment",
+      "inspection",
+      "maintenance"
+    ],
+    "metadata": {
+      "temperature": 0.2,
+      "max_tokens": 1200,
+      "focus_areas": [
+        "integrity",
+        "safety_features",
+        "maintenance",
+        "protocols"
+      ]
+    }
+  },
+  {
+    "name": "PPE Compliance Analysis",
+    "key": "safety_ppe_compliance",
+    "type": "analysis",
+    "category": "safety",
+    "content": "Analyze images for personal protective equipment compliance and violations. Focus on: helmet usage, safety vest compliance, footwear standards, and high-visibility clothing requirements.",
+    "description": "Prompt for PPE compliance checking",
+    "is_active": true,
+    "tags": [
+      "safety",
+      "ppe",
+      "compliance",
+      "personal_protection"
+    ],
+    "metadata": {
+      "temperature": 0.2,
+      "max_tokens": 1000,
+      "focus_areas": [
+        "helmets",
+        "vests",
+        "footwear",
+        "visibility"
+      ]
+    }
+  },
+  {
+    "name": "Hazard Identification",
+    "key": "safety_hazard_identification",
+    "type": "analysis",
+    "category": "safety",
+    "content": "Identify and classify safety hazards in the construction environment. Focus on: fall risks, electrical hazards, chemical exposure, confined spaces, and general environmental dangers.",
+    "description": "Prompt for comprehensive hazard identification",
+    "is_active": true,
+    "tags": [
+      "safety",
+      "hazards",
+      "risk_assessment",
+      "environment"
+    ],
+    "metadata": {
+      "temperature": 0.3,
+      "max_tokens": 1800,
+      "focus_areas": [
+        "fall_risks",
+        "electrical",
+        "chemical",
+        "confined_spaces",
+        "environmental"
+      ]
+    }
+  }
+]

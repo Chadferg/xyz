@@ -629,6 +629,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Human Resources', url: '/human-resources' },
+      { title: 'CV Processing', url: '/01500-human-resources' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],

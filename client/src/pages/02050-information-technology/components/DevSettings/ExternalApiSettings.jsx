@@ -39,6 +39,21 @@ const ExternalApiSettings = () => {
     'Other'
   ];
 
+  // Safety Analysis API Types
+  const SAFETY_API_TYPES = [
+    'OpenAI Vision',
+    'Google Vision AI',
+    'Amazon Rekognition',
+    'Azure Computer Vision',
+    'Custom Safety API',
+    'Other Safety AI'
+  ];
+
+  // Check if API is safety-related
+  const isSafetyApi = (apiType) => {
+    return SAFETY_API_TYPES.includes(apiType);
+  };
+
   useEffect(() => {
     loadConfigurations();
   }, []);
@@ -387,6 +402,110 @@ const ExternalApiSettings = () => {
             ))}
           </div>
         )}
+      </div>
+
+      {/* Safety Analysis APIs Section */}
+      <div className="safety-apis-section" style={{ marginTop: '40px', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+        <h2 style={{ color: '#2c3e50', borderBottom: '2px solid #3498db', paddingBottom: '10px' }}>
+          🛡️ Safety Analysis APIs
+        </h2>
+        <p style={{ color: '#666', marginBottom: '20px' }}>
+          Configure external APIs for safety image and video analysis. These APIs are used by the Safety Analysis Agents 
+          to detect construction hazards, faulty equipment, and plant safety issues.
+        </p>
+        
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#e74c3c', marginBottom: '10px' }}>OpenAI Vision API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Advanced computer vision capabilities for detailed safety analysis of construction images, PDFs, and videos.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#e3f2fd', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> High-accuracy safety hazard detection
+            </div>
+          </div>
+          
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#27ae60', marginBottom: '10px' }}>Google Vision AI</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Robust image and video analysis with specialized safety and compliance detection features.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#e8f5e9', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Enterprise safety compliance
+            </div>
+          </div>
+          
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#f39c12', marginBottom: '10px' }}>Custom Safety API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Integrate your own specialized safety analysis services and proprietary algorithms for images and videos.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#fff3e0', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Custom safety protocols
+            </div>
+          </div>
+        </div>
+        
+        <div style={{ marginTop: '20px', padding: '15px', backgroundColor: '#fff3cd', borderRadius: '4px', border: '1px solid #ffeaa7' }}>
+          <h4 style={{ color: '#856404', margin: '0 0 10px 0' }}>💡 Implementation Note</h4>
+          <p style={{ color: '#856404', margin: 0, fontSize: '0.9rem' }}>
+            Safety analysis APIs should be configured with appropriate credentials and rate limits. 
+            The Safety Analysis Agents will automatically detect and use the configured safety APIs 
+            for processing construction images, videos, and identifying potential hazards.
+          </p>
+        </div>
+      </div>
+
+      {/* Video Analysis APIs Section */}
+      <div className="video-apis-section" style={{ marginTop: '40px', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+        <h2 style={{ color: '#2c3e50', borderBottom: '2px solid #9b59b6', paddingBottom: '10px' }}>
+          🎥 Video Analysis APIs
+        </h2>
+        <p style={{ color: '#666', marginBottom: '20px' }}>
+          Configure external APIs for video safety analysis. These APIs are used by the Video Analysis Agent 
+          in the 01 state workspace to detect construction hazards, faulty equipment, and plant safety issues in video content.
+        </p>
+        
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#9b59b6', marginBottom: '10px' }}>OpenAI Video Analysis</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Advanced video analysis capabilities for detailed safety analysis of construction videos.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#e8f4f8', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> High-accuracy video safety hazard detection
+            </div>
+          </div>
+          
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#3498db', marginBottom: '10px' }}>Computer Vision API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Specialized video analysis with motion detection and object tracking for safety monitoring.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#e3f2fd', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Real-time safety monitoring
+            </div>
+          </div>
+          
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#f39c12', marginBottom: '10px' }}>Custom Video API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Integrate your own specialized video analysis services and proprietary algorithms.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#fff3e0', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Custom video safety protocols
+            </div>
+          </div>
+        </div>
+        
+        <div style={{ marginTop: '20px', padding: '15px', backgroundColor: '#e3f2fd', borderRadius: '4px', border: '1px solid #3498db' }}>
+          <h4 style={{ color: '#2c3e50', margin: '0 0 10px 0' }}>🎬 01 State Workspace Integration</h4>
+          <p style={{ color: '#2c3e50', margin: 0, fontSize: '0.9rem' }}>
+            The Video Analysis Agent and Modal are located in the 01 state workspace of the 02400 safety page. 
+            Users can access video analysis functionality through the dedicated video analysis modal that supports 
+            YouTube, Vimeo, and direct video URLs for comprehensive safety hazard detection.
+          </p>
+        </div>
       </div>
 
       <div className="help-section">

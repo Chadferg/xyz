@@ -268,6 +268,8 @@ const MASTER_TEMPLATE = [
 ### 1300-1349 Range - Page Implementations & Enterprise Systems
 - [1300_ENTERPRISE_APPROVAL_SYSTEM.md](1300_ENTERPRISE_APPROVAL_SYSTEM.md) - **Enterprise Approval System** - Comprehensive approval workflow platform for procurement and safety approvals with e-signatures, governance-managed workflows, and complete audit trails
 - [1300_LEGACY_SYSTEM_INTEGRATION.md](1300_LEGACY_SYSTEM_INTEGRATION.md) - **Legacy System Integration Guide** - Comprehensive integration strategies for clients with existing ERP, financial management, and approval systems including migration approaches, API integration patterns, and risk mitigation
+- [1300_02050_MASTER_GUIDE.md](1300_02050_MASTER_GUIDE.md) - Information Technology Page Guide
+- [1300_02050_PROMPT_MANAGEMENT_SYSTEM.md](1300_02050_PROMPT_MANAGEMENT_SYSTEM.md) - Centralized AI Prompt Management System
 - [1300_02200_MASTER_GUIDE.md](1300_02200_MASTER_GUIDE.md) - High-numbered page implementation master reference
 - [1300_0000_PAGE_IMPLEMENTATIONS_AUDIT.md](1300_0000_PAGE_IMPLEMENTATIONS_AUDIT.md) - Page Implementations Audit
 - [1300_0000_PAGE_IMPLEMENTATIONS.md](1300_0000_PAGE_IMPLEMENTATIONS.md) - Page Implementations

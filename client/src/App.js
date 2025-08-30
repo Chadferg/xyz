@@ -89,6 +89,8 @@ import TravelArrangementsPage from "./pages/00105-travel-arrangements/00105-inde
 import FinancialDashboardPage from "./pages/01200-finance/components/financial-dashboards/01210-financial-dashboard-page.js";
 // Import Financial Management page
 import FinancialManagementPage from "./pages/01200-finance/components/01200-financial-management-page.js";
+// Import Petty Cash page
+import PettyCashPage from "./pages/01200-finance/components/petty-cash/01200-petty-cash-page.js";
 
 // Import Legal page
 import { LegalPage } from "./pages/01750-legal/01750-index.js";
@@ -376,6 +378,14 @@ function App() {
               <Route
                 path="/01200-financial-management"
                 element={<FinancialManagementPage />}
+              />
+              <Route
+                path="/petty-cash"
+                element={<PettyCashPage />}
+              />
+              <Route
+                path="/01200-petty-cash"
+                element={<PettyCashPage />}
               />
               <Route
                 path="/pages/02050-page-management"

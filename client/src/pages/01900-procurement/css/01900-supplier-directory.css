@@ -1,5 +1,26 @@
 /* 01900 Supplier Directory Styles */
 
+/* ============= Table Header Styling - Template A Standard ============= */
+/* Override orange table headers with Template A light grey */
+.table thead th {
+  background: #f8f9fa !important;
+  background-image: none !important;
+  border-color: #dee2e6 !important;
+  color: #495057 !important;
+  font-weight: 600 !important;
+}
+
+.table thead tr th {
+  background: #f8f9fa !important;
+  background-image: none !important;
+}
+
+/* Ensure Bootstrap table styling follows Template A */
+.table-responsive .table thead th {
+  background: #f8f9fa !important;
+  background-image: none !important;
+}
+
 /* ============= Procurement Chatbot Custom Styles ============= */
 .procurement-chat-window {
   width: 80vw !important;
@@ -218,13 +239,13 @@
 }
 
 .supplier-edit-modal-enhanced .card-header {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
   border-bottom: 1px solid #dee2e6;
   border-radius: 8px 8px 0 0 !important;
 }
 
 .supplier-edit-modal-enhanced .card-header * {
-  color: #ffffff !important;
+  color: #000000 !important;
 }
 
 .supplier-edit-modal-enhanced .card-body {

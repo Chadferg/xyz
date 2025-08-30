@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Drawing Comparison Analysis",
+    "key": "contracts_drawing_comparison_default",
+    "type": "analysis",
+    "category": "contracts",
+    "content": "Compare construction drawings for changes, focusing on: design modifications, quantity differences, specification updates, and cost impact analysis. Provide detailed change tracking and variance reporting.",
+    "description": "Default prompt for drawing comparison and change analysis",
+    "is_active": true,
+    "tags": ["contracts", "drawings", "comparison", "changes", "cost_analysis"],
+    "metadata": {
+      "temperature": 0.2,
+      "max_tokens": 2000,
+      "focus_areas": ["design_changes", "quantity_differences", "specifications", "cost_impact"]
+    }
+  },
+  {
+    "name": "Contract Variation Assessment",
+    "key": "contracts_variation_assessment",
+    "type": "analysis",
+    "category": "contracts",
+    "content": "Assess contract variations for approval, focusing on: scope changes, cost implications, time impacts, risk factors, and compliance with contract terms. Provide recommendation matrix.",
+    "description": "Prompt for contract variation assessment and approval",
+    "is_active": true,
+    "tags": ["contracts", "variation", "assessment", "approval", "scope"],
+    "metadata": {
+      "temperature": 0.3,
+      "max_tokens": 1500,
+      "focus_areas": ["scope", "cost", "time", "risk", "compliance"]
+    }
+  },
+  {
+    "name": "Payment Claim Review",
+    "key": "contracts_payment_claim_review",
+    "type": "analysis",
+    "category": "contracts",
+    "content": "Review payment claims for accuracy and compliance, focusing on: work completed verification, quantity measurements, rate accuracy, contractual compliance, and supporting documentation validation.",
+    "description": "Prompt for payment claim review and validation",
+    "is_active": true,
+    "tags": ["contracts", "payment", "claims", "review", "verification"],
+    "metadata": {
+      "temperature": 0.2,
+      "max_tokens": 1800,
+      "focus_areas": ["work_completed", "quantities", "rates", "compliance", "documentation"]
+    }
+  }
+]

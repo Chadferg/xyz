@@ -89,11 +89,7 @@ CREATE TABLE IF NOT EXISTS internal_notifications (
     action_required BOOLEAN DEFAULT false, -- requires user action
     action_url VARCHAR(500), -- direct link to approval action
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    expires_at TIMESTAMP WITH TIME ZONE, -- for temporary notifications
-    
-    -- Index for efficient queries
-    INDEX idx_notifications_user_unread (user_id, is_read, created_at DESC),
-    INDEX idx_notifications_user_priority (user_id, priority, created_at DESC)
+    expires_at TIMESTAMP WITH TIME ZONE -- for temporary notifications
 );
 
 -- =====================================================
@@ -204,6 +200,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trigger_update_approval_template_timestamp ON approval_workflow_templates;
 CREATE TRIGGER trigger_update_approval_template_timestamp
     BEFORE UPDATE ON approval_workflow_templates
     FOR EACH ROW
@@ -218,6 +215,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trigger_update_approval_instance_timestamp ON approval_instances;
 CREATE TRIGGER trigger_update_approval_instance_timestamp
     BEFORE UPDATE ON approval_instances
     FOR EACH ROW
@@ -232,6 +230,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trigger_update_approval_step_timestamp ON approval_steps;
 CREATE TRIGGER trigger_update_approval_step_timestamp
     BEFORE UPDATE ON approval_steps
     FOR EACH ROW
@@ -251,6 +250,7 @@ ALTER TABLE approval_delegations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE approval_history_log ENABLE ROW LEVEL SECURITY;
 
 -- Approval workflow templates - governance users can manage, others can read
+DROP POLICY IF EXISTS "governance_can_manage_templates" ON approval_workflow_templates;
 CREATE POLICY "governance_can_manage_templates" ON approval_workflow_templates
     FOR ALL USING (
         EXISTS (
@@ -260,10 +260,12 @@ CREATE POLICY "governance_can_manage_templates" ON approval_workflow_templates
         )
     );
 
+DROP POLICY IF EXISTS "users_can_view_active_templates" ON approval_workflow_templates;
 CREATE POLICY "users_can_view_active_templates" ON approval_workflow_templates
     FOR SELECT USING (is_active = true);
 
 -- Approval instances - users can see instances they're involved in
+DROP POLICY IF EXISTS "users_can_view_relevant_instances" ON approval_instances;
 CREATE POLICY "users_can_view_relevant_instances" ON approval_instances
     FOR SELECT USING (
         auth.uid() = initiated_by OR
@@ -280,14 +282,17 @@ CREATE POLICY "users_can_view_relevant_instances" ON approval_instances
     );
 
 -- Users can create approval instances
+DROP POLICY IF EXISTS "users_can_create_instances" ON approval_instances;
 CREATE POLICY "users_can_create_instances" ON approval_instances
     FOR INSERT WITH CHECK (auth.uid() = initiated_by);
 
 -- Users can update instances they initiated (limited fields)
+DROP POLICY IF EXISTS "users_can_update_own_instances" ON approval_instances;
 CREATE POLICY "users_can_update_own_instances" ON approval_instances
     FOR UPDATE USING (auth.uid() = initiated_by);
 
 -- Approval steps - users can see and act on their assigned steps
+DROP POLICY IF EXISTS "users_can_view_assigned_steps" ON approval_steps;
 CREATE POLICY "users_can_view_assigned_steps" ON approval_steps
     FOR SELECT USING (
         approver_user_id = auth.uid() OR
@@ -304,17 +309,21 @@ CREATE POLICY "users_can_view_assigned_steps" ON approval_steps
     );
 
 -- Users can update steps assigned to them
+DROP POLICY IF EXISTS "users_can_update_assigned_steps" ON approval_steps;
 CREATE POLICY "users_can_update_assigned_steps" ON approval_steps
     FOR UPDATE USING (approver_user_id = auth.uid());
 
 -- Notifications - users can only see their own notifications
+DROP POLICY IF EXISTS "users_can_view_own_notifications" ON internal_notifications;
 CREATE POLICY "users_can_view_own_notifications" ON internal_notifications
     FOR SELECT USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "users_can_update_own_notifications" ON internal_notifications;
 CREATE POLICY "users_can_update_own_notifications" ON internal_notifications
     FOR UPDATE USING (user_id = auth.uid());
 
 -- E-signature audit - read-only for compliance
+DROP POLICY IF EXISTS "users_can_view_own_signatures" ON esignature_audit;
 CREATE POLICY "users_can_view_own_signatures" ON esignature_audit
     FOR SELECT USING (
         signer_user_id = auth.uid() OR
@@ -326,6 +335,7 @@ CREATE POLICY "users_can_view_own_signatures" ON esignature_audit
     );
 
 -- Delegations - users can manage their own delegations
+DROP POLICY IF EXISTS "users_can_manage_own_delegations" ON approval_delegations;
 CREATE POLICY "users_can_manage_own_delegations" ON approval_delegations
     FOR ALL USING (
         delegator_user_id = auth.uid() OR
@@ -338,6 +348,7 @@ CREATE POLICY "users_can_manage_own_delegations" ON approval_delegations
     );
 
 -- History log - read-only audit trail
+DROP POLICY IF EXISTS "users_can_view_relevant_history" ON approval_history_log;
 CREATE POLICY "users_can_view_relevant_history" ON approval_history_log
     FOR SELECT USING (
         actor_user_id = auth.uid() OR
