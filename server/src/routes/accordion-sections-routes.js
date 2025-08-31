@@ -628,8 +628,9 @@ const MASTER_TEMPLATE = [
     display_order: 1500,
     sector: 'global',
     links: [
-      { title: 'Human Resources', url: '/human-resources' },
-      { title: 'CV Processing', url: '/01500-human-resources' },
+      { title: 'Human Resources', url: '/01500-human-resources' },
+      { title: 'CV Processing', url: '/cv-processing' },
+      { title: 'Final Onboarding', url: '/01500-human-resources#final-onboarding' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
@@ -654,6 +655,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Logistics', url: '/logistics' },
+      { title: 'Logistics Tracking', url: '/logistics-tracking' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
@@ -694,7 +696,15 @@ const MASTER_TEMPLATE = [
       { title: 'Procurement', url: '/procurement' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
-      { title: 'Supplier Directory', url: '/supplier-directory' }
+      { title: 'Supplier Directory', url: '/supplier-directory' },
+      { 
+        title: 'Scope of Work Generation', 
+        url: '/scope-of-work',
+        icon: 'assignment',
+        requiredPermissions: ['procurement_write'],
+        sector: 'procurement',
+        page_prefix: '01900'
+      }
     ],
     subsections: {}
   },
@@ -1113,7 +1123,7 @@ const getTemplateSections = (templateName) => {
     });
   });
   
-  // Sort by display order (ensure numeric sorting)
+  // Sort by display_order (ensure numeric sorting)
   return finalSections.sort((a, b) => {
     const orderA = parseInt(a.display_order) || 999;
     const orderB = parseInt(b.display_order) || 999;

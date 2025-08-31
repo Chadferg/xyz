@@ -157,8 +157,21 @@ export const masterTemplate = [
     title: 'Human Resources',
     display_order: 1500,
     links: [
-      { title: 'Human Resources', url: '/human-resources' },
-      { title: 'CV Processing', url: '/01500-human-resources' },
+      { title: 'Human Resources', url: '/01500-human-resources' },
+      { title: 'CV Processing', url: '/01500-human-resources#cv-processing' },
+      { title: 'Final Onboarding', url: '/01500-human-resources#final-onboarding' },
+      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Email Management', url: '/email-management' }
+    ],
+    subsections: {}
+  },
+  {
+    id: 'accordion-button-01700',
+    title: 'Logistics',
+    display_order: 1700,
+    links: [
+      { title: 'Logistics', url: '/logistics' },
+      { title: 'Logistics Tracking', url: '/logistics-tracking' },
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
@@ -171,7 +184,14 @@ export const masterTemplate = [
     links: [
       { title: 'Procurement', url: '/procurement' },
       { title: 'All Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Supplier Directory', url: '/supplier-directory' },
+      { 
+        title: 'Scope of Work Generation', 
+        url: '/scope-of-work',
+        icon: 'assignment',
+        requiredPermissions: ['procurement_write']
+      }
     ],
     subsections: {}
   },

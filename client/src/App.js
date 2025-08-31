@@ -14,6 +14,7 @@ import EthicsPage from "./pages/01100-ethics/components/01100-ethics-page.js";
 import FinancePage from "./pages/01200-finance/components/01200-finance-page.js";
 import ProcurementPage from "./pages/01900-procurement/components/01900-procurement-page.js";
 import SupplierDirectoryPage from "./pages/01900-procurement/components/01900-supplier-directory-page.js";
+import ScopeOfWorkPage from "./pages/01900-procurement/components/01900-scope-of-work-page.js";
 
 // Import more existing page components
 import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
@@ -22,8 +23,10 @@ import HealthPage from "./pages/01400-health/components/01400-health-page.js";
 import InspectionsPage from "./pages/02400-safety/02400-inspections/index.js";
 import ContractorVettingPage from "./pages/02400-safety/02400-contractor-vetting/index.js";
 import HumanResourcesPage from "./pages/01500-human-resources/components/01500-human-resources-page.js";
+import CVProcessingPage from "./pages/01500-human-resources/components/01500-cv-processing-page.js";
 import LocalContentPage from "./pages/01600-local-content/components/01600-local-content-page.js";
 import LogisticsPage from "./pages/01700-logistics/components/01700-logistics-page.js";
+import LogisticsTrackingPage from "./pages/01700-logistics/components/01700-logistics-tracking-page.js";
 import OperationsPage from "./pages/01800-operations/components/01800-operations-page.js";
 import StockManagementPage from "./pages/01800-operations/components/01800-stock-management-page.js";
 import MaintenanceManagementPage from "./pages/01800-operations/01800-maintenance-management-index.js";
@@ -216,8 +219,11 @@ function App() {
               <Route path="/health" element={<HealthPage />} />
               <Route path="/inspections" element={<InspectionsPage />} />
               <Route path="/human-resources" element={<HumanResourcesPage />} />
+              <Route path="/01500-human-resources" element={<HumanResourcesPage />} />
+              <Route path="/cv-processing" element={<CVProcessingPage />} />
               <Route path="/local-content" element={<LocalContentPage />} />
               <Route path="/logistics" element={<LogisticsPage />} />
+              <Route path="/logistics-tracking" element={<LogisticsTrackingPage />} />
               <Route path="/legal" element={<LegalPage />} />
               <Route path="/operations" element={<OperationsPage />} />
               <Route path="/stock-management" element={<StockManagementPage />} />
@@ -402,6 +408,14 @@ function App() {
               <Route
                 path="/supplier-directory"
                 element={<SupplierDirectoryPage />}
+              />
+              <Route
+                path="/scope-of-work"
+                element={<ScopeOfWorkPage />}
+              />
+              <Route
+                path="/01900-scope-of-work"
+                element={<ScopeOfWorkPage />}
               />
               <Route
                 path="*"

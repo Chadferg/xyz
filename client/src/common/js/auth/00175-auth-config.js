@@ -18,15 +18,23 @@ const publicPaths = [
     '/00175-auth-callback/',
     '/pages/02025-quantity-surveying/',
     '/pages/01850-other-parties/',
+    '/scope-of-work',
+    '/01900-scope-of-work',
 ];
 
 // Check if a path is public - DISABLED AUTH FOR TESTING
 const isPublic = (path = window.location.pathname) => {
-    // Development/testing mode bypass for travel arrangements only
-    if ((process.env.NODE_ENV === 'development' || window.location.hostname === 'localhost') && 
-        path.includes('/travel-arrangements')) {
-        console.warn(`[Auth Config] TESTING MODE: Treating ${path} as public - AUTH DISABLED`);
-        return true;
+    // Development/testing mode bypass for travel arrangements and CV processing
+    if ((process.env.NODE_ENV === 'development' || window.location.hostname === 'localhost')) {
+        if (path.includes('/travel-arrangements')) {
+            console.warn(`[Auth Config] TESTING MODE: Treating ${path} as public - AUTH DISABLED`);
+            return true;
+        }
+        // Bypass authentication for CV Processing page in development mode
+        if (path.includes('/cv-processing')) {
+            console.warn(`[Auth Config] DEVELOPMENT MODE: Treating ${path} as public - AUTH DISABLED`);
+            return true;
+        }
     }
     
     // Normal public path check
