@@ -2,245 +2,139 @@
 
 ## Status
 - [x] Initial draft
-- [x] Tech review completed
-- [x] Updated for multi-domain prompt management
+- [x] Tech review
 - [ ] Approved for use
 - [ ] Audit completed
 
 ## Version History
-- v1.0 (2025-08-29): Initial version - Centralized prompt management system for safety analysis
-- v1.1 (2025-08-29): Expanded to multi-domain prompt management system
+- v1.0 (2025-08-31): Initial prompt management documentation
+- v1.1 (2025-08-31): Added Context Enhancement Feature
 
 ## Overview
-This document describes the centralized prompt management system implemented for all AI-powered components. The system allows dynamic prompt retrieval from a database with fallback mechanisms, enabling easy prompt updates without code changes across safety, procurement, contracts, and HR domains.
+Centralized AI prompt management system with hybrid enhancement capabilities.
 
-## System Architecture
+## Enhancement Feature Details
 
-### Components
-
-#### 1. Prompts Service (`client/src/common/js/services/promptsService.js`)
-Centralized service for prompt retrieval with these key methods:
-- `getPromptByKey(promptKey, fallback)`: Retrieves prompt by key with fallback
-- `getSafetyPrompts()`: Retrieves all safety-related prompts
-- `getSafetyPromptByType(type)`: Retrieves specific safety prompt type
-
-#### 2. Database Storage
-Prompts are stored in the `prompts` table with these fields:
-- `name`: Human-readable prompt name
-- `key`: Unique identifier for programmatic access
-- `type`: Category (analysis, chat, template, etc.)
-- `category`: Domain category (safety, legal, engineering, etc.)
-- `content`: Actual prompt text
-- `description`: Brief description of prompt purpose
-- `is_active`: Boolean flag for activation status
-- `tags`: Array of tags for filtering
-- `metadata`: JSON metadata for advanced configuration
-
-#### 3. Import Scripts
-Automated scripts generate SQL and JSON files for prompt deployment:
-- `client/src/common/scripts/import-safety-prompts.cjs`: Safety analysis prompts
-- `client/src/common/scripts/import-procurement-prompts.cjs`: Procurement analysis prompts
-- `client/src/common/scripts/import-contracts-prompts.cjs`: Contracts analysis prompts
-- `client/src/common/scripts/import-hr-prompts.cjs`: HR recruitment prompts
-- Generated data files in `client/src/common/data/`
-
-### Safety Analysis Prompts
-
-#### Core Prompts
-1. **Safety Image Analysis Default** (`safety_image_analysis_default`)
-   - Content: "Analyze these construction images for safety hazards, focusing on: equipment condition, PPE compliance, environmental risks, and regulatory violations. Provide specific recommendations."
-   - Metadata: temperature=0.3, max_tokens=1500
-
-2. **Safety Video Analysis Default** (`safety_video_analysis_default`)
-   - Content: "Analyze this construction video for safety hazards, focusing on: real-time equipment monitoring, PPE compliance verification, environmental safety risks, and procedural violations. Provide timestamped observations."
-   - Metadata: temperature=0.3, max_tokens=2000
-
-#### Specialized Prompts
-3. **Equipment Inspection Safety** (`safety_equipment_inspection`)
-   - Focus: Structural integrity, safety features, maintenance status
-   - Metadata: temperature=0.2, max_tokens=1200
-
-4. **PPE Compliance Analysis** (`safety_ppe_compliance`)
-   - Focus: Helmet usage, safety vest compliance, footwear standards
-   - Metadata: temperature=0.2, max_tokens=1000
-
-5. **Hazard Identification** (`safety_hazard_identification`)
-   - Focus: Fall risks, electrical hazards, chemical exposure
-   - Metadata: temperature=0.3, max_tokens=1800
-
-### Procurement Analysis Prompts
-
-#### Core Prompts
-1. **Supplier Analysis Default** (`procurement_supplier_analysis_default`)
-   - Content: "Analyze supplier capabilities, financial stability, past performance, and risk factors for procurement decisions. Focus on: technical competence, delivery reliability, quality standards, and cost competitiveness."
-   - Metadata: temperature=0.3, max_tokens=2000
-
-2. **Supplier Risk Assessment** (`procurement_risk_assessment`)
-   - Focus: Financial risk, supply chain vulnerabilities, compliance issues
-   - Metadata: temperature=0.4, max_tokens=1500
-
-3. **Supplier Performance Evaluation** (`procurement_performance_evaluation`)
-   - Focus: Delivery performance, quality metrics, service levels
-   - Metadata: temperature=0.2, max_tokens=1800
-
-#### Specialized Prompts
-4. **Financial Analysis** (`procurement_financial_analysis`)
-   - Focus: Financial health, payment terms, creditworthiness
-   - Metadata: temperature=0.2, max_tokens=2500
-
-5. **Quality Assessment** (`procurement_quality_assessment`)
-   - Focus: Quality systems, certifications, defect rates
-   - Metadata: temperature=0.3, max_tokens=2000
-
-6. **Compliance Check** (`procurement_compliance_check`)
-   - Focus: Regulatory compliance, ethical standards, legal requirements
-   - Metadata: temperature=0.3, max_tokens=1500
-
-7. **Contract Negotiation** (`procurement_contract_negotiation`)
-   - Focus: Terms and conditions, pricing strategies, risk allocation
-   - Metadata: temperature=0.4, max_tokens=2000
-
-### Contracts Analysis Prompts
-
-#### Core Prompts
-1. **Drawing Analysis Default** (`contracts_drawing_analysis_default`)
-   - Content: "Analyze construction drawings for technical accuracy, compliance with standards, and potential issues. Focus on: design compliance, specification adherence, constructability concerns, and cost implications."
-   - Metadata: temperature=0.2, max_tokens=2500
-
-2. **Technical Review** (`contracts_technical_review`)
-   - Focus: Technical specifications, design standards, engineering compliance
-   - Metadata: temperature=0.2, max_tokens=3000
-
-3. **Compliance Check** (`contracts_compliance_check`)
-   - Focus: Regulatory requirements, building codes, safety standards
-   - Metadata: temperature=0.3, max_tokens=2000
-
-4. **Risk Assessment** (`contracts_risk_assessment`)
-   - Focus: Contract risks, liability issues, performance guarantees
-   - Metadata: temperature=0.4, max_tokens=2000
-
-5. **Change Order Analysis** (`contracts_change_order_analysis`)
-   - Focus: Scope changes, cost impacts, schedule implications
-   - Metadata: temperature=0.3, max_tokens=1800
-
-### HR Recruitment Prompts
-
-#### Core Prompts
-1. **HR Recruitment Assistant Default** (`hr_recruitment_assistant_default`)
-   - Content: "You are an HR recruitment assistant helping with CV screening, candidate evaluation, and recruitment processes. Focus on: technical requirements matching, experience validation, cultural fit assessment, and interview preparation."
-   - Metadata: temperature=0.3, max_tokens=1500
-
-2. **CV Screening Analysis** (`hr_cv_screening_analysis`)
-   - Focus: Skill validation, experience relevance, qualification verification
-   - Metadata: temperature=0.2, max_tokens=2000
-
-3. **Interview Question Generator** (`hr_interview_question_generator`)
-   - Focus: Technical competency, behavioral assessment, problem-solving
-   - Metadata: temperature=0.4, max_tokens=1800
-
-#### Specialized Prompts
-4. **Candidate Evaluation Summary** (`hr_candidate_evaluation_summary`)
-   - Focus: Strengths, weaknesses, risk factors, development needs
-   - Metadata: temperature=0.2, max_tokens=2500
-
-5. **Hiring Process Guidance** (`hr_hiring_process_guidance`)
-   - Focus: Job posting, candidate communication, interview scheduling
-   - Metadata: temperature=0.3, max_tokens=2000
-
-### Implementation Details
-
-#### Safety Page Components
-- **Safety Page** (`client/src/pages/02400-safety/components/02400-safety-page.js`): Imports PromptsService
-- **Safety Image Analysis Agent** (`client/src/pages/02400-safety/components/agents/02400-safety-image-analysis-agent.js`): Uses dynamic prompts in API calls
-- **Video Analysis Agent** (`client/src/pages/02400-safety/components/agents/02400-video-analysis-agent.js`): Uses dynamic prompts in API calls
-- **Safety Image Analysis Modal** (`client/src/pages/02400-safety/components/modals/02400-SafetyImageAnalysisModal.js`): Loads default prompt on mount
-- **Video Analysis Modal** (`client/src/pages/02400-safety/components/modals/02400-VideoAnalysisModal.js`): Loads default prompt on mount
-
-#### Procurement Components
-- **Supplier Analysis Agent** (`client/src/pages/01900-procurement/components/agents/01900-supplier-analysis-agent.js`): Uses dynamic procurement prompts
-- **Financial Analysis Agent** (`client/src/pages/01900-procurement/components/agents/01900-financial-analysis-agent.js`): Specialized financial prompts
-- **Quality Analysis Agent** (`client/src/pages/01900-procurement/components/agents/01900-quality-analysis-agent.js`): Quality assessment prompts
-- **Performance Analysis Agent** (`client/src/pages/01900-procurement/components/agents/01900-performance-analysis-agent.js`): Performance evaluation prompts
-- **Licensing Analysis Agent** (`client/src/pages/01900-procurement/components/agents/01900-licensing-analysis-agent.js`): Compliance check prompts
-
-#### Contracts Components
-- **Drawings Analysis Agent** (`client/src/pages/00435-contracts-post-award/components/agents/00435-03-drawings-analysis-agent.js`): Uses drawing analysis prompts
-- **Contractor Vetting Agents** (`client/src/pages/02400-safety/02400-contractor-vetting/components/agents/`): Multiple specialized agents with domain prompts
-
-#### HR Components
-- **CV Processing Agent** (`client/src/pages/01500-human-resources/components/01500-cv-processing-agent.js`): Uses HR recruitment prompts for chatbot integration
-
-#### Fallback Mechanism
-All prompt retrieval includes fallback values to ensure system reliability:
-```javascript
-const safetyPrompt = await PromptsService.getPromptByKey(
-  'safety_image_analysis_default',
-  'Analyze these construction images for safety hazards'
-);
-
-const procurementPrompt = await PromptsService.getPromptByKey(
-  'procurement_supplier_analysis_default',
-  'Analyze supplier capabilities and risk factors for procurement decisions'
-);
-
-const contractsPrompt = await PromptsService.getPromptByKey(
-  'contracts_drawing_analysis_default',
-  'Analyze construction drawings for technical accuracy and compliance'
-);
-
-const hrPrompt = await PromptsService.getPromptByKey(
-  'hr_recruitment_assistant_default',
-  'I\'ll help you with CV screening, candidate evaluation, and recruitment processes'
-);
+### Key Features
+```mermaid
+graph TD
+    A[Enhance Prompt] --> B[AI Suggestions]
+    A --> C[Template Insertion]
+    A --> D[Manual Context]
+    A --> E[Preview & Combine]
 ```
 
-### Benefits
+### UI Components
+1. **Enhance Button**: Added to the Actions column in the Prompts Management table
+2. **Enhance Modal**: Modal dialog with sections for AI suggestions, template selection, manual input, file attachments, and URLs
+3. **Preview Panel**: Shows the combined enhanced prompt before applying changes
+4. **File Attachment**: Users can attach files to provide additional context
+5. **URL References**: Users can add URLs as references for the AI to consider
 
-#### Immediate Benefits
-- Centralized prompt management through existing UI
-- No code changes needed for prompt updates
-- Version control and audit trail for prompt changes
-- Maintains backward compatibility with fallbacks
+### Implementation
+1. **Component Structure**:
+```javascript
+// Enhancement modal component
+<EnhancePromptModal 
+  initialPrompt={selectedPrompt}
+  onEnhance={handleEnhancedPrompt}
+/>
+```
 
-#### Advanced Features
-- A/B testing different prompt variations
-- Metadata-driven prompt parameters (temperature, max_tokens)
-- Multi-language prompt support
-- Role-based prompt access control
-- Multi-domain prompt organization
+2. **Core Files**:
+- [`EnhancePromptModal.jsx`](client/src/pages/02050-information-technology/components/EnhancePromptModal/EnhancePromptModal.jsx)
+- [`EnhancePromptModal.css`](client/src/pages/02050-information-technology/components/EnhancePromptModal/EnhancePromptModal.css)
+- [`mockPromptService.js`](client/src/api/mockPromptService.js)
 
-### Usage Instructions
+3. **Key Functionality**:
+- Hybrid AI/Template/Manual context enhancement
+- Mock API service for development
+- Logistics-styled UI components
+- Error handling and loading states
+- Real-time preview of combined content
 
-#### Adding New Prompts
-1. Use the Prompts Management UI to create new entries
-2. Or run import scripts to generate SQL/JSON files
-3. Or manually insert into the database
+### Construction Scope of Work Template
+```markdown
+# Heavy Equipment Scope of Work Template
+**Project:** [Project Name]
+**Equipment Type:** [Crane/Excavator/Bulldozer etc.]
+**Model Number:** [From Vendor Manual]
+**Reference Manual:** [Manual ID/Document Number]
 
-#### Updating Existing Prompts
-1. Access Prompts Management UI
-2. Find prompt by key or name
-3. Edit content, metadata, or tags
-4. Changes take effect immediately
+## 1. Equipment Specifications (From Vendor Manual)
+- **Model:** [Insert from Section 2.1 of manual]
+- **Capacity:** [Load capacity from Section 3.2]
+- **Power Requirements:** [Electrical specs from Section 4.5]
+- **Safety Ratings:** [OSHA compliance from Section 9.3]
 
-#### Testing Prompt Variations
-1. Create multiple prompts with different keys
-2. Use metadata to track variations
-3. Implement A/B testing logic in agents
-4. Monitor results through analytics
+## 2. Operational Requirements
+- Daily maintenance checklist (per Section 6.1 of manual)
+- Required ground conditions (Ref: Section 5.4 Site Preparation)
+- Environmental controls (Dust/noise limits from Section 10.2)
 
-#### Domain-Specific Management
-1. **Safety**: Focus on hazard identification and compliance
-2. **Procurement**: Emphasize risk assessment and supplier evaluation
-3. **Contracts**: Prioritize technical accuracy and legal compliance
-4. **HR**: Concentrate on candidate matching and cultural fit
+## 3. Safety Protocols
+- Operator certification requirements (Section 1.4)
+- Emergency shutdown procedures (Section 7.8)
+- PPE requirements (Section 9.1.2)
+
+## 4. Performance Metrics
+- Expected productivity rates (Table 3.5 in manual)
+- Fuel consumption benchmarks (Section 4.7)
+- Tolerance levels for precision work (Section 5.9)
+
+## 5. Compliance Requirements
+- Local regulations ([Jurisdiction] Construction Equipment Act)
+- Environmental protections (Section 10.4 Emissions Standards)
+- Noise ordinance adherence (Table 10.1 Decibel Limits)
+```
+
+### Usage Example
+```javascript
+// In prompts-management-index.js
+const handleEnhancePrompt = (enhancedText) => {
+  // Update prompt with enhanced content
+  setCurrentPrompt(enhancedText);
+};
+
+// Example using crane manual data
+const craneSOW = `Heavy Equipment Scope of Work Template
+Project: River Bridge Construction
+Equipment Type: Mobile Crane
+Model Number: Liebherr LTM 1650-8.1
+Reference Manual: LTM1650-8.1_OM_EN_2024`;
+
+const enhancedPrompt = await enhancePrompt(craneSOW);
+
+// Trigger enhancement
+<Button onClick={() => setShowEnhanceModal(true)}>
+  <i className="bi bi-magic"></i> Enhance Prompt
+</Button>
+```
+
+### API Integration
+```javascript
+// Mock service endpoints
+POST /api/prompts/enhance - Generate AI suggestions
+GET /api/prompts/templates - Get available templates
+```
+
+## Related Documentation
+- [02050 Information Technology Master Guide](1300_02050_MASTER_GUIDE.md)
+- [Logistics Modal Patterns](1300_01700_MASTER_GUIDE.md)
+- [UI Styling Standards](01700-logistics-tracking.css)
+
+## SQL Schema
+- [Unified Prompt System Schema](../sql/01800_unified_prompt_system.sql)
 
 ## Status
-- [x] Initial draft
-- [x] Tech review completed
-- [x] Updated for multi-domain prompt management
-- [ ] Approved for use
-- [ ] Audit completed
+- [x] Core enhancement functionality
+- [x] Mock API service
+- [x] UI integration
+- [ ] Production API integration
+- [ ] User acceptance testing
 
 ## Version History
-- v1.0 (2025-08-29): Initial version - Centralized prompt management system for safety analysis
-- v1.1 (2025-08-29): Expanded to multi-domain prompt management system
+- v1.1 (2025-08-31): Added hybrid enhancement feature
+- v1.2 (2025-08-31): Enhanced UI with dedicated enhance button and improved modal
+- v1.3 (2025-08-31): Added file attachment and URL reference capabilities
+- v1.4 (2025-08-31): Consolidated SQL schema into unified file
