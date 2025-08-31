@@ -323,6 +323,17 @@ const ProcurementPageComponent = () => {
                 >
                   📊 Dashboard Setup
                 </button>
+                {/* --- Scope of Work Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => {
+                    // Navigate to Scope of Work page
+                    window.location.hash = '#/scope-of-work';
+                  }}
+                >
+                  📋 Scope of Work
+                </button>
               </>
             )}
           </div>

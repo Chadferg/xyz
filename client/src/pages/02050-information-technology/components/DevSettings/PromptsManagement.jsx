@@ -56,7 +56,8 @@ const PromptsManagement = () => {
     category: null,
     organization_id: null,
     sector_id: null,
-    is_active: null
+    is_active: null,
+    discipline_category: null
   });
 
   const promptTypes = [
@@ -70,6 +71,220 @@ const PromptsManagement = () => {
     { value: 'general', label: 'General', color: 'default' }
   ];
 
+  // Get disciplines for a specific organization
+  const getDisciplinesForOrganization = (orgId) => {
+    if (!orgId) return allDisciplines;
+    
+    const orgKey = orgId;
+    if (organizationDisciplineMapping[orgKey]) {
+      return allDisciplines.filter(discipline => 
+        organizationDisciplineMapping[orgKey].includes(discipline.value)
+      );
+    }
+    
+    // Default to all disciplines if no mapping found
+    return allDisciplines;
+  };
+
+  // All disciplines extracted from page directories
+  const allDisciplines = [
+    { value: 'accounting-finance', label: 'Accounting Finance' },
+    { value: 'administration', label: 'Administration' },
+    { value: 'all-documents', label: 'All Documents' },
+    { value: 'architectural', label: 'Architectural' },
+    { value: 'auth-callback', label: 'Auth Callback' },
+    { value: 'board-of-directors', label: 'Board Of Directors' },
+    { value: 'chatbot-management', label: 'Chatbot Management' },
+    { value: 'chemical-engineering', label: 'Chemical Engineering' },
+    { value: 'civil-engineering', label: 'Civil Engineering' },
+    { value: 'client-and-project-management', label: 'Client And Project Management' },
+    { value: 'commercial', label: 'Commercial' },
+    { value: 'company-secretarial-services', label: 'Company Secretarial Services' },
+    { value: 'construction', label: 'Construction' },
+    { value: 'contracts', label: 'Contracts' },
+    { value: 'contracts-post-award', label: 'Contracts Post Award' },
+    { value: 'contracts-pre-award', label: 'Contracts Pre Award' },
+    { value: 'contracts-subcontracts', label: 'Contracts Subcontracts' },
+    { value: 'contributor-hub', label: 'Contributor Hub' },
+    { value: 'corporate-and-ma-support', label: 'Corporate And Ma Support' },
+    { value: 'corporate-commercial', label: 'Corporate Commercial' },
+    { value: 'debug-panel', label: 'Debug Panel' },
+    { value: 'design', label: 'Design' },
+    { value: 'developer', label: 'Developer' },
+    { value: 'director-construction', label: 'Director Construction' },
+    { value: 'director-contracts', label: 'Director Contracts' },
+    { value: 'director-engineering', label: 'Director Engineering' },
+    { value: 'director-finance', label: 'Director Finance' },
+    { value: 'director-hse', label: 'Director Hse' },
+    { value: 'director-logistics', label: 'Director Logistics' },
+    { value: 'director-procurement', label: 'Director Procurement' },
+    { value: 'director-project', label: 'Director Project' },
+    { value: 'director-projects', label: 'Director Projects' },
+    { value: 'document-control', label: 'Document Control' },
+    { value: 'durban', label: 'Durban' },
+    { value: 'electrical-engineering', label: 'Electrical Engineering' },
+    { value: 'email-management', label: 'Email Management' },
+    { value: 'employment-law', label: 'Employment Law' },
+    { value: 'engineering', label: 'Engineering' },
+    { value: 'environmental', label: 'Environmental' },
+    { value: 'environmental-sustainable-dev', label: 'Environmental Sustainable Dev' },
+    { value: 'estate-planning-trusts', label: 'Estate Planning Trusts' },
+    { value: 'estimating', label: 'Estimating' },
+    { value: 'ethics', label: 'Ethics' },
+    { value: 'field-engineering', label: 'Field Engineering' },
+    { value: 'finance', label: 'Finance' },
+    { value: 'governance', label: 'Governance' },
+    { value: 'health', label: 'Health' },
+    { value: 'home', label: 'Home' },
+    { value: 'hse', label: 'Hse' },
+    { value: 'human-resources', label: 'Human Resources' },
+    { value: 'information-technology', label: 'Information Technology' },
+    { value: 'inspection', label: 'Inspection' },
+    { value: 'intellectual-property', label: 'Intellectual Property' },
+    { value: 'johannesburg', label: 'Johannesburg' },
+    { value: 'landscaping', label: 'Landscaping' },
+    { value: 'leasing-eviction', label: 'Leasing Eviction' },
+    { value: 'legal', label: 'Legal' },
+    { value: 'litigation-alternative-dispute-mgmt', label: 'Litigation Alternative Dispute Mgmt' },
+    { value: 'local-content', label: 'Local Content' },
+    { value: 'logistics', label: 'Logistics' },
+    { value: 'maintenance', label: 'Maintenance' },
+    { value: 'marketing-and-business-development', label: 'Marketing And Business Development' },
+    { value: 'materials-management', label: 'Materials Management' },
+    { value: 'mechanical-engineering', label: 'Mechanical Engineering' },
+    { value: 'mining', label: 'Mining' },
+    { value: 'mining-infrastructure', label: 'Mining Infrastructure' },
+    { value: 'modal-management', label: 'Modal Management' },
+    { value: 'notary-public', label: 'Notary Public' },
+    { value: 'operations', label: 'Operations' },
+    { value: 'operations-and-maintenance', label: 'Operations And Maintenance' },
+    { value: 'other-parties', label: 'Other Parties' },
+    { value: 'oversight-africa-group', label: 'Oversight Africa Group' },
+    { value: 'partner-commercial', label: 'Partner Commercial' },
+    { value: 'partner-corporate', label: 'Partner Corporate' },
+    { value: 'partner-corporate-commercial', label: 'Partner Corporate Commercial' },
+    { value: 'partner-disputes', label: 'Partner Disputes' },
+    { value: 'partner-employment-law', label: 'Partner Employment Law' },
+    { value: 'partner-international-arbitration', label: 'Partner International Arbitration' },
+    { value: 'partner-mining-infrastructure', label: 'Partner Mining Infrastructure' },
+    { value: 'partners-key', label: 'Partners Key' },
+    { value: 'partners-managing', label: 'Partners Managing' },
+    { value: 'password-reset', label: 'Password Reset' },
+    { value: 'privacy-and-protection', label: 'Privacy And Protection' },
+    { value: 'pro-bono', label: 'Pro Bono' },
+    { value: 'process-engineering', label: 'Process Engineering' },
+    { value: 'procurement', label: 'Procurement' },
+    { value: 'procurement-and-supply', label: 'Procurement And Supply' },
+    { value: 'project-controls', label: 'Project Controls' },
+    { value: 'project-management', label: 'Project Management' },
+    { value: 'public-relations', label: 'Public Relations' },
+    { value: 'purchasing', label: 'Purchasing' },
+    { value: 'qaqc', label: 'Qaqc' },
+    { value: 'quality-assurance', label: 'Quality Assurance' },
+    { value: 'quality-control', label: 'Quality Control' },
+    { value: 'quantity-surveying', label: 'Quantity Surveying' },
+    { value: 'real-estate', label: 'Real Estate' },
+    { value: 'risk-management', label: 'Risk Management' },
+    { value: 'safety', label: 'Safety' },
+    { value: 'sales', label: 'Sales' },
+    { value: 'scheduling', label: 'Scheduling' },
+    { value: 'scheduling-and-planning', label: 'Scheduling And Planning' },
+    { value: 'security', label: 'Security' },
+    { value: 'strategy', label: 'Strategy' },
+    { value: 'subcontracts', label: 'Subcontracts' },
+    { value: 'sundry', label: 'Sundry' },
+    { value: 'tax', label: 'Tax' },
+    { value: 'timesheet', label: 'Timesheet' },
+    { value: 'travel-arrangements', label: 'Travel Arrangements' },
+    { value: 'ui-settings', label: 'Ui Settings' },
+    { value: 'user-login', label: 'User Login' },
+    { value: 'user-management', label: 'User Management' },
+    { value: 'user-signup', label: 'User Signup' }
+  ];
+
+  // Organization-specific discipline mappings (disciplines can be common to multiple orgs)
+  const organizationDisciplineMapping = {
+    'org-default-uuid': [
+      'information-technology', 'safety', 'procurement', 'contracts', 
+      'human-resources', 'all-documents', 'project-controls', 'engineering',
+      'construction', 'finance', 'legal', 'quality-assurance', 'quality-control'
+    ],
+    'org-epcm-uuid': [
+      'engineering', 'construction', 'project-management', 'design',
+      'civil-engineering', 'mechanical-engineering', 'electrical-engineering',
+      'safety', 'quality-assurance', 'quality-control', 'hse', 'project-controls'
+    ],
+    'org-contractor-uuid': [
+      'safety', 'quality-assurance', 'quality-control', 'hse',
+      'construction', 'field-engineering', 'engineering'
+    ]
+  };
+
+  // Discipline categories for secondary filtering
+  const disciplineCategories = [
+    { value: 'technical', label: 'Technical' },
+    { value: 'management', label: 'Management' },
+    { value: 'administrative', label: 'Administrative' },
+    { value: 'specialized', label: 'Specialized' },
+    { value: 'support', label: 'Support' }
+  ];
+
+  // Map disciplines to categories
+  const disciplineToCategoryMap = {
+    // Technical
+    'engineering': 'technical',
+    'civil-engineering': 'technical',
+    'mechanical-engineering': 'technical',
+    'electrical-engineering': 'technical',
+    'chemical-engineering': 'technical',
+    'process-engineering': 'technical',
+    'architectural': 'technical',
+    'design': 'technical',
+    'information-technology': 'technical',
+    'developer': 'technical',
+    'qaqc': 'technical',
+    'quality-assurance': 'technical',
+    'quality-control': 'technical',
+    'field-engineering': 'technical',
+    
+    // Management
+    'project-management': 'management',
+    'project-controls': 'management',
+    'construction': 'management',
+    'contracts': 'management',
+    'procurement': 'management',
+    'human-resources': 'management',
+    'finance': 'management',
+    'legal': 'management',
+    'safety': 'management',
+    'hse': 'management',
+    
+    // Administrative
+    'administration': 'administrative',
+    'document-control': 'administrative',
+    'timesheet': 'administrative',
+    'travel-arrangements': 'administrative',
+    'user-management': 'administrative',
+    
+    // Specialized
+    'contracts-post-award': 'specialized',
+    'contracts-pre-award': 'specialized',
+    'contracts-subcontracts': 'specialized',
+    'procurement-and-supply': 'specialized',
+    'purchasing': 'specialized',
+    'estimating': 'specialized',
+    'quantity-surveying': 'specialized',
+    'risk-management': 'specialized',
+    
+    // Support
+    'support': 'support',
+    'chatbot-management': 'support',
+    'debug-panel': 'support',
+    'ui-settings': 'support'
+    // Add more mappings as needed
+  };
+
+  // Static categories for backward compatibility (deprecated but kept for existing data)
   const promptCategories = [
     { value: 'development', label: 'Development' },
     { value: 'legal', label: 'Legal' },
@@ -351,8 +566,8 @@ const PromptsManagement = () => {
   };
 
   const getCategoryLabel = (category) => {
-    const categoryInfo = promptCategories.find(c => c.value === category);
-    return categoryInfo ? categoryInfo.label : category;
+    const disciplineInfo = allDisciplines.find(d => d.value === category);
+    return disciplineInfo ? disciplineInfo.label : category;
   };
 
   return (
@@ -393,19 +608,6 @@ const PromptsManagement = () => {
                   ))}
                 </Select>
                 <Select
-                  placeholder="Filter by Category"
-                  style={{ width: 150 }}
-                  allowClear
-                  onChange={(value) => handleFilterChange('category', value)}
-                  value={filters.category}
-                >
-                  {promptCategories.map(category => (
-                    <Option key={category.value} value={category.value}>
-                      {category.label}
-                    </Option>
-                  ))}
-                </Select>
-                <Select
                   placeholder="Filter by Organization"
                   style={{ width: 200 }}
                   allowClear
@@ -420,6 +622,48 @@ const PromptsManagement = () => {
                   {organizations.map(org => (
                     <Option key={org.id} value={org.id}>
                       {org.name}
+                    </Option>
+                  ))}
+                </Select>
+                <Select
+                  placeholder="Filter by Discipline/Department"
+                  style={{ width: 200 }}
+                  allowClear
+                  onChange={(value) => handleFilterChange('category', value)}
+                  value={filters.category}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) =>
+                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                  }
+                >
+                  {allDisciplines.map(discipline => (
+                    <Option key={discipline.value} value={discipline.value}>
+                      {discipline.label}
+                    </Option>
+                  ))}
+                </Select>
+                <Select
+                  placeholder="Filter by Category"
+                  style={{ width: 150 }}
+                  allowClear
+                  onChange={(value) => {
+                    // Custom filter for discipline categories
+                    const newFilters = { ...filters, discipline_category: value };
+                    setFilters(newFilters);
+                    setCurrentPage(1);
+                    fetchPrompts(1, pageSize, searchText, newFilters);
+                  }}
+                  value={filters.discipline_category}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) =>
+                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                  }
+                >
+                  {disciplineCategories.map(category => (
+                    <Option key={category.value} value={category.value}>
+                      {category.label}
                     </Option>
                   ))}
                 </Select>
@@ -597,6 +841,15 @@ const PromptsManagement = () => {
                             onClick={() => handleEdit(record)}
                           />
                         </Tooltip>
+                        <Tooltip title="Enhance Prompt">
+                          <Button
+                            type="primary"
+                            icon={<PlusOutlined />}
+                            size="small"
+                            onClick={() => props.onEnhancePrompt && props.onEnhancePrompt(record)}
+                            style={{ backgroundColor: '#FFA500', borderColor: '#FFA500', marginLeft: 8 }}
+                          />
+                        </Tooltip>
                         <Popconfirm
                           title="Delete prompt"
                           description="Are you sure you want to delete this prompt?"
@@ -691,44 +944,22 @@ const PromptsManagement = () => {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="category"
-                label="Category"
-                rules={[{ required: true, message: 'Please select a category' }]}
-              >
-                <Select placeholder="Select category">
-                  {promptCategories.map(category => (
-                    <Option key={category.value} value={category.value}>
-                      {category.label}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="is_active"
-                label="Status"
-                valuePropName="checked"
-              >
-                <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
                 name="organization_id"
                 label="Organization"
+                rules={[{ required: true, message: 'Please select an organization' }]}
               >
                 <Select 
-                  placeholder="Select organization (optional)"
+                  placeholder="Select organization"
                   allowClear
                   showSearch
                   optionFilterProp="children"
                   filterOption={(input, option) =>
                     option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
                   }
+                  onChange={(value) => {
+                    // Reset category when organization changes
+                    form.setFieldsValue({ category: undefined });
+                  }}
                 >
                   <Option value="">All Organizations</Option>
                   {organizations.map(org => (
@@ -737,6 +968,31 @@ const PromptsManagement = () => {
                 </Select>
               </Form.Item>
             </Col>
+            <Col span={12}>
+              <Form.Item
+                name="category"
+                label="Discipline/Department"
+                rules={[{ required: true, message: 'Please select a discipline/department' }]}
+              >
+                <Select 
+                  placeholder="Select discipline/department"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) =>
+                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                  }
+                >
+                  {getDisciplinesForOrganization(form.getFieldValue('organization_id')).map(discipline => (
+                    <Option key={discipline.value} value={discipline.value}>
+                      {discipline.label}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
             <Col span={12}>
               <Form.Item
                 name="sector_id"
@@ -756,6 +1012,15 @@ const PromptsManagement = () => {
                     <Option key={sector.sector_id} value={sector.sector_id}>{sector.sector_name}</Option>
                   ))}
                 </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="is_active"
+                label="Status"
+                valuePropName="checked"
+              >
+                <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
               </Form.Item>
             </Col>
           </Row>

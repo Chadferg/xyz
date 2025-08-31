@@ -3,7 +3,7 @@
  * Accessible via: /information-technology/prompts-management
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { ModalProvider } from '@components/modal/context/00170-ModalProvider.js';
@@ -35,9 +35,30 @@ class ErrorBoundary extends React.Component {
 }
 
 const PromptsManagementIndex = () => {
+  const [showEnhanceModal, setShowEnhanceModal] = useState(false);
+  const [selectedPrompt, setSelectedPrompt] = useState('');
+
+  const handleEnhance = (enhancedText) => {
+    console.log('Enhanced prompt:', enhancedText);
+    // Update the selected prompt with the enhanced content
+    // This would typically involve updating the prompt in the database
+    // and then refreshing the prompt list
+  };
+
   return (
     <>
-      <PromptsManagementComponent />
+      <PromptsManagementComponent
+        onEnhancePrompt={(prompt) => {
+          setSelectedPrompt(prompt);
+          setShowEnhanceModal(true);
+        }}
+      />
+      {showEnhanceModal && (
+        <EnhancePromptModal
+          initialPrompt={selectedPrompt}
+          onEnhance={handleEnhance}
+        />
+      )}
     </>
   );
 };

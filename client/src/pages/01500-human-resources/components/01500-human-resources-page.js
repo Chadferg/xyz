@@ -1,235 +1,359 @@
-import React, { useState, useEffect } from "react";
-import {
-  Card,
-  Button,
-  Row,
-  Col,
-  Tabs,
-  Tab,
-  Spinner,
-  Alert
-} from "react-bootstrap";
+/**
+ * Human Resources Page Component - Based on 00435 architecture pattern
+ */
 
-// MANDATORY: Core imports for ALL pages
+import React, { useState, useEffect } from "react";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
+import { useModal } from "@components/modal/hooks/00170-useModal.js";
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 
-// Import the CV Processing component
-import CVProcessingAgent from "./01500-cv-processing-agent.js";
-
-// Page-specific CSS
+// Import page-specific CSS
 import "../css/01500-hr-page-style.css";
 
-const HumanResourcesPage = () => {
-  // MANDATORY: Settings manager state
+const HumanResourcesPageComponent = () => {
+  const [currentState, setCurrentState] = useState(null); // Default state to null
+  const [isButtonContainerVisible, setIsButtonContainerVisible] =
+    useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  const [activeTab, setActiveTab] = useState("cv-processing");
-  
-  // MANDATORY: Settings manager initialization
-  useEffect(() => {
-    console.log("[HumanResourcesPage] Component mounting - setting title and initializing settings");
-    document.title = "Human Resources - CV Processing & Recruitment";
-    
-    // Set page name for Accordion system
-    window.pageName = "01500-human-resources";
+  const { openModal } = useModal();
 
-    const initSettings = async () => {
+  // Effect for initialization
+  useEffect(() => {
+    const init = async () => {
+      console.log("[HumanResourcesPage] useEffect init started.");
+
       try {
-        console.log("[HumanResourcesPage] Initializing settings manager...");
-        if (!settingsManager) {
-          console.warn("[HumanResourcesPage] Settings manager is not available");
-          setIsSettingsInitialized(true);
-          return;
-        }
+        console.log("[HumanResourcesPage] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log("[HumanResourcesPage] Settings manager initialized");
-        try {
-          await settingsManager.applySettings();
-          console.log("[HumanResourcesPage] Settings applied successfully");
-        } catch (applyError) {
-          console.warn(
-            "[HumanResourcesPage] Could not apply settings, using defaults:",
-            applyError
-          );
-        }
+        console.log("[HumanResourcesPage] AFTER settingsManager.initialize()");
+        console.log("[HumanResourcesPage] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-      } catch (err) {
-        console.error("[HumanResourcesPage] Error initializing settings:", {
-          message: err.message,
-          stack: err.stack,
-          name: err.name,
-        });
+        console.log("[HumanResourcesPage] AFTER setIsSettingsInitialized(true)");
+      } catch (error) {
+        console.error(
+          "[HumanResourcesPage] Error during settings initialization:",
+          error
+        );
+        console.error("[HumanResourcesPage] Error Name:", error?.name);
+        console.error("[HumanResourcesPage] Error Message:", error?.message);
+        console.error("[HumanResourcesPage] Error Stack:", error?.stack);
         setIsSettingsInitialized(true);
       }
     };
 
-    initSettings();
+    console.log("[HumanResourcesPage] Calling init() function...");
+    init();
+    console.log("[HumanResourcesPage] Called init() function.");
 
-    // Cleanup function
     return () => {
-      console.log("[HumanResourcesPage] Component unmounting");
-      window.pageName = null;
+      // Cleanup function
     };
   }, []);
 
+  // Effect to handle direct accordion link access
+  useEffect(() => {
+    const handleAccordionLinkAccess = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hash = window.location.hash.substring(1);
+      const referrer = document.referrer;
+      
+      // Check if we came from an accordion link
+      const isFromAccordion = referrer.includes('accordion') || 
+                              urlParams.has('from') || 
+                              hash.includes('cv-processing') || 
+                              hash.includes('final-onboarding');
+      
+      console.log('[HumanResourcesPage] URL params:', urlParams.toString());
+      console.log('[HumanResourcesPage] Hash:', hash);
+      console.log('[HumanResourcesPage] Is from accordion:', isFromAccordion);
+      
+      // Auto-open CV Processing modal if accessed via CV Processing link
+      if (hash === 'cv-processing' || urlParams.get('modal') === 'cv-processing') {
+        setTimeout(() => {
+          console.log('[HumanResourcesPage] Auto-opening CV Processing modal');
+          handleOpenModal('CVProcessingModal', { 
+            modalTitle: "CV Processing & Recruitment",
+            triggerPage: "01500-human-resources",
+            autoOpened: true
+          });
+        }, 500);
+      }
+      
+      // Auto-open Final Onboarding modal if accessed via Final Onboarding link
+      if (hash === 'final-onboarding' || urlParams.get('modal') === 'final-onboarding') {
+        setTimeout(() => {
+          console.log('[HumanResourcesPage] Auto-opening Final Onboarding modal');
+          handleOpenModal('FinalOnboardingModal', { 
+            modalTitle: "Final Onboarding Form",
+            triggerPage: "01500-human-resources",
+            autoOpened: true
+          });
+        }, 500);
+      }
+    };
+    
+    if (isSettingsInitialized) {
+      handleAccordionLinkAccess();
+    }
+  }, [isSettingsInitialized, openModal]);
+
+  // Effect for button visibility animation
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsButtonContainerVisible(true);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Log state changes for debugging
+  useEffect(() => {
+    console.log('[HumanResourcesPage] Current state changed to:', currentState);
+  }, [currentState]);
+
+  const handleStateChange = (newState) => {
+    console.log('[HumanResourcesPage] State button clicked:', newState);
+    console.log('[HumanResourcesPage] Button event received - checking CSS pointer events');
+    console.log('[HumanResourcesPage] Current state before change:', currentState);
+    
+    // Add debugging for CSS pointer events
+    const navContainer = document.querySelector('.A-01500-navigation-container');
+    const navRow = document.querySelector('.A-01500-nav-row');
+    if (navContainer) {
+      const computedStyle = window.getComputedStyle(navContainer);
+      console.log('[HumanResourcesPage] Navigation container pointer-events:', computedStyle.pointerEvents);
+    }
+    if (navRow) {
+      const computedStyle = window.getComputedStyle(navRow);
+      console.log('[HumanResourcesPage] Navigation row pointer-events:', computedStyle.pointerEvents);
+    }
+    
+    setCurrentState(newState);
+    console.log('[HumanResourcesPage] State change completed to:', newState);
+  };
+
+  const handleOpenModal = (modalId, modalProps = {}) => {
+    console.log(`[HumanResourcesPage] Attempting to open modal: ${modalId}`);
+    console.log(`[HumanResourcesPage] Modal Props:`, modalProps);
+    openModal(modalId, modalProps);
+  };
+
+  const handleLogout = () => {
+    if (window.handleLogout) {
+      window.handleLogout();
+    } else {
+      console.error("Global handleLogout function not found.");
+    }
+  };
+
+  // Get the themed background image path for HR
+  const backgroundImagePath = getThemedImagePath("01500.png");
+
   return (
-    <div className="page-container">
-      {/* Page Content */}
-      <div className="content-wrapper">
-        <Card className="page-card">
-          <Card.Header 
-            style={{ 
-              background: "linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)",
-              borderLeft: "4px solid #FFA500"
-            }}
-          >
-            <div className="d-flex align-items-center">
-              <i className="bi bi-people-fill me-3" style={{ color: "#FFA500", fontSize: "1.5rem" }}></i>
-              <div>
-                <h3 className="mb-0" style={{ color: "#333", fontWeight: "600" }}>Human Resources</h3>
-                <p className="mb-0 text-muted small">
-                  Comprehensive candidate evaluation and hiring management system
-                </p>
-              </div>
+    <div
+      className="human-resources-page page-background"
+      style={{
+        backgroundImage: `url(${backgroundImagePath})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center bottom',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed',
+        minHeight: '100vh',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}
+    >
+      {/* Main Layout Structure */}
+      <div className="content-wrapper" style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        justifyContent: 'center', 
+        alignItems: 'center',
+        width: '100%',
+        flex: 1
+      }}>
+        <div className="main-content">
+          {/* Navigation Container - Ensure always inspectable */}
+          <div className="A-01500-navigation-container">
+            <div className="A-01500-nav-row">
+              {/* State Buttons */}
+              <button
+                type="button"
+                className={`state-button ${currentState === "agents" ? "active" : ""}`}
+                onClick={() => handleStateChange("agents")}
+              >
+                Agents
+              </button>
+              <button
+                type="button"
+                className={`state-button ${currentState === "upserts" ? "active" : ""}`}
+                onClick={() => handleStateChange("upserts")}
+              >
+                Upserts
+              </button>
+              <button
+                type="button"
+                className={`state-button ${currentState === "workspace" ? "active" : ""}`}
+                onClick={() => handleStateChange("workspace")}
+              >
+                Workspace
+              </button>
             </div>
-          </Card.Header>
-          <Card.Body className="p-0">
-            <Tabs
-              id="hr-tabs"
-              activeKey={activeTab}
-              onSelect={(k) => setActiveTab(k)}
-              className="border-bottom"
+            <button className="nav-button primary">Human Resources</button>
+          </div>
+
+          {/* Modal Button Container - Using dynamic grid system */}
+          <div className="content-wrapper-centered">
+            <div
+              className={`A-01500-button-container ${isButtonContainerVisible ? "visible" : ""}`}
             >
-              <Tab eventKey="cv-processing" title={
-                <span>
-                  <i className="bi bi-file-person me-2"></i>CV Processing
-                </span>
-              }>
-                <div className="p-3">
-                  <CVProcessingAgent />
-                </div>
-              </Tab>
-              
-              <Tab eventKey="employee-records" title={
-                <span>
-                  <i className="bi bi-person-badge me-2"></i>Employee Records
-                </span>
-              }>
-                <div className="p-4 text-center">
-                  <i className="bi bi-person-badge fs-1 text-muted mb-3 d-block"></i>
-                  <h5 className="text-muted">Employee Records</h5>
-                  <p className="text-muted">Employee records management system coming soon.</p>
-                  <Button 
-                    variant="outline-primary"
-                    style={{ 
-                      backgroundColor: "#FFA500", 
-                      borderColor: "#FFA500", 
-                      color: "#000000",
-                      fontWeight: "500"
-                    }}
-                    disabled
+              {/* Action Buttons based on state */}
+              {currentState === "agents" && (
+                <>
+                  {/* --- CV Processing Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('CVProcessingModal', { 
+                      modalTitle: "CV Processing",
+                      triggerPage: "01500-human-resources"
+                    })}
                   >
-                    <i className="bi bi-plus-circle me-2"></i>Add Employee Record
-                  </Button>
-                </div>
-              </Tab>
-              
-              <Tab eventKey="performance" title={
-                <span>
-                  <i className="bi bi-graph-up me-2"></i>Performance
-                </span>
-              }>
-                <div className="p-4 text-center">
-                  <i className="bi bi-graph-up fs-1 text-muted mb-3 d-block"></i>
-                  <h5 className="text-muted">Performance Management</h5>
-                  <p className="text-muted">Performance evaluation and management tools coming soon.</p>
-                  <Button 
-                    variant="outline-primary"
-                    style={{ 
-                      backgroundColor: "#FFA500", 
-                      borderColor: "#FFA500", 
-                      color: "#000000",
-                      fontWeight: "500"
-                    }}
-                    disabled
+                    📄 CV Processing
+                  </button>
+                  {/* --- AI Candidate Analysis Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('AICandidateAnalysisModal', { 
+                      modalTitle: "AI Candidate Analysis",
+                      triggerPage: "01500-human-resources"
+                    })}
                   >
-                    <i className="bi bi-clipboard-check me-2"></i>Create Evaluation
-                  </Button>
-                </div>
-              </Tab>
-              
-              <Tab eventKey="training" title={
-                <span>
-                  <i className="bi bi-mortarboard me-2"></i>Training
-                </span>
-              }>
-                <div className="p-4 text-center">
-                  <i className="bi bi-mortarboard fs-1 text-muted mb-3 d-block"></i>
-                  <h5 className="text-muted">Training & Development</h5>
-                  <p className="text-muted">Training programs and development tracking coming soon.</p>
-                  <Button 
-                    variant="outline-primary"
-                    style={{ 
-                      backgroundColor: "#FFA500", 
-                      borderColor: "#FFA500", 
-                      color: "#000000",
-                      fontWeight: "500"
-                    }}
-                    disabled
+                    🤖 AI Analysis
+                  </button>
+                </>
+              )}
+              {currentState === "upserts" && (
+                <>
+                  {/* --- Upload Files Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertFileModal', {
+                      modalTitle: "Upload Files",
+                      triggerPage: "01500-human-resources"
+                    })}
                   >
-                    <i className="bi bi-plus-circle me-2"></i>Schedule Training
-                  </Button>
-                </div>
-              </Tab>
-              
-              <Tab eventKey="policies" title={
-                <span>
-                  <i className="bi bi-file-text me-2"></i>Policies
-                </span>
-              }>
-                <div className="p-4 text-center">
-                  <i className="bi bi-file-text fs-1 text-muted mb-3 d-block"></i>
-                  <h5 className="text-muted">HR Policies</h5>
-                  <p className="text-muted">Human resources policies and procedures coming soon.</p>
-                  <Button 
-                    variant="outline-primary"
-                    style={{ 
-                      backgroundColor: "#FFA500", 
-                      borderColor: "#FFA500", 
-                      color: "#000000",
-                      fontWeight: "500"
-                    }}
-                    disabled
+                    📄 Upload Files
+                  </button>
+                  {/* --- Import from URL Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertUrlModal', { 
+                      modalTitle: "Import from URL",
+                      triggerPage: "01500-human-resources"
+                    })}
                   >
-                    <i className="bi bi-plus-circle me-2"></i>Add Policy
-                  </Button>
-                </div>
-              </Tab>
-            </Tabs>
-          </Card.Body>
-        </Card>
+                    🌐 Import from URL
+                  </button>
+                  {/* --- Cloud Import Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertCloudModal', { 
+                      modalTitle: "Cloud Import",
+                      triggerPage: "01500-human-resources"
+                    })}
+                  >
+                    ☁️ Cloud Import
+                  </button>
+                  {/* --- Advanced/Bulk Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('UpsertUnstructuredModal', { 
+                      modalTitle: "Advanced/Bulk Processing",
+                      triggerPage: "01500-human-resources"
+                    })}
+                  >
+                    ⚙️ Advanced/Bulk
+                  </button>
+                </>
+              )}
+              {currentState === "workspace" && (
+                 <>
+                   {/* --- Employee Dashboard Setup Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('EmployeeDashboardSetupModal', { 
+                      modalTitle: "Employee Dashboard Setup",
+                      triggerPage: "01500-human-resources"
+                    })}
+                  >
+                    📊 Dashboard Setup
+                  </button>
+                  {/* --- Working Employee Details Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('WorkingEmployeeDetailsModal', { 
+                      modalTitle: "Working Employee Details",
+                      triggerPage: "01500-human-resources"
+                    })}
+                  >
+                    👥 Working Employee
+                  </button>
+                  {/* --- Performance Comparison Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('PerformanceComparisonModal', { 
+                      modalTitle: "Performance Comparison Analysis",
+                      triggerPage: "01500-human-resources"
+                    })}
+                  >
+                    📈 Performance Comparison
+                  </button>
+                  {/* --- Final Onboarding Form Button --- */}
+                  <button
+                    type="button"
+                    className="modal-trigger-button"
+                    onClick={() => handleOpenModal('FinalOnboardingModal', { 
+                      modalTitle: "Final Onboarding Form",
+                      triggerPage: "01500-human-resources"
+                    })}
+                  >
+                    📝 Final Onboarding
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
       
-      {/* MANDATORY: Accordion Integration */}
+      {/* Accordion Component */}
       {isSettingsInitialized ? (
-        <AccordionProvider>
-          <AccordionComponent settingsManager={settingsManager} />
-        </AccordionProvider>
+        <>
+          <AccordionProvider>
+            <AccordionComponent settingsManager={settingsManager} />
+          </AccordionProvider>
+        </>
       ) : (
         <p>Loading Accordion...</p>
       )}
       
-      {/* MANDATORY: Logout Button */}
+      {/* Logout Button */}
       <button
         id="logout-button"
-        onClick={() => {
-          if (window.handleLogout) {
-            window.handleLogout();
-          } else {
-            console.error("Global handleLogout function not found.");
-          }
-        }}
+        onClick={handleLogout}
         className="logout-button"
       >
         <svg
@@ -248,4 +372,4 @@ const HumanResourcesPage = () => {
   );
 };
 
-export default HumanResourcesPage;
+export default HumanResourcesPageComponent;

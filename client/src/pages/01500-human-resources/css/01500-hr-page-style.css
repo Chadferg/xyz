@@ -1,339 +1,355 @@
-/* ============= TEMPLATE A - HUMAN RESOURCES PAGE ============= */
-/* Import Template A Standard Styles */
-@import "../../../common/css/templates/template-a-standard.css";
+/* Human Resources Page Styles - 00435 Architecture Pattern */
 
-/* Page-specific customizations only - Template A base handles layout, colors, components */
-
-/* Legacy class aliases - Use Template A classes directly or add these for backward compatibility */
-.hr-main-container,
-.template-a-main-container {
-  min-height: 100vh;
-  background: var(--template-a-bg-gradient);
-  padding: 0;
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+.human-resources-page {
+  --primary-color: #FF8C00;
+  --secondary-color: #FF9933;
+  --accent-color: #FFB366;
+  --text-color: #000000;
+  --bg-color: #f9fafb;
+  --card-bg: #ffffff;
+  --border-color: #e5e7eb;
+  --success-color: #28a745;
+  --warning-color: #ffc107;
+  --danger-color: #dc3545;
+  --info-color: #17a2b8;
+  
+  position: relative;
+  color: var(--text-color) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
-.hr-header-section,
-.template-a-header-section {
-  background: var(--template-a-header-gradient);
-  color: var(--template-a-text-white);
-  padding: 2rem 0;
-  margin-bottom: 2rem;
-  box-shadow: var(--template-a-shadow-md);
+.human-resources-page * {
+  color: var(--text-color) !important;
 }
 
-.hr-header-content,
-.template-a-header-content {
+/* Background Image Handling */
+.page-background {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Navigation Container (Generic) */
+/* Positions the navigation controls at the bottom of the page - MATCH 00435 */
+.A-01500-navigation-container, /* 01500-specific class name */
+.navigation-container { /* Generic class name */
+  position: fixed;
+  left: 50%;
+  bottom: 10px; /* 10px from bottom of viewport */
+  transform: translateX(-50%); /* Center horizontally */
+  text-align: center;
+  z-index: 2000; /* Increased z-index to ensure buttons are clickable */
+  background: transparent; /* Transparent background */
+  pointer-events: none; /* Allow clicks to pass through to child elements */
+}
+
+.navigation-container > *,
+.A-01500-navigation-container > * {
+  pointer-events: auto !important; /* Ensure child elements can receive clicks - DEBUG: Added !important */
+}
+
+/* DEBUG: Explicit pointer events for state buttons */
+.A-01500-navigation-container .state-button,
+.navigation-container .state-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Navigation Row (Generic) */
+/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00435 */
+.A-01500-nav-row { /* 01500-specific class name */
+  position: fixed;
+  left: 50%;
+  bottom: calc(
+    10px + 1.5em + 10px
+  ); /* 10px from bottom + title height + 10px spacing */
+  transform: translateX(-50%); /* Center horizontally */
   display: flex;
-  align-items: center;
+  gap: 10px; /* Space between buttons */
+  z-index: 2001; /* DEBUG: Increased z-index above navigation container */
+  pointer-events: auto !important; /* DEBUG: Explicit pointer events */
+}
+
+/* DEBUG: Ensure all children of nav-row are clickable */
+.A-01500-nav-row > * {
+  pointer-events: auto !important;
+}
+
+/* State Button Styling */
+/* Styles for the Agents, Upserts, and Workspace buttons */
+.state-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  color: black;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+/* Active State Button */
+.state-button.active {
+  background: #ffa500;
+  color: white;
+}
+
+/* Primary Navigation Button */
+.nav-button.primary {
+  color: #ffa500;
+  background: transparent;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2em;
+  position: relative;
+  z-index: 100;
+}
+
+/* Button Container */
+.A-01500-button-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-.hr-header-icon,
-.template-a-header-icon {
-  font-size: 2.5rem;
-  color: var(--template-a-text-white);
-  margin-right: 1rem;
-}
-
-.hr-header-text h1,
-.template-a-header-text h1 {
-  font-size: 2.2rem;
-  font-weight: 700;
-  margin: 0 0 0.5rem 0;
-  color: var(--template-a-text-white);
-}
-
-.hr-header-text p,
-.template-a-header-text p {
-  font-size: 1.1rem;
-  margin: 0;
-  color: var(--template-a-text-muted);
-  font-weight: 300;
-}
-
-.hr-content-wrapper,
-.template-a-content-wrapper {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-/* Button Styling - Use Template A colors and behavior */
-.hr-btn-orange, 
-.btn-hr-primary,
-.hr-action-button {
-  background: linear-gradient(135deg, var(--template-a-primary), var(--template-a-secondary));
-  color: var(--template-a-text-white);
-  border: none;
-  padding: 16px 24px;
-  border-radius: 12px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(255, 140, 0, 0.2);
-  font-size: 1rem;
-}
-
-.hr-btn-orange:hover,
-.btn-hr-primary:hover,
-.hr-action-button:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--template-a-shadow-lg);
-  background: linear-gradient(135deg, #FF7F00, #FF9500);
-}
-
-.hr-btn-secondary {
-  background-color: transparent;
-  border: 2px solid var(--template-a-text-secondary);
-  color: var(--template-a-text-secondary);
-  font-weight: 500;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.hr-btn-secondary:hover {
-  background-color: var(--template-a-text-secondary);
-  color: var(--template-a-text-white);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
-}
-
-/* Tab Navigation */
-.hr-tab-navigation {
-  margin-bottom: 2rem;
-  border-bottom: 2px solid var(--template-a-border);
-  background: var(--template-a-card-bg);
-  border-radius: 8px 8px 0 0;
-  box-shadow: var(--template-a-shadow-sm);
-}
-
-.hr-nav-tabs {
-  border: none;
-  padding: 0 1rem;
-}
-
-.hr-nav-tabs .nav-link {
-  border: none;
-  border-bottom: 3px solid transparent;
-  color: var(--template-a-text-secondary);
-  font-weight: 500;
-  padding: 1rem 1.5rem;
-  margin-bottom: 0;
-  transition: all 0.3s ease;
-}
-
-.hr-nav-tabs .nav-link:hover {
-  color: var(--template-a-primary);
-  border-bottom-color: var(--template-a-primary);
-  background: rgba(255, 140, 0, 0.05);
-}
-
-.hr-nav-tabs .nav-link.active {
-  color: var(--template-a-primary);
-  border-bottom-color: var(--template-a-primary);
-  background: rgba(255, 140, 0, 0.1);
-  font-weight: 600;
-}
-
-.hr-tab-content {
-  background: var(--template-a-card-bg);
-  border-radius: 0 0 8px 8px;
-  box-shadow: var(--template-a-shadow-sm);
-  min-height: 400px;
-}
-
-.hr-tab-pane {
   padding: 2rem;
+  background: transparent;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  justify-content: center;
+  justify-items: center;
+  position: relative;
+  z-index: 1500;
 }
 
-/* Dashboard Cards */
-.hr-dashboard-cards {
-  margin-bottom: 2rem;
+.A-01500-button-container.visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.hr-dashboard-card {
-  background: var(--template-a-card-bg);
-  border-radius: 8px;
-  box-shadow: var(--template-a-shadow-sm);
-  border: 1px solid var(--template-a-border);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  margin-bottom: 1.5rem;
-  padding: 1.5rem;
-}
-
-.hr-dashboard-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--template-a-shadow-md);
-}
-
-/* Utility Classes */
-.hr-loading {
+/* Centered content wrapper */
+.content-wrapper-centered {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 200px;
-  color: var(--template-a-text-secondary);
-}
-
-.hr-loading .spinner-border {
-  color: var(--template-a-primary);
-}
-
-.hr-error {
-  color: #721c24;
-  background: #f8d7da;
-  border: 1px solid #f5c6cb;
-  border-radius: 8px;
-  padding: 1rem;
-  margin: 1rem 0;
-}
-
-.hr-success {
-  color: #155724;
-  background: #d4edda;
-  border: 1px solid #c3e6cb;
-  border-radius: 8px;
-  padding: 1rem;
-  margin: 1rem 0;
-}
-
-.hr-skip-link {
-  position: absolute;
-  top: -40px;
-  left: 6px;
-  background: var(--template-a-primary);
-  color: var(--template-a-text-white);
-  padding: 8px;
-  text-decoration: none;
-  border-radius: 4px;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  position: relative;
   z-index: 1000;
+  box-sizing: border-box;
 }
 
-.hr-skip-link:focus {
-  top: 6px;
+/* Main Content Area */
+/* Primary content container with padding */
+.main-content {
+  flex: 1; /* Take available space */
+  display: flex;
+  flex-direction: column;
+  padding: 20px; /* Consistent padding around content */
 }
 
-/* Modal - Apply Template A modal classes directly */
-.hr-modal .modal-dialog {
-  max-width: 98vw !important;
-  width: 98vw !important;
-  margin: 1rem auto !important;
+/* Content Wrapper */
+/* Main container for page content - provides layout structure */
+.content-wrapper {
+  position: relative;
+  z-index: 200; /* Navigation elements should be z-index: 200 */
+  flex: 1; /* Take available space */
+  display: flex;
+  flex-direction: column;
 }
 
-.hr-modal .modal-content {
-  border: none;
-  border-radius: 12px;
-  box-shadow: var(--template-a-shadow-xl);
-  height: 95vh;
-}
-
-.hr-modal .modal-header {
-  background: var(--template-a-header-gradient) !important;
-  border-radius: 12px 12px 0 0;
-  border-bottom: none;
-  padding: 1rem 1.5rem;
-}
-
-.hr-modal .modal-title,
-.hr-modal .modal-title * {
-  color: var(--template-a-text-primary) !important;
-  font-weight: 600 !important;
-  font-size: 1.25rem !important;
-}
-
-.hr-modal .modal-body {
-  padding: 1.5rem !important;
-  background: var(--template-a-modal-bg);
-  max-height: calc(95vh - 140px);
-  overflow-y: auto;
-}
-
-.hr-modal *,
-.hr-modal .form-control,
-.hr-modal p,
-.hr-modal div,
-.hr-modal span,
-.hr-modal label {
-  color: var(--template-a-text-primary) !important;
-}
-
-/* HR-Specific Customizations */
-/* Add any HR-specific styles that don't exist in Template A standard */
-
-/* CV Processing specific styles */
-.hr-cv-upload-area {
-  border: 2px dashed var(--template-a-primary);
-  border-radius: 8px;
-  padding: 2rem;
+/* Modal Trigger Button (01500-specific) */
+.hr-modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
   text-align: center;
-  background: rgba(255, 140, 0, 0.05);
-  transition: all 0.3s ease;
 }
 
-.hr-cv-upload-area:hover {
-  background: rgba(255, 140, 0, 0.1);
-  border-color: var(--template-a-secondary);
+/* Modal Trigger Button Hover State (01500-specific) */
+.hr-modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.hr-cv-upload-area.dragover {
-  background: rgba(255, 140, 0, 0.15);
-  border-color: var(--template-a-accent);
+/* Modal Trigger Button (Generic) */
+.modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
 }
 
-/* Employee table styling */
-.hr-employee-table {
-  background: var(--template-a-card-bg);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: var(--template-a-shadow-sm);
+/* Modal Trigger Button Hover State (Generic) */
+.modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.hr-employee-table th {
-  background: var(--template-a-header-gradient);
-  color: var(--template-a-text-white);
-  font-weight: 600;
-  padding: 1rem;
+/* Logout Button Styles */
+/* These styles are expected to be in common files but documented here for reference */
+/* The class logout-button applied in JS should pick up those styles. */
+.logout-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 6000;
+  transition: all 0.2s ease;
 }
 
-.hr-employee-table td {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--template-a-border);
-  color: var(--template-a-text-primary);
+.logout-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
-.hr-employee-table tr:hover {
-  background: rgba(255, 140, 0, 0.05);
+.logout-button .logout-icon {
+  width: 24px;
+  height: 24px;
 }
 
-/* Status badges */
-.hr-status-badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
+/* Toast Container */
+/* Positioning for notification toasts */
+.toast-container {
+  position: fixed;
+  bottom: 20px; /* 20px from bottom */
+  right: 20px; /* 20px from right */
+  z-index: 1000; /* Above most content */
 }
 
-.hr-status-badge.active {
-  background: rgba(40, 167, 69, 0.1);
-  color: #28a745;
-  border: 1px solid rgba(40, 167, 69, 0.3);
+/* Chatbot Container Positioning */
+/* Chatbot positioning is handled by flowise-embed config */
+
+/* Accordion Menu Z-Index */
+/* Ensures accordion menu appears above other elements */
+.menu-container {
+  z-index: 2100; /* Above most content */
 }
 
-.hr-status-badge.inactive {
-  background: rgba(108, 117, 125, 0.1);
-  color: #6c757d;
-  border: 1px solid rgba(108, 117, 125, 0.3);
+/* Accordion Toggle Button Z-Index */
+/* Ensures toggle button appears above accordion menu */
+#toggle-accordion {
+  z-index: 2101; /* Above menu container */
 }
 
-.hr-status-badge.pending {
-  background: rgba(255, 140, 0, 0.1);
-  color: var(--template-a-primary);
-  border: 1px solid rgba(255, 140, 0, 0.3);
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .state-navigation .row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .state-button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .logout-button {
+    width: 45px;
+    height: 45px;
+    bottom: 15px;
+    right: 15px;
+  }
+}
+
+@media (max-width: 576px) {
+  .content-wrapper {
+    padding: 0 0.5rem;
+  }
+  
+  .state-navigation .container-fluid {
+    padding: 0 1rem;
+  }
+  
+  .header-controls {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+  .human-resources-page {
+    --text-color: #ffffff;
+    --bg-color: #1a1a1a;
+    --card-bg: #2d2d2d;
+    --border-color: #404040;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .human-resources-page {
+    background: white !important;
+  }
+  
+  .logout-button,
+  .state-navigation,
+  .header-controls,
+  .toast-container {
+    display: none !important;
+  }
+}
+
+/* Accessibility Enhancements */
+.btn:focus,
+.form-control:focus,
+button:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
