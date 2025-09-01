@@ -138,6 +138,10 @@ COMMENT ON COLUMN operations_equipment.operating_hours IS 'Equipment usage track
 COMMENT ON COLUMN operations_equipment.maintenance_cycle_days IS 'Number of days between maintenance cycles';
 
 -- Views for analytics and reporting
+-- Uncomment and run these after both tables are created successfully
+-- Note: Run these commands separately after the tables are created
+
+/*
 -- Equipment with associated fuel/lubricants usage
 CREATE OR REPLACE VIEW v_equipment_fuel_usage AS
 SELECT
@@ -198,3 +202,4 @@ FROM operations_equipment e
 WHERE e.active = true
   AND e.next_maintenance_date IS NOT NULL
 ORDER BY e.next_maintenance_date ASC;
+*/
