@@ -8,44 +8,48 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
-import ScopeOfWork from "./01900-scope-of-work.js";
+import ScopeOfWorkPage from "./01900-scope-of-work.js";
 
 // Import page-specific CSS
-import "../../../common/css/pages/01900-procurement/01900-pages-style.css";
+import "./css/01900-scope-of-work.css";
 
 const ScopeOfWorkPageComponent = () => {
+  console.log("[ScopeOfWorkPageComponent] 🔧 Page component initializing...");
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
 
   // Effect for initialization
   useEffect(() => {
+    console.log("[ScopeOfWorkPageComponent] useEffect triggered for page initialization");
+    
     const init = async () => {
-      console.log("[ScopeOfWorkPage] useEffect init started.");
+      console.log("[ScopeOfWorkPageComponent] Page init started.");
 
       try {
-        console.log("[ScopeOfWorkPage] BEFORE settingsManager.initialize()");
+        console.log("[ScopeOfWorkPageComponent] BEFORE settingsManager.initialize()");
         await settingsManager.initialize();
-        console.log("[ScopeOfWorkPage] AFTER settingsManager.initialize()");
-        console.log("[ScopeOfWorkPage] BEFORE setIsSettingsInitialized(true)");
+        console.log("[ScopeOfWorkPageComponent] AFTER settingsManager.initialize()");
+        console.log("[ScopeOfWorkPageComponent] BEFORE setIsSettingsInitialized(true)");
         setIsSettingsInitialized(true);
-        console.log("[ScopeOfWorkPage] AFTER setIsSettingsInitialized(true)");
+        console.log("[ScopeOfWorkPageComponent] AFTER setIsSettingsInitialized(true)");
       } catch (error) {
         console.error(
-          "[ScopeOfWorkPage] Error during settings initialization:",
+          "[ScopeOfWorkPageComponent] Error during settings initialization:",
           error
         );
-        console.error("[ScopeOfWorkPage] Error Name:", error?.name);
-        console.error("[ScopeOfWorkPage] Error Message:", error?.message);
-        console.error("[ScopeOfWorkPage] Error Stack:", error?.stack);
+        console.error("[ScopeOfWorkPageComponent] Error Name:", error?.name);
+        console.error("[ScopeOfWorkPageComponent] Error Message:", error?.message);
+        console.error("[ScopeOfWorkPageComponent] Error Stack:", error?.stack);
         setIsSettingsInitialized(true);
       }
     };
 
-    console.log("[ScopeOfWorkPage] Calling init() function...");
+    console.log("[ScopeOfWorkPageComponent] Calling init() function...");
     init();
-    console.log("[ScopeOfWorkPage] Called init() function.");
+    console.log("[ScopeOfWorkPageComponent] Called init() function.");
 
     return () => {
       // Cleanup function
+      console.log("[ScopeOfWorkPageComponent] Page component unmounting");
     };
   }, []);
 
@@ -57,18 +61,10 @@ const ScopeOfWorkPageComponent = () => {
     }
   };
 
-  // Get the themed background image path for procurement
-  const backgroundImagePath = getThemedImagePath("01900.png");
-
   return (
     <div
-      className="scope-of-work-page page-background"
+      className="scope-of-work-page"
       style={{
-        backgroundImage: `url(${backgroundImagePath})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center bottom",
-        backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed",
         minHeight: "100vh",
         width: "100%",
         display: "flex",
@@ -76,6 +72,8 @@ const ScopeOfWorkPageComponent = () => {
         justifyContent: "flex-start",
         alignItems: "center",
         paddingTop: "2rem",
+        backgroundImage: "none",
+        background: "transparent",
       }}
     >
       {/* Main Content */}
@@ -95,7 +93,7 @@ const ScopeOfWorkPageComponent = () => {
       >
         {/* Scope of Work Component */}
         <div style={{ width: "100%", marginBottom: "2rem" }}>
-          <ScopeOfWork />
+          <ScopeOfWorkPage />
         </div>
       </div>
 

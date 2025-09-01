@@ -1,0 +1,28 @@
+/* Scope of Work Page Styles - Override procurement styles */
+
+.scope-of-work-page {
+  background-image: none !important;
+  background: transparent !important;
+  position: relative;
+}
+
+.scope-of-work-page * {
+  background-image: none !important;
+}
+
+/* Ensure no background inheritance from procurement styles */
+.scope-of-work-page,
+.scope-of-work-page .content-wrapper {
+  background-image: none !important;
+  background: transparent !important;
+}
+
+/* Override any page-background class that might be inherited */
+.scope-of-work-page.page-background {
+  background-image: none !important;
+  background: transparent !important;
+  background-size: auto !important;
+  background-position: initial !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
