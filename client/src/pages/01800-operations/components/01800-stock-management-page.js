@@ -27,6 +27,7 @@ import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import StockManagementAgent from "./agents/01800-stock-management-agent.js";
 import StockTable from "./ui/01800-stock-table.js";
 import StockManagementModal from "./modals/01800-stock-management-modal.js";
+import StockChatbot from "./chatbots/01800-stock-chatbot.js";
 import "./css/01800-stock-management.css";
 
 const StockManagementPage = () => {
@@ -289,43 +290,51 @@ const StockManagementPage = () => {
   return (
     <div className="stock-management-page">
       <div className="stock-management-container">
-        {/* Page Header */}
-        <div className="mb-4">
-          <h2 style={{ color: '#000000' }}>Stock Management System</h2>
-          <p className="text-muted">Manage construction materials and equipment inventory</p>
+        {/* Page Header - Matching Scope of Work structure */}
+        <div className="stock-management-page-header">
+          <h2>Stock Management System</h2>
+          <p>Manage construction materials and equipment inventory</p>
         </div>
 
-        {/* Dashboard Cards */}
+        {/* Dashboard Stats - Matching Scope of Work design */}
         <div className="stock-dashboard">
           <div className="stock-card">
-            <h5>Total Stock Value</h5>
-            <div className="card-value">${dashboardStats.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-            <div className="card-trend neutral">
-              {dashboardStats.totalItems} items in inventory
+            <div className="stock-card-header">
+              <h5>Total Value</h5>
+            </div>
+            <div className="stock-card-body">
+              <div className="stock-card-value">${dashboardStats.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+              <div className="stock-card-label">{dashboardStats.totalItems} items in inventory</div>
             </div>
           </div>
-          
+
           <div className="stock-card">
-            <h5>Total Items</h5>
-            <div className="card-value">{dashboardStats.totalItems}</div>
-            <div className="card-trend positive">
-              Active inventory
+            <div className="stock-card-header">
+              <h5>Total Items</h5>
+            </div>
+            <div className="stock-card-body">
+              <div className="stock-card-value">{dashboardStats.totalItems}</div>
+              <div className="stock-card-label">Active inventory</div>
             </div>
           </div>
-          
+
           <div className="stock-card">
-            <h5>Low Stock Alerts</h5>
-            <div className="card-value">{dashboardStats.lowStockCount}</div>
-            <div className="card-trend negative">
-              Items below 50 units
+            <div className="stock-card-header">
+              <h5>Low Stock Alerts</h5>
+            </div>
+            <div className="stock-card-body">
+              <div className="stock-card-value">{dashboardStats.lowStockCount}</div>
+              <div className="stock-card-label">Items below 50 units</div>
             </div>
           </div>
-          
+
           <div className="stock-card">
-            <h5>Critical Stock</h5>
-            <div className="card-value">{dashboardStats.criticalStockCount}</div>
-            <div className="card-trend negative">
-              Items below 20 units
+            <div className="stock-card-header">
+              <h5>Critical Stock</h5>
+            </div>
+            <div className="stock-card-body">
+              <div className="stock-card-value">{dashboardStats.criticalStockCount}</div>
+              <div className="stock-card-label">Items below 20 units</div>
             </div>
           </div>
         </div>
@@ -494,6 +503,25 @@ const StockManagementPage = () => {
         </AccordionProvider>
       ) : (
         <p>Loading Accordion...</p>
+      )}
+
+      {/* Stock Management Chatbot - Using 00435 Design */}
+      {isSettingsInitialized && (
+        <StockChatbot
+          pageId="01800"
+          disciplineCode=" Stock Management"
+          userId="current-user-id"
+          title="Stock Management Assistant"
+          welcomeTitle="Stock Management Support"
+          welcomeMessage="I'm here to help you manage your inventory, track stock levels, and optimize your supply chain operations."
+          exampleQueries={[
+            "Show me items with critical stock levels",
+            "What items need reordering this month?",
+            "Find all equipment in Warehouse A",
+            "Generate stock movement report",
+          ]}
+          themeColor="#FF8C00"
+        />
       )}
 
       {/* MANDATORY: Logout Button */}

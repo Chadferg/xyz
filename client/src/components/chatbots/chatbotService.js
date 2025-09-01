@@ -145,6 +145,19 @@ class ChatbotService {
         },
         disciplineName: "Procurement",
         className: "chatbot-contracts"
+      },
+      '01800': { // Operations & Maintenance
+        theme: {
+          primary: "#FF8C00",
+          secondary: "#FFA500",
+          accent: "#FF4500",
+          background: "#FFF8F0",
+          border: "#FFE8CC",
+          text: "#333",
+          welcome: "#8B4513"
+        },
+        disciplineName: "Operations & Maintenance",
+        className: "chatbot-maintenance"
       }
     };
 
@@ -431,6 +444,25 @@ class ChatbotService {
           welcomeMessage: "Welcome to the Procurement Agent chatbot. Ask me anything about procurement strategies or supplier management.",
           placeholder: "Ask about sourcing strategies, supplier evaluation, contract negotiation, etc."
         }
+      },
+      // Operations & Maintenance (01800)
+      '01800': {
+        document: {
+          welcomeMessage: "Welcome to the Operations & Maintenance Document Chat. How can I assist with your maintenance documentation today?",
+          placeholder: "Ask about equipment manuals, maintenance procedures, work orders, safety protocols, etc."
+        },
+        workspace: {
+          welcomeMessage: "Welcome to the Operations & Maintenance Workspace chatbot. How can I assist with your maintenance operations today?",
+          placeholder: "Ask about equipment maintenance schedules, asset tracking, work order management, etc."
+        },
+        upsert: {
+          welcomeMessage: "Welcome to the Operations & Maintenance Data Entry chatbot. How can I help with maintenance data entry and updates?",
+          placeholder: "Ask about adding equipment data, updating maintenance logs, recording work orders, etc."
+        },
+        agent: {
+          welcomeMessage: "Welcome to the Operations & Maintenance Agent chatbot. Ask me anything about maintenance management and equipment operations.",
+          placeholder: "Ask about preventive maintenance strategies, equipment reliability, predictive maintenance, etc."
+        }
       }
     };
 
@@ -450,7 +482,7 @@ class ChatbotService {
    * @returns {Array<string>} Supported discipline codes
    */
   static getSupportedDisciplines() {
-    return ['00435', '02250', '01700', '02500', '00872', '02050', '01900'];
+    return ['00435', '02250', '01700', '02500', '00872', '02050', '01900', '01800'];
   }
 
   /**

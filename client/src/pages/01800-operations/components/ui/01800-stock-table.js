@@ -214,21 +214,31 @@ const StockTable = ({
                                         <div className="d-flex gap-1">
                                             <Button
                                                 size="sm"
-                                                style={{ 
-                                                    backgroundColor: '#FFA500', 
-                                                    borderColor: '#FFA500',
-                                                    color: '#000000'
+                                                variant="outline-primary"
+                                                onClick={() => {
+                                                    // For now, just log the view action
+                                                    console.log(`Viewing item: ${item.name}`);
+                                                    // TODO: Implement proper view handler
                                                 }}
-                                                onClick={() => onEdit && onEdit(item.id)}
+                                                title="View details"
                                             >
-                                                Edit
+                                                <i className="bi bi-eye"></i>
                                             </Button>
                                             <Button
                                                 size="sm"
-                                                variant="danger"
-                                                onClick={() => onDelete && onDelete(item.id)}
+                                                variant="outline-secondary"
+                                                onClick={() => onEdit && onEdit(item.id)}
+                                                title="Edit item"
                                             >
-                                                Del
+                                                <i className="bi bi-pencil"></i>
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="outline-danger"
+                                                onClick={() => onDelete && onDelete(item.id)}
+                                                title="Delete item"
+                                            >
+                                                <i className="bi bi-trash"></i>
                                             </Button>
                                         </div>
                                     </td>

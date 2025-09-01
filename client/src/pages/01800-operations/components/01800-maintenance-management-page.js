@@ -1,18 +1,16 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Card,
   Button,
   Row,
   Col,
-  Tabs,
-  Tab,
   Spinner,
   Alert,
   Table,
   Form,
   InputGroup,
   Badge,
-  ProgressBar,
+  Dropdown,
 } from "react-bootstrap";
 
 // MANDATORY: Core imports for ALL pages
@@ -20,15 +18,19 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 
+// Chatbot integration
+import { createDocumentChatbot } from "@components/chatbots/chatbotService.js";
+import "../../../components/chatbots/base/chatbot-base.css";
+
 // Page-specific imports
 import "./css/01800-maintenance-management.css";
 import "../../../common/css/pages/01800-operations/01800-pages-style.css";
+import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
 import maintenanceService from "../../../services/maintenanceService.js";
 
 const MaintenanceManagementPage = () => {
   // MANDATORY: Settings manager state
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  const [activeTab, setActiveTab] = useState("assets");
 
   // Data states - Initialize as empty arrays to prevent filter errors
   const [assetsData, setAssetsData] = useState([]);
@@ -68,6 +70,86 @@ const MaintenanceManagementPage = () => {
     pendingWorkOrders: 0,
     overdueMaintenance: 0,
   });
+
+  // User state for chatbot
+  const [currentUser, setCurrentUser] = useState(null);
+  const [supabaseClient, setSupabaseClient] = useState(null);
+
+  // Initialize Supabase client and get current user for chatbot
+  useEffect(() => {
+    const initializeClient = async () => {
+      try {
+        // Check if we're in development mode - bypass auth
+        const isDevelopment = window.location.hostname === 'localhost' ||
+                            window.location.hostname === '127.0.0.1' ||
+                            window.location.hostname.startsWith('192.168.') ||
+                            window.location.hostname.startsWith('10.') ||
+                            window.location.hostname.includes('.local');
+
+        console.log("[MaintenanceManagement] Development mode check:", {
+          hostname: window.location.hostname,
+          isDevelopment: isDevelopment
+        });
+
+        if (isDevelopment) {
+          console.log("[MaintenanceManagement] 🚀 Development mode - bypassing Supabase auth but allowing real data access");
+          // In development mode, don't set a mock client that interferes with Supabase methods
+          // Just set a mock user for UI purposes
+          setCurrentUser({ id: 'dev-user-123', email: 'developer@localhost' });
+          console.log("[MaintenanceManagement] 🎯 Development mode - using mock user, attempting real Supabase connection");
+
+          // Still try to get real Supabase client in development for data access
+          try {
+            const client = await supabaseClientModule.getSupabase();
+            if (client && typeof client.from === 'function') {
+              setSupabaseClient(client);
+              console.log("[MaintenanceManagement] 🎯 Development mode - real Supabase client available");
+            } else {
+              console.log("[MaintenanceManagement] 🎯 Development mode - no valid Supabase client, using empty data");
+              setSupabaseClient(null); // Set to null instead of mock object
+            }
+          } catch (supabaseError) {
+            console.log("[MaintenanceManagement] 🎯 Development mode - Supabase connection failed, using empty data");
+            setSupabaseClient(null); // Set to null instead of mock object
+          }
+          return;
+        }
+
+        // Production mode - use real Supabase client
+        const client = await supabaseClientModule.getSupabase();
+        setSupabaseClient(client);
+
+        if (client) {
+          // Get current user session
+          const {
+            data: { session },
+            error: sessionError,
+          } = await client.auth.getSession();
+
+          if (sessionError) {
+            console.error(
+              "[MaintenanceManagement] Error getting session:",
+              sessionError
+            );
+            return;
+          }
+
+          if (session?.user) {
+            setCurrentUser(session.user);
+            console.log("[MaintenanceManagement] Current user:", session.user.id);
+          }
+        }
+      } catch (error) {
+        console.error("[MaintenanceManagement] Error initializing Supabase:", error);
+        console.log("[MaintenanceManagement] 🚨 Supabase init failed");
+        // Don't set mock client that interferes with Supabase methods
+        setSupabaseClient(null);
+        setCurrentUser({ id: 'fallback-dev-user', email: 'fallback@localhost' });
+      }
+    };
+
+    initializeClient();
+  }, []);
 
   // MANDATORY: Settings manager initialization
   useEffect(() => {
@@ -492,13 +574,13 @@ const MaintenanceManagementPage = () => {
     else if (type === "schedule") setShowScheduleModal(true);
   };
 
-  const handleAddItem = (type) => {
-    console.log(`[MaintenanceManagement] Adding new ${type}`);
+  const handleAddItem = () => {
+    // Default to adding asset, or show dropdown for user to choose
+    console.log(`[MaintenanceManagement] Opening add item modal`);
     setSelectedItem(null);
     setModalMode("add");
-    if (type === "asset") setShowAssetModal(true);
-    else if (type === "workOrder") setShowWorkOrderModal(true);
-    else if (type === "schedule") setShowScheduleModal(true);
+    // For now, default to showing asset modal - could be enhanced to show type selection
+    setShowAssetModal(true);
   };
 
   const handleDeleteItem = async (item, type) => {
@@ -784,7 +866,9 @@ const MaintenanceManagementPage = () => {
         }}
       >
         {/* Page Title */}
-        <h3 className="mb-4">Equipment & Plant Maintenance Management</h3>
+        <h3 className="mb-4">
+          <i className="bi bi-tools me-2"></i>Equipment & Plant Maintenance Management
+        </h3>
 
         {/* Error Alert */}
         {error && (
@@ -873,363 +957,247 @@ const MaintenanceManagementPage = () => {
           </Col>
         </Row>
 
-        {/* Main Content Card */}
-        <Card className="maintenance-card w-100">
-          <Card.Body className="p-0">
-            <Tabs
-              activeKey={activeTab}
-              onSelect={setActiveTab}
-              className="maintenance-tabs"
-            >
-              {/* Assets Tab */}
-              <Tab eventKey="assets" title="Asset Management">
-                <div className="tab-content-wrapper">
-                  <div className="controls-section p-3">
-                    <Row className="align-items-center mb-3">
-                      <Col md={6}>
-                        <InputGroup>
-                          <InputGroup.Text>🔍</InputGroup.Text>
-                          <Form.Control
-                            placeholder="Search assets by name, type, location, or status..."
-                            value={searchTerms.assets}
-                            onChange={(e) =>
-                              handleSearch("assets", e.target.value)
-                            }
-                          />
-                        </InputGroup>
-                      </Col>
-                      <Col md={6} className="text-end">
-                        <Button
-                          className="maintenance-btn maintenance-btn-primary me-2"
-                          onClick={() => handleAddItem("asset")}
-                          disabled={actionLoading}
-                        >
-                          Add Asset
-                        </Button>
-                        <Button
-                          className="maintenance-btn maintenance-btn-secondary"
-                          onClick={() => handleGenerateReport("assets")}
-                          disabled={actionLoading}
-                        >
-                          Generate Report
-                        </Button>
-                      </Col>
-                    </Row>
-                  </div>
+        {/* Search and Filters Section */}
+        <Card className="mb-4">
+          <Card.Body>
+            <Row className="g-3 align-items-end">
+              <Col lg={6}>
+                <Form.Label>Search All Records</Form.Label>
+                <InputGroup>
+                  <InputGroup.Text>
+                    <i className="bi bi-search"></i>
+                  </InputGroup.Text>
+                  <Form.Control
+                    type="text"
+                    placeholder="Search by ID, name, location, status, or type..."
+                    value={searchTerms.all || ""}
+                    onChange={(e) => {
+                      // Update all search terms for global search
+                      setSearchTerms({
+                        assets: e.target.value,
+                        workOrders: e.target.value,
+                        maintenance: e.target.value,
+                        all: e.target.value,
+                      });
+                    }}
+                  />
+                </InputGroup>
+              </Col>
+              <Col lg={6} className="text-end">
+                <Button
+                  variant="primary"
+                  onClick={handleAddItem}
+                  disabled={actionLoading}
+                  style={{ backgroundColor: "#FFA500", borderColor: "#FFA500" }}
+                >
+                  <i className="bi bi-plus-circle me-2"></i>Add New Record
+                </Button>
+              </Col>
+            </Row>
+          </Card.Body>
+        </Card>
 
-                  <Table striped hover responsive className="maintenance-table">
-                    <thead>
-                      <tr>
-                        <th>
-                          <Form.Check type="checkbox" />
-                        </th>
-                        <th
-                          onClick={() => handleSort("id", "assets")}
-                          className="sortable-header"
-                        >
-                          Asset ID{" "}
-                          {sortConfig.key === "id" &&
-                            sortConfig.table === "assets" &&
-                            (sortConfig.direction === "asc" ? "↑" : "↓")}
-                        </th>
-                        <th
-                          onClick={() => handleSort("name", "assets")}
-                          className="sortable-header"
-                        >
-                          Equipment Name{" "}
-                          {sortConfig.key === "name" &&
-                            sortConfig.table === "assets" &&
-                            (sortConfig.direction === "asc" ? "↑" : "↓")}
-                        </th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Location</th>
-                        <th>Last Maintenance</th>
-                        <th>Next Due</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {getSortedData(filteredData.assets, "assets").map(
-                        (asset) => (
-                          <tr key={asset.id}>
-                            <td>
-                              <Form.Check type="checkbox" />
-                            </td>
-                            <td>EQ-{asset.id.toString().padStart(3, "0")}</td>
-                            <td>{asset.name}</td>
-                            <td>{asset.type}</td>
-                            <td>{getStatusBadge(asset.status)}</td>
-                            <td>{asset.location}</td>
-                            <td>{asset.lastMaintenance || "N/A"}</td>
-                            <td>{asset.nextDue || "N/A"}</td>
-                            <td>
-                              <Button
-                                size="sm"
-                                className="maintenance-btn maintenance-btn-secondary me-1"
-                                onClick={() => handleViewItem(asset, "asset")}
-                                disabled={actionLoading}
-                              >
-                                View
-                              </Button>
-                              <Button
-                                size="sm"
-                                className="maintenance-btn maintenance-btn-warning me-1"
-                                onClick={() => handleEditItem(asset, "asset")}
-                                disabled={actionLoading}
-                              >
-                                Edit
-                              </Button>
-                              <Button
-                                size="sm"
-                                className="maintenance-btn maintenance-btn-danger"
-                                onClick={() => handleDeleteItem(asset, "asset")}
-                                disabled={actionLoading}
-                              >
-                                Delete
-                              </Button>
-                            </td>
-                          </tr>
-                        )
-                      )}
-                    </tbody>
-                  </Table>
-                </div>
-              </Tab>
+        {/* Assets Table */}
+        <Card className="mb-4">
+          <Card.Header
+            className="bg-light d-flex justify-content-between align-items-center"
+            style={{ backgroundColor: "#FFF8F0 !important" }}
+          >
+            <h5 className="mb-0" style={{ color: "#000000" }}>
+              <i className="bi bi-gear me-2"></i>Asset Management
+            </h5>
+            <small className="text-muted">{filteredData.assets.length} assets</small>
+          </Card.Header>
+          <Card.Body>
+            <div className="table-responsive">
+              <Table hover striped>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Equipment Name</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Location</th>
+                    <th>Last Maintenance</th>
+                    <th>Next Due</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {getSortedData(filteredData.assets, "assets").map((asset) => (
+                    <tr key={asset.id}>
+                      <td>
+                        <strong>EQ-{asset.id.toString().padStart(3, "0")}</strong>
+                      </td>
+                      <td>{asset.name}</td>
+                      <td>
+                        <Badge bg="info">{asset.type}</Badge>
+                      </td>
+                      <td>{getStatusBadge(asset.status)}</td>
+                      <td>{asset.location}</td>
+                      <td>{asset.lastMaintenance || "N/A"}</td>
+                      <td>{asset.nextDue || "N/A"}</td>
+                      <td>
+                        <div className="d-flex gap-1">
+                          <Button
+                            size="sm"
+                            variant="outline-primary"
+                            onClick={() => handleViewItem(asset, "asset")}
+                            disabled={actionLoading}
+                          >
+                            <i className="bi bi-eye"></i>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline-secondary"
+                            onClick={() => handleEditItem(asset, "asset")}
+                            disabled={actionLoading}
+                          >
+                            <i className="bi bi-pencil"></i>
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          </Card.Body>
+        </Card>
 
-              {/* Work Orders Tab */}
-              <Tab eventKey="workorders" title="Work Orders">
-                <div className="tab-content-wrapper">
-                  <div className="controls-section p-3">
-                    <Row className="align-items-center mb-3">
-                      <Col md={6}>
-                        <InputGroup>
-                          <InputGroup.Text>🔍</InputGroup.Text>
-                          <Form.Control
-                            placeholder="Search work orders by ID, asset, or technician..."
-                            value={searchTerms.workOrders}
-                            onChange={(e) =>
-                              handleSearch("workOrders", e.target.value)
-                            }
-                          />
-                        </InputGroup>
-                      </Col>
-                      <Col md={6} className="text-end">
-                        <Button
-                          className="maintenance-btn maintenance-btn-primary me-2"
-                          onClick={() => handleAddItem("workOrder")}
-                          disabled={actionLoading}
-                        >
-                          Create Work Order
-                        </Button>
-                        <Button
-                          className="maintenance-btn maintenance-btn-secondary"
-                          onClick={() => handleGenerateReport("workOrders")}
-                          disabled={actionLoading}
-                        >
-                          Generate Report
-                        </Button>
-                      </Col>
-                    </Row>
-                  </div>
-
-                  <Table striped hover responsive className="maintenance-table">
-                    <thead>
-                      <tr>
-                        <th>
-                          <Form.Check type="checkbox" />
-                        </th>
-                        <th
-                          onClick={() => handleSort("id", "workOrders")}
-                          className="sortable-header"
-                        >
-                          Work Order ID{" "}
-                          {sortConfig.key === "id" &&
-                            sortConfig.table === "workOrders" &&
-                            (sortConfig.direction === "asc" ? "↑" : "↓")}
-                        </th>
-                        <th>Asset</th>
-                        <th>Type</th>
-                        <th>Priority</th>
-                        <th>Status</th>
-                        <th>Assigned To</th>
-                        <th>Due Date</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {getSortedData(filteredData.workOrders, "workOrders").map(
-                        (workOrder) => (
-                          <tr key={workOrder.id}>
-                            <td>
-                              <Form.Check type="checkbox" />
-                            </td>
-                            <td>WO-{workOrder.id}</td>
-                            <td>{workOrder.assetName}</td>
-                            <td>{workOrder.type}</td>
-                            <td>{getPriorityBadge(workOrder.priority)}</td>
-                            <td>{getStatusBadge(workOrder.status)}</td>
-                            <td>{workOrder.assignedTo || "Unassigned"}</td>
-                            <td>{workOrder.dueDate || "N/A"}</td>
-                            <td>
-                              <Button
-                                size="sm"
-                                className="maintenance-btn maintenance-btn-secondary me-1"
-                                onClick={() =>
-                                  handleViewItem(workOrder, "workOrder")
-                                }
-                                disabled={actionLoading}
-                              >
-                                View
-                              </Button>
-                              <Button
-                                size="sm"
-                                className="maintenance-btn maintenance-btn-warning me-1"
-                                onClick={() =>
-                                  handleEditItem(workOrder, "workOrder")
-                                }
-                                disabled={actionLoading}
-                              >
-                                Edit
-                              </Button>
-                              <Button
-                                size="sm"
-                                className="maintenance-btn maintenance-btn-danger"
-                                onClick={() =>
-                                  handleDeleteItem(workOrder, "workOrder")
-                                }
-                                disabled={actionLoading}
-                              >
-                                Delete
-                              </Button>
-                            </td>
-                          </tr>
-                        )
-                      )}
-                    </tbody>
-                  </Table>
-                </div>
-              </Tab>
-
-              {/* Maintenance Schedules Tab */}
-              <Tab eventKey="maintenance" title="Preventive Maintenance">
-                <div className="tab-content-wrapper">
-                  <div className="controls-section p-3">
-                    <Row className="align-items-center mb-3">
-                      <Col md={6}>
-                        <InputGroup>
-                          <InputGroup.Text>🔍</InputGroup.Text>
-                          <Form.Control
-                            placeholder="Search maintenance schedules..."
-                            value={searchTerms.maintenance}
-                            onChange={(e) =>
-                              handleSearch("maintenance", e.target.value)
-                            }
-                          />
-                        </InputGroup>
-                      </Col>
-                      <Col md={6} className="text-end">
-                        <Button
-                          className="maintenance-btn maintenance-btn-primary me-2"
-                          onClick={() => handleAddItem("schedule")}
-                          disabled={actionLoading}
-                        >
-                          Schedule Maintenance
-                        </Button>
-                        <Button
-                          className="maintenance-btn maintenance-btn-secondary"
-                          onClick={() => handleGenerateReport("maintenance")}
-                          disabled={actionLoading}
-                        >
-                          Generate Report
-                        </Button>
-                      </Col>
-                    </Row>
-                  </div>
-
-                  <Table striped hover responsive className="maintenance-table">
-                    <thead>
-                      <tr>
-                        <th>
-                          <Form.Check type="checkbox" />
-                        </th>
-                        <th
-                          onClick={() => handleSort("id", "maintenance")}
-                          className="sortable-header"
-                        >
-                          Schedule ID{" "}
-                          {sortConfig.key === "id" &&
-                            sortConfig.table === "maintenance" &&
-                            (sortConfig.direction === "asc" ? "↑" : "↓")}
-                        </th>
-                        <th>Asset</th>
-                        <th>Maintenance Type</th>
-                        <th>Frequency</th>
-                        <th>Last Completed</th>
-                        <th>Next Due</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {getSortedData(
-                        filteredData.maintenance,
-                        "maintenance"
-                      ).map((schedule) => (
-                        <tr key={schedule.id}>
-                          <td>
-                            <Form.Check type="checkbox" />
-                          </td>
-                          <td>MS-{schedule.id}</td>
-                          <td>{schedule.assetName}</td>
-                          <td>{schedule.maintenanceType}</td>
-                          <td>
-                            {schedule.frequency
-                              ? `${schedule.frequency} days`
-                              : "N/A"}
-                          </td>
-                          <td>{schedule.lastCompleted || "N/A"}</td>
-                          <td>{schedule.nextDue || "N/A"}</td>
-                          <td>{getStatusBadge(schedule.status)}</td>
-                          <td>
+        {/* Work Orders Table */}
+        <Card className="mb-4">
+          <Card.Header
+            className="bg-light d-flex justify-content-between align-items-center"
+            style={{ backgroundColor: "#FFF8F0 !important" }}
+          >
+            <h5 className="mb-0" style={{ color: "#000000" }}>
+              <i className="bi bi-clipboard-data me-2"></i>Work Orders
+            </h5>
+            <small className="text-muted">{filteredData.workOrders.length} work orders</small>
+          </Card.Header>
+          <Card.Body>
+            <div className="table-responsive">
+              <Table hover striped>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Asset Name</th>
+                    <th>Type</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>Due Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {getSortedData(filteredData.workOrders, "workOrders").map(
+                    (workOrder) => (
+                      <tr key={workOrder.id}>
+                        <td>
+                          <strong>WO-{workOrder.id}</strong>
+                        </td>
+                        <td>{workOrder.assetName}</td>
+                        <td>{workOrder.type}</td>
+                        <td>{getPriorityBadge(workOrder.priority)}</td>
+                        <td>{getStatusBadge(workOrder.status)}</td>
+                        <td>{workOrder.assignedTo || "Unassigned"}</td>
+                        <td>{workOrder.dueDate || "N/A"}</td>
+                        <td>
+                          <div className="d-flex gap-1">
                             <Button
                               size="sm"
-                              className="maintenance-btn maintenance-btn-secondary me-1"
-                              onClick={() =>
-                                handleViewItem(schedule, "schedule")
-                              }
+                              variant="outline-primary"
+                              onClick={() => handleViewItem(workOrder, "workOrder")}
                               disabled={actionLoading}
                             >
-                              View
+                              <i className="bi bi-eye"></i>
                             </Button>
                             <Button
                               size="sm"
-                              className="maintenance-btn maintenance-btn-warning me-1"
-                              onClick={() =>
-                                handleEditItem(schedule, "schedule")
-                              }
+                              variant="outline-secondary"
+                              onClick={() => handleEditItem(workOrder, "workOrder")}
                               disabled={actionLoading}
                             >
-                              Edit
+                              <i className="bi bi-pencil"></i>
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  )}
+                </tbody>
+              </Table>
+            </div>
+          </Card.Body>
+        </Card>
+
+        {/* Maintenance Schedules Table */}
+        <Card className="mb-4">
+          <Card.Header
+            className="bg-light d-flex justify-content-between align-items-center"
+            style={{ backgroundColor: "#FFF8F0 !important" }}
+          >
+            <h5 className="mb-0" style={{ color: "#000000" }}>
+              <i className="bi bi-calendar-check me-2"></i>Preventive Maintenance
+            </h5>
+            <small className="text-muted">{filteredData.maintenance.length} schedules</small>
+          </Card.Header>
+          <Card.Body>
+            <div className="table-responsive">
+              <Table hover striped>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Asset Name</th>
+                    <th>Maintenance Type</th>
+                    <th>Frequency</th>
+                    <th>Last Completed</th>
+                    <th>Next Due</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {getSortedData(filteredData.maintenance, "maintenance").map(
+                    (schedule) => (
+                      <tr key={schedule.id}>
+                        <td>
+                          <strong>MS-{schedule.id}</strong>
+                        </td>
+                        <td>{schedule.assetName}</td>
+                        <td>{schedule.maintenanceType}</td>
+                        <td>{schedule.frequency ? `${schedule.frequency} days` : "N/A"}</td>
+                        <td>{schedule.lastCompleted || "N/A"}</td>
+                        <td>{schedule.nextDue || "N/A"}</td>
+                        <td>{getStatusBadge(schedule.status)}</td>
+                        <td>
+                          <div className="d-flex gap-1">
+                            <Button
+                              size="sm"
+                              variant="outline-primary"
+                              onClick={() => handleViewItem(schedule, "schedule")}
+                              disabled={actionLoading}
+                            >
+                              <i className="bi bi-eye"></i>
                             </Button>
                             <Button
                               size="sm"
-                              className="maintenance-btn maintenance-btn-danger"
-                              onClick={() =>
-                                handleDeleteItem(schedule, "schedule")
-                              }
+                              variant="outline-secondary"
+                              onClick={() => handleEditItem(schedule, "schedule")}
                               disabled={actionLoading}
                             >
-                              Delete
+                              <i className="bi bi-pencil"></i>
                             </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                </div>
-              </Tab>
-            </Tabs>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  )}
+                </tbody>
+              </Table>
+            </div>
           </Card.Body>
         </Card>
       </div>
@@ -1244,6 +1212,35 @@ const MaintenanceManagementPage = () => {
       ) : (
         <p>Loading Accordion...</p>
       )}
+
+      {/* Document Chatbot - ALWAYS available for maintenance document operations */}
+      <div
+        className="maintenance-chatbot-container"
+        style={{
+          position: 'fixed',
+          bottom: '90px',
+          right: '20px',
+          zIndex: 10070,
+          width: '350px'
+        }}
+      >
+        {createDocumentChatbot({
+          pageId: "01800-maintenance-management",
+          disciplineCode: "01800",
+          userId: currentUser?.id || "debug-user",
+          title: "Maintenance Chat",
+          welcomeMessage:
+            "Ask me anything about your maintenance management documents. I can help you find equipment information, work order details, and maintenance schedules.",
+          exampleQueries: [
+            "What equipment needs maintenance?",
+            "Show me overdue maintenance schedules",
+            "Find assets by location",
+            "What work orders are currently in progress?",
+            "Generate maintenance report"
+          ],
+          autoFocus: false,
+        })}
+      </div>
 
       {/* Logout Button */}
       <button

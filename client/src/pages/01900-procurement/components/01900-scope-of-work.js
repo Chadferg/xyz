@@ -1166,7 +1166,16 @@ const ScopeOfWorkPage = () => {
       )}
 
   {/* Document Chatbot - ALWAYS available for document-related operations (debug mode) */}
-  <div className="document-chatbot-container">
+  <div
+    className="document-chatbot-container"
+    style={{
+      position: 'fixed',
+      bottom: '90px',
+      right: '20px',
+      zIndex: 10070,
+      width: '350px'
+    }}
+  >
     {createDocumentChatbot({
       pageId: "01900-scope-of-work",
       disciplineCode: "01900",
@@ -1181,15 +1190,7 @@ const ScopeOfWorkPage = () => {
         "What is the status of scope XYZ?",
       ],
       autoFocus: false,
-      theme: {
-        primary: "#FF8C00",
-        secondary: "#FFA500",
-        accent: "#FF4500",
-        background: "white",
-        border: "#FFE8CC",
-        text: "#333",
-        welcome: "#8B4513",
-      },
+      // Remove custom theme to let chatbot use its default appearance
     })}
   </div>
 

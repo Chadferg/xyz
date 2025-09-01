@@ -1,11 +1,9 @@
 /* =============================================================================
-   01800 MAINTENANCE MANAGEMENT - TEMPLATE A STANDARDIZED
+   01800 MAINTENANCE MANAGEMENT - SCOPE OF WORK STYLE
    =============================================================================
-   Standardized maintenance management page styling using Template A system
-   Orange color scheme with responsive design and accessibility features
+   Updated maintenance management page styling to match Scope of Work page
+   Orange color scheme with clean, modal-focused design
    ============================================================================= */
-
-@import '../../../../common/css/templates/template-a-standard.css';
 
 /* =============================================================================
    MAINTENANCE MANAGEMENT PAGE CONTAINER

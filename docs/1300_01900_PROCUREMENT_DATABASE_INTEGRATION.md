@@ -119,5 +119,5 @@ Both scripts are idempotent and can be run multiple times without causing errors
 - Implement data deduplication to avoid duplicate entries
 - Add validation for email and phone number formats
 - Create admin interface for manual data entry and editing
-- Add geographic filtering capabilities
+- Enhance geographic filtering capabilities with regional compliance rules (South Africa, Guinea, Saudi Arabia)
 - Implement supplier/contractor rating and review system
