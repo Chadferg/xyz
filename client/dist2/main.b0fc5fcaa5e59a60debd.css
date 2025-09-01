@@ -15667,7 +15667,7 @@ button:focus {
   bottom: 10px !important;
   right: 20px !important;
   /* Higher z-index to override conflicts but below dev tools */
-  z-index: 6000 !important;
+  z-index: 7000 !important;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
     sans-serif !important;
   /* Force visibility to override any conflicting CSS */
@@ -123889,4 +123889,4 @@ button,
 }
 
 
-/*# sourceMappingURL=main.9717ed4480f344d61c01.css.map*/
+/*# sourceMappingURL=main.b0fc5fcaa5e59a60debd.css.map*/

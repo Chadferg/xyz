@@ -328,8 +328,11 @@ const ProcurementPageComponent = () => {
                   type="button"
                   className="modal-trigger-button"
                   onClick={() => {
-                    // Navigate to Scope of Work page
-                    window.location.hash = '#/scope-of-work';
+                    console.log("[ProcurementPage] Opening ScopeOfWorkModal");
+                    handleOpenModal("01900-ScopeOfWorkModal", {
+                      modalTitle: "Scope of Work Management",
+                      triggerPage: "01900-procurement",
+                    });
                   }}
                 >
                   📋 Scope of Work

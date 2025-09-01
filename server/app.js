@@ -30,6 +30,8 @@ import tavilyTestRouter from "./src/routes/tavily-test-routes.js";
 import procurementRouter from "./src/routes/procurement-routes.js";
 import contractorsRouter from "./src/routes/contractors-routes.js";
 import maintenanceRouter from "./src/routes/maintenance-routes.js";
+import projectRouter from "./src/routes/project-routes.js";
+import scopeOfWorkRouter from "./src/routes/scope-of-work-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -130,6 +132,12 @@ app.use("/api/contractors", contractorsRouter);
 
 // Use the maintenance router
 app.use("/api/maintenance", maintenanceRouter);
+
+// Use the project router
+app.use("/api", projectRouter);
+
+// Use the scope of work router
+app.use("/api", scopeOfWorkRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {

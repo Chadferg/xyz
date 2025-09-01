@@ -134,5 +134,10 @@ echo "Client Server:  http://localhost:$CLIENT_PORT"
 echo "Press Ctrl+C to stop both servers"
 echo
 
+# Open browser with Elements tab focus
+echo "Opening browser with DevTools (Elements tab)..."
+sleep 3
+open -a "Google Chrome" --args --auto-open-devtools-for-tabs --devtools-flags="panel=elements" "http://localhost:$CLIENT_PORT"
+
 # Wait for both processes
 wait $API_PID $CLIENT_PID
