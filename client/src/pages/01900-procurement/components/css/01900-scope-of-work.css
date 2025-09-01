@@ -67,6 +67,10 @@
   background-color: var(--card-bg);
 }
 
+.table thead {
+  background-color: var(--bg-color);
+}
+
 .table thead th {
   border-top: 0;
   border-bottom: 2px solid var(--border-color);
@@ -74,6 +78,10 @@
   color: var(--text-color);
   padding: 0.75rem;
   vertical-align: bottom;
+  position: sticky;
+  top: 0;
+  background-color: var(--bg-color);
+  z-index: 10;
 }
 
 .table td, .table th {
@@ -84,6 +92,22 @@
 
 .table-hover tbody tr:hover {
   background-color: rgba(0, 0, 0, 0.075);
+}
+
+/* Card Styles for better visibility */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.card-header {
+  background-color: var(--bg-color) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.card-header h5 {
+  color: var(--text-color) !important;
+  font-weight: 600;
 }
 
 /* Badge Styles */
@@ -100,16 +124,28 @@
   transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
-.header-controls {
-  display: flex;
-  gap: 10px;
+/* Header section styling */
+.d-flex.justify-content-between.align-items-center.mb-4 {
   z-index: 100;
   position: relative;
 }
 
-.header-controls .btn {
+/* Button Styles */
+.btn {
   border-radius: 8px;
   font-weight: 500;
+}
+
+.btn-primary {
+  background-color: #FFA500 !important;
+  border-color: #FFA500 !important;
+  z-index: 110;
+  position: relative;
+}
+
+.btn-primary:hover {
+  background-color: #ff8c00 !important;
+  border-color: #ff8c00 !important;
 }
 
 /* Button Styles */
@@ -180,7 +216,7 @@ button:focus {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 5000;
+  z-index: 10000;
   width: 350px;
 }
 
