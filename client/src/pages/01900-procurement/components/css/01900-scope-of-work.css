@@ -1,28 +1,237 @@
-/* Scope of Work Page Styles - Override procurement styles */
+/* Scope of Work Page Styles - Based on procurement styles but without background image */
 
 .scope-of-work-page {
+  --primary-color: #FF8C00;
+  --secondary-color: #FF9933;
+  --accent-color: #FFB366;
+  --text-color: #000000;
+  --bg-color: #f9fafb;
+  --card-bg: #ffffff;
+  --border-color: #e5e7eb;
+  --success-color: #28a745;
+  --warning-color: #ffc107;
+  --danger-color: #dc3545;
+  --info-color: #17a2b8;
+  
+  position: relative;
+  color: var(--text-color) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   background-image: none !important;
   background: transparent !important;
-  position: relative;
 }
 
 .scope-of-work-page * {
+  color: var(--text-color) !important;
   background-image: none !important;
 }
 
-/* Ensure no background inheritance from procurement styles */
-.scope-of-work-page,
-.scope-of-work-page .content-wrapper {
-  background-image: none !important;
-  background: transparent !important;
+/* Main content wrapper */
+.content-wrapper {
+  position: relative;
+  z-index: 1;
 }
 
-/* Override any page-background class that might be inherited */
-.scope-of-work-page.page-background {
-  background-image: none !important;
-  background: transparent !important;
-  background-size: auto !important;
-  background-position: initial !important;
-  background-repeat: no-repeat !important;
-  background-attachment: scroll !important;
+/* Main Content Card */
+.page-card {
+  margin: 2rem;
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.page-card .card-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  border: none;
+  padding: 1.5rem 2rem;
+}
+
+.page-card .card-header h3 {
+  color: white !important;
+  margin: 0;
+  font-weight: 600;
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.header-controls .btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+/* Button Styles */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn:focus,
+.form-control:focus,
+button:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Modal Trigger Button */
+.modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+}
+
+.modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Logout Button - Standard Position */
+.logout-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 6000;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.logout-button .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Document Chatbot Container */
+.document-chatbot-container {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 5000;
+  width: 350px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .header-controls {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  
+  .document-chatbot-container {
+    width: 300px;
+    left: 10px;
+    bottom: 10px;
+  }
+}
+
+@media (max-width: 576px) {
+  .content-wrapper {
+    padding: 0 0.5rem;
+  }
+  
+  .logout-button {
+    width: 45px;
+    height: 45px;
+    bottom: 15px;
+    right: 15px;
+  }
+  
+  .document-chatbot-container {
+    width: 280px;
+    left: 5px;
+    bottom: 5px;
+  }
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+  .scope-of-work-page {
+    --text-color: #ffffff;
+    --bg-color: #1a1a1a;
+    --card-bg: #2d2d2d;
+    --border-color: #404040;
+  }
+  
+  .page-card {
+    background: rgba(45, 45, 45, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .table {
+    color: white;
+  }
+  
+  .form-control {
+    background-color: #2d2d2d;
+    border-color: #404040;
+    color: white;
+  }
+  
+  .modal-content {
+    background-color: #2d2d2d;
+    color: white;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .scope-of-work-page {
+    background: white !important;
+  }
+  
+  .logout-button,
+  .header-controls,
+  .document-chatbot-container {
+    display: none !important;
+  }
+  
+  .page-card {
+    box-shadow: none;
+    background: white;
+    margin: 0;
+  }
+}
+
+/* Accessibility Enhancements */
+.btn:focus,
+.form-control:focus,
+button:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -11,6 +11,7 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 import ScopeOfWorkPage from "./01900-scope-of-work.js";
 
 // Import page-specific CSS
+import "../../../common/css/pages/01900-procurement/01900-pages-style.css";
 import "./css/01900-scope-of-work.css";
 
 const ScopeOfWorkPageComponent = () => {
