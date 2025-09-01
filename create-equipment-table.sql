@@ -79,6 +79,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Drop trigger if exists and recreate
+DROP TRIGGER IF EXISTS trigger_equipment_updated_at ON operations_equipment;
+
 -- Trigger for updated_at
 CREATE TRIGGER trigger_equipment_updated_at
   BEFORE UPDATE ON operations_equipment
