@@ -671,7 +671,8 @@ const MASTER_TEMPLATE = [
       { title: 'All Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Stock Management', url: '/stock-management' },
-      { title: 'Maintenance Management', url: '/maintenance-management' }
+      { title: 'Maintenance Management', url: '/maintenance-management' },
+      { title: 'Fuel & Lubricants Management', url: '/fuel-lubricants-management' }
     ],
     subsections: {}
   },

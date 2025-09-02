@@ -1,4 +1,4 @@
-# 02250 Quality Control Page
+proc tendering system etc# 02250 Quality Control Page
 
 ## Overview
 Implementation details for Quality Control page (ID 02250)

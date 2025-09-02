@@ -290,6 +290,11 @@ const MASTER_TEMPLATE = [
 - [1300_00180_MODAL_QUICK_REFERENCE.md](1300_00180_MODAL_QUICK_REFERENCE.md) - Modal Quick Reference
 - [1300_00180_MODAL_WORKFLOW_GUIDE.md](1300_00180_MODAL_WORKFLOW_GUIDE.md) - Modal Workflow Guide
 - [1300_0200_ALL_DOCUMENTS_SYSTEM.md](1300_0200_ALL_DOCUMENTS_SYSTEM.md) - All Documents System (Consolidated Documentation)
+- [1300_MASTER_IMPLEMENTATION_ROADMAP.md](1300_MASTER_IMPLEMENTATION_ROADMAP.md) - **NEW** Master Implementation Roadmap (Recent Sessions with AI Assistant)
+- [1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md](1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md) - **NEW** Week 1-4 Detailed Implementation Tasks
+- [1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md](1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md) - **NEW** Document Management & E-Signature Integration
+- [1300_DOCUMENT_MANAGEMENT_DATABASE_SCHEMA.md](1300_DOCUMENT_MANAGEMENT_DATABASE_SCHEMA.md) - **NEW** Document Management Database Schema
+- [1300_SUPABASE_SCHEMA_MANAGEMENT.md](1300_SUPABASE_SCHEMA_MANAGEMENT.md) - **NEW** Supabase Schema Management System
 - [1300_00200_COMMERCIAL_PAGE.md](1300_00200_COMMERCIAL_PAGE.md) - Commercial Page
 - [1300_00300_CONSTRUCTION_PAGE.md](1300_00300_CONSTRUCTION_PAGE.md) - Construction Page
 - [1300_00425_CONTRACTS_PRE_AWARD_PAGE.md](1300_00425_CONTRACTS_PRE_AWARD_PAGE.md) - Contracts Pre-Award Page
@@ -329,7 +334,38 @@ const MASTER_TEMPLATE = [
 - [1300_01700_MASTER_GUIDE.md](1300_01700_MASTER_GUIDE.md) - Logistics Tracking & Management System Master Guide
 - [1300_01800_OPERATIONS_PAGE.md](1300_01800_OPERATIONS_PAGE.md) - Operations Page
 - [1300_01850_OTHER_PARTIES_PAGE.md](1300_01850_OTHER_PARTIES_PAGE.md) - Other Parties Page
-- [1300_01900_PROCUREMENT_PAGE.md](1300_01900_PROCUREMENT_PAGE.md) - Procurement Page
+- [1300_01900_PROCUREMENT_PAGE.md](1300_01900_PROCUREMENT_PAGE.md) - **🛒 PROCUREMENGT PAGE** - Main procurement interface with supplier directory
+
+#### 🔗 **CROSS-REFERENCE: TENDERING & PROCUREMENT PLANS INDEX**
+
+This section provides **cross-referenced access** to all tendering and procurement system plans and documentation for later retrieval:
+
+**🏗️ TENDERING SYSTEM MASTER PLAN:**
+- [1300_MASTER_IMPLEMENTATION_ROADMAP.md](./1300_MASTER_IMPLEMENTATION_ROADMAP.md) - Complete implementation roadmap (Week 9-12: Tendering System)
+- [1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md](./1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md) - Early procurement setup and test data scenarios
+
+**📄 PRE-AWARD TENDERING SYSTEM:**
+- [1300_00425_CONTRACTS_PRE_AWARD_PAGE.md](./1300_00425_CONTRACTS_PRE_AWARD_PAGE.md) - Complete pre-award tendering system specification
+- [1300_02030_CONSTRUCTION_PROCUREMENT_TRACKING.md](./1300_02030_CONSTRUCTION_PROCUREMENT_TRACKING.md) - Project procurement tracking implementation
+
+**🏢 SUPPLIER MANAGEMENT:**
+- [1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md](./1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md) - Supplier management and approval system
+- [1300_01900_PROCUREMENT_DATABASE_INTEGRATION.md](./1300_01900_PROCUREMENT_DATABASE_INTEGRATION.md) - Procurement database integration
+
+**📋 CONTRACT MANAGEMENT:**
+- [1300_00435_CONTRACTS_POST_AWARD_PAGE.md](./1300_00435_CONTRACTS_POST_AWARD_PAGE.md) - Post-award contract administration
+- [1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md](./1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md) - E-signature integration
+
+**🔧 RISK ASSESSMENT & EVALUATION:**
+- [1300_MASTER_IMPLEMENTATION_ROADMAP.md#risk-management--mitigation](./1300_MASTER_IMPLEMENTATION_ROADMAP.md#risk-management--mitigation) - Risk assessment for tendering system
+- [1300_MASTER_IMPLEMENTATION_ROADMAP.md#construction-procurement-platform](./1300_MASTER_IMPLEMENTATION_ROADMAP.md#construction-procurement-platform) - Complete risk evaluation
+
+**📈 CROSS-REFERENCED DOCUMENTS:**
+1. **[Start Here]** Master plan: `1300_MASTER_IMPLEMENTATION_ROADMAP.md` (Sections 3-4)
+2. **[Implementation Details]** Full specs: `1300_00425_CONTRACTS_PRE_AWARD_PAGE.md`
+3. **[Supplier Management]** Directory system: `1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md`
+4. **[Risk Analysis]** Complete evaluation: `1300_MASTER_IMPLEMENTATION_ROADMAP.md#risk-management`
+5. **[Early Setup]** Test data: `1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md` (Week 3-4 procurement scenarios)
 - [1300_02025_QUANTITY_SURVEYING_PAGE.md](1300_02025_QUANTITY_SURVEYING_PAGE.md) - Quantity Surveying Page
 - [1300_02035_SCHEDULING_PAGE.md](1300_02035_SCHEDULING_PAGE.md) - Scheduling Page
 - [1300_02050_INFORMATION_TECHNOLOGY_PAGE.md](1300_02050_INFORMATION_TECHNOLOGY_PAGE.md) - Information Technology Page

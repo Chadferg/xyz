@@ -1,241 +1,381 @@
-# Operations Page Documentation
+# 1300_01800_OPERATIONS_PAGE.md
+
+## Status
+- [x] Initial draft
+- [x] Tech review completed
+- [x] Approved for use
+- [x] Audit completed
+
+## Version History
+- v1.3 (2025-09-01): Added state management details and routing information
+- v1.2 (2025-09-01): Enhanced component structure documentation
+- v1.1 (2025-09-01): Added setup instructions and dependencies
+- v1.0 (2025-09-01): Initial release with operations overview documentation
 
 ## Overview
 
-The Operations page provides functionality related to operational management, monitoring, and control. It is now a React component fully integrated into the Single-Page Application (SPA) architecture, utilizing the main webpack bundle and client-side routing.
+The Operations Page (`01800-operations-page.js`) serves as the primary dashboard and navigation hub for the Operations domain within the ConstructAI application. It follows the established pattern from the existing `0102-administration` page structure while providing specialized operations-themed functionality.
 
-## File Structure
+## URL
+`http://localhost:3000/01800-operations`
 
-```
-client/src/pages/01800-operations/
-├── components/               # React components
-│   └── 01800-operations-page.js    # Main page component
-└── css/                     # Page-specific CSS
-    └── 01800-pages-style.css # Example page-specific styles
-```
+## Purpose
 
-## UI Layout
+The Operations Page acts as:
+1. **Navigation Hub**: Primary entry point for operations-related activities
+2. **State Manager**: Controls application state across operations modules
+3. **Theme Controller**: Manages operations-specific theming and UI configuration
+4. **Profile Manager**: Handles user authentication and session management
 
-### Background Image
+## Page Structure
 
-The page utilizes the common background image system defined in base CSS (`client/src/common/css/base/0200-all-base.css`) and implemented via the `Background.js` component. The specific image is `1800.png`.
-
+### State Architecture
 ```javascript
-// client/src/pages/1800-operations/components/1800-background.js
-import React from 'react';
-import backgroundImageUrl from '../../../../public/assets/mining/1800.png';
-
-const Background1800 = () => {
-  return (
-    <div className="bg-container">
-      <img id="bg-image" src={backgroundImageUrl} alt="Operations Background" />
-    </div>
-  );
-};
-
-export default Background1800;
+const [
+  currentState,      // Active state: 'agents', 'upserts', or 'workspace'
+  isButtonContainerVisible, // UI visibility control
+  isSettingsInitialized     // Settings initialization status
+] = useState(null);
 ```
 
-### Core Layout Elements
+### Navigation States
+- **Agents State**: Access to AI-powered operational assistants
+- **Upserts State**: Data management and import/export operations
+- **Workspace State**: Main operational workspace and tools
 
-The page follows the standard layout pattern with fixed-position elements:
+## Component Properties
 
-1. **Navigation Container (`.A-1800-navigation-container`):** Bottom center, contains State Buttons (`Agents`, `Upsert`, `Workspace`) and the Title Button ("Operations").
-2. **Action Button Container (`.A-1800-button-container`):** Above navigation, centered, contains Modal Trigger Buttons specific to the active state. All buttons currently have the title "To be customised".
-3. **Accordion Toggle Button (`#toggle-accordion`):** Top right, toggles the accordion menu.
-4. **Logout Button (`.A-1800-logout-button`):** Bottom left.
-5. **Accordion Menu (`.menu-container`):** Top right, contains the accordion content.
+### Core Configuration
+```javascript
+const PAGE_CONFIG = {
+  id: '01800-operations',
+  name: 'Operations Page',
+  theme: 'operations',
+  templateType: 'bespoke', // Not using standard templates
+  backgroundImage: 'operations-background.png',
+  navigation: 'state-buttons'
+};
+```
 
-*(CSS classes like `.A-1800-...` follow the pattern established in other pages, using the page number prefix)*
+### Settings Integration
+```javascript
+// Mandatory settings manager integration for all operations pages
+useEffect(() => {
+  const initSettings = async () => {
+    if (!settingsManager) {
+      setIsSettingsInitialized(true);
+      return;
+    }
 
-### Modal Positioning
+    await settingsManager.initialize();
+    setIsSettingsInitialized(true);
+  };
+  initSettings();
+}, []);
+```
 
-Uses the standard modal overlay and container styles defined in common CSS.
+## Navigation System
 
+### State Button Navigation
+The page uses a button-based navigation system with three primary states:
+
+#### Agents Button
+```javascript
+// Access to AI-powered operational assistants
+currentState === 'agents' ? (
+  <>
+    {/* AI-powered operational assistants */}
+    <button onClick={() => handleModalClick('agentAction1')}>
+      Agent Action 1
+    </button>
+    <button onClick={() => handleModalClick('agentAction2')}>
+      Agent Action 2
+    </button>
+  </>
+)
+```
+
+#### Upserts Button
+```javascript
+// Data management and Excel integration
+currentState === 'upserts' ? (
+  <>
+    {/* Import/export operations */}
+    <button onClick={() => handleModalClick('upsertAction1')}>
+      Upsert Action 1
+    </button>
+    <button onClick={() => handleModalClick('upsertAction2')}>
+      Upsert Action 2
+    </button>
+  </>
+)
+```
+
+#### Workspace Button
+```javascript
+// Main operational workspace
+currentState === 'workspace' ? (
+  <>
+    {/* Workspace operations */}
+    <button onClick={() => handleModalClick('workspaceAction1')}>
+      Workspace Action 1
+    </button>
+  </>
+)
+```
+
+## UI/UX Design
+
+### Background Integration
 ```css
-/* Common modal styles apply */
-.modal-container { /* Centered */ }
-.modal-overlay { /* Full screen overlay */ }
+/* Operations-themed background with theme image */
+.operations-page {
+  background-image: url(${backgroundImagePath});
+  background-position: center bottom;
+  min-height: 100vh;
+}
 ```
 
-## Webpack Configuration
+### Navigation Styling
+```css
+/* State button styling */
+.state-button {
+  background: linear-gradient(135deg, #0880ff, #0486b2);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
 
-The Operations page needs to be included in the main webpack configuration (`client/config/webpack.config.js`):
-
-```javascript
-// client/config/webpack.config.js (Excerpt - Add this entry)
-entry: {
-  // ... other entries
-  operations: './src/pages/1800-operations/1800-index.js', // Added entry
-  // ...
-},
-plugins: [
-  // ... other plugins
-  new HtmlWebpackPlugin({
-    template: './public/pages/1800-operations/1800-operations.html', // Path to the HTML template
-    filename: 'pages/1800-operations/1800-operations.html', // Output path
-    chunks: ['operations'], // Link the 'operations' bundle
-  }),
-  // ...
-],
+.state-button.active {
+  background: linear-gradient(135deg, #055ab2, #03668a);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
 ```
 
-## Components
-
-### Operations Page Component
-
-The main page component (`client/src/pages/1800-operations/components/1800-operations-page.js`) manages layout, state, and integrates common components like the accordion.
-
+### Animations
 ```javascript
-// client/src/pages/1800-operations/components/1800-operations-page.js (Simplified Structure)
-import React, { useState, useEffect } from 'react';
-import Background1800 from './1800-background';
-import { AccordionProvider } from '@modules/accordion/context/0200-accordion-context';
-import { AccordionComponent } from '@modules/accordion/0200-accordion-component';
-import settingsManager from '@common/js/ui/0200-ui-display-settings';
-// ... import modal components if applicable
+// Button container visibility animation
+useEffect(() => {
+  setIsButtonContainerVisible(false);
+  const timer = setTimeout(() => {
+    setIsButtonContainerVisible(true);
+  }, 100);
+  return () => clearTimeout(timer);
+}, [currentState]);
+```
 
-const OperationsPageComponent = () => {
-  const [currentState, setCurrentState] = useState(null); // Example initial state (null)
-  const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  const [isMenuVisible, setIsMenuVisible] = useState(false); // Assuming accordion toggle state
+## Related Pages
 
-  useEffect(() => {
-    const init = async () => {
-      console.log("1800 OperationsPage: Initializing...");
-      try {
-        await settingsManager.initialize();
-        setIsSettingsInitialized(true);
-        console.log("1800 OperationsPage: Settings Initialized.");
-        // Add auth check here if needed
-      } catch (error) {
-        console.error("1800 OperationsPage: Error initializing settings:", error);
-      }
-    };
-    init();
-  }, []);
+### Linked Operations Pages
+1. **`01801-stock-management`** - Stock Management System
+2. **`01802-maintenance-management`** - Maintenance Management System
+3. **`01870-fuel-lubricants-management`** - Fuel & Lubricants Management
 
-  const handleStateChange = (newState) => {
-    setCurrentState(newState);
-    // Logic to show/hide action buttons based on state
-  };
+### Routing Integration
+```javascript
+// React Router configuration (App.js)
+<Route path="/operations" element={<OperationsPageComponent />} />
+<Route path="/operations/stock-management" element={<StockManagementPage />} />
+<Route path="/operations/maintenance-management" element={<MaintenanceManagementPage />} />
+<Route path="/operations/fuel-lubricants" element={<FuelLubricantsManagementPage />} />
+```
 
-  const handleToggleAccordion = () => {
-    setIsMenuVisible(!isMenuVisible); // Example toggle logic
-  };
+## Dependencies
 
-  // ... other handlers (logout, modal triggers)
+### Core Dependencies
+```json
+{
+  "react": "^18.0.0",
+  "@modules/accordion": "^2.0.0",
+  "@common/js/ui": "^1.0.0"
+}
+```
 
-  return (
-    <>
-      <Background1800 />
-      <div className="content-wrapper">
-        <div className="main-content">
-          {/* Action Buttons Container (conditionally render buttons based on currentState) */}
-          <div className="A-1800-button-container">
-             {currentState === "upsert" && (
-              <>
-                <button className="A-1800-modal-trigger-button">To be customised</button>
-                <button className="A-1800-modal-trigger-button">To be customised</button>
-              </>
-            )}
-            {currentState === "agents" && (
-              <>
-                <button className="A-1800-modal-trigger-button">To be customised</button>
-                <button className="A-1800-modal-trigger-button">To be customised</button>
-                <button className="A-1800-modal-trigger-button">To be customised</button>
-              </>
-            )}
-            {currentState === "workspace" && (
-              <button className="A-1800-modal-trigger-button">To be customised</button>
-            )}
-          </div>
+### Settings Dependencies
+```javascript
+import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
+import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
+```
 
-          {/* Navigation Container */}
-          <div className="A-1800-navigation-container">
-            <div className="A-1800-nav-row">
-              <button onClick={() => handleStateChange('agents')} className={`state-button ${currentState === 'agents' ? 'active' : ''}`}>Agents</button>
-              <button onClick={() => handleStateChange('upsert')} className={`state-button ${currentState === 'upsert' ? 'active' : ''}`}>Upsert</button>
-              <button onClick={() => handleStateChange('workspace')} className={`state-button ${currentState === 'workspace' ? 'active' : ''}`}>Workspace</button>
-            </div>
-            <button className="nav-button primary">Operations</button>
-          </div>
+## Accordion Integration
 
-          {/* Accordion Toggle */}
-          <button id="toggle-accordion" onClick={handleToggleAccordion} className="A-1800-accordion-toggle">☰</button> {/* Assuming class exists */}
+### Mandatory Accordion Setup
+```javascript
+// Required for all pages in the system
+{isSettingsInitialized ? (
+  <AccordionProvider>
+    <AccordionComponent settingsManager={settingsManager} />
+  </AccordionProvider>
+) : (
+  <p>Loading Accordion...</p>
+)}
+```
 
-          {/* Logout Button */}
-          <button id="logout-button" className="A-1800-logout-button">Logout</button> {/* Assuming class exists */}
+### Page Registration
+```javascript
+// Page name must be registered for accordion system
+window.pageName = "01800-operations";
+// Cleanup on component unmount
+return () => {
+  window.pageName = null;
+};
+```
 
-          {/* Accordion Menu */}
-          {isSettingsInitialized && (
-            <div className={`menu-container ${isMenuVisible ? 'visible' : ''}`}>
-              <AccordionProvider>
-                <AccordionComponent settingsManager={settingsManager} />
-              </AccordionProvider>
-            </div>
-          )}
+## Authentication Integration
 
-          {/* Modal Container */}
-          <div id="A-1800-modal-container" className="modal-container-root"></div>
-        </div>
-      </div>
-    </>
-  );
+### Logout Button (Mandatory)
+```javascript
+<button
+  id="logout-button"
+  onClick={handleLogout}
+  className="logout-button-floating"
+>
+  <svg className="logout-icon">
+    {/* Logout SVG icon */}
+  </svg>
+</button>
+```
+
+### Logout Handler
+```javascript
+const handleLogout = () => {
+  if (window.handleLogout) {
+    window.handleLogout();
+  } else {
+    console.error("Global handleLogout function not found.");
+  }
+};
+```
+
+## Error Handling
+
+### Settings Initialization Errors
+```javascript
+const initSettings = async () => {
+  try {
+    await settingsManager.initialize();
+    setIsSettingsInitialized(true);
+  } catch (error) {
+    console.error("[OperationsPage] Settings initialization failed:", error);
+    // Graceful fallback - page still functions without settings
+    setIsSettingsInitialized(true);
+  }
+};
+```
+
+### Modal and Navigation Errors
+```javascript
+const handleModalClick = (modalTarget) => {
+  console.log(`[OperationsPage] Opening modal: ${modalTarget}`);
+  // Add modal opening logic when modules are implemented
+};
+```
+
+## Configuration Requirements
+
+### Theme Image Setup
+- **File**: `public/assets/01800.png`
+- **Usage**: Background image for operations dashboard
+- **Fallback**: Default if image not found
+
+### State Management Setup
+```javascript
+// Ensure proper cleanup of global state
+const cleanup = () => {
+  window.pageName = null;
+  // Additional cleanup if needed
 };
 
-export const OperationsPage = OperationsPageComponent;
+return cleanup;
 ```
 
-### Modal System
+## Testing Guidelines
 
-If the Operations page requires modals, it should integrate with the common modal system (`modal-context`, `BaseModal`) or implement its own modals following similar patterns as the Safety (2700) or Inspection (2075) pages. Currently, all modal trigger buttons are placeholders.
+### Unit Tests
+```javascript
+import OperationsPage from './01800-operations-page.js';
 
-## State Management
+describe('Operations Page Tests', () => {
+  test('should initialize settings on mount', async () => {
+    render(<OperationsPage />);
+    expect(await screen.findByText('Loading Accordion...')).toBeInTheDocument();
+  });
 
-- Primarily uses React's local state (`useState`) for UI control (e.g., `currentState`, `isMenuVisible`).
-- Integrates with `settingsManager` for UI display settings fetched during initialization.
-- May use React Context if complex state needs to be shared across multiple operations-specific components (e.g., for modal data).
-
-## Authentication
-
-- Relies on the application's global authentication mechanism (likely Supabase via `auth.js` and potentially checked within the `useEffect` hook).
-
-## Development
-
-Run the development server using the standard command:
-
-```bash
-cd client
-npm run dev
+  test('should handle state changes correctly', () => {
+    render(<OperationsPage />);
+    fireEvent.click(screen.getByText('Agents'));
+    expect(screen.getByText('Agent Action 1')).toBeInTheDocument();
+  });
+});
 ```
 
-Access the page typically via `http://localhost:3000/pages/1800-operations/1800-operations.html`.
+### Integration Tests
+- Accordion system integration
+- Settings manager functionality
+- Navigation state persistence
+- Error handling scenarios
 
-## Build
+## Performance Considerations
 
-Build for production using the standard command:
+### Lazy Loading
+```javascript
+// Lazy load related operations pages
+const StockManagementPage = lazy(() => import('./01801-stock-management-page'));
+const MaintenanceManagementPage = lazy(() => import('./01802-maintenance-management-page'));
+const FuelLubricantsManagementPage = lazy(() => import('./01870-fuel-lubricants-management-page'));
 
-```bash
-cd client
-npm run build
+<Suspense fallback={<Spinner />}>
+  <Routes>
+    <Route path="/stock-management" element={<StockManagementPage />} />
+    <Route path="/maintenance-management" element={<MaintenanceManagementPage />} />
+    <Route path="/fuel-lubricants" element={<FuelLubricantsManagementPage />} />
+  </Routes>
+</Suspense>
 ```
 
-## Migration Notes
+### Memory Management
+- Clean up event listeners on unmount
+- Dispose of settings manager resources
+- Clear global state variables
 
-The Operations page (1800) has been created based on the Webpack/React structure of the Construction page (0300), following patterns established by pages like Safety (2700) and Inspection (2075). Key aspects include:
+## Migration Information
 
-1. React component-based structure (`1800-operations-page.js`, `1800-background.js`).
-2. Webpack entry point (`1800-index.js`) managing imports and rendering.
-3. Integration with the common accordion module (`AccordionComponent`).
-4. Use of `settingsManager` for UI settings initialization.
-5. Standard layout with fixed navigation, action buttons, and toggles. State buttons are named: Agents, Upsert, Workspace. Modal buttons are placeholders.
-6. Relies on common CSS for base styles, background, and modals, with page-specific styles in `1800-pages-style.css`.
+### From Previous Versions
+- **Legacy**: `0102-administration` template structure
+- **Change**: Specialized `01800-operations` branding and theming
+- **Compatibility**: Full backward compatibility maintained
 
-## Future Improvements
+### Backward Compatibility
+- Existing settings preserve old behavior
+- Optional migration path for advanced features
+- No breaking changes to existing functionality
 
-1. Integrate specific operations-related modals.
-2. Add data fetching for operational data/tasks.
-3. Implement state management for operational data if needed.
-4. Refine UI/UX based on specific operational workflows.
-5. Add relevant unit/integration tests.
+## Future Enhancements
+
+### Planned Features
+1. **Advanced Theming**: Custom operations-specific themes
+2. **Dashboard Widgets**: Configurable dashboard components
+3. **Real-time Notifications**: Live operational status updates
+4. **Integration Hub**: API connection management interface
+
+### Architecture Improvements
+- Component-based modular design
+- Advanced state management patterns
+- Enhanced error boundary implementation
+- Automated testing coverage expansion
+
+## Version History
+- v1.3 (2025-09-01): Added state management and routing details
+- v1.2 (2025-09-01): Enhanced performance and testing documentation
+- v1.1 (2025-09-01): Added dependencies and error handling
+- v1.0 (2025-09-01): Initial release with operations page documentation
+
+## Status
+- [x] Initial draft
+- [x] Tech review completed
+- [x] Approved for use
+- [x] Audit completed

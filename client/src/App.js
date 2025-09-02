@@ -30,6 +30,7 @@ import LogisticsTrackingPage from "./pages/01700-logistics/components/01700-logi
 import OperationsPage from "./pages/01800-operations/components/01800-operations-page.js";
 import StockManagementPage from "./pages/01800-operations/components/01800-stock-management-page.js";
 import MaintenanceManagementPage from "./pages/01800-operations/01800-maintenance-management-index.js";
+import FuelLubricantsManagementPage from "./pages/01800-operations/01800-fuel-lubricants-index.js";
 import OtherPartiesPage from "./pages/01850-other-parties/components/01850-other-parties-page.js";
 import InformationTechnologyPage from "./pages/02050-information-technology/components/02050-information-technology-page.js";
 import InspectionPage from "./pages/02075-inspection/components/02075-inspection-page.js";
@@ -229,6 +230,7 @@ function App() {
               <Route path="/stock-management" element={<StockManagementPage />} />
               <Route path="/maintenance-management" element={<MaintenanceManagementPage />} />
               <Route path="/01800-maintenance-management" element={<MaintenanceManagementPage />} />
+              <Route path="/fuel-lubricants-management" element={<FuelLubricantsManagementPage />} />
               <Route path="/other-parties" element={<OtherPartiesPage />} />
               <Route path="/procurement" element={<ProcurementPage />} />
               <Route

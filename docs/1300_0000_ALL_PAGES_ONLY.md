@@ -57,6 +57,8 @@
 - `01700-logistics` - Logistics
 - `01750-legal` - Legal
 - `01800-operations` - Operations
+- `01801-stock-management` - Stock Management
+- `01870-fuel-lubricants-management` - Fuel & Lubricants Management
 - `01850-other-parties` - Other Parties
 - `01900-procurement` - Procurement
 - `02000-project-controls` - Project Controls

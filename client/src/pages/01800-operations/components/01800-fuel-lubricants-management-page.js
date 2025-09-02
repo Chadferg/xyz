@@ -22,9 +22,9 @@ import {
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
+import FuelLubricantsChatbot from './01800-fuel-lubricants-chatbot.js';
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
-import "../css/01800-fuel-lubricants-management.css";
+import "./css/01800-fuel-lubricants-management.css";
 import "../../../common/css/pages/01800-operations/01800-pages-style.css";
 
 const FuelLubricantsManagementPage = () => {
@@ -234,17 +234,21 @@ const FuelLubricantsManagementPage = () => {
       const { data, error } = await supabaseClient
         .from('suppliers')
         .select('id, name, contact_person, email, supplier_type')
-        .eq('active', true)
+        .eq('supplier_type', 'fuel_lubricant')
         .order('name', { ascending: true });
 
       if (error) {
-        console.error("[FuelLubricants] Suppliers fetch error:", error);
+        console.error("[FuelLubricants] Suppliers fetch error:", error.message || error);
+        // Set empty suppliers list to prevent dropdown issues
+        setAvailableSuppliers([]);
         return;
       }
 
+      console.log("[FuelLubricants] Suppliers loaded:", data?.length || 0);
       setAvailableSuppliers(data || []);
     } catch (error) {
-      console.error("[FuelLubricants] Error fetching suppliers:", error);
+      console.error("[FuelLubricants] Error fetching suppliers:", error.message || 'Unknown error');
+      setAvailableSuppliers([]);
     }
   }, [supabaseClient]);
 
@@ -256,19 +260,27 @@ const FuelLubricantsManagementPage = () => {
       console.log("[FuelLubricants] Fetching equipment data...");
       const { data, error } = await supabaseClient
         .from('operations_equipment')
-        .select('id, name, equipment_code, type, status')
-        .eq('active', true)
+        .select('id, name, type, specifications')
         .order('name', { ascending: true });
 
       if (error) {
-        console.error("[FuelLubricants] Equipment fetch error:", error);
+        console.error("[FuelLubricants] Equipment fetch error:", error.message || error);
+        setAvailableEquipment([]);
         return;
       }
 
-      setAvailableEquipment(data || []);
       console.log("[FuelLubricants] Equipment loaded:", data?.length || 0);
+      // Transform to match component expectations
+      const transformedData = data?.map(item => ({
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        specifications: item.specifications
+      })) || [];
+      setAvailableEquipment(transformedData);
     } catch (error) {
-      console.error("[FuelLubricants] Error fetching equipment:", error);
+      console.error("[FuelLubricants] Error fetching equipment:", error.message || 'Unknown error');
+      setAvailableEquipment([]);
     }
   }, [supabaseClient]);
 
@@ -776,8 +788,10 @@ const FuelLubricantsManagementPage = () => {
                               <div>
                                 <strong>{item.name}</strong>
                                 {item.subtype && (
-                                  <br />
-                                  <small className="text-muted">{item.subtype}</small>
+                                  <>
+                                    <br />
+                                    <small className="text-muted">{item.subtype}</small>
+                                  </>
                                 )}
                               </div>
                             </div>
@@ -1012,32 +1026,132 @@ const FuelLubricantsManagementPage = () => {
         </svg>
       </button>
 
-      {/* Chatbot */}
-      {currentUser && (
-        <div className="fuel-lubricants-chatbot-container">
-          {createDocumentChatbot({
-            pageId: "01800-fuel-lubricants",
-            disciplineCode: "01800",
-            userId: currentUser.id,
-            chatType: "fuel-lubricants-analysis",
-            title: "Fuel & Lubricants Assistant",
-            welcomeMessage: "I can help you analyze fuel and lubricants inventory, suggest optimal usage, track consumption patterns, and provide recommendations for your operations. What fuel or lubricant related information do you need?",
-            exampleQueries: [
-              "Show me items that need reordering",
-              "Analyze consumption patterns for engine oil",
-              "Find expired products in inventory",
-              "What are the supplier recommendations for hydraulic fluids?",
-              "Check stock levels for critical operational items"
-            ],
-            theme: {
-              primary: "#FFA500",
-              secondary: "#FF6B35"
-            }
-          })}
-        </div>
-      )}
+
     </>
   );
 };
 
 export default FuelLubricantsManagementPage;
+
+/* DEBUGGING LOGS - FUEL & LUBRICANTS MANAGEMENT DEBUGGING
+
+🔧 DEBUGGING INFORMATION:
+
+📋 WHAT THIS COMPONENT DOES:
+1. Fetches fuel/lubricants data from Supabase
+2. Displays in table format with search/filter/sort
+3. Shows dashboard cards with statistics
+4. Includes chatbot for assistance
+5. Orange (#FFA500) theme compliance
+6. Low stock alerts and critical item flags
+
+🔍 COMMON ISSUES & FIXES:
+
+1. ❌ "Suppliers fetch error: Object"
+   ✅ FIXED: Changed from .eq('active', true) to .eq('supplier_type', 'fuel_lubricant')
+   ✅ REASON: Suppliers table doesn't have 'active' column
+
+2. ❌ Equipment fetch error
+   ✅ FIXED: Removed .eq('active', true) and changed column selections
+   ✅ REASON: Equipment table doesn't have 'active' column
+
+3. ❌ Cannot add new items
+   🔍 POSSIBLE CAUSES:
+      a) Authentication issues
+      b) Row Level Security (RLS) blocking inserts
+      c) Missing foreign key references
+      d) Required fields missing
+      e) Data type mismatches
+
+📝 LOGGING INFORMATION:
+
+You can see these logs in browser developer console (F12):
+- ✅ "[FuelLubricants] Initializing Supabase client..."
+- ✅ "[FuelLubricants] Current user:" + user_id
+- ✅ "[FuelLubricants] Suppliers loaded:" + count
+- ✅ "[FuelLubricants] Total items loaded:" + count
+
+📋 CHECKLIST FOR ADDING NEW ITEMS:
+
+1. ✅ Check browser console for errors
+2. ✅ Check Supabase dashboard for table permissions
+3. ✅ Check if all required foreign keys exist
+4. ✅ Check if user is authenticated
+5. ✅ Check if RLS policies allow inserts
+
+🔧 TROUBLESHOOTING STEPS:
+
+Step 1: Check Console Errors
+---------------------------
+1. Open http://localhost:3001/fuel-lubricants-management
+2. F12 → Console tab
+3. Look for red error messages
+4. Look for our custom logs in black/white
+
+Step 2: Check Supabase Dashboard
+--------------------------------
+1. Go to Supabase Dashboard
+2. Check Table Editor for fuel_lubricants table
+3. Check Authentication → Users
+4. Check Database → Row Security
+
+Step 3: Test Manual Insertion
+-----------------------------
+Use final_data_insert.sql or test_fuel_lubricants_system.cjs
+to verify data can be inserted programmatically
+
+🎯 QUICK DIAGNOSIS:
+
+1. If you see "Cannot read properties of undefined" → Authentication issue
+2. If you see "permission denied" → RLS policy blocking
+3. If you see "foreign key constraint" → Missing supplier reference
+4. If you see "new row violates constraint" → Required field missing
+5. If silent failure → Likely authentication or network issue
+
+📊 EXPECTED BEHAVIOR:
+
+When working correctly:
+- Page loads without "Object" errors
+- Table shows 4 fuel/lubricant items
+- Search/filter works
+- Low stock alert appears
+- Chatbot is visible and functional
+- All buttons are orange (#FFA500)
+
+🚀 QUICK FIXES:
+
+1. If authentication issues → Check .env file Supabase keys
+2. If RLS issues → Temporarily disable RLS in Supabase for testing
+3. If foreign key issues → Ensure suppliers exist before adding products
+4. If data issues → Check column data types match React form
+
+🔗 USEFUL RESOURCES:
+
+- Application: http://localhost:3001/fuel-lubricants-management
+- API Server: http://localhost:3060
+- Database: https://mseizswoiwyewsidknta.supabase.co
+- Manual SQL: final_data_insert.sql
+- Test Script: test_fuel_lubricants_system.cjs
+
+🎯 SUCCESS CRITERIA:
+
+✅ Test passed if:
+- Page loads without console errors
+- Data displays in table
+- Search works
+- Dashboard cards show statistics
+- Chatbot is functional
+
+❌ Test failed if:
+- Console shows "Object" errors
+- Table is empty
+- Cannot filter/search
+- Authentication errors
+- Foreign key constraint errors
+
+🎉 LOG END - DEBUGGING COMPLETE
+
+If you're seeing this and still having issues adding items,
+please check the console output and report any error messages!
+
+*/

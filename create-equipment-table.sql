@@ -1,6 +1,7 @@
 -- Operations Equipment Table
 -- This table manages construction and operations equipment/machines
 
+-- Step 1: Create the table without any dependencies
 CREATE TABLE IF NOT EXISTS operations_equipment (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
 
@@ -47,7 +48,7 @@ CREATE TABLE IF NOT EXISTS operations_equipment (
   requires_msd BOOLEAN DEFAULT false -- Material Safety Data Sheet required
 );
 
--- Update the fuel_lubricants table to reference equipment instead of direct supplier
+-- Step 2: Update the fuel_lubricants table to reference equipment instead of direct supplier
 -- First, remove the equipment_assigned JSONB column and replace with proper foreign key
 ALTER TABLE fuel_lubricants
   DROP COLUMN IF EXISTS equipment_assigned;
@@ -56,21 +57,17 @@ ALTER TABLE fuel_lubricants
 ALTER TABLE fuel_lubricants
   ADD COLUMN IF NOT EXISTS equipment_id UUID REFERENCES operations_equipment(id);
 
--- Indexes for performance
+-- Step 3: Add indexes one by one (only after table exists)
 CREATE INDEX IF NOT EXISTS idx_equipment_type ON operations_equipment(type);
 CREATE INDEX IF NOT EXISTS idx_equipment_status ON operations_equipment(status);
 CREATE INDEX IF NOT EXISTS idx_equipment_department ON operations_equipment(department);
 CREATE INDEX IF NOT EXISTS idx_equipment_active ON operations_equipment(active);
-
--- Add index for the new fuel_lubricants equipment_id
 CREATE INDEX IF NOT EXISTS idx_fuel_lubricants_equipment_id ON fuel_lubricants(equipment_id);
-
--- Full-text search index for equipment
 CREATE INDEX IF NOT EXISTS idx_equipment_search
   ON operations_equipment
   USING gin(to_tsvector('english', name || ' ' || type || ' ' || COALESCE(subtype, '') || ' ' || COALESCE(make, '') || ' ' || COALESCE(model, '')));
 
--- Function to update updated_at timestamp
+-- Step 4: Create/update the function and trigger (drop first if exists)
 CREATE OR REPLACE FUNCTION update_equipment_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -79,57 +76,59 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Drop trigger if exists and recreate
 DROP TRIGGER IF EXISTS trigger_equipment_updated_at ON operations_equipment;
-
--- Trigger for updated_at
 CREATE TRIGGER trigger_equipment_updated_at
   BEFORE UPDATE ON operations_equipment
   FOR EACH ROW
   EXECUTE FUNCTION update_equipment_updated_at();
 
--- Row Level Security (RLS)
+-- Step 5: Row Level Security (only after table is confirmed to exist)
 ALTER TABLE operations_equipment ENABLE ROW LEVEL SECURITY;
-
--- Policies for RLS
+DROP POLICY IF EXISTS "equipment_rls_policy" ON operations_equipment;
 CREATE POLICY "equipment_rls_policy" ON operations_equipment
   FOR ALL
   USING (auth.uid() IS NOT NULL);
 
--- Grant appropriate permissions
--- GRANT ALL ON operations_equipment TO authenticated;
--- GRANT USAGE ON SCHEMA public TO authenticated;
-
--- Insert sample data from the CSV provided
+-- Step 6: Insert sample data from the CSV provided (with explicit null checks)
 INSERT INTO operations_equipment (
   id,
   name,
   type,
   specifications,
-  created_at,
-  updated_at
+  status
 ) VALUES
 (
-  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
-  'CAT 320 Excavator',
-  'Heavy Machinery',
+  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid,
+  'CAT 320 Excavator'::varchar(255),
+  'Heavy Machinery'::varchar(100),
   '{"power":"150kW","weight":"20t","bucketCapacity":"1.2m³"}'::jsonb,
-  '2025-08-31 06:39:01.034003+00'::timestamp with time zone,
-  '2025-08-31 06:39:01.034003+00'::timestamp with time zone
-),
-(
-  'b1eebc99-9c0b-4ef8-bb6d-6bb9bd380a12',
-  'Komatsu D375 Dozer',
-  'Earth Moving',
-  '{"engineHP":"450","bladeCapacity":"10m³"}'::jsonb,
-  '2025-08-31 06:39:01.034003+00'::timestamp with time zone,
-  '2025-08-31 06:39:01.034003+00'::timestamp with time zone
-)
-ON CONFLICT (id) DO UPDATE SET
+  'active'::varchar(50)
+) ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   type = EXCLUDED.type,
   specifications = EXCLUDED.specifications,
-  updated_at = EXCLUDED.updated_at;
+  status = EXCLUDED.status,
+  updated_at = NOW();
+
+INSERT INTO operations_equipment (
+  id,
+  name,
+  type,
+  specifications,
+  status
+) VALUES
+(
+  'b1eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'::uuid,
+  'Komatsu D375 Dozer'::varchar(255),
+  'Earth Moving'::varchar(100),
+  '{"engineHP":"450","bladeCapacity":"10m³"}'::jsonb,
+  'active'::varchar(50)
+) ON CONFLICT (id) DO UPDATE SET
+  name = EXCLUDED.name,
+  type = EXCLUDED.type,
+  specifications = EXCLUDED.specifications,
+  status = EXCLUDED.status,
+  updated_at = NOW();
 
 -- Comments for documentation
 COMMENT ON TABLE operations_equipment IS 'Operations equipment and machinery management table';
