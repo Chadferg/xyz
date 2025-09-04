@@ -1,0 +1,330 @@
+import React, { useMemo } from 'react';
+
+const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
+  const previewData = useMemo(() => {
+    return generateWorkflowPreview(components, workflowConfig);
+  }, [components, workflowConfig]);
+
+  function generateWorkflowPreview(components, config) {
+    if (!components || components.length === 0) {
+      return { nodes: [], edges: [], stages: [] };
+    }
+
+    const nodes = [];
+    const edges = [];
+    const stages = new Set();
+
+    components.forEach((component, index) => {
+      // Create node
+      const node = {
+        id: component.id,
+        type: getNodeType(component),
+        title: getNodeTitle(component),
+        icon: getNodeIcon(component),
+        config: component.config || {},
+        position: { x: 50, y: index * 120 },
+        validation: getValidationStatus(component)
+      };
+
+      nodes.push(node);
+
+      // Add edges to next step
+      if (index < components.length - 1) {
+        edges.push({
+          id: `${component.id}-${components[index + 1].id}`,
+          from: component.id,
+          to: components[index + 1].id,
+          type: 'flow',
+          label: getEdgeLabel(component, components[index + 1])
+        });
+      }
+
+      // Track stages
+      const stage = getStage(component);
+      if (stage) stages.add(stage);
+    });
+
+    return {
+      nodes,
+      edges,
+      stages: Array.from(stages)
+    };
+  }
+
+  function getNodeType(component) {
+    if (component.type.includes('manager') || component.type.includes('director') || component.type.includes('officer')) {
+      return 'approver';
+    }
+    if (component.type.includes('threshold') || component.type.includes('filter') || component.type.includes('risk')) {
+      return 'condition';
+    }
+    if (component.type.includes('routing') || component.type.includes('approval')) {
+      return 'routing';
+    }
+    if (component.type.includes('escalation')) {
+      return 'escalation';
+    }
+    if (component.type.includes('notification')) {
+      return 'notification';
+    }
+    return 'other';
+  }
+
+  function getNodeTitle(component) {
+    const config = component.config || {};
+    switch (component.type) {
+      case 'amount-threshold':
+        return `${config.condition === 'greater-than-equal' ? '≥' : config.condition === 'greater-than' ? '>' : '<='} £${config.threshold || '0'}`;
+      case 'risk-level':
+        return `Risk: ${config.riskLevel || 'Medium'}`;
+      case 'department-filter':
+        return config.departments?.length > 0 ? config.departments.join(', ') : 'Department';
+      case 'escalation-trigger':
+        return `${config.triggerHours || 48}h Escalate`;
+      case 'parallel-approval':
+        return `Parallel (${config.minimumApprovals || 2})`;
+      case 'sequential-approval':
+        return 'Sequential';
+      case 'reminder-notification':
+        return `Reminder ${config.frequency || 'Daily'}`;
+      default:
+        return component.label.split(' ')[0]; // First word only
+    }
+  }
+
+  function getNodeIcon(component) {
+    const iconMap = {
+      'procurement-manager': '📋',
+      'safety-officer': '🛡️',
+      'finance-director': '💰',
+      'quality-manager': '✅',
+      'project-director': '🎯',
+      'compliance-officer': '⚖️',
+      'amount-threshold': '💵',
+      'risk-level': '⚠️',
+      'department-filter': '🏢',
+      'sequential-approval': '➡️',
+      'parallel-approval': '⏸️',
+      'conditional-routing': '🔀',
+      'escalation-trigger': '⏰',
+      'reminder-notification': '🔔',
+      'approval-completion': '🎉',
+      'rejection-handling': '❌'
+    };
+    return iconMap[component.type] || '🔧';
+  }
+
+  function getValidationStatus(component) {
+    const errors = component.validationErrors || [];
+    if (errors.length > 0) {
+      return 'error';
+    }
+
+    // Check specific validation
+    switch (component.type) {
+      case 'amount-threshold':
+        return component.config?.threshold ? 'valid' : 'warning';
+      case 'department-filter':
+        return component.config?.departments?.length > 0 ? 'valid' : 'warning';
+      case 'escalation-trigger':
+        return component.config?.triggerHours ? 'valid' : 'warning';
+      default:
+        return 'valid';
+    }
+  }
+
+  function getEdgeLabel(fromComponent, toComponent) {
+    if (fromComponent.type.includes('threshold')) {
+      const config = fromComponent.config || {};
+      return config.condition || 'If matches';
+    }
+    if (fromComponent.type.includes('filter')) {
+      return 'Filter match';
+    }
+    if (fromComponent.type.includes('escalation')) {
+      return 'If not approved';
+    }
+    return 'Then';
+  }
+
+  function getStage(component) {
+    if (component.type.includes('manager') || component.type.includes('director') || component.type.includes('officer')) {
+      return 'Approval';
+    }
+    if (component.type.includes('review') || component.type.includes('check')) {
+      return 'Review';
+    }
+    if (component.type.includes('escalation')) {
+      return 'Escalation';
+    }
+    if (component.type.includes('notification')) {
+      return 'Communication';
+    }
+    return 'Process';
+  }
+
+  return (
+    <div className="workflow-preview">
+      <div className="preview-header">
+        <h4>Workflow Preview</h4>
+        <div className="preview-actions">
+          {onExport && (
+            <button onClick={onExport} className="export-btn">
+              📊 Export
+            </button>
+          )}
+          {onSave && (
+            <button onClick={onSave} className="save-btn">
+              💾 Save
+            </button>
+          )}
+        </div>
+      </div>
+
+      {previewData.nodes.length === 0 ? (
+        <div className="preview-empty">
+          <div className="empty-icon">🔄</div>
+          <h4>No Workflow Steps</h4>
+          <p>Build your workflow to see a preview here</p>
+        </div>
+      ) : (
+        <div className="preview-content">
+          {/* Stage Indicators */}
+          {previewData.stages.length > 0 && (
+            <div className="workflow-stages">
+              {previewData.stages.map((stage, index) => (
+                <div key={stage} className={`stage-indicator stage-${stage.toLowerCase().replace(' ', '-')}`}>
+                  <div className="stage-number">{index + 1}</div>
+                  <div className="stage-label">{stage}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Visual Flowchart */}
+          <div className="workflow-flowchart">
+            {previewData.nodes.map((node, index) => (
+              <React.Fragment key={node.id}>
+                {/* Node */}
+                <div
+                  className={`flow-node node-${node.type} ${node.validation}`}
+                  style={{
+                    top: `${node.position.y}px`,
+                    left: `${node.position.x}px`
+                  }}
+                >
+                  <div className="node-content">
+                    <div className="node-icon">{node.icon}</div>
+                    <div className="node-title">{node.title}</div>
+                    <div className={`node-status ${node.validation}`}>
+                      {node.validation === 'valid' ? '✅' : node.validation === 'warning' ? '⚠️' : '❌'}
+                    </div>
+                  </div>
+
+                  {/* Configuration tooltip on hover */}
+                  <div className="node-config-tooltip">
+                    {Object.entries(node.config).map(([key, value]) => (
+                      <div key={key} className="config-item">
+                        <span className="config-key">{key}:</span>
+                        <span className="config-value">{String(value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Edge to next node */}
+                {index < previewData.nodes.length - 1 && (
+                  <div
+                    className="flow-edge"
+                    style={{
+                      top: `${node.position.y + 30}px`,
+                      left: `${node.position.x + 80}px`,
+                      width: '100px',
+                      height: '60px'
+                    }}
+                  >
+                    <div className="edge-line"></div>
+                    <div className="edge-arrow">▼</div>
+                    <div className="edge-label">
+                      {previewData.edges.find(e => e.from === node.id)?.label || 'Next'}
+                    </div>
+                  </div>
+                )}
+              </React.Fragment>
+            ))}
+
+            {/* Final outcome indicators */}
+            {previewData.nodes.length > 0 && (
+              <>
+                {/* Approved path */}
+                <div className="outcome approved">
+                  <div className="outcome-icon">✅</div>
+                  <div className="outcome-label">Approved</div>
+                </div>
+
+                {/* Rejected path */}
+                <div className="outcome rejected">
+                  <div className="outcome-icon">❌</div>
+                  <div className="outcome-label">Rejected</div>
+                </div>
+
+                {/* Escalated path */}
+                {previewData.nodes.some(n => n.type === 'escalation') && (
+                  <div className="outcome escalated">
+                    <div className="outcome-icon">⏰</div>
+                    <div className="outcome-label">Escalated</div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Workflow Statistics */}
+          <div className="preview-statistics">
+            <div className="stat-grid">
+              <div className="stat-item">
+                <div className="stat-label">Total Steps</div>
+                <div className="stat-value">{previewData.nodes.length}</div>
+              </div>
+              <div className="stat-item">
+                <div className="stat-label">Approvers</div>
+                <div className="stat-value">
+                  {previewData.nodes.filter(n => n.type === 'approver').length}
+                </div>
+              </div>
+              <div className="stat-item">
+                <div className="stat-label">Conditions</div>
+                <div className="stat-value">
+                  {previewData.nodes.filter(n => n.type === 'condition').length}
+                </div>
+              </div>
+              <div className="stat-item">
+                <div className="stat-label">Branches</div>
+                <div className="stat-value">
+                  {previewData.nodes.filter(n => n.type === 'routing').length}
+                </div>
+              </div>
+            </div>
+
+            {/* Validation Summary */}
+            <div className="validation-summary">
+              <h5>Validation Status</h5>
+              <div className="validation-items">
+                {previewData.nodes.map(node => (
+                  <div key={node.id} className={`validation-item ${node.validation}`}>
+                    <span className="validation-icon">
+                      {node.validation === 'valid' ? '✅' : node.validation === 'warning' ? '⚠️' : '❌'}
+                    </span>
+                    <span className="validation-label">{node.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default WorkflowPreview;
