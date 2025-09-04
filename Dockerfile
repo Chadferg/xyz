@@ -12,11 +12,15 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy package files from server directory first for better caching
+# Force cache invalidation for dependency resolution issues
+ADD https://api.github.com/repos/Construct-AI-primary/construct_ai/git/refs/heads/main package-cache-bust
 COPY server/package*.json ./server/
 
-# Install server dependencies
+# Install server dependencies (force clean install)
 WORKDIR /app/server
-RUN npm ci
+RUN npm ci --force && \
+    echo "Verifying express-validator installation..." && \
+    node -e "import('express-validator').then(() => console.log('✅ express-validator available')).catch(e => { console.error('❌ express-validator missing:', e.message); process.exit(1); })"
 
 # Return to main directory
 WORKDIR /app
