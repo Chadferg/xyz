@@ -11,15 +11,32 @@
  */
 
 let pool = null;
-try {
-  pool = require('../config/database');
-} catch (error) {
-  console.log('Database config not found - using mock for testing');
+
+// Async initialization function to handle database connection
+async function initializeDatabase() {
+  try {
+    const databaseModule = await import('../config/database.js');
+    return databaseModule.default;
+  } catch (error) {
+    console.log('Database config not found - using mock for testing');
+    // Create mock pool for testing without database
+    return {
+      query: () => Promise.resolve({ rows: [] }),
+      end: () => Promise.resolve()
+    };
+  }
+}
+
+// Initialize pool asynchronously
+initializeDatabase().then(dbPool => {
+  pool = dbPool;
+}).catch(error => {
+  console.error('Failed to initialize database:', error);
   pool = {
     query: () => Promise.resolve({ rows: [] }),
     end: () => Promise.resolve()
   };
-}
+});
 
 /**
  * Enhanced Routing Controller Class
@@ -786,4 +803,11 @@ class EnhancedRoutingController {
 
 // Create and export singleton instance
 const enhancedRoutingController = new EnhancedRoutingController();
-module.exports = enhancedRoutingController;
+
+// Export the instance for ES6 import compatibility
+export default enhancedRoutingController;
+
+// Also export individual methods if needed
+export {
+  enhancedRoutingController
+};

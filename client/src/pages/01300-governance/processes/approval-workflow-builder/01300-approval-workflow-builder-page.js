@@ -333,6 +333,10 @@ const ApprovalWorkflowBuilderPage = () => {
                 fontWeight: 'bold'
               }}
               variant="outline-secondary"
+              onClick={() => {
+                // Show advanced filters modal or toggle filter options
+                alert('Advanced filters functionality is being developed. Use the search box above for basic filtering.');
+              }}
             >
               <i className="bi bi-filter me-2"></i>Advanced Filters
             </Button>
@@ -370,7 +374,7 @@ const ApprovalWorkflowBuilderPage = () => {
       }}>
         <Card.Body>
           {/* Inner Approval Workflow Builder Component */}
-          <ApprovalWorkflowBuilderPage />
+          <ApprovalWorkflowBuilderInner />
         </Card.Body>
       </Card>
 
@@ -629,8 +633,8 @@ const ApprovalWorkflowBuilderPage = () => {
       </button>
 
       {/* Customized Chatbot - Similar to 00900 version management but for workflows */}
-      <div style={{ position: "fixed", bottom: "0", right: "0", zIndex: 100 }}>
         <ChatbotBase
+          style={{ position: "fixed", bottom: "0", right: "0", zIndex: 10000 }}
           pageId="01300-approval-workflow-builder"
           disciplineCode="01300"
           userId="governance-user-001"
@@ -695,7 +699,6 @@ const ApprovalWorkflowBuilderPage = () => {
             </div>
           </div>
         </ChatbotBase>
-      </div>
     </div>
   );
 };

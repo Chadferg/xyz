@@ -16,7 +16,7 @@ COPY server/package*.json ./server/
 
 # Install server dependencies
 WORKDIR /app/server
-RUN npm ci --only=production
+RUN npm ci
 
 # Return to main directory
 WORKDIR /app
