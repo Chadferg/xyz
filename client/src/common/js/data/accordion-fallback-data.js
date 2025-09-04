@@ -6,7 +6,7 @@ export const masterTemplate = [
     display_order: 100,
     links: [
       { title: 'Home', url: '/' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -17,7 +17,7 @@ export const masterTemplate = [
     display_order: 300,
     links: [
       { title: 'Construction', url: '/construction' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -28,7 +28,7 @@ export const masterTemplate = [
     display_order: 800,
     links: [
       { title: 'Design', url: '/design' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {
@@ -37,7 +37,7 @@ export const masterTemplate = [
         title: 'Architectural',
         links: [
           { title: 'Architectural', url: '/architectural' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -46,7 +46,7 @@ export const masterTemplate = [
         title: 'Civil Engineering',
         links: [
           { title: 'Civil Engineering', url: '/civil-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -55,7 +55,7 @@ export const masterTemplate = [
         title: 'Electrical Engineering',
         links: [
           { title: 'Electrical Engineering', url: '/electrical-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -64,7 +64,7 @@ export const masterTemplate = [
         title: 'Mechanical Engineering',
         links: [
           { title: 'Mechanical Engineering', url: '/mechanical-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ],
         subsections: {
@@ -73,7 +73,7 @@ export const masterTemplate = [
             title: 'Process Engineering',
             links: [
               { title: 'Process Engineering', url: '/process-engineering' },
-              { title: 'All Documents', url: '/all-documents' },
+              { title: 'Documents', url: '/all-documents' },
               { title: 'Email Management', url: '/email-management' }
             ]
           }
@@ -92,7 +92,7 @@ export const masterTemplate = [
         title: 'Board of Directors',
         links: [
           { title: 'Board of Directors', url: '/board-of-directors' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -101,7 +101,7 @@ export const masterTemplate = [
         title: 'Director Construction',
         links: [
           { title: 'Director Construction', url: '/director-construction' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -110,7 +110,7 @@ export const masterTemplate = [
         title: 'Director Engineering',
         links: [
           { title: 'Director Engineering', url: '/director-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       }
@@ -120,10 +120,14 @@ export const masterTemplate = [
     id: 'accordion-button-00900',
     title: 'Document Control',
     display_order: 900,
+    sector: 'global',
     links: [
       { title: 'Document Control', url: '/document-control' },
-      { title: 'All Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Document Approval', url: '/01300-document-approval' },
+      { title: 'Document Management ', url: '/all-documents' },
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Version Management', url: '/document-version-management' }
+
     ],
     subsections: {}
   },
@@ -133,7 +137,7 @@ export const masterTemplate = [
     display_order: 1000,
     links: [
       { title: 'Environmental', url: '/environmental' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -144,7 +148,7 @@ export const masterTemplate = [
     display_order: 1200,
     links: [
       { title: 'Finance', url: '/finance' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Financial Dashboard', url: '/financial-dashboard' },
       { title: 'Financial Management', url: '/financial-management' },
@@ -153,14 +157,13 @@ export const masterTemplate = [
     subsections: {}
   },
   {
-    id: 'accordion-button-01500',
-    title: 'Human Resources',
-    display_order: 1500,
+    id: 'accordion-button-01300',
+    title: 'Governance',
+    display_order: 1300,
+    sector: 'global',
     links: [
-      { title: 'Human Resources', url: '/01500-human-resources' },
-      { title: 'CV Processing', url: '/01500-human-resources#cv-processing' },
-      { title: 'Final Onboarding', url: '/01500-human-resources#final-onboarding' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Governance', url: '/governance' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -172,7 +175,7 @@ export const masterTemplate = [
     links: [
       { title: 'Logistics', url: '/logistics' },
       { title: 'Logistics Tracking', url: '/logistics-tracking' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -183,11 +186,24 @@ export const masterTemplate = [
     display_order: 1900,
     links: [
       { title: 'Procurement', url: '/procurement' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Supplier Directory', url: '/supplier-directory' },
-      { 
-        title: 'Scope of Work Generation', 
+      {
+        title: 'Procurement Platform',
+        url: 'https://construct-ai-platform.onrender.com',
+        description: 'Enterprise Procurement Platform (E-Signature & Document Management)',
+        icon: 'shopping_cart',
+        isExternal: true,
+        requiredPermissions: ['procurement_read'],
+        sector: 'procurement',
+        page_prefix: '01900',
+        highlight: true,
+        target: '_blank',
+        secureAccess: true
+      },
+      {
+        title: 'Scope of Work Generation',
         url: '/scope-of-work',
         icon: 'assignment',
         requiredPermissions: ['procurement_write']
@@ -201,7 +217,7 @@ export const masterTemplate = [
     display_order: 2000,
     links: [
       { title: 'Project Controls', url: '/project-controls' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {
@@ -210,7 +226,7 @@ export const masterTemplate = [
         title: 'Quantity Surveying',
         links: [
           { title: 'Quantity Surveying', url: '/quantity-surveying' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -219,7 +235,7 @@ export const masterTemplate = [
         title: 'Scheduling',
         links: [
           { title: 'Scheduling', url: '/scheduling' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       }
@@ -231,7 +247,7 @@ export const masterTemplate = [
     display_order: 1550,
     links: [
       { title: 'Information Technology', url: '/information-technology' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -242,7 +258,7 @@ export const masterTemplate = [
     display_order: 2400,
     links: [
       { title: 'Safety', url: '/safety' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}

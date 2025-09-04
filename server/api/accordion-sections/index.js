@@ -23,7 +23,7 @@ export default async function handler(req, res) {
         allowedOrganizations: ["Simandou", "PropAI", "Organisations - EPCM"],
         links: [
           { title: 'Administration', url: '/administration', id: 'admin-link', optionId: 2 },
-          { title: 'All Documents', url: '/all-documents', id: 'all-docs-link', optionId: 200 },
+          { title: 'Documents', url: '/all-documents', id: 'all-docs-link', optionId: 200 },
           { title: 'Email Management', url: '/email-management', id: 'email-mgmt-link', optionId: 3010 },
           { title: 'Timesheet Management', url: '/timesheet', id: 'timesheet-link', optionId: 106 },
           { title: 'Travel Arrangements', url: '/travel-arrangements', id: 'travel-link', optionId: 105 }
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
         allowedOrganizations: ["Simandou", "PropAI"],
         links: [
           { title: 'Information Technology', url: '/information-technology', id: 'it-link', optionId: 15 },
-          { title: 'All Documents', url: '/all-documents', id: 'it-all-docs-link', optionId: 200 },
+          { title: 'Documents', url: '/all-documents', id: 'it-all-docs-link', optionId: 200 },
           { title: 'Email Management', url: '/email-management', id: 'it-email-mgmt-link', optionId: 3010 }
         ],
         subsections: {

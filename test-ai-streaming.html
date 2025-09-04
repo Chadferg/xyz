@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Streaming Functionality Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-button { background: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .test-button:hover { background: #218838; }
+        .test-button:disabled { background: #6c757d; cursor: not-allowed; }
+        .test-result { margin-top: 10px; padding: 10px; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .logs { background-color: #f8f9fa; border: 1px solid #dee2e6; padding: 10px; margin-top: 10px; height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px; }
+        pre { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 AI Streaming Functionality Test</h1>
+        <p>This test verifies that the AI streaming functionality in the 00200 all-documents page is working correctly.</p>
+
+        <div class="test-section">
+            <h3>📈 Test 1: Server Connectivity</h3>
+            <button class="test-button" onclick="testServerConnectivity()">Test Server Connection</button>
+            <div id="server-test-result" class="test-result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🤖 Test 2: Chatbot Component Test</h3>
+            <button class="test-button" onclick="testChatbotComponent()">Test Chatbot Component</button>
+            <div id="chatbot-test-result" class="test-result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>⚡ Test 3: AI Tool Streaming Test</h3>
+            <button class="test-button" onclick="testAIToolStreaming()" disabled id="streaming-btn">Test AI Tool Streaming</button>
+            <div id="streaming-test-result" class="test-result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 Test 4: Full Integration Test</h3>
+            <button class="test-button" onclick="runFullIntegrationTest()" disabled id="integration-btn">Run Full Integration Test</button>
+            <div id="integration-test-result" class="test-result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Test Logs</h3>
+            <div id="test-logs" class="logs">Testing will begin shortly...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Test Summary</h3>
+            <div id="test-summary" class="test-result info">
+                Tests will run sequentially. Please ensure you're on the 00200 all-documents page.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {
+            serverConnectivity: null,
+            chatbotComponent: null,
+            aiToolStreaming: null,
+            fullIntegration: null
+        };
+
+        let testLogs = [];
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            testLogs.push(logEntry);
+            document.getElementById('test-logs').innerHTML = testLogs.join('<br>');
+            console.log(message);
+        }
+
+        function updateTestResult(testName, result, message) {
+            testResults[testName] = result;
+            const resultElement = document.getElementById(`${testName}-test-result`);
+            resultElement.style.display = 'block';
+            resultElement.className = `test-result ${result ? 'success' : 'error'}`;
+            resultElement.innerHTML = message;
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summaryElement = document.getElementById('test-summary');
+            const passedTests = Object.values(testResults).filter(result => result === true).length;
+            const totalTests = Object.keys(testResults).length;
+            const completedTests = Object.values(testResults).filter(result => result !== null).length;
+
+            let summaryMessage = `<strong>Test Summary:</strong> ${passedTests}/${totalTests} tests passed<br>`;
+
+            if (completedTests === totalTests) {
+                summaryMessage += '<strong>All tests completed!</strong>';
+                summaryElement.className = 'test-result success';
+            } else if (passedTests === completedTests) {
+                summaryMessage += 'All completed tests passed!';
+                summaryElement.className = 'test-result success';
+            } else {
+                summaryMessage += 'Some tests failed or are incomplete.';
+                summaryElement.className = 'test-result warning';
+            }
+
+            summaryElement.innerHTML = summaryMessage;
+        }
+
+        // Test 1: Server Connectivity
+        async function testServerConnectivity() {
+            log("🔄 Starting server connectivity test...");
+
+            try {
+                // Test API server
+                const apiResponse = await fetch('http://localhost:3060/api/organizations', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!apiResponse.ok) {
+                    throw new Error(`API server returned ${apiResponse.status}`);
+                }
+
+                // Test client server
+                const clientResponse = await fetch('http://localhost:3001', {
+                    method: 'GET'
+                });
+
+                if (!clientResponse.ok) {
+                    throw new Error(`Client server returned ${clientResponse.status}`);
+                }
+
+                log("✅ Both servers are responding correctly");
+                updateTestResult('serverConnectivity', true, '✅ Both API (port 3060) and Client (port 3001) servers are running and responding correctly.');
+                document.querySelector('button[onclick*="testChatbotComponent"]').disabled = false;
+
+            } catch (error) {
+                log(`❌ Server connectivity test failed: ${error.message}`);
+                updateTestResult('serverConnectivity', false, `❌ Server connectivity failed: ${error.message}`);
+            }
+        }
+
+        // Test 2: Chatbot Component Test
+        function testChatbotComponent() {
+            log("🤖 Starting chatbot component test...");
+
+            try {
+                // Check if we're on the correct page
+                const currentURL = window.location.href;
+                if (!currentURL.includes('00200') && !currentURL.includes('all-documents')) {
+                    throw new Error('Not on the 00200 all-documents page. Please navigate to the all-documents page first.');
+                }
+
+                // Check if ChatbotBase component exists
+                const chatbotContainer = document.querySelector('.document-chatbot-container');
+                if (!chatbotContainer) {
+                    throw new Error('ChatbotBase component not found on the page');
+                }
+
+                log("✅ Chatbot component found on page");
+
+                // Check if React ref is accessible
+                const reactInstance = findReactInstance(chatbotContainer);
+                if (!reactInstance) {
+                    log("⚠️  React instance not directly accessible (this is normal)");
+                } else {
+                    log("✅ React instance found");
+                }
+
+                // Check for chatbot toggle button
+                const toggleButton = document.querySelector('.document-chat-toggle-button');
+                if (toggleButton) {
+                    log("✅ Chatbot toggle button found");
+                }
+
+                // Check for chatbot window
+                const chatbotWindow = document.querySelector('.document-chat-window');
+                if (chatbotWindow) {
+                    log("✅ Chatbot window found");
+                } else {
+                    log("ℹ️  Chatbot window not visible (this is normal when chat is closed)");
+                }
+
+                updateTestResult('chatbotComponent', true, '✅ Chatbot component is present and properly structured on the page.');
+                document.querySelector('button[onclick*="testAIToolStreaming"]').disabled = false;
+
+            } catch (error) {
+                log(`❌ Chatbot component test failed: ${error.message}`);
+                updateTestResult('chatbotComponent', false, `❌ Chatbot component test failed: ${error.message}`);
+            }
+        }
+
+        // Test 3: AI Tool Streaming Test
+        function testAIToolStreaming() {
+            log("⚡ Starting AI tool streaming test...");
+
+            try {
+                // Simulate clicking an AI tool button
+                const aiToolButton = document.querySelector('button[title*="AI Tools"]');
+                if (!aiToolButton) {
+                    throw new Error('AI Tools button not found. Make sure you\'re on the documents page and there are documents visible.');
+                }
+
+                log("✅ AI Tools button found");
+                log("🚀 Clicking AI Tools button...");
+
+                aiToolButton.click();
+                log("✅ AI Tools button clicked successfully");
+
+                // Wait a moment and check for modal
+                setTimeout(() => {
+                    const aiToolsModal = document.querySelector('.modal.show');
+                    if (aiToolsModal && aiToolsModal.innerHTML.includes('AI Tools')) {
+                        log("✅ AI Tools modal opened successfully");
+
+                        // Try to find and click the "Document Summarizer" button
+                        const summarizerButtons = [...document.querySelectorAll('button')].filter(btn =>
+                            btn.innerHTML.includes('Document Summarizer') ||
+                            btn.innerHTML.includes('Analyze Content') ||
+                            btn.innerHTML.includes('Summarize Content')
+                        );
+
+                        if (summarizerButtons.length > 0) {
+                            log("✅ Document Summarizer button found");
+                            log("🚀 Clicking Document Summarizer button...");
+
+                            summarizerButtons[0].click();
+
+                            // Monitor for chatbot activity
+                            setTimeout(() => {
+                                const chatMessages = document.querySelectorAll('.document-chat-messages .message');
+                                if (chatMessages.length > 0) {
+                                    log("🎉 SUCCESS: Chatbot received messages!");
+                                    log(`📊 Found ${chatMessages.length} messages in chat`);
+                                    updateTestResult('aiToolStreaming', true, `✅ AI tool streaming test successful! Chatbot received ${chatMessages.length} messages after AI tool activation.`);
+                                    document.querySelector('button[onclick*="runFullIntegrationTest"]').disabled = false;
+                                } else {
+                                    log("❌ No chat messages found after AI tool activation");
+                                    updateTestResult('aiToolStreaming', false, '❌ AI tool was activated but no messages were sent to chatbot. Check browser console for detailed error messages.');
+                                }
+                            }, 2000); // Wait 2 seconds for chatbot to process
+                        } else {
+                            throw new Error('Document Summarizer button not found in modal');
+                        }
+
+                    } else {
+                        throw new Error('AI Tools modal did not open');
+                    }
+                }, 500);
+
+                log("⏳ Monitoring chatbot activity...");
+                updateTestResult('aiToolStreaming', null, '⏳ AI tool streaming test in progress - monitoring chatbot response...');
+
+            } catch (error) {
+                log(`❌ AI tool streaming test failed: ${error.message}`);
+                updateTestResult('aiToolStreaming', false, `❌ AI tool streaming test failed: ${error.message}. Check that you're on the documents page with documents visible.`);
+            }
+        }
+
+        // Test 4: Full Integration Test
+        function runFullIntegrationTest() {
+            log("🔍 Starting full integration test...");
+
+            try {
+                // Check for chatbot activity
+                const chatMessages = document.querySelectorAll('.document-chat-messages .message');
+                const chatToggle = document.querySelector('.document-chat-toggle-button');
+                const chatWindow = document.querySelector('.document-chat-window');
+
+                let integrationChecks = [];
+
+                if (chatMessages.length > 0) {
+                    integrationChecks.push(`✅ ${chatMessages.length} chat messages found`);
+                } else {
+                    integrationChecks.push("❌ No chat messages found");
+                }
+
+                if (chatToggle) {
+                    integrationChecks.push("✅ Chat toggle button found");
+                }
+
+                if (chatWindow) {
+                    integrationChecks.push("✅ Chat window found");
+                }
+
+                // Check if chatbot is responsive
+                const inputBox = document.querySelector('textarea[placeholder*="Type your message"]');
+                if (inputBox) {
+                    integrationChecks.push("✅ Chat input box found");
+                }
+
+                // Check for AI tool cards
+                const aiToolsModal = document.querySelector('.modal');
+                if (aiToolsModal) {
+                    integrationChecks.push("✅ AI Tools modal found");
+                }
+
+                const successChecks = integrationChecks.filter(check => check.includes("✅")).length;
+                const totalChecks = integrationChecks.length;
+
+                if (successChecks === totalChecks) {
+                    updateTestResult('fullIntegration', true, `🎉 Full integration test SUCCESSFUL!<br><br>${integrationChecks.join('<br>')}<br><br><strong>Integration Score: ${successChecks}/${totalChecks}</strong>`);
+                } else {
+                    updateTestResult('fullIntegration', false, `⚠️ Full integration test PARTIAL SUCCESS<br><br>${integrationChecks.join('<br>')}<br><br><strong>Integration Score: ${successChecks}/${totalChecks}</strong>`);
+                }
+
+            } catch (error) {
+                log(`❌ Full integration test failed: ${error.message}`);
+                updateTestResult('fullIntegration', false, `❌ Full integration test failed: ${error.message}`);
+            }
+        }
+
+        // Helper function to find React instance
+        function findReactInstance(element) {
+            for (const key in element) {
+                if (key.startsWith('__reactInternalInstance$') || key.startsWith('__reactFiber$')) {
+                    return element[key];
+                }
+            }
+            return null;
+        }
+
+        // Auto-run first test
+        log("🏁 Test suite initialized");
+        log("Please click 'Test Server Connection' to start the testing process");
+    </script>
+</body>
+</html>

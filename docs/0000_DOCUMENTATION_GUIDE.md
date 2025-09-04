@@ -172,231 +172,263 @@ const MASTER_TEMPLATE = [
 - [0300_DATABASE_SCHEMA.md](0300_DATABASE_SCHEMA.md) - Database Schema
 - [0301_PAGES_TABLE_SCHEMA.md](0301_PAGES_TABLE_SCHEMA.md) - Pages Table Schema (NEW)
 - [0302_PAGES_TABLE_POPULATION_GUIDE.md](0302_PAGES_TABLE_POPULATION_GUIDE.md) - Pages Table Population Guide
+- [0303_DATABASE_SCHEMA_REFERENCE.md](./0303_DATABASE_SCHEMA_REFERENCE.md) - **Complete Database Schema Reference** - Comprehensive PostgreSQL table documentation
 - [sql_reorganization_plan.md](sql_reorganization_plan.md) - SQL File Reorganization Plan
 
-### 0400-0499 Range - Security
-- [0400_SECURITY_MODEL.md](0400_SECURITY_MODEL.md) - Security Model
+#### 0303\_ - Complete Database Schema Reference (UPDATED September 2025)
+**📊 PRODUCTION DATABASE SCHEMA REFERENCE**
 
-### 0500-0599 Range - External Services
-- [0500_SUPABASE.md](0500_SUPABASE.md) - Supabase (including authentication, database, storage, and vector search integration)
+This section provides a **complete reference** of all PostgreSQL tables in the system (updated September 2025):
 
-### 0600-0699 Range - Company Management
-- [0600_COMPANY_MANAGEMENT.md](0600_COMPANY_MANAGEMENT.md) - Company Management
-- [0601_COMPANY_IMPLEMENTATION.md](0601_COMPANY_IMPLEMENTATION.md) - Company Implementation
-- [0602_COMPANY_TROUBLESHOOTING.md](0602_COMPANY_TROUBLESHOOTING.md) - Company Troubleshooting
-- [0603_COMPANY_INTEGRATION.md](0603_COMPANY_INTEGRATION.md) - Company Integration
-- [0605_ORGANISATIONS_ALL_FUNCTIONALITY.md](0605_ORGANISATIONS_ALL_FUNCTIONALITY.md) - Organisations All Functionality
+| schemaname | tablename                                    | tableowner |
+| ---------- | -------------------------------------------- | ---------- |
+| public     | a_000435_contracts_post_data                 | postgres   |
+| public     | a_001000_environmental_vector                | postgres   |
+| public     | a_00102_admin_data                           | postgres   |
+| public     | a_00102_admin_vector                         | postgres   |
+| public     | a_001100_ethics_vector                       | postgres   |
+| public     | a_001200_finance_vector                      | postgres   |
+| public     | a_001300_governance_vector                   | postgres   |
+| public     | a_001400_health_vector                       | postgres   |
+| public     | a_001500_hr_candidate_evaluation             | postgres   |
+| public     | a_001500_hr_vector                           | postgres   |
+| public     | a_001600_localcontent_vector                 | postgres   |
+| public     | a_001700_logistics_vector                    | postgres   |
+| public     | a_001750_legal_vector                        | postgres   |
+| public     | a_001800_operations_vector                   | postgres   |
+| public     | a_001850_otherparties_vector                 | postgres   |
+| public     | a_001900_pr_media                            | postgres   |
+| public     | a_001900_procurement_vector                  | postgres   |
+| public     | a_00200_commercial_vector                    | postgres   |
+| public     | a_002025_invoice_processing                  | postgres   |
+| public     | a_002025_qs_data                             | postgres   |
+| public     | a_002025_qs_vector                           | postgres   |
+| public     | a_002035_scheduling_vector                   | postgres   |
+| public     | a_002050_it_vector                           | postgres   |
+| public     | a_002050_logistics_data                      | postgres   |
+| public     | a_002075_inspection_data                     | postgres   |
+| public     | a_002075_inspection_vector                   | postgres   |
+| public     | a_002075_knowledge_base                      | postgres   |
+| public     | a_002075_knowledge_base_data                 | postgres   |
+| public     | a_002100_publicrel_vector                    | postgres   |
+| public     | a_002200_qa_vector                           | postgres   |
+| public     | a_002250_qc_vector                           | postgres   |
+| public     | a_002400_safety_data                         | postgres   |
+| public     | a_002400_safety_vector                       | postgres   |
+| public     | a_002500_security_vector                     | postgres   |
+| public     | a_003000_landscaping_vector                  | postgres   |
+| public     | a_00300_construction_vector                  | postgres   |
+| public     | a_00435_contracts_post_vector                | postgres   |
+| public     | a_00825_architectural_vector                 | postgres   |
+| public     | a_00835_chemeng_vector                       | postgres   |
+| public     | a_00850_civileng_vector                      | postgres   |
+| public     | a_00860_eleceng_vector                       | postgres   |
+| public     | a_00870_mecheng_vector                       | postgres   |
+| public     | a_00872_developer_vector                     | postgres   |
+| public     | a_00875_sales_vector                         | postgres   |
+| public     | a_00877_sundry_vector                        | postgres   |
+| public     | a_00880_boarddir_vector                      | postgres   |
+| public     | a_00882_dirconst_vector                      | postgres   |
+| public     | a_00883_dircontracts_vector                  | postgres   |
+| public     | a_00884_1_dirfinance_vector                  | postgres   |
+| public     | a_00884_direng_vector                        | postgres   |
+| public     | a_00885_dirhse_vector                        | postgres   |
+| public     | a_00886_dirlogistics_vector                  | postgres   |
+| public     | a_00888_dirprocurement_vector                | postgres   |
+| public     | a_00890_dirprojects_vector                   | postgres   |
+| public     | a_00895_dirproject_vector                    | postgres   |
+| public     | a_00900_doccontrol_approval_rule_steps       | postgres   |
+| public     | a_00900_doccontrol_approval_rules            | postgres   |
+| public     | a_00900_doccontrol_approvals                 | postgres   |
+| public     | a_00900_doccontrol_data                      | postgres   |
+| public     | a_00900_doccontrol_document_embeddings       | postgres   |
+| public     | a_00900_doccontrol_document_versions         | postgres   |
+| public     | a_00900_doccontrol_documents                 | postgres   |
+| public     | a_00900_doccontrol_langchain_jobs            | postgres   |
+| public     | a_00900_doccontrol_vector                    | postgres   |
+| public     | a_00900_user_langchain_settings              | postgres   |
+| public     | a_00test                                     | postgres   |
+| public     | a_02400_contractor_vetting_data              | postgres   |
+| public     | a_02400_contractor_vetting_document_versions | postgres   |
+| public     | a_02400_contractor_vetting_documents         | postgres   |
+| public     | accordion_options                            | postgres   |
+| public     | accordion_sections                           | postgres   |
+| public     | accordion_sections_directors_backup_20250726 | postgres   |
+| public     | active_entities                              | postgres   |
+| public     | agent_modal_assignments                      | postgres   |
+| public     | agents_tracking                              | postgres   |
+| public     | approval_delegations                         | postgres   |
+| public     | approval_document_links                      | postgres   |
+| public     | approval_history_log                         | postgres   |
+| public     | approval_instances                           | postgres   |
+| public     | approval_steps                               | postgres   |
+| public     | approval_workflow_templates                  | postgres   |
+| public     | approval_workflows                           | postgres   |
+| public     | button_options                               | postgres   |
+| public     | chat_analytics                               | postgres   |
+| public     | chat_messages                                | postgres   |
+| public     | chat_sessions                                | postgres   |
+| public     | chatbots                                     | postgres   |
+| public     | chatbots_backup                              | postgres   |
+| public     | companies                                    | postgres   |
+| public     | compliance_reports                           | postgres   |
+| public     | consultants                                  | postgres   |
+| public     | contacts                                     | postgres   |
+| public     | containers                                   | postgres   |
+| public     | contractor_evaluation_results                | postgres   |
+| public     | contractor_vetting                           | postgres   |
+| public     | contractor_vetting_chat_messages             | postgres   |
+| public     | contractor_vetting_dashboard_stats           | postgres   |
+| public     | contractor_vetting_document_hashes           | postgres   |
+| public     | contractor_vetting_document_parts            | postgres   |
+| public     | contractor_vetting_documents                 | postgres   |
+| public     | contractor_vetting_ingestion_registry        | postgres   |
+| public     | contractor_vetting_sections                  | postgres   |
+| public     | contractors                                  | postgres   |
+| public     | contracts                                    | postgres   |
+| public     | contributor_assignments                      | postgres   |
+| public     | contributors                                 | postgres   |
+| public     | customized                                   | postgres   |
+| public     | cv_applications                              | postgres   |
+| public     | defects                                      | postgres   |
+| public     | discipline_document_paths                    | postgres   |
+| public     | disciplines                                  | postgres   |
+| public     | document_access_logs                         | postgres   |
+| public     | document_ai_analysis                         | postgres   |
+| public     | document_categories                          | postgres   |
+| public     | document_comparisons                         | postgres   |
+| public     | document_embeddings                          | postgres   |
+| public     | document_hashes                              | postgres   |
+| public     | document_number_audit_log                    | postgres   |
+| public     | document_number_sequences                    | postgres   |
+| public     | document_numbering_methodologies             | postgres   |
+| public     | document_numbering_sequences                 | postgres   |
+| public     | document_processing_queue                    | postgres   |
+| public     | document_references                          | postgres   |
+| public     | document_stores                              | postgres   |
+| public     | document_types                               | postgres   |
+| public     | document_types_by_discipline                 | postgres   |
+| public     | document_versions                            | postgres   |
+| public     | dropdown_options                             | postgres   |
+| public     | email_access_logs                            | postgres   |
+| public     | email_ai_processing_queue                    | postgres   |
+| public     | email_attachments                            | postgres   |
+| public     | email_content_storage                        | postgres   |
+| public     | email_drafts                                 | postgres   |
+| public     | email_notification_queue                     | postgres   |
+| public     | email_providers                              | postgres   |
+| public     | email_search_history                         | postgres   |
+| public     | email_send_attachments                       | postgres   |
+| public     | email_sends                                  | postgres   |
+| public     | email_signatures                             | postgres   |
+| public     | email_sync_log                               | postgres   |
+| public     | email_templates                              | postgres   |
+| public     | email_threads                                | postgres   |
+| public     | email_vector                                 | postgres   |
+| public     | emails                                       | postgres   |
+| public     | equipment_documentation                      | postgres   |
+| public     | esignature_audit                             | postgres   |
+| public     | external_api_configurations                  | postgres   |
+| public     | flowise_documents                            | postgres   |
+| public     | flowise_record_manager                       | postgres   |
+| public     | form_instances                               | postgres   |
+| public     | form_templates                               | postgres   |
+| public     | fuel_lubricants                              | postgres   |
+| public     | governance_approval_instances                | postgres   |
+| public     | governance_approval_matrices                 | postgres   |
+| public     | governance_approval_steps                    | postgres   |
+| public     | inspection_items                             | postgres   |
+| public     | inspection_media                             | postgres   |
+| public     | inspections                                  | postgres   |
+| public     | internal_notifications                       | postgres   |
+| public     | llm_configurations                           | postgres   |
+| public     | llm_document_type_mappings                   | postgres   |
+| public     | llm_functions                                | postgres   |
+| public     | logistics_alerts                             | postgres   |
+| public     | logistics_api_credentials                    | postgres   |
+| public     | logistics_shipments                          | postgres   |
+| public     | maintenance_assets                           | postgres   |
+| public     | maintenance_history                          | postgres   |
+| public     | maintenance_schedules                        | postgres   |
+| public     | maintenance_work_orders                      | postgres   |
+| public     | materials                                    | postgres   |
+| public     | migration_rename_log                         | postgres   |
+| public     | migration_validation_results                 | postgres   |
+| public     | modal_configurations                         | postgres   |
+| public     | numbering_config                             | postgres   |
+| public     | numbering_methodologies                      | postgres   |
+| public     | numbering_patterns                           | postgres   |
+| public     | operations_equipment                         | postgres   |
+| public     | organisations_backup                         | postgres   |
+| public     | organization_collaborations                  | postgres   |
+| public     | organizations                                | postgres   |
+| public     | pages                                        | postgres   |
+| public     | pages_directors_backup_20250726              | postgres   |
+| public     | path_configurations                          | postgres   |
+| public     | personnel_records                            | postgres   |
+| public     | petty_cash                                   | postgres   |
+| public     | ports                                        | postgres   |
+| public     | procurement_signatures                       | postgres   |
+| public     | project_phase_assignments                    | postgres   |
+| public     | project_phases                               | postgres   |
+| public     | projects                                     | postgres   |
+| public     | prompts                                      | postgres   |
+| public     | record _manager                              | postgres   |
+| public     | resource_documentation                       | postgres   |
+| public     | resource_prompts                             | postgres   |
+| public     | risk_assessments                             | postgres   |
+| public     | role_definitions                             | postgres   |
+| public     | scope_of_work                                | postgres   |
+| public     | section_hierarchy                            | postgres   |
+| public     | section_organization_mapping                 | postgres   |
+| public     | section_pages                                | postgres   |
+| public     | sections                                     | postgres   |
+| public     | sectors                                      | postgres   |
+| public     | shipment_containers                          | postgres   |
+| public     | signature_audit_trail                        | postgres   |
+| public     | signature_documents                          | postgres   |
+| public     | signature_requests                           | postgres   |
+| public     | signature_templates                          | postgres   |
+| public     | signature_webhooks                           | postgres   |
+| public     | sql_file_tracking                            | postgres   |
+| public     | suppliers                                    | postgres   |
+| public     | temporary_uploads                            | postgres   |
+| public     | timesheet_amendments                         | postgres   |
+| public     | timesheet_audit_logs                         | postgres   |
+| public     | timesheet_entries                            | postgres   |
+| public     | timesheet_submissions                        | postgres   |
+| public     | timesheet_templates                          | postgres   |
+| public     | timesheets                                   | postgres   |
+| public     | tracking_events                              | postgres   |
+| public     | travel_airports                              | postgres   |
+| public     | travel_equipment_filters                     | postgres   |
+| public     | travel_ground_routes                         | postgres   |
+| public     | travel_hazard_alerts                         | postgres   |
+| public     | travel_helipads                              | postgres   |
+| public     | travel_requests                              | postgres   |
+| public     | travel_templates                             | postgres   |
+| public     | ui_button_settings                           | postgres   |
+| public     | ui_display_settings                          | postgres   |
+| public     | user_accordion_settings                      | postgres   |
+| public     | user_companies                               | postgres   |
+| public     | user_department_access                       | postgres   |
+| public     | user_email_accounts                          | postgres   |
+| public     | user_email_aliases                           | postgres   |
+| public     | user_emails                                  | postgres   |
+| public     | user_management                              | postgres   |
+| public     | user_organization_access                     | postgres   |
+| public     | user_organizations                           | postgres   |
+| public     | user_profiles                                | postgres   |
+| public     | user_role_assignments                        | postgres   |
+| public     | user_roles                                   | postgres   |
+| public     | vector_search_criteria                       | postgres   |
+| public     | vessels                                      | postgres   |
 
-### 0700-0799 Range - UI & Settings
-- [0700_UI_SETTINGS.md](0700_UI_SETTINGS.md) - UI Settings
-- [0750_IMAGE_THEME_SETTINGS.md](0750_IMAGE_THEME_SETTINGS.md) - Image Theme Settings
-
-### 0800-0899 Range - Client & Internationalization
-- [0800_CLIENT_JS.md](0800_CLIENT_JS.md) - Client JS
-- [0800_INTERNATIONALIZATION.md](0800_INTERNATIONALIZATION.md) - Internationalization
-- [0810_I18NEXT_CONFIGURATION_FIX.md](0810_I18NEXT_CONFIGURATION_FIX.md) - i18next Configuration Fix
-
-### 0900-0949 Range - Chatbot & Components
-- [0900_CHATBOT_IMPLEMENTATION.md](0900_CHATBOT_IMPLEMENTATION.md) - Chatbot Implementation
-- [0900_METADATA_STRATEGY.md](0900_METADATA_STRATEGY.md) - Metadata Strategy
-- [CHATBOT_ARCHITECTURE_OPTIMIZATION.md](CHATBOT_ARCHITECTURE_OPTIMIZATION.md) - **NEW** Chatbot Architecture Optimization (November 2025)
-- [CHATBOT_MODERNIZATION_COMPLETE.md](CHATBOT_MODERNIZATION_COMPLETE.md) - **NEW** Chatbot System Modernization (November 2025)
-- [DOCUMENT_CHATBOT_IMPLEMENTATION.md](DOCUMENT_CHATBOT_IMPLEMENTATION.md) - Document Chatbot Implementation with LangChain Integration
-
-#### Hybrid Architecture Implementation (November 2025)
-- **Multi-Integration Platform**: Successfully implemented hybrid architecture supporting LangChain, Flowise, and future n8n integrations
-- **Database Optimization**: Achieved 89% reduction in chatbot complexity (148 → 16 essential chatbots)
-- **Current Working Chatbots**:
-  - **LangChain (13 chatbots)**: analyze, compare, compliance, qa, summarize, translate, upsert, modal-docx-upsert
-  - **Flowise (3 chatbots)**: Modal-corresp-reply-upsert, Agent_minutes_compilation, Agent_risk_assessment
-- **Project Modernization**: Updated from `flowise-integration-test` to professional `simandou-ai-bundle` naming
-- **Future Ready**: Infrastructure prepared for n8n automation workflows and additional integration types
-- **Status**: Hybrid architecture implemented with minor syntax fixes pending for full production readiness
-
-#### Chat Storage & Analytics System (November 2025)
-- **Enhanced Chat Storage with Active Entities Integration**: Production-ready persistent chat storage system that automatically captures full project context (company, organisation, project, phase) from the `active_entities` table for every chat session.
-- **Database Schema**: Three-tier architecture with `chat_sessions`, `chat_messages`, and `chat_analytics` tables providing comprehensive conversation tracking, AI processing metadata, and performance analytics.
-- **IT Management Dashboard Integration**: Seven specialized analytics views (`v_chat_session_summary`, `v_daily_chat_stats`, `v_company_project_chat_usage`, `v_discipline_performance`, `v_realtime_chat_activity`, `v_chat_issues`, `v_document_usage_analytics`) enabling IT staff to monitor chatbot usage across all disciplines and projects.
-- **Automatic Context Population**: Database triggers automatically populate chat sessions with user's active company, organisation, project, and phase information, providing seamless project-aware AI interactions.
-- **Production Features**: Row-level security, performance indexing, automatic session statistics updates, error detection, and comprehensive audit trails for compliance and troubleshooting.
-- **Migration from In-Memory**: Replaces temporary in-memory conversation storage with persistent Supabase integration, eliminating data loss on server restarts and enabling cross-session conversation history.
-- **SQL Files**: 
-  - `sql/create_chat_storage_tables.sql` - Complete database schema with triggers and security
-  - `sql/create_chat_analytics_views.sql` - Analytics views for IT dashboard integration
-, 
-### 0950-0974 Range - Accordion & Management Systems
-- [0950_ACCORDION_CLEANUP_SUMMARY.md](0950_ACCORDION_CLEANUP_SUMMARY.md) - Accordion Cleanup Summary
-- [0950_ACCORDION_DOCUMENTATION_CONSOLIDATION_PLAN.md](0950_ACCORDION_DOCUMENTATION_CONSOLIDATION_PLAN.md) - Accordion Documentation Consolidation Plan
-- [0950_ACCORDION_DOCUMENTATION_STATUS.md](0950_ACCORDION_DOCUMENTATION_STATUS.md) - Accordion Documentation Status
-- [0950_ACCORDION_HIERARCHY_FIX_SUMMARY.md](0950_ACCORDION_HIERARCHY_FIX_SUMMARY.md) - Accordion Hierarchy Fix Summary
-- [0950_ACCORDION_MANAGEMENT_AUDIT.md](0950_ACCORDION_MANAGEMENT_AUDIT.md) - Accordion Management Audit (All issues resolved)
-- [0950_ACCORDION_MANAGEMENT.md](0950_ACCORDION_MANAGEMENT.md) - Accordion Management (Fully functional and stable)
-- [0950_ACCORDION_MASTER_DOCUMENTATION.md](0950_ACCORDION_MASTER_DOCUMENTATION.md) - Accordion Master Documentation
-- [0950_DISCIPLINE_MANAGEMENT_STRATEGY.md](0950_DISCIPLINE_MANAGEMENT_STRATEGY.md) - Discipline Management Strategy
-- [0950_DROPDOWN_INVESTIGATION_AND_OCR_IMPLEMENTATION_REPORT.md](0950_DROPDOWN_INVESTIGATION_AND_OCR_IMPLEMENTATION_REPORT.md) - Dropdown Investigation and OCR Implementation
-- [0950_DROPDOWN_MANAGEMENT.md](0950_DROPDOWN_MANAGEMENT.md) - Dropdown Management
-- [0950_PATH_MANAGEMENT.md](0950_PATH_MANAGEMENT.md) - Path Management
-- [0950_SECTOR_MANAGEMENT_PLAN.md](0950_SECTOR_MANAGEMENT_PLAN.md) - Sector Management Plan
-- [0950_SECTOR_MANAGEMENT.md](0950_SECTOR_MANAGEMENT.md) - Sector Management
-
-### 0975-0999 Range - Accordion Collaboration System
-- [0975_ORGANIZATION_COLLABORATION_SYSTEM.md](0975_ORGANIZATION_COLLABORATION_SYSTEM.md) - Organization Collaboration System
-- [0975_ACCORDION_COLLABORATION_INTEGRATION.md](0975_ACCORDION_COLLABORATION_INTEGRATION.md) - Accordion Collaboration Integration Guide
-- [0975_MULTI_DATABASE_CONTEXT_SWITCHING_PLAN.md](0975_MULTI_DATABASE_CONTEXT_SWITCHING_PLAN.md) - Multi-Database Context Switching Plan
-
-### 0975-0999 Range - Modal Systems
-- [0000_MODAL_ARCHITECTURE_DESIGN.md](0000_MODAL_ARCHITECTURE_DESIGN.md) - Modal Architecture Design
-- [0975_00_MODAL_IMPLEMENTATION_PLAN.md](0975_00_MODAL_IMPLEMENTATION_PLAN.md) - Modal Implementation Plan
-- [0975_00_MODAL_MANAGEMENT.md](0975_00_MODAL_MANAGEMENT.md) - Modal Management (includes Contracts Post-Award modal examples)
-- [0975_2075_INSPECTION_MODALS.md](0975_2075_INSPECTION_MODALS.md) - Inspection Modals
-- [0976_MODAL_UI_DESIGN_PLAN.md](0976_MODAL_UI_DESIGN_PLAN.md) - Modal UI Layouts & Interaction Patterns Design
-- **Modal Naming Convention:** State prefixes (01-Workspace, 02-Upsert, 03-Agent) help organize modal files by functionality. Example file names:
-  - 00435-01-ContractSetupModal.js (Workspace state)
-  - 00435-02-UpsertFileModal.js (Upsert state) 
-  - 00435-03-MinutesCompileModal.js (Agent state)
-
-### 1000-1099 Range - Core Components
-- [1000_CORE_COMPONENTS.md](1000_CORE_COMPONENTS.md) - Core Components
-
-### 1100-1199 Range - Deployment
-- [1100_CUSTOMER_DEPLOYMENT.md](1100_CUSTOMER_DEPLOYMENT.md) - Customer Deployment
-
-### 1200-1299 Range - Multi-Tenant & MCP
-- [1200_MULTI_TENANT_SETUP.md](1200_MULTI_TENANT_SETUP.md) - Multi Tenant Setup
-- [1250_MCP_SERVERS.md](1250_MCP_SERVERS.md) - MCP Servers
-
-### 1300-1349 Range - Page Implementations & Enterprise Systems
-- [1300_ENTERPRISE_APPROVAL_SYSTEM.md](1300_ENTERPRISE_APPROVAL_SYSTEM.md) - **Enterprise Approval System** - Comprehensive approval workflow platform for procurement and safety approvals with e-signatures, governance-managed workflows, and complete audit trails
-- [1300_LEGACY_SYSTEM_INTEGRATION.md](1300_LEGACY_SYSTEM_INTEGRATION.md) - **Legacy System Integration Guide** - Comprehensive integration strategies for clients with existing ERP, financial management, and approval systems including migration approaches, API integration patterns, and risk mitigation
-- [1300_02050_MASTER_GUIDE.md](1300_02050_MASTER_GUIDE.md) - Information Technology Page Guide
-- [1300_02050_PROMPT_MANAGEMENT_SYSTEM.md](1300_02050_PROMPT_MANAGEMENT_SYSTEM.md) - Centralized AI Prompt Management System
-- [1300_02200_MASTER_GUIDE.md](1300_02200_MASTER_GUIDE.md) - High-numbered page implementation master reference
-- [1300_0000_PAGE_IMPLEMENTATIONS_AUDIT.md](1300_0000_PAGE_IMPLEMENTATIONS_AUDIT.md) - Page Implementations Audit
-- [1300_0000_PAGE_IMPLEMENTATIONS.md](1300_0000_PAGE_IMPLEMENTATIONS.md) - Page Implementations
-- [1300_00100_HOME_PAGE.md](1300_00100_HOME_PAGE.md) - Home Page
-- [1300_00100_LOGIN_PAGE.md](1300_00100_LOGIN_PAGE.md) - Login Page
-- [1300_00100_z_index_analysis_report.md](1300_00100_z_index_analysis_report.md) - Z-Index Analysis Report (Relevant to persistent UI issues)
-- [1300_00102_ADMINISTRATION_PAGE.md](1300_00102_ADMINISTRATION_PAGE.md) - Administration Page
-- [1300_00150_USER_SIGNUP_PAGE.md](1300_00150_USER_SIGNUP_PAGE.md) - User Signup Page
-- [1300_00165_DEBUG_PANEL_PAGE.md](1300_00165_DEBUG_PANEL_PAGE.md) - Debug Panel Page
-- [1300_00165_SETTINGS_PAGE.md](1300_00165_SETTINGS_PAGE.md) - Settings Page
-- [1300_00165_UI_SETTINGS_PAGE.md](1300_00165_UI_SETTINGS_PAGE.md) - UI Settings Page
-- [1300_00170_MODAL_MANAGEMENT_PAGE.md](1300_00170_MODAL_MANAGEMENT_PAGE.md) - Modal Management Page
-- [1300_00175_AUTH_CALLBACK_PAGE.md](1300_00175_AUTH_CALLBACK_PAGE.md) - Auth Callback Page
-- [1300_00180_CONTRIBUTOR_GUIDE.md](1300_00180_CONTRIBUTOR_GUIDE.md) - Contributor Guide
-- [1300_00180_CONTRIBUTOR_SYSTEM_IMPLEMENTATION_SUMMARY.md](1300_00180_CONTRIBUTOR_SYSTEM_IMPLEMENTATION_SUMMARY.md) - Contributor System Implementation Summary
-- [1300_00180_MODAL_ARCHITECTURE_DESIGN.md](1300_00180_MODAL_ARCHITECTURE_DESIGN.md) - Modal Architecture Design
-- [1300_00180_MODAL_DEVELOPMENT_GUIDE.md](1300_00180_MODAL_DEVELOPMENT_GUIDE.md) - Modal Development Guide
-- [1300_00180_MODAL_QUICK_REFERENCE.md](1300_00180_MODAL_QUICK_REFERENCE.md) - Modal Quick Reference
-- [1300_00180_MODAL_WORKFLOW_GUIDE.md](1300_00180_MODAL_WORKFLOW_GUIDE.md) - Modal Workflow Guide
-- [1300_0200_ALL_DOCUMENTS_SYSTEM.md](1300_0200_ALL_DOCUMENTS_SYSTEM.md) - All Documents System (Consolidated Documentation)
-- [1300_MASTER_IMPLEMENTATION_ROADMAP.md](1300_MASTER_IMPLEMENTATION_ROADMAP.md) - **NEW** Master Implementation Roadmap (Recent Sessions with AI Assistant)
-- [1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md](1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md) - **NEW** Week 1-4 Detailed Implementation Tasks
-- [1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md](1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md) - **NEW** Document Management & E-Signature Integration
-- [1300_DOCUMENT_MANAGEMENT_DATABASE_SCHEMA.md](1300_DOCUMENT_MANAGEMENT_DATABASE_SCHEMA.md) - **NEW** Document Management Database Schema
-- [1300_SUPABASE_SCHEMA_MANAGEMENT.md](1300_SUPABASE_SCHEMA_MANAGEMENT.md) - **NEW** Supabase Schema Management System
-- [1300_00200_COMMERCIAL_PAGE.md](1300_00200_COMMERCIAL_PAGE.md) - Commercial Page
-- [1300_00300_CONSTRUCTION_PAGE.md](1300_00300_CONSTRUCTION_PAGE.md) - Construction Page
-- [1300_00425_CONTRACTS_PRE_AWARD_PAGE.md](1300_00425_CONTRACTS_PRE_AWARD_PAGE.md) - Contracts Pre-Award Page
-- [1300_00435_CONTRACTS_POST_AWARD_PAGE.md](archive/1300_00435_CONTRACTS_POST_AWARD_PAGE.md) - Contracts Post-Award Page
-- [1300_00435_PAGE_STRUCTURE_GUIDE.md](1300_00435_PAGE_STRUCTURE_GUIDE.md) - Page Structure Guide for Pages with Accordion Buttons
-- [1300_00435_SAMPLE_PAGE_STRUCTURE.md](1300_00435_SAMPLE_PAGE_STRUCTURE.md) - 00435 Contracts Post-Award Page Structure Documentation
-- [1300_00835_CHEMICAL_ENGINEERING_PAGE.md](1300_00835_CHEMICAL_ENGINEERING_PAGE.md) - Chemical Engineering Page
-- [1300_00850_CIVIL_ENGINEERING_PAGE.md](1300_00850_CIVIL_ENGINEERING_PAGE.md) - Civil Engineering Page
-- [1300_00860_ELECTRICAL_ENGINEERING_PAGE.md](1300_00860_ELECTRICAL_ENGINEERING_PAGE.md) - Electrical Engineering Page
-- [1300_00870_MECHANICAL_ENGINEERING_PAGE.md](1300_00870_MECHANICAL_ENGINEERING_PAGE.md) - Mechanical Engineering Page
-- [1300_00872_DEVELOPER_PAGE.md](1300_00872_DEVELOPER_PAGE.md) - Developer Page
-- [1300_00875_SALES_PAGE.md](1300_00875_SALES_PAGE.md) - Sales Page
-- [1300_00877_SUNDRY_PAGE.md](1300_00877_SUNDRY_PAGE.md) - Sundry Page
-- [1300_00880_BOARD_OF_DIRECTORS_PAGE.md](1300_00880_BOARD_OF_DIRECTORS_PAGE.md) - Board of Directors Page
-- [1300_00882_DIRECTOR_CONSTRUCTION_PAGE.md](1300_00882_DIRECTOR_CONSTRUCTION_PAGE.md) - Director Construction Page
-- [1300_00883_DIRECTOR_CONTRACTS_PAGE.md](1300_00883_DIRECTOR_CONTRACTS_PAGE.md) - Director Contracts Page
-- [1300_00884_DIRECTOR_ENGINEERING_PAGE.md](1300_00884_DIRECTOR_ENGINEERING_PAGE.md) - Director Engineering Page
-- [1300_00884-1_DIRECTOR_FINANCE_PAGE.md](1300_00884-1_DIRECTOR_FINANCE_PAGE.md) - Director Finance Page
-- [1300_00885_DIRECTOR_HSE_PAGE.md](1300_00885_DIRECTOR_HSE_PAGE.md) - Director HSE Page
-- [1300_00886_DIRECTOR_LOGISTICS_PAGE.md](1300_00886_DIRECTOR_LOGISTICS_PAGE.md) - Director Logistics Page
-- [1300_00888_DIRECTOR_PROCUREMENT_PAGE.md](1300_00888_DIRECTOR_PROCUREMENT_PAGE.md) - Director Procurement Page
-- [1300_00890_DIRECTOR_PROJECTS_PAGE.md](1300_00890_DIRECTOR_PROJECTS_PAGE.md) - Director Projects Page
-- [1300_00895_DIRECTOR_PROJECT_PAGE.md](1300_00895_DIRECTOR_PROJECT_PAGE.md) - Director Project Page
-- [1300_00900_DOCUMENT_CONTROL_PAGE.md](1300_00900_DOCUMENT_CONTROL_PAGE.md) - Document Control Page
-- [1300_01000_ENVIRONMENTAL_PAGE.md](1300_01000_ENVIRONMENTAL_PAGE.md) - Environmental Page
-- [1300_01100_ETHICS_PAGE.md](1300_01100_ETHICS_PAGE.md) - Ethics Page
-- [1300_01200_FINANCE_PAGE.md](1300_01200_FINANCE_PAGE.md) - Finance Page
-- [1300_01200_PETTY_CASH_PAGE.md](1300_01200_PETTY_CASH_PAGE.md) - **Petty Cash Management Page** - Complete petty cash reimbursement system with request submission, approval workflows, document upload, and accordion integration
-- [1300_01300_GOVERNANCE_PAGE.md](1300_01300_GOVERNANCE_PAGE.md) - Governance Page
-- [1300_01400_HEALTH_PAGE.md](1300_01400_HEALTH_PAGE.md) - Health Page
-- [1300_01500_HUMAN_RESOURCES_PAGE.md](1300_01500_HUMAN_RESOURCES_PAGE.md) - Human Resources Page
-- [1300_01600_LOCAL_CONTENT_PAGE.md](1300_01600_LOCAL_CONTENT_PAGE.md) - Local Content Page
-- [1300_01700_LOGISTICS_PAGE.md](1300_01700_LOGISTICS_PAGE.md) - Logistics Page
-- [1300_01700_CLIENT_DATA_INTEGRATION_GUIDE.md](1300_01700_CLIENT_DATA_INTEGRATION_GUIDE.md) - Logistics Client Data Integration Guide
-- [1300_01700_MVP_QUICK_START_GUIDE.md](1300_01700_MVP_QUICK_START_GUIDE.md) - Logistics MVP Quick Start Guide
-- [1300_01700_ADVANCED_INTEGRATION_GUIDE.md](1300_01700_ADVANCED_INTEGRATION_GUIDE.md) - Logistics Advanced Integration Guide
-- [1300_01700_MASTER_GUIDE.md](1300_01700_MASTER_GUIDE.md) - Logistics Tracking & Management System Master Guide
-- [1300_01800_OPERATIONS_PAGE.md](1300_01800_OPERATIONS_PAGE.md) - Operations Page
-- [1300_01850_OTHER_PARTIES_PAGE.md](1300_01850_OTHER_PARTIES_PAGE.md) - Other Parties Page
-- [1300_01900_PROCUREMENT_PAGE.md](1300_01900_PROCUREMENT_PAGE.md) - **🛒 PROCUREMENGT PAGE** - Main procurement interface with supplier directory
-
-#### 🔗 **CROSS-REFERENCE: TENDERING & PROCUREMENT PLANS INDEX**
-
-This section provides **cross-referenced access** to all tendering and procurement system plans and documentation for later retrieval:
-
-**🏗️ TENDERING SYSTEM MASTER PLAN:**
-- [1300_MASTER_IMPLEMENTATION_ROADMAP.md](./1300_MASTER_IMPLEMENTATION_ROADMAP.md) - Complete implementation roadmap (Week 9-12: Tendering System)
-- [1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md](./1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md) - Early procurement setup and test data scenarios
-
-**📄 PRE-AWARD TENDERING SYSTEM:**
-- [1300_00425_CONTRACTS_PRE_AWARD_PAGE.md](./1300_00425_CONTRACTS_PRE_AWARD_PAGE.md) - Complete pre-award tendering system specification
-- [1300_02030_CONSTRUCTION_PROCUREMENT_TRACKING.md](./1300_02030_CONSTRUCTION_PROCUREMENT_TRACKING.md) - Project procurement tracking implementation
-
-**🏢 SUPPLIER MANAGEMENT:**
-- [1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md](./1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md) - Supplier management and approval system
-- [1300_01900_PROCUREMENT_DATABASE_INTEGRATION.md](./1300_01900_PROCUREMENT_DATABASE_INTEGRATION.md) - Procurement database integration
-
-**📋 CONTRACT MANAGEMENT:**
-- [1300_00435_CONTRACTS_POST_AWARD_PAGE.md](./1300_00435_CONTRACTS_POST_AWARD_PAGE.md) - Post-award contract administration
-- [1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md](./1300_DOCUMENT_MANAGEMENT_E_SIGNATURE_IMPLEMENTATION.md) - E-signature integration
-
-**🔧 RISK ASSESSMENT & EVALUATION:**
-- [1300_MASTER_IMPLEMENTATION_ROADMAP.md#risk-management--mitigation](./1300_MASTER_IMPLEMENTATION_ROADMAP.md#risk-management--mitigation) - Risk assessment for tendering system
-- [1300_MASTER_IMPLEMENTATION_ROADMAP.md#construction-procurement-platform](./1300_MASTER_IMPLEMENTATION_ROADMAP.md#construction-procurement-platform) - Complete risk evaluation
-
-**📈 CROSS-REFERENCED DOCUMENTS:**
-1. **[Start Here]** Master plan: `1300_MASTER_IMPLEMENTATION_ROADMAP.md` (Sections 3-4)
-2. **[Implementation Details]** Full specs: `1300_00425_CONTRACTS_PRE_AWARD_PAGE.md`
-3. **[Supplier Management]** Directory system: `1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md`
-4. **[Risk Analysis]** Complete evaluation: `1300_MASTER_IMPLEMENTATION_ROADMAP.md#risk-management`
-5. **[Early Setup]** Test data: `1300_WEEK1_4_IMPLEMENTATION_BREAKDOWN.md` (Week 3-4 procurement scenarios)
-- [1300_02025_QUANTITY_SURVEYING_PAGE.md](1300_02025_QUANTITY_SURVEYING_PAGE.md) - Quantity Surveying Page
-- [1300_02035_SCHEDULING_PAGE.md](1300_02035_SCHEDULING_PAGE.md) - Scheduling Page
-- [1300_02050_INFORMATION_TECHNOLOGY_PAGE.md](1300_02050_INFORMATION_TECHNOLOGY_PAGE.md) - Information Technology Page
-- [1300_02050_UI_MANAGEMENT_INTERFACES.md](1300_02050_UI_MANAGEMENT_INTERFACES.md) - UI Management Interfaces for Accordion Sections
-- [1300_02075_INSPECTION_PAGE.md](1300_02075_INSPECTION_PAGE.md) - Inspection Page
-- [1300_02075_INSPECTION_PDF_PROCESSING.md](1300_02075_INSPECTION_PDF_PROCESSING.md) - Inspection PDF Processing
-- [1300_02100_PUBLIC_RELATIONS_PAGE.md](1300_02100_PUBLIC_RELATIONS_PAGE.md) - Public Relations Page
-- [1300_02200_LOGISTICS_PAGE.md](1300_02200_LOGISTICS_PAGE.md) - Logistics Page
-- [1300_02200_QUALITY_ASSURANCE_PAGE.md](1300_02200_QUALITY_ASSURANCE_PAGE.md) - Quality Assurance Page
-- [1300_02250_QUALITY_CONTROL_PAGE.md](1300_02250_QUALITY_CONTROL_PAGE.md) - Quality Control Page
-- [1300_02400_SAFETY_PAGE.md](1300_02400_SAFETY_PAGE.md) - Safety Page
-- [1300_02500_SECURITY_PAGE.md](1300_02500_SECURITY_PAGE.md) - Security Page
-- [1300_02700_SAFETY_PAGE.md](1300_02700_SAFETY_PAGE.md) - Safety Page (Fully Migrated)
-- [1300_03000_LANDSCAPING_PAGE.md](1300_03000_LANDSCAPING_PAGE.md) - Landscaping Page
-- [1300_03010_EMAIL_MANAGEMENT.md](1300_03010_EMAIL_MANAGEMENT.md) - Complete Email Management System Documentation
-
-#### Email Management System (03010) - **COMPLETED** (July 2025)
-
-**Comprehensive AI-Enhanced Email Management Platform:**
-- **Full Implementation**: Complete email management system with AI processing capabilities
-- **Database Integration**: Direct Supabase integration with comprehensive test data (8 realistic business emails)
-- **AI Processing Tools**: 8 specialized AI tools including email summarizer, sentiment analyzer, action extractor, priority detector, contact extractor, email translator, smart reply, and thread analyzer
-- **Multi-Tab Interface**: Organized email display across Inbox, Sent, Drafts, Archived, Flagged, and Threads tabs
-- **Advanced Features**: Search and filtering, multi-select operations, email composition, detailed email views, signature management
-- **Real-Time Processing**: Visual processing indicators with progress tracking for AI enhancement tasks
-- **Test Data**: Comprehensive test dataset covering all email scenarios (urgent alerts, budget approvals, project updates, drafts, spam, etc.)
-
-**Technical Implementation:**
-- **React Components**: Modern email management interface with Bootstrap styling
-- **Database Schema**: Complete emails table with AI processing columns and user management integration
-- **RLS Security**: Row Level Security implementation for multi-user access control
+**📊 Database Analysis:**
+- **Total Tables:** 196+ active tables
+- **Schema:** `public` (primary production schema)
+- **Owner:** `postgres` (default administrative user)
+- **Coverage:** Complete system architecture across all departments
 - **Status Management**: Email processing pipeline with visual indicators (received → parsing → AI processing → ready)
 - **Modal System**: Integrated modals for email composition, details, AI tools, signatures, and smart replies
 - **Authentication**: Supabase authentication integration with fallback mechanisms

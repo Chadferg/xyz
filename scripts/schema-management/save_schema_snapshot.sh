@@ -13,7 +13,7 @@ echo "[$(date)] Starting schema snapshot..."
 # Set defaults if not provided by Render
 TIMESTAMP=$(date +%Y%m%d%H%M%S)
 ENVIRONMENT=${RENDER_ENVIRONMENT:-${ENVIRONMENT:-"development"}}
-DIR="${HOME}/schemas"
+DIR="./docs/schema"
 
 mkdir -p "$DIR"
 
@@ -50,8 +50,6 @@ pg_dump --schema-only --no-owner --no-comments \
   --host="$PGHOST" \
   --port="$PGPORT" \
   --username="$PGUSER" \
-  --cleanup \
-  --if-exists \
   --format=p \
   --file="$SNAPSHOT_FILE" \
   2>&1 | tee -a "$DIR/dump_${TIMESTAMP}.log"

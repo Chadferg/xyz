@@ -1,0 +1,50 @@
+# Render Configuration for Your Construction Procurement Platform
+# THIS IS NOT DOCUMENSO - Updated for your existing Node.js server
+# Connect your current repo to Render for native Node.js deployment
+
+services:
+  - type: web
+    name: construct-ai-platform
+    env: node
+
+    # Use your existing server.js or app.js
+    startCommand: "npm start"
+
+    # Your existing project root (contains package.json)
+    rootDir: .
+
+    envVars:
+      # Production environment
+      - key: NODE_ENV
+        value: production
+
+      # Your existing database connection (Your Supabase)
+      - key: DATABASE_URL
+        value: postgresql://postgres:[YOUR_SUPABASE_PASSWORD]@db.[YOUR_PROJECT_REF].supabase.co:5432/postgres
+
+      # Signature integration (for future Documenso integration)
+      - key: DOCUMENSO_API_URL
+        value: https://construction-documenso.onrender.com/api/v1
+
+      - key: WEBHOOK_URL
+        value: https://your-construction-platform.onrender.com/api/signatures/webhooks
+
+      - key: DOCUMENSO_WEBHOOK_SECRET
+        value: b2c4d6f8a1b3e5g7h9i1k3m5o7q9s1u3w5y7z9a1c3
+
+      # Server configuration
+      - key: PORT
+        value: 10000
+
+      # Security secrets (generate new ones for production)
+      - key: JWT_SECRET
+        value: c3e8f9g5a2b7c1d4e6f8g2h3b9c5d7e1f4g6h8j2k5l9m3n6o4p7q1r8s3t6u9v2w5
+
+      - key: SESSION_SECRET
+        value: a9b3c2d4e7f6g1h8i5j9k2l4m6n3o7p1q8r5s9t3u6v2w4x7y1z5
+
+    # Health check for your app
+    healthCheckPath: /health
+
+# No separate database needed - using your existing Supabase
+# All signing data will be stored in your current database schema

@@ -1,0 +1,555 @@
+/* ============================================================================
+   01300_DOCUMENT_APPROVAL_PAGE.CSS
+   ============================================================================
+   Custom styles for Document Approval Page using Template A architecture
+   Matches 01900 supplier directory styling patterns with approval-specific customizations
+
+   Follows: 1300_9999_DOCUMENT_APPROVAL_WORKFLOW_MASTER_PLAN.md
+   Uses:    /client/src/common/css/templates/template-a-standard.css
+   ============================================================================ */
+
+/* ============================================================================
+   DASHBOARD CARDS STYLING (Matching 01900 Supplier Directory)
+   ============================================================================ */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.dashboard-card {
+  background: var(--template-a-bg-gradient);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* Color variations for different status types */
+.card-icon.pending {
+  background: linear-gradient(135deg, #FFE8CC 0%, #FFA500 100%);
+  color: #000000;
+}
+
+.card-icon.approved {
+  background: linear-gradient(135deg, #E8F5E8 0%, #4CAF50 100%);
+  color: #FFFFFF;
+}
+
+.card-icon.overdue {
+  background: linear-gradient(135deg, #FEE2E2 0%, #F44336 100%);
+  color: #FFFFFF;
+}
+
+.card-icon.total {
+  background: linear-gradient(135deg, #E3F2FD 0%, #2196F3 100%);
+  color: #FFFFFF;
+}
+
+.card-content h3 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  color: var(--template-a-text-primary);
+}
+
+.card-content p {
+  font-size: 0.9rem;
+  margin: 0;
+  color: var(--template-a-text-secondary);
+  font-weight: 500;
+}
+
+/* ============================================================================
+   SEARCH AND FILTER SECTION
+   ============================================================================ */
+
+.search-container {
+  background: var(--template-a-bg-gradient);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+}
+
+.search-input-group {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--template-a-primary);
+}
+
+.search-button,
+.send-button {
+  background-color: #FFA500 !important;
+  color: #000000 !important;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-button:hover,
+.send-button:hover {
+  background-color: #FF9500 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
+}
+
+.filter-group {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.filter-select {
+  padding: 0.75rem 1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: white;
+  min-width: 200px;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--template-a-primary);
+}
+
+/* ============================================================================
+   DATA CARDS STYLING (Matching 01900 Pattern)
+   ============================================================================ */
+
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.data-card {
+  background: var(--template-a-bg-gradient);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #e9ecef;
+}
+
+.data-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.card-header {
+  padding: 1.5rem 1.5rem 0 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.card-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--template-a-text-primary);
+  flex: 1;
+  margin-right: 1rem;
+  line-height: 1.3;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* Status badge colors */
+.status-badge.pending {
+  background-color: #FFF3CD;
+  color: #856404;
+}
+
+.status-badge.approved {
+  background-color: #D4EDDA;
+  color: #155724;
+}
+
+.status-badge.rejected {
+  background-color: #F8D7DA;
+  color: #721C24;
+}
+
+.status-badge.overdue {
+  background-color: #F5C6CB;
+  color: #721C24;
+}
+
+/* ============================================================================
+   CARD DETAILS AND ACTIONS
+   ============================================================================ */
+
+.card-details {
+  padding: 0 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-weight: 600;
+  color: var(--template-a-text-secondary);
+  font-size: 0.9rem;
+}
+
+.value {
+  text-align: right;
+  color: var(--template-a-text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.card-actions {
+  padding: 0 1.5rem 1.5rem 1.5rem;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* ============================================================================
+   APPROVAL ACTION BUTTONS
+   ============================================================================ */
+
+.card-actions button {
+  background-color: #FFA500 !important;
+  color: #000000 !important;
+  border: none !important;
+  padding: 0.6rem 1rem !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  font-size: 0.9rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.375rem !important;
+  text-decoration: none !important;
+}
+
+.card-actions button:hover {
+  background-color: #FF9500 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
+}
+
+.card-actions button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(255, 165, 0, 0.2);
+}
+
+.card-actions button:focus {
+  outline: 2px solid #FFA500;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   EMPTY STATE STYLING
+   ============================================================================ */
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 2rem;
+  background: var(--template-a-bg-gradient);
+  border-radius: 12px;
+  border: 2px dashed #e9ecef;
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  color: var(--template-a-text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  color: var(--template-a-text-secondary);
+  margin: 0;
+}
+
+/* ============================================================================
+   CUSTOM CHATBOT STYLING
+   ============================================================================ */
+
+.approval-chatbot {
+  background: var(--template-a-bg-gradient);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.chatbot-header {
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.chatbot-header h4 {
+  margin: 0;
+  color: var(--template-a-text-primary);
+  font-size: 1.1rem;
+}
+
+.status-indicator {
+  color: #4CAF50;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.chatbot-messages {
+  padding: 1rem;
+  max-height: 300px;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.message {
+  margin-bottom: 1rem;
+}
+
+.message.user {
+  text-align: right;
+}
+
+.message-content {
+  display: inline-block;
+  max-width: 80%;
+  padding: 0.75rem 1rem;
+  border-radius: 18px;
+  background: var(--template-a-bg-gradient);
+}
+
+.message.user .message-content {
+  background: linear-gradient(135deg, #FFE8CC 0%, #FFA500 100%);
+}
+
+.message.bot .message-content {
+  background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+}
+
+.message-content p {
+  margin: 0;
+  color: var(--template-a-text-primary);
+  font-size: 0.9rem;
+}
+
+.message-time {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--template-a-text-secondary);
+  margin-top: 0.25rem;
+}
+
+.chatbot-input {
+  padding: 1rem 1.5rem;
+  display: flex;
+  gap: 0.75rem;
+  border-top: 1px solid #e9ecef;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 25px;
+  font-size: 0.9rem;
+}
+
+.chat-input:focus {
+  outline: none;
+  border-color: var(--template-a-primary);
+}
+
+/* ============================================================================
+   LOADING STATES
+   ============================================================================ */
+
+.loading-container {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  background: var(--template-a-bg-gradient);
+  border-radius: 12px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e9ecef;
+  border-top: 4px solid var(--template-a-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  .dashboard-grid,
+  .data-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-input-group {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-actions {
+    justify-content: center;
+  }
+
+  .card-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-card,
+  .data-card {
+    margin: 0 -0.5rem;
+    border-radius: 8px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .card-header h3 {
+    margin-right: 0;
+  }
+}
+
+/* ============================================================================
+   ACCESSIBILITY IMPROVEMENTS
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-card,
+  .data-card,
+  .search-button,
+  .send-button,
+  .card-actions button {
+    transition: none;
+  }
+
+  .loading-spinner {
+    animation: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .data-card,
+  .dashboard-card {
+    border: 2px solid var(--template-a-text-secondary);
+  }
+
+  .detail-row {
+    border-bottom-color: var(--template-a-text-secondary);
+  }
+}
+
+/* ============================================================================
+   TEMPLATE A INTEGRATION NOTES
+   ============================================================================
+   This CSS file imports and extends the Template A standard styles:
+
+   1. Base Template A variables are used for consistency
+   2. Custom styling is applied only for approval-specific features
+   3. Responsive breakpoints follow Template A standards
+   4. Color scheme uses #FFA500 orange for action buttons
+   5. All interactive elements have proper focus states
+   ============================================================================ */

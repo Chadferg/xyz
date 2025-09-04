@@ -70,6 +70,7 @@ console.log(`[server/src/index.js] Environment loaded - FLOWISE_API_ENDPOINT: ${
 console.log(`[server/src/index.js] Environment loaded - FLOWISE_API_KEY: ${process.env.FLOWISE_API_KEY ? 'SET' : 'MISSING'}`);
 console.log(`[server/src/index.js] Environment loaded - ANTHROPIC_API_KEY: ${process.env.ANTHROPIC_API_KEY ? 'SET' : 'MISSING'}`);
 console.log(`[server/src/index.js] Environment loaded - OPENAI_API_KEY: ${process.env.OPENAI_API_KEY ? 'SET' : 'MISSING'}`);
+console.log(`[server/src/index.js] DEV MODE BYPASS: NODE_ENV=${process.env.NODE_ENV}, BYPASS_AUTH=${process.env.BYPASS_AUTH}`);
 
 // Main server initialization
 async function initializeServer() {

@@ -1,0 +1,96 @@
+{
+  "folders": [
+    {
+      "name": "📁 Main Project",
+      "path": "."
+    },
+    {
+      "name": "🌐 Web Client",
+      "path": "client"
+    },
+    {
+      "name": "📱 Mobile App",
+      "path": "mobile"
+    },
+    {
+      "name": "🔧 Backend Server",
+      "path": "server"
+    },
+    {
+      "name": "📚 Documentation",
+      "path": "docs"
+    },
+    {
+      "name": "🔄 Shared Code",
+      "path": "shared"
+    },
+    {
+      "path": "ConstructAI-mobile"
+    }
+  ],
+  "settings": {
+    "typescript.preferences.importModuleSpecifier": "relative",
+    "editor.formatOnSave": true,
+    "emmet.includeLanguages": {
+      "javascript": "javascriptreact",
+      "typescript": "typescriptreact"
+    },
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.git": true,
+      "**/build": true,
+      "**/dist": true,
+      "**/.expo": true,
+      "**/.expo-shared": true
+    }
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "🌐 Web Client Dev",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder:client}/node_modules/.bin/webpack-cli",
+        "args": [
+          "serve",
+          "--config",
+          "config/webpack.config.cjs",
+          "--port",
+          "3001"
+        ],
+        "env": {
+          "NODE_ENV": "development"
+        },
+        "console": "integratedTerminal",
+        "cwd": "${workspaceFolder:client}"
+      },
+      {
+        "name": "📱 Mobile Metro Bundler",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder:mobile}/node_modules/.bin/react-native",
+        "args": ["start"],
+        "env": {
+          "NODE_ENV": "development"
+        },
+        "console": "integratedTerminal",
+        "cwd": "${workspaceFolder:mobile}"
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.vscode-typescript-next",
+      "esbenp.prettier-vscode",
+      "ms-vscode.vscode-json",
+      "bradlc.vscode-tailwindcss",
+      "msjsdiag.debugger-for-chrome",
+      "formulahendry.auto-rename-tag",
+      "christian-kohler.path-intellisense",
+      "ms-vscode.vscode-eslint",
+      "usernamehw.errorlens",
+      "ms-vscode-remote.remote-containers"
+    ]
+  }
+}

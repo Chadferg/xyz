@@ -44,7 +44,7 @@ fi
 
 # Copy documentation
 echo "[$(date)] Copying documentation..."
-cp "docs/1300_SUPABASE_SCHEMA_MANAGEMENT.md" "$RENDER_ROOT/" 2>/dev/null || echo "[$(date)] ⚠️  Documentation not copied (source not found)"
+cp "docs/1300_99999_SUPABASE_SCHEMA_MANAGEMENT.md" "$RENDER_ROOT/" 2>/dev/null || echo "[$(date)] ⚠️  Documentation not copied (source not found)"
 
 # Set executable permissions
 echo "[$(date)] Setting permissions..."
@@ -95,4 +95,3 @@ echo "  ./save_schema_snapshot.sh"
 echo ""
 echo "=============================================================================="
 echo ""
-

@@ -1,0 +1,66 @@
+/* Approval Matrix Demo CSS */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: spin 2s linear infinite;
+  margin: 0 auto;
+}
+
+/* Error display */
+.error-display {
+  background: #fee;
+  border: 1px solid #fcc;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 600px;
+  text-align: center;
+  color: #c33;
+}
+
+.error-display h2 {
+  color: #a00;
+  margin-bottom: 10px;
+}
+
+.error-display p {
+  margin-bottom: 15px;
+}
+
+/* Navigation */
+.nav-links {
+  text-align: center;
+  margin: 20px;
+}
+
+.nav-links a {
+  display: inline-block;
+  background: #007bff;
+  color: white;
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  margin: 5px;
+  transition: background 0.3s;
+}
+
+.nav-links a:hover {
+  background: #0056b3;
+}
+
+/* Basic typography */
+.matrix-header {
+  background: linear-gradient(135deg, #623aa2 0%, #f465d9 100%);
+  color: white;
+  padding: 30px;
+  text-align: center;
+  margin-bottom: 20px;
+}

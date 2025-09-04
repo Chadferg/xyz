@@ -20,7 +20,7 @@ import emailSendRoutes from "./src/routes/email-send-routes.js";
 import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
 import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
-import drawingComparisonRouter from "./routes/drawing-analysis.js";
+// import drawingComparisonRouter from "./routes/drawing-analysis.js"; // Commented out due to syntax error
 import promptsRouter from "./src/routes/prompts-routes.js";
 import timesheetRouter from "./src/routes/timesheet-routes.js";
 import externalApiRouter from "./src/routes/external-api-routes.js";
@@ -47,9 +47,39 @@ app.use((req, res, next) => {
   next();
 });
 
+// === DEV MODE AUTHENTICATION BYPASS ===
+const devAuthBypass = process.env.NODE_ENV === 'development' && process.env.BYPASS_AUTH === 'true';
+if (devAuthBypass) {
+  console.log('🚧 DEV MODE: Authentication bypass enabled for development');
+  console.log('⚠️  WARNING: This should only be used during development!');
+}
+
 // Middleware to parse JSON bodies
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Dev mode authentication bypass middleware
+if (devAuthBypass) {
+  app.use('/api/chat', (req, res, next) => {
+    console.log(`🔓 DEV BYPASS: ${req.method} ${req.path} - Authentication bypassed`);
+    req.user = {
+      id: 'dev-user-001',
+      email: 'dev@localhost',
+      name: 'Development User'
+    };
+    next();
+  });
+
+  app.use('/api/flowise', (req, res, next) => {
+    console.log(`🔓 DEV BYPASS: ${req.method} ${req.path} - Authentication bypassed`);
+    req.user = {
+      id: 'dev-user-001',
+      email: 'dev@localhost',
+      name: 'Development User'
+    };
+    next();
+  });
+}
 
 // Use the new delete-page router
 app.use("/api", deletePageRouter);
@@ -96,7 +126,7 @@ app.use("/api/email", emailSendRoutes);
 
 // Use the process router for file and email processing
 app.use("/api", processRouter);
- 
+
 // Use the approvals router (approvals workflow)
 app.use("/api", approvalsRouter);
 
@@ -104,7 +134,7 @@ app.use("/api", approvalsRouter);
 app.use("/api", drawingAnalysisRouter);
 
 // Use the drawing comparison router
-app.use("/api", drawingComparisonRouter);
+// app.use("/api", drawingComparisonRouter); // Commented out due to syntax error
 
 // Use the prompts router
 app.use("/api/prompts", promptsRouter);
@@ -177,14 +207,16 @@ function getCustomerConfig(customerId, req) {
   // Log available environment variables (safely)
   const envVars = Object.keys(process.env)
     .filter((key) => key.startsWith("SUPABASE_"))
-    .map((key) => ({
-      name: key,
-      exists: true,
-      hasValue: !!process.env[key],
-      valuePrefix: process.env[key]
-        ? `${process.env[key].substring(0, 10)}...`
-        : "undefined",
-    }));
+    .map((key) => {
+      return {
+        name: key,
+        exists: true,
+        hasValue: !!process.env[key],
+        valuePrefix: process.env[key]
+          ? `${process.env[key].substring(0, 10)}...`
+          : "undefined",
+      };
+    });
   console.log("Available Supabase environment variables:", envVars);
 
   // Get the appropriate site URL

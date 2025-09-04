@@ -57,7 +57,7 @@ router.get('/', async (req, res) => {
 
     if (organisation_id) {
       // For backward compatibility, check both organisation_id and organisation_ids
-      query = query.or(`organisation_id.eq.${organisation_id},organisation_ids.cs.{${organisation_id}}`);
+      query = query.or(`organisation_id.eq.${organisation_id},organisation_ids.cs.{'${organisation_id}'}`);
     }
 
     const { data, error } = await query;

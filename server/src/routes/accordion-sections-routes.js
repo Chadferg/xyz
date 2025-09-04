@@ -130,7 +130,7 @@ async function transformSectionsToAccordionFormat(sections) {
       
       // Filter out standard links that shouldn't have their own subsections
       const meaningfulChildren = allChildren.filter(child => 
-        child.page_name !== 'All Documents' && 
+        child.page_name !== 'Documents' && 
         child.page_name !== 'Email Management' && 
         child.page_name !== 'Email Mgmt'
       );
@@ -148,12 +148,12 @@ async function transformSectionsToAccordionFormat(sections) {
           ]
         };
         
-        // Add standard links (All Documents, Email Management) for this page
+        // Add standard links (Documents, Email Management) for this page
         // Find standard links that belong to this specific page by prefix
         const childPrefix = child.page_prefix;
         const standardLinks = pages.filter(page => 
           page.page_prefix === childPrefix && 
-          (page.page_name === 'All Documents' || page.page_name === 'Email Management' || page.page_name === 'Email Mgmt')
+          (page.page_name === 'Documents' || page.page_name === 'Email Management' || page.page_name === 'Email Mgmt')
         );
         
         standardLinks.forEach(standardLink => {
@@ -286,7 +286,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Administration', url: '/administration' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Timesheet Management', url: '/timesheet' },
       { title: 'Travel Arrangements', url: '/travel-arrangements' }
@@ -300,7 +300,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Construction', url: '/construction' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -312,7 +312,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Contracts', url: '/contracts' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {
@@ -321,7 +321,7 @@ const MASTER_TEMPLATE = [
         title: 'Contracts Pre-Award',
         links: [
           { title: 'Contracts Pre-Award', url: '/contracts-pre-award' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -330,7 +330,7 @@ const MASTER_TEMPLATE = [
         title: 'Contracts Post-Award',
         links: [
           { title: 'Contracts Post-Award', url: '/contracts-post-award' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       }
@@ -343,7 +343,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Design', url: '/design' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {
@@ -352,7 +352,7 @@ const MASTER_TEMPLATE = [
         title: 'Architectural',
         links: [
           { title: 'Architectural', url: '/architectural' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -361,7 +361,7 @@ const MASTER_TEMPLATE = [
         title: 'Chemical Engineering',
         links: [
           { title: 'Chemical Engineering', url: '/chemical-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -370,7 +370,7 @@ const MASTER_TEMPLATE = [
         title: 'Civil Engineering',
         links: [
           { title: 'Civil Engineering', url: '/civil-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -379,7 +379,7 @@ const MASTER_TEMPLATE = [
         title: 'Electrical Engineering',
         links: [
           { title: 'Electrical Engineering', url: '/electrical-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -388,7 +388,7 @@ const MASTER_TEMPLATE = [
         title: 'Mechanical Engineering',
         links: [
           { title: 'Mechanical Engineering', url: '/mechanical-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -397,7 +397,7 @@ const MASTER_TEMPLATE = [
         title: 'Process Engineering',
         links: [
           { title: 'Process Engineering', url: '/process-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       }
@@ -410,7 +410,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Developer', url: '/developer' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {
@@ -419,7 +419,7 @@ const MASTER_TEMPLATE = [
         title: 'Sales',
         links: [
           { title: 'Sales', url: '/sales' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -428,7 +428,7 @@ const MASTER_TEMPLATE = [
         title: 'Sundry',
         links: [
           { title: 'Sundry', url: '/sundry' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       }
@@ -446,7 +446,7 @@ const MASTER_TEMPLATE = [
         title: 'Board of Directors',
         links: [
           { title: 'Board of Directors', url: '/board-of-directors' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -455,7 +455,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Construction',
         links: [
           { title: 'Director Construction', url: '/director-construction' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -464,7 +464,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Contracts',
         links: [
           { title: 'Director Contracts', url: '/director-contracts' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -473,7 +473,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Engineering',
         links: [
           { title: 'Director Engineering', url: '/director-engineering' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -482,7 +482,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Finance',
         links: [
           { title: 'Director Finance', url: '/director-finance' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -491,7 +491,7 @@ const MASTER_TEMPLATE = [
         title: 'Director HSE',
         links: [
           { title: 'Director HSE', url: '/director-hse' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -500,7 +500,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Logistics',
         links: [
           { title: 'Director Logistics', url: '/director-logistics' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -509,7 +509,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Procurement',
         links: [
           { title: 'Director Procurement', url: '/director-procurement' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -518,7 +518,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Project',
         links: [
           { title: 'Director Project', url: '/director-project' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -527,7 +527,7 @@ const MASTER_TEMPLATE = [
         title: 'Director Projects',
         links: [
           { title: 'Director Projects', url: '/director-projects' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       }
@@ -540,7 +540,9 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Document Control', url: '/document-control' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Document Approval', url: '/01300-document-approval' },
+      { title: 'Document Version Management', url: '/document-version-management' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -552,7 +554,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Environmental', url: '/environmental' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -564,7 +566,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Ethics', url: '/ethics' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -576,7 +578,7 @@ const MASTER_TEMPLATE = [
   sector: 'global',
   links: [
     { title: 'Finance', url: '/finance' },
-    { title: 'All Documents', url: '/all-documents' },
+    { title: 'Documents', url: '/all-documents' },
     { title: 'Email Management', url: '/email-management' },
     { title: 'Financial Dashboard', url: '/financial-dashboard' },
     { title: 'Financial Management', url: '/financial-management' },
@@ -593,7 +595,7 @@ const MASTER_TEMPLATE = [
     { title: 'Safety', url: '/safety' },
     { title: 'Inspections', url: '/inspections' },
     { title: 'Contractor Vetting', url: '/contractor-vetting' },
-    { title: 'All Documents', url: '/all-documents' },
+    { title: 'Documents', url: '/all-documents' },
     { title: 'Email Management', url: '/email-management' }
   ],
   subsections: {}
@@ -605,7 +607,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Governance', url: '/governance' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -617,7 +619,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Health', url: '/health' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -631,7 +633,7 @@ const MASTER_TEMPLATE = [
       { title: 'Human Resources', url: '/01500-human-resources' },
       { title: 'CV Processing', url: '/cv-processing' },
       { title: 'Final Onboarding', url: '/01500-human-resources#final-onboarding' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -643,7 +645,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Local Content', url: '/local-content' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -656,7 +658,7 @@ const MASTER_TEMPLATE = [
     links: [
       { title: 'Logistics', url: '/logistics' },
       { title: 'Logistics Tracking', url: '/logistics-tracking' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -668,7 +670,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Operations', url: '/operations' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Stock Management', url: '/stock-management' },
       { title: 'Maintenance Management', url: '/maintenance-management' },
@@ -683,7 +685,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Other Parties', url: '/other-parties' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -695,11 +697,24 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Procurement', url: '/procurement' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Supplier Directory', url: '/supplier-directory' },
-      { 
-        title: 'Scope of Work Generation', 
+      {
+        title: 'Procurement Platform',
+        url: 'https://construct-ai-platform.onrender.com',
+        description: 'Enterprise Procurement Platform (E-Signature & Document Management)',
+        icon: 'shopping_cart',
+        isExternal: true,
+        requiredPermissions: ['procurement_read'],
+        sector: 'procurement',
+        page_prefix: '01900',
+        highlight: true,
+        target: '_blank',
+        secureAccess: true
+      },
+      {
+        title: 'Scope of Work Generation',
         url: '/scope-of-work',
         icon: 'assignment',
         requiredPermissions: ['procurement_write'],
@@ -716,7 +731,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Project Controls', url: '/project-controls' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {
@@ -725,7 +740,7 @@ const MASTER_TEMPLATE = [
         title: 'Quantity Surveying',
         links: [
           { title: 'Quantity Surveying', url: '/quantity-surveying' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       },
@@ -734,7 +749,7 @@ const MASTER_TEMPLATE = [
         title: 'Scheduling',
         links: [
           { title: 'Scheduling', url: '/scheduling' },
-          { title: 'All Documents', url: '/all-documents' },
+          { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
       }
@@ -747,7 +762,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Information Technology', url: '/information-technology' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {
@@ -784,7 +799,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Inspection', url: '/inspection' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -796,7 +811,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Public Relations', url: '/public-relations' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -808,7 +823,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Quality Assurance', url: '/quality-assurance' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -820,7 +835,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Quality Control', url: '/quality-control' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -832,7 +847,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Safety', url: '/safety' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
       { title: 'Inspections', url: '/inspections' },
       { title: 'Contractor Vetting', url: '/contractor-vetting' }
@@ -846,7 +861,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Security', url: '/security' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -858,7 +873,7 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Landscaping', url: '/landscaping' },
-      { title: 'All Documents', url: '/all-documents' },
+      { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
     subsections: {}
@@ -875,7 +890,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Home', url: '/' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -887,7 +902,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Document Control', url: '/document-control' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -902,7 +917,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Home', url: '/' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -914,7 +929,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Construction', url: '/construction' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -926,7 +941,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Document Control', url: '/document-control' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -938,7 +953,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Logistics', url: '/logistics' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -950,7 +965,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Procurement', url: '/procurement' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' },
         { title: 'Supplier Directory', url: '/supplier-directory' }
       ],
@@ -963,7 +978,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Safety', url: '/safety' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -978,7 +993,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Home', url: '/' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -990,7 +1005,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Ethics', url: '/ethics' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -1002,7 +1017,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Governance', url: '/governance' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}
@@ -1014,7 +1029,7 @@ const TEMPLATE_VARIATIONS = {
       sector: 'global',
       links: [
         { title: 'Document Control', url: '/document-control' },
-        { title: 'All Documents', url: '/all-documents' },
+        { title: 'Documents', url: '/all-documents' },
         { title: 'Email Management', url: '/email-management' }
       ],
       subsections: {}

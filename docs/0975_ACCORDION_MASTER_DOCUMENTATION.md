@@ -17,6 +17,24 @@
 - ⚠️ **Templates MUST be kept in sync manually - discrepancies cause prod/dev differences**
 - ⚠️ **Supabase stores only org/collaboration config, not structure**
 
+---
+
+### 🚨 Critical URL Pattern Warning (RECURRING ISSUE)
+
+**⚠️ URL Patterns In Accordion Links:**
+
+**❌ NEVER use:** `{ title: 'Link Name', url: '/#/route-name' }` (Causes double-hash routing!)
+
+**✅ ALWAYS use:** `{ title: 'Link Name', url: '/route-name' }` (React Router handles # automatically)
+
+**Real-World Consequence:**
+- Manual `/#/` inclusion → **Broken navigation** (double-hash routing)
+- Results in "Page Not Found" errors in dev/prod environments
+- This issue has occurred multiple times and causes significant debugging time
+- **Fix:** Remove manual `/#/` prefixes from all accordion link URLs
+
+---
+
 ## 📋 Common Task Checklist
 
 - [ ] Need new section? → Edit MASTER_TEMPLATE in accordion-sections-routes.js **AND** masterTemplate in accordion-fallback-data.js
@@ -152,6 +170,104 @@ Client rendering
 
 For detailed technical implementation of the dynamic accordion system, see:
 [0975_DYNAMIC_ACCORDION_IMPLEMENTATION_SUMMARY.md](./0975_DYNAMIC_ACCORDION_IMPLEMENTATION_SUMMARY.md)
+
+---
+
+## 🚨 Critical Link Ordering Guidelines
+
+### **SECTION LINK SEQUENCE REQUIREMENTS**
+
+**⚠️ MANDATORY STANDARD: All links within each accordion section MUST follow this exact ordering pattern:**
+
+1. **First Link:** Section title (main page link)
+2. **Subsequent Links:** Alphabetically ordered (A-Z)
+
+---
+
+### **✅ CORRECT EXAMPLE:**
+
+```javascript
+{
+  id: 'accordion-button-02400',
+  title: 'Safety',
+  display_order: 2400,
+  sector: 'global',
+  links: [
+    { title: 'Safety', url: '/safety' },                    // ← 1. Section title link first
+    { title: 'Contractor Vetting', url: '/contractor-vetting' }, // ← 2. Alphabetical order
+    { title: 'Documents', url: '/all-documents' },         // ← 3. C before E, I, S
+    { title: 'Email Management', url: '/email-management' }, // ← 4. E before I, S
+    { title: 'Inspections', url: '/inspections' }           // ← 5. I before S
+  ],
+  subsections: {}
+}
+```
+
+### **❌ INCORRECT EXAMPLE:**
+
+```javascript
+{
+  id: 'accordion-button-02400',
+  title: 'Safety',
+  display_order: 2400,
+  sector: 'global',
+  links: [
+    { title: 'Safety', url: '/safety' },                    // ✓ Correct position
+    { title: 'Inspections', url: '/inspections' },          // ✗ Should be after Email Management
+    { title: 'Contractor Vetting', url: '/contractor-vetting' }, // ✗ Should be before Documents
+    { title: 'Documents', url: '/all-documents' },         // ✗ Wrong alphabetical position
+    { title: 'Email Management', url: '/email-management' } // ✗ Wrong alphabetical position
+  ],
+  subsections: {}
+}
+```
+
+---
+
+### **📋 IMPLEMENTATION REQUIREMENTS:**
+
+**When adding/modifying accordion sections:**
+
+1. ✅ **Section Title First:** Always start with the section's main page link
+2. ✅ **Alphabetical Sort:** Secondary links MUST be sorted A-Z
+3. ✅ **Case-Insensitive:** Sorting ignores case differences
+4. ✅ **Ignore Special Characters:** Pure alphabetical sorting
+5. ✅ **Consistent Across Templates:** Apply to both server and client templates
+
+**Alphabetical Ordering Example:**
+- "Contractor Vetting" (C)
+- "Documents" (D)
+- "Email Management" (E)
+- "Inspections" (I)
+- "Safety" (S)
+
+---
+
+### **🚨 WHY THIS MATTERS:**
+
+**Inconsistent ordering creates:**
+- ❌ **Poor User Experience:** Users can't find links predictably
+- ❌ **Confusion:** Different sections with different ordering patterns
+- ❌ **Maintenance Issues:** Hard to spot when changes introduce inconsistency
+- ❌ **Professional Appearance:** Inconsistent navigation feels unpolished
+
+**Consistent alphabetical ordering provides:**
+- ✅ **Predictable Navigation:** Users know where to look for links
+- ✅ **Professional Interface:** Uniform, organized appearance
+- ✅ **Easy Maintenance:** Simple rules to follow when adding/modifying links
+- ✅ **Better UX:** Users can scan sections efficiently
+
+---
+
+### **🛠️ IMMEDIATE ACTION REQUIRED:**
+
+**Review ALL existing accordion sections and:**
+1. **Verify:** Section title is first link
+2. **Check:** Remaining links are in perfect alphabetical order
+3. **Fix:** Any sections with incorrect ordering (see problematic section above)
+4. **Apply:** To both templates (server + client)
+
+**This guideline MUST be followed for ALL future link additions and modifications.**
 
 ### Contracts Hierarchy Structure
 

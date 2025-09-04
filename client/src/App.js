@@ -7,6 +7,7 @@ import { ModalProvider as AppModalProvider } from "./components/modal/context/00
 
 // Import existing page components
 import ConstructionPage from "./pages/00300-construction/components/00300-construction-page.js";
+import DocumentVersionManagementPage from "./pages/00900-document-control/00900-document-version-management-page.js";
 import DocumentControlPage from "./pages/00900-document-control/components/00900-document-control-page.js";
 import PublicRelationsPageComponent from "./pages/02100-public-relations/components/02100-public-relations-page.js";
 import SafetyPage from "./pages/02400-safety/components/02400-safety-page.js";
@@ -19,6 +20,8 @@ import ScopeOfWorkPage from "./pages/01900-procurement/components/01900-scope-of
 // Import more existing page components
 import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
 import GovernancePage from "./pages/01300-governance/components/01300-governance-page.js";
+import DocumentApprovalPage from "./pages/01300-governance/01300-document-approval-page.js";
+import ApprovalMatrixPage from "./pages/01300-governance/01300-approval-matrix-page.js";
 import HealthPage from "./pages/01400-health/components/01400-health-page.js";
 import InspectionsPage from "./pages/02400-safety/02400-inspections/index.js";
 import ContractorVettingPage from "./pages/02400-safety/02400-contractor-vetting/index.js";
@@ -213,10 +216,16 @@ function App() {
                 path="/document-control"
                 element={<DocumentControlPage />}
               />
+              <Route
+                path="/document-version-management"
+                element={<DocumentVersionManagementPage />}
+              />
               <Route path="/environmental" element={<EnvironmentalPage />} />
               <Route path="/ethics" element={<EthicsPage />} />
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/governance" element={<GovernancePage />} />
+              <Route path="/01300-document-approval" element={<DocumentApprovalPage />} />
+              <Route path="/01300-approval-matrix" element={<ApprovalMatrixPage />} />
               <Route path="/health" element={<HealthPage />} />
               <Route path="/inspections" element={<InspectionsPage />} />
               <Route path="/human-resources" element={<HumanResourcesPage />} />

@@ -307,7 +307,7 @@ async storeEmailContent(email) {
 2. `0240_EMAIL_UI_IMPROVEMENTS.md` - UI components and alignment
 3. `0290_EMAIL_STORAGE_ARCHITECTURE_ANALYSIS.md` - Storage architecture
 4. `1300_03010_EMAIL_MANAGEMENT_AUDIT.md` - Implementation verification
-5. `HYBRID_EMAIL_SYSTEM_COMPLETE.md` - System overview
+5. `1300_99999_HYBRID_EMAIL_SYSTEM_COMPLETE.md` - System overview
 
 ### Version History
 | Version | Date | Changes |
