@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 
 // Import all routers
 import deletePageRouter from "./src/routes/delete-page.js";
+import enhancedRoutingRouter from "./src/routes/enhanced-routing-routes.js";
 import documentRouter from "./src/routes/document-management-routes.js";
 import flowiseDocumentsRouter from "./src/routes/flowise-documents-routes.js";
 import chatbotRouter from "./src/routes/chatbot-routes.js";
@@ -20,7 +21,7 @@ import emailSendRoutes from "./src/routes/email-send-routes.js";
 import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
 import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
-// import drawingComparisonRouter from "./routes/drawing-analysis.js"; // Commented out due to syntax error
+// import drawingComparisonRouter from "./src/routes/drawing-analysis.js"; // Commented out due to syntax error
 import promptsRouter from "./src/routes/prompts-routes.js";
 import timesheetRouter from "./src/routes/timesheet-routes.js";
 import externalApiRouter from "./src/routes/external-api-routes.js";
@@ -83,6 +84,9 @@ if (devAuthBypass) {
 
 // Use the new delete-page router
 app.use("/api", deletePageRouter);
+
+// Use the enhanced routing router
+app.use("/api/routing", enhancedRoutingRouter);
 
 // Use the new document router
 app.use("/api", documentRouter);
