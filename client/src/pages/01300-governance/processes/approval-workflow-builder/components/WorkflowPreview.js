@@ -258,20 +258,20 @@ const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
               <>
                 {/* Approved path */}
                 <div className="outcome approved">
-                  <div className="outcome-icon">✅</div>
+                  <div className="outcome-icon">✔️</div>
                   <div className="outcome-label">Approved</div>
                 </div>
 
                 {/* Rejected path */}
                 <div className="outcome rejected">
-                  <div className="outcome-icon">❌</div>
+                  <div className="outcome-icon">✗</div>
                   <div className="outcome-label">Rejected</div>
                 </div>
 
                 {/* Escalated path */}
                 {previewData.nodes.some(n => n.type === 'escalation') && (
                   <div className="outcome escalated">
-                    <div className="outcome-icon">⏰</div>
+                    <div className="outcome-icon">⚡</div>
                     <div className="outcome-label">Escalated</div>
                   </div>
                 )}

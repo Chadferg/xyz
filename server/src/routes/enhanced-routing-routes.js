@@ -21,14 +21,14 @@
  *   PUT    /api/routing/notifications/:notificationId/read
  */
 
-import express from 'express';
+import express from "express";
 const router = express.Router();
 
 // Import the enhanced routing controller
-import enhancedRoutingController from '../controllers/enhanced-routing-controller.js';
+import enhancedRoutingController from "../controllers/enhanced-routing-controller.js";
 
 // Import validation middleware (express-validator)
-import { body, param, validationResult } from 'express-validator';
+import { body, param, validationResult } from "express-validator";
 
 // ====================
 // TEMPLATE MANAGEMENT ENDPOINTS
@@ -43,7 +43,7 @@ import { body, param, validationResult } from 'express-validator';
  * - isActive: Filter by active status (default: true)
  * - organizationId: Filter by organization
  */
-router.get('/templates', enhancedRoutingController.getTemplates);
+router.get("/templates", enhancedRoutingController.getTemplates);
 
 /**
  * GET /api/routing/templates/:templateId
@@ -52,9 +52,11 @@ router.get('/templates', enhancedRoutingController.getTemplates);
  * Returns template info with all steps and participants
  */
 router.get(
-  '/templates/:templateId',
+  "/templates/:templateId",
   [
-    param('templateId').isInt({ min: 1 }).withMessage('Template ID must be a positive integer')
+    param("templateId")
+      .isInt({ min: 1 })
+      .withMessage("Template ID must be a positive integer"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -62,7 +64,7 @@ router.get(
       return res.status(400).json({
         success: false,
         errors: errors.array(),
-        message: 'Validation failed'
+        message: "Validation failed",
       });
     }
     next();
@@ -102,14 +104,35 @@ router.get(
  * }
  */
 router.post(
-  '/templates',
+  "/templates",
   [
-    body('templateName').trim().notEmpty().withMessage('Template name is required'),
-    body('documentType').isIn(['Contract', 'Technical', 'Financial', 'Project', 'Safety', 'Procurement']).withMessage('Invalid document type'),
-    body('steps').isArray({ min: 1 }).withMessage('At least one step is required'),
-    body('steps.*.stepName').trim().notEmpty().withMessage('Each step must have a name'),
-    body('steps.*.stepType').isIn(['review', 'approval', 'signing', 'collaboration']).withMessage('Invalid step type'),
-    body('steps.*.routingMode').isIn(['sequential', 'parallel', 'any']).withMessage('Invalid routing mode')
+    body("templateName")
+      .trim()
+      .notEmpty()
+      .withMessage("Template name is required"),
+    body("documentType")
+      .isIn([
+        "Contract",
+        "Technical",
+        "Financial",
+        "Project",
+        "Safety",
+        "Procurement",
+      ])
+      .withMessage("Invalid document type"),
+    body("steps")
+      .isArray({ min: 1 })
+      .withMessage("At least one step is required"),
+    body("steps.*.stepName")
+      .trim()
+      .notEmpty()
+      .withMessage("Each step must have a name"),
+    body("steps.*.stepType")
+      .isIn(["review", "approval", "signing", "collaboration"])
+      .withMessage("Invalid step type"),
+    body("steps.*.routingMode")
+      .isIn(["sequential", "parallel", "any"])
+      .withMessage("Invalid routing mode"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -117,7 +140,7 @@ router.post(
       return res.status(400).json({
         success: false,
         errors: errors.array(),
-        message: 'Validation failed'
+        message: "Validation failed",
       });
     }
     next();
@@ -144,13 +167,19 @@ router.post(
  * }
  */
 router.post(
-  '/workflows',
+  "/workflows",
   [
-    body('documentId').isInt({ min: 1 }).withMessage('Document ID is required'),
-    body('versionId').isInt({ min: 1 }).withMessage('Version ID is required'),
-    body('templateId').isInt({ min: 1 }).withMessage('Template ID is required'),
-    body('deadline').optional().isISO8601().withMessage('Deadline must be a valid ISO date'),
-    body('customParticipants').optional().isArray().withMessage('Custom participants must be an array')
+    body("documentId").isInt({ min: 1 }).withMessage("Document ID is required"),
+    body("versionId").isInt({ min: 1 }).withMessage("Version ID is required"),
+    body("templateId").isInt({ min: 1 }).withMessage("Template ID is required"),
+    body("deadline")
+      .optional()
+      .isISO8601()
+      .withMessage("Deadline must be a valid ISO date"),
+    body("customParticipants")
+      .optional()
+      .isArray()
+      .withMessage("Custom participants must be an array"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -158,7 +187,7 @@ router.post(
       return res.status(400).json({
         success: false,
         errors: errors.array(),
-        message: 'Validation failed'
+        message: "Validation failed",
       });
     }
     next();
@@ -171,9 +200,11 @@ router.post(
  * Get detailed status and progress of a specific workflow
  */
 router.get(
-  '/workflows/:workflowId',
+  "/workflows/:workflowId",
   [
-    param('workflowId').isInt({ min: 1 }).withMessage('Workflow ID must be a positive integer')
+    param("workflowId")
+      .isInt({ min: 1 })
+      .withMessage("Workflow ID must be a positive integer"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -181,7 +212,7 @@ router.get(
       return res.status(400).json({
         success: false,
         errors: errors.array(),
-        message: 'Validation failed'
+        message: "Validation failed",
       });
     }
     next();
@@ -201,12 +232,21 @@ router.get(
  * }
  */
 router.post(
-  '/workflows/:workflowId/actions/:actionId',
+  "/workflows/:workflowId/actions/:actionId",
   [
-    param('workflowId').isInt({ min: 1 }).withMessage('Workflow ID must be a positive integer'),
-    param('actionId').isInt({ min: 1 }).withMessage('Action ID must be a positive integer'),
-    body('actionType').isIn(['approve', 'reject', 'review', 'forward', 'escalate']).withMessage('Invalid action type'),
-    body('comment').optional().isLength({ max: 1000 }).withMessage('Comment too long')
+    param("workflowId")
+      .isInt({ min: 1 })
+      .withMessage("Workflow ID must be a positive integer"),
+    param("actionId")
+      .isInt({ min: 1 })
+      .withMessage("Action ID must be a positive integer"),
+    body("actionType")
+      .isIn(["approve", "reject", "review", "forward", "escalate"])
+      .withMessage("Invalid action type"),
+    body("comment")
+      .optional()
+      .isLength({ max: 1000 })
+      .withMessage("Comment too long"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -214,7 +254,7 @@ router.post(
       return res.status(400).json({
         success: false,
         errors: errors.array(),
-        message: 'Validation failed'
+        message: "Validation failed",
       });
     }
     next();
@@ -230,16 +270,18 @@ router.post(
  * - Initiator of the workflow
  * - Current participant requiring action
  */
-router.get('/workflows/active', enhancedRoutingController.getActiveWorkflows);
+router.get("/workflows/active", enhancedRoutingController.getActiveWorkflows);
 
 /**
  * GET /api/routing/workflows/:workflowId/history
  * Get complete audit history and timeline for a workflow
  */
 router.get(
-  '/workflows/:workflowId/history',
+  "/workflows/:workflowId/history",
   [
-    param('workflowId').isInt({ min: 1 }).withMessage('Workflow ID must be a positive integer')
+    param("workflowId")
+      .isInt({ min: 1 })
+      .withMessage("Workflow ID must be a positive integer"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -247,7 +289,7 @@ router.get(
       return res.status(400).json({
         success: false,
         errors: errors.array(),
-        message: 'Validation failed'
+        message: "Validation failed",
       });
     }
     next();
@@ -282,16 +324,18 @@ router.get(
  *   }]
  * }
  */
-router.get('/notifications', enhancedRoutingController.getNotifications);
+router.get("/notifications", enhancedRoutingController.getNotifications);
 
 /**
  * PUT /api/routing/notifications/:notificationId/read
  * Mark a notification as read
  */
 router.put(
-  '/notifications/:notificationId/read',
+  "/notifications/:notificationId/read",
   [
-    param('notificationId').isInt({ min: 1 }).withMessage('Notification ID must be a positive integer')
+    param("notificationId")
+      .isInt({ min: 1 })
+      .withMessage("Notification ID must be a positive integer"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -299,7 +343,7 @@ router.put(
       return res.status(400).json({
         success: false,
         errors: errors.array(),
-        message: 'Validation failed'
+        message: "Validation failed",
       });
     }
     next();
@@ -321,7 +365,7 @@ router.put(
  * - Average completion times
  * - Overdue workflows
  */
-router.get('/dashboard/overview', async (req, res) => {
+router.get("/dashboard/overview", async (req, res) => {
   try {
     // This would be implemented with admin-level database queries
     // For now, return mock data
@@ -330,18 +374,18 @@ router.get('/dashboard/overview', async (req, res) => {
       activeWorkflows: 15,
       completedWorkflows: 42,
       overdueWorkflows: 2,
-      averageCompletionHours: 24.5
+      averageCompletionHours: 24.5,
     };
 
     res.json({
       success: true,
-      overview
+      overview,
     });
   } catch (error) {
-    console.error('Error getting dashboard overview:', error);
+    console.error("Error getting dashboard overview:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve dashboard overview'
+      message: "Failed to retrieve dashboard overview",
     });
   }
 });
@@ -350,30 +394,30 @@ router.get('/dashboard/overview', async (req, res) => {
  * GET /api/routing/dashboard/performance
  * Get detailed performance metrics for routing system
  */
-router.get('/dashboard/performance', async (req, res) => {
+router.get("/dashboard/performance", async (req, res) => {
   try {
     // This would query actual performance data
     // For now, return mock data
     const performance = {
-      averageWorkflowDuration: '28.5 hours',
-      completionRate: '89%',
-      escalationRate: '3.2%',
+      averageWorkflowDuration: "28.5 hours",
+      completionRate: "89%",
+      escalationRate: "3.2%",
       mostUsedTemplates: [
-        { name: 'Standard Technical Document Review', usage: 25 },
-        { name: 'Contract Approval Chain', usage: 18 },
-        { name: 'Project Change Request', usage: 12 }
-      ]
+        { name: "Standard Technical Document Review", usage: 25 },
+        { name: "Contract Approval Chain", usage: 18 },
+        { name: "Project Change Request", usage: 12 },
+      ],
     };
 
     res.json({
       success: true,
-      performance
+      performance,
     });
   } catch (error) {
-    console.error('Error getting performance metrics:', error);
+    console.error("Error getting performance metrics:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to retrieve performance metrics'
+      message: "Failed to retrieve performance metrics",
     });
   }
 });
@@ -386,19 +430,19 @@ router.get('/dashboard/performance', async (req, res) => {
  * GET /api/routing/templates/types
  * Get valid document types for template creation
  */
-router.get('/templates/types', (req, res) => {
+router.get("/templates/types", (req, res) => {
   const documentTypes = [
-    { value: 'Contract', label: 'Contract' },
-    { value: 'Technical', label: 'Technical Document' },
-    { value: 'Financial', label: 'Financial Document' },
-    { value: 'Project', label: 'Project Document' },
-    { value: 'Safety', label: 'Safety Document' },
-    { value: 'Procurement', label: 'Procurement Document' }
+    { value: "Contract", label: "Contract" },
+    { value: "Technical", label: "Technical Document" },
+    { value: "Financial", label: "Financial Document" },
+    { value: "Project", label: "Project Document" },
+    { value: "Safety", label: "Safety Document" },
+    { value: "Procurement", label: "Procurement Document" },
   ];
 
   res.json({
     success: true,
-    documentTypes
+    documentTypes,
   });
 });
 
@@ -406,18 +450,18 @@ router.get('/templates/types', (req, res) => {
  * GET /api/routing/step/action-types
  * Get valid action types for routing steps
  */
-router.get('/step/action-types', (req, res) => {
+router.get("/step/action-types", (req, res) => {
   const actionTypes = [
-    { value: 'approve', label: 'Approve' },
-    { value: 'reject', label: 'Reject' },
-    { value: 'review', label: 'Review' },
-    { value: 'forward', label: 'Forward' },
-    { value: 'escalate', label: 'Escalate' }
+    { value: "approve", label: "Approve" },
+    { value: "reject", label: "Reject" },
+    { value: "review", label: "Review" },
+    { value: "forward", label: "Forward" },
+    { value: "escalate", label: "Escalate" },
   ];
 
   res.json({
     success: true,
-    actionTypes
+    actionTypes,
   });
 });
 
@@ -425,22 +469,65 @@ router.get('/step/action-types', (req, res) => {
  * GET /api/routing/participants/roles
  * Get common role names for participant assignment
  */
-router.get('/participants/roles', (req, res) => {
+router.get("/participants/roles", (req, res) => {
   const roles = [
-    { value: 'document_control', label: 'Document Control' },
-    { value: 'senior_engineer', label: 'Senior Engineer' },
-    { value: 'engineering_director', label: 'Engineering Director' },
-    { value: 'general_counsel', label: 'General Counsel' },
-    { value: 'finance_director', label: 'Finance Director' },
-    { value: 'ceo', label: 'CEO' },
-    { value: 'project_manager', label: 'Project Manager' },
-    { value: 'safety_officer', label: 'Safety Officer' }
+    { value: "document_control", label: "Document Control" },
+    { value: "senior_engineer", label: "Senior Engineer" },
+    { value: "engineering_director", label: "Engineering Director" },
+    { value: "general_counsel", label: "General Counsel" },
+    { value: "finance_director", label: "Finance Director" },
+    { value: "ceo", label: "CEO" },
+    { value: "project_manager", label: "Project Manager" },
+    { value: "safety_officer", label: "Safety Officer" },
   ];
 
   res.json({
     success: true,
-    roles
+    roles,
   });
+});
+
+// DEBUG: Simple endpoint to verify data
+router.get('/debug', async (req, res) => {
+  try {
+    // Import Supabase directly
+    const { createClient } = await import('@supabase/supabase-js');
+
+    // Get environment variables
+    const dotenv = await import('dotenv');
+    dotenv.config({ path: '../../../.env' });
+
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    console.log('DEBUG: Checking Supabase tables...');
+
+    // Check if table exists
+    const { data: templates, error } = await supabase
+      .from('document_routing_templates')
+      .select('*');
+
+    if (error) {
+      throw error;
+    }
+
+    console.log('DEBUG: Found templates:', templates?.length || 0);
+
+    return res.json({
+      success: true,
+      templates: templates || [],
+      count: templates?.length || 0
+    });
+
+  } catch (err) {
+    console.error('DEBUG: Error:', err);
+    return res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
 });
 
 export default router;

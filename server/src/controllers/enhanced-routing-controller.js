@@ -10,33 +10,21 @@
  * - Progress tracking and audit trails
  */
 
-let pool = null;
+import { createClient } from "@supabase/supabase-js";
+import dotenv from "dotenv";
 
-// Async initialization function to handle database connection
-async function initializeDatabase() {
-  try {
-    const databaseModule = await import('../config/database.js');
-    return databaseModule.default;
-  } catch (error) {
-    console.log('Database config not found - using mock for testing');
-    // Create mock pool for testing without database
-    return {
-      query: () => Promise.resolve({ rows: [] }),
-      end: () => Promise.resolve()
-    };
-  }
-}
+// Load environment variables
+dotenv.config({ path: "../../../.env" });
 
-// Initialize pool asynchronously
-initializeDatabase().then(dbPool => {
-  pool = dbPool;
-}).catch(error => {
-  console.error('Failed to initialize database:', error);
-  pool = {
-    query: () => Promise.resolve({ rows: [] }),
-    end: () => Promise.resolve()
-  };
-});
+// Initialize Supabase client with fallback for development
+const supabaseUrl = process.env.SUPABASE_URL || "https://placeholder.supabase.co";
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "placeholder-key";
+
+console.log('[ROUTING_CONTROLLER] Initializing Supabase client...');
+console.log('[ROUTING_CONTROLLER] Supabase URL:', supabaseUrl ? 'SET' : 'NOT SET');
+console.log('[ROUTING_CONTROLLER] Service Key:', supabaseKey ? 'SET' : 'NOT SET');
+
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 /**
  * Enhanced Routing Controller Class
@@ -54,48 +42,106 @@ class EnhancedRoutingController {
     try {
       const { documentType, isActive = true, organizationId } = req.query;
 
-      let query = `
-        SELECT
+      console.log('[ROUTING_CONTROLLER] Getting templates with filters:', {
+        documentType, isActive, organizationId
+      });
+
+      // First, let's check if the table exists by doing a raw query
+      console.log('[ROUTING_CONTROLLER] Checking Supabase connection...');
+      const { data, error: tableCheckError } = await supabase
+        .from('document_routing_templates')
+        .select('count', { count: 'exact', head: true });
+
+      if (tableCheckError) {
+        console.error('[ROUTING_CONTROLLER] Table check error:', tableCheckError);
+        console.error('[ROUTING_CONTROLLER] Error details:', {
+          message: tableCheckError.message,
+          details: tableCheckError.details,
+          hint: tableCheckError.hint
+        });
+      } else {
+        console.log(`[ROUTING_CONTROLLER] Table exists, count: ${data}`);
+      }
+
+      let query = supabase
+        .from('document_routing_templates')
+        .select(`
           id, template_name, template_description,
           document_type, organization_id, creator_id,
-          is_active, is_default, created_at, updated_at,
-          (SELECT COUNT(*) FROM routing_template_steps WHERE template_id = drt.id) as step_count
-        FROM document_routing_templates drt
-        WHERE 1=1
-      `;
+          is_active, is_default, created_at, updated_at
+        `);
 
-      const params = [];
-      let paramIndex = 1;
-
+      // Apply filters
       if (isActive !== undefined) {
-        query += ` AND is_active = $${paramIndex}`;
-        params.push(isActive === 'true');
-        paramIndex++;
+        // Properly convert to boolean - handles both string and boolean inputs
+        let activeFilter;
+        if (typeof isActive === 'boolean') {
+          activeFilter = isActive;
+        } else if (typeof isActive === 'string') {
+          activeFilter = isActive.toLowerCase() === 'true';
+        } else {
+          activeFilter = Boolean(isActive);
+        }
+        query = query.eq('is_active', activeFilter);
+        console.log(`[ROUTING_CONTROLLER] Applied is_active filter: ${activeFilter} (input was: ${isActive}, type: ${typeof isActive})`);
       }
 
       if (documentType) {
-        query += ` AND document_type = $${paramIndex}`;
-        params.push(documentType);
-        paramIndex++;
+        query = query.eq('document_type', documentType);
+        console.log(`[ROUTING_CONTROLLER] Applied documentType filter: ${documentType}`);
       }
 
       if (organizationId) {
-        query += ` AND (organization_id = $${paramIndex} OR organization_id IS NULL)`;
-        params.push(organizationId);
-        paramIndex++;
+        query = query.or(`organization_id.eq.${organizationId},organization_id.is.null`);
+        console.log(`[ROUTING_CONTROLLER] Applied organizationId filter`);
       }
 
-      query += ' ORDER BY template_name';
+      query = query.order('template_name');
 
-      const result = await pool.query(query, params);
+      console.log('[ROUTING_CONTROLLER] Executing query...');
+      const { data: templates, error } = await query;
+
+      if (error) {
+        console.error('[ROUTING_CONTROLLER] Supabase query error:', error);
+        console.error('[ROUTING_CONTROLLER] Error details:', JSON.stringify(error, null, 2));
+        throw error;
+      }
+
+      console.log(`[ROUTING_CONTROLLER] Query successful, found ${templates?.length || 0} templates`);
+
+      if (templates && templates.length > 0) {
+        console.log('[ROUTING_CONTROLLER] Template IDs found:', templates.map(t => t.id));
+      }
+
+      // Add step count for each template
+      if (templates && templates.length > 0) {
+        for (let i = 0; i < templates.length; i++) {
+          const template = templates[i];
+          console.log(`[ROUTING_CONTROLLER] Getting step count for template ${template.id}`);
+          const { count, error: countError } = await supabase
+            .from('routing_template_steps')
+            .select('*', { count: 'exact', head: true })
+            .eq('template_id', template.id);
+
+          if (countError) {
+            console.warn('[ROUTING_CONTROLLER] Error getting step count for template', template.id, countError);
+          } else {
+            template.step_count = count || 0;
+            console.log(`[ROUTING_CONTROLLER] Template ${template.id} has ${count} steps`);
+          }
+        }
+      }
+
+      console.log('[ROUTING_CONTROLLER] Sending response with', (templates || []).length, 'templates');
 
       return res.json({
         success: true,
-        templates: result.rows
+        templates: templates || []
       });
 
     } catch (error) {
-      console.error('Error getting routing templates:', error);
+      console.error('[ROUTING_CONTROLLER] Error getting routing templates:', error);
+      console.error('[ROUTING_CONTROLLER] Error details:', error.message, error.stack);
       return res.status(500).json({
         success: false,
         message: 'Failed to retrieve routing templates',
@@ -187,7 +233,9 @@ class EnhancedRoutingController {
         steps
       } = req.body;
 
-      const userId = req.user?.id || 'system';
+      const userId = req.user?.id || null;
+
+      console.log('[CREATE_TEMPLATE] Creating template:', { templateName, documentType, stepsCount: steps?.length });
 
       // Validate steps
       if (!steps || !Array.isArray(steps) || steps.length === 0) {
@@ -197,96 +245,106 @@ class EnhancedRoutingController {
         });
       }
 
-      // Start transaction
-      const client = await pool.connect();
+      // Insert template using Supabase
+      const { data: template, error: templateError } = await supabase
+        .from('document_routing_templates')
+        .insert({
+          template_name: templateName,
+          template_description: templateDescription,
+          document_type: documentType,
+          organization_id: organizationId,
+          creator_id: userId,
+          is_active: true,
+          is_default: false
+        })
+        .select()
+        .single();
 
-      try {
-        await client.query('BEGIN');
-
-        // Create template
-        const templateResult = await client.query(`
-          INSERT INTO document_routing_templates (
-            template_name, template_description,
-            document_type, organization_id, creator_id
-          ) VALUES ($1, $2, $3, $4, $5)
-          RETURNING *
-        `, [
-          templateName,
-          templateDescription,
-          documentType,
-          organizationId,
-          userId
-        ]);
-
-        const templateId = templateResult.rows[0].id;
-
-        // Create steps and participants
-        for (const [index, step] of steps.entries()) {
-          const stepResult = await client.query(`
-            INSERT INTO routing_template_steps (
-              template_id, step_order, step_name, step_description,
-              step_type, routing_mode, required_approvals,
-              deadline_hours, escalate_after_hours, escalate_to_role,
-              is_optional, auto_advance
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-            RETURNING id
-          `, [
-            templateId,
-            index + 1,
-            step.stepName,
-            step.stepDescription,
-            step.stepType,
-            step.routingMode,
-            step.requiredApprovals,
-            step.deadlineHours,
-            step.escalateAfterHours,
-            step.escalateToRole,
-            step.isOptional || false,
-            step.autoAdvance || false
-          ]);
-
-          const stepId = stepResult.rows[0].id;
-
-          // Create participants for this step
-          if (step.participants && Array.isArray(step.participants)) {
-            for (const participant of step.participants) {
-              await client.query(`
-                INSERT INTO routing_step_participants (
-                  step_id, participant_type, participant_identifier,
-                  required, notification_enabled, notification_priority
-                ) VALUES ($1, $2, $3, $4, $5, $6)
-              `, [
-                stepId,
-                participant.participantType,
-                participant.participantIdentifier,
-                participant.required !== false,
-                participant.notificationEnabled !== false,
-                participant.notificationPriority || 'normal'
-              ]);
-            }
-          }
-        }
-
-        await client.query('COMMIT');
-
-        // Get complete template with steps
-        const completeTemplate = await this.getTemplateDetails(templateId);
-
-        return res.status(201).json({
-          success: true,
-          message: 'Routing template created successfully',
-          template: completeTemplate
-        });
-
-      } catch (error) {
-        await client.query('ROLLBACK');
-        throw error;
-      } finally {
-        client.release();
+      if (templateError) {
+        console.error('[CREATE_TEMPLATE] Template insert error:', templateError);
+        throw templateError;
       }
 
+      const templateId = template.id;
+      console.log('[CREATE_TEMPLATE] Template created with ID:', templateId);
+
+      // Insert steps
+      const stepInserts = [];
+      for (const [index, step] of steps.entries()) {
+        stepInserts.push({
+          template_id: templateId,
+          step_order: index + 1,
+          step_name: step.stepName,
+          step_description: step.stepDescription,
+          step_type: step.stepType,
+          routing_mode: step.routingMode,
+          required_approvals: step.requiredApprovals,
+          deadline_hours: step.deadlineHours,
+          escalate_after_hours: step.escalateAfterHours,
+          escalate_to_role: step.escalateToRole,
+          is_optional: step.isOptional || false,
+          auto_advance: step.autoAdvance || false
+        });
+      }
+
+      const { data: insertedSteps, error: stepsError } = await supabase
+        .from('routing_template_steps')
+        .insert(stepInserts)
+        .select();
+
+      if (stepsError) {
+        console.error('[CREATE_TEMPLATE] Steps insert error:', stepsError);
+        throw stepsError;
+      }
+
+      // Insert participants for each step
+      const participantInserts = [];
+      for (let i = 0; i < insertedSteps.length; i++) {
+        const step = steps[i];
+        const insertedStep = insertedSteps[i];
+
+        if (step.participants && Array.isArray(step.participants)) {
+          for (const participant of step.participants) {
+            participantInserts.push({
+              step_id: insertedStep.id,
+              participant_type: participant.participantType,
+              participant_identifier: participant.participantIdentifier,
+              required: participant.required !== false,
+              notification_enabled: participant.notificationEnabled !== false,
+              notification_priority: participant.notificationPriority || 'normal'
+            });
+          }
+        }
+      }
+
+      if (participantInserts.length > 0) {
+        const { error: participantsError } = await supabase
+          .from('routing_step_participants')
+          .insert(participantInserts);
+
+        if (participantsError) {
+          console.error('[CREATE_TEMPLATE] Participants insert error:', participantsError);
+          throw participantsError;
+        }
+      }
+
+      // Log template creation
+      console.log('[CREATE_TEMPLATE] Template created successfully');
+      console.log('- Template:', templateName);
+      console.log('- Steps:', steps.length);
+      console.log('- Participants:', participantInserts.length);
+
+      return res.status(201).json({
+        success: true,
+        message: 'Routing template created successfully',
+        template: {
+          ...template,
+          steps: insertedSteps
+        }
+      });
+
     } catch (error) {
-      console.error('Error creating routing template:', error);
+      console.error('[CREATE_TEMPLATE] Error creating routing template:', error);
       return res.status(500).json({
         success: false,
         message: 'Failed to create routing template',

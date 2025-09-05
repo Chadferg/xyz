@@ -26,7 +26,8 @@ import {
 } from "../controllers/advanced-document-management.js";
 
 // Enhanced version control with approval workflows
-const enhancedVersionControlController = await import("../controllers/enhanced-version-control.js").then(m => m.default || m);
+// Temporarily disabled for deployment fix - re-enable after resolving express-validator issue
+// const enhancedVersionControlController = await import("../controllers/enhanced-version-control.js").then(m => m.default || m);
 
 const router = express.Router();
 

@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS document_routing_templates (
   template_description TEXT,
   document_type VARCHAR(100), -- Technical, Contract, Financial, etc.
   organization_id BIGINT,
-  creator_id UUID REFERENCES users(id),
+  creator_id UUID REFERENCES user_management(user_id),
   is_active BOOLEAN DEFAULT true,
   is_default BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -62,13 +62,13 @@ CREATE TABLE IF NOT EXISTS routing_step_participants (
 -- Active document routing workflows (instances of templates)
 CREATE TABLE IF NOT EXISTS document_routing_workflows (
   id BIGSERIAL PRIMARY KEY,
-  document_id BIGINT REFERENCES a_00900_doccontrol_documents(id),
+  document_id UUID REFERENCES a_00900_doccontrol_documents(id),
   version_id BIGINT REFERENCES a_00900_doccontrol_document_versions(id),
   template_id BIGINT REFERENCES document_routing_templates(id),
   workflow_name VARCHAR(300),
   workflow_status VARCHAR(50) DEFAULT 'active', -- active, completed, cancelled, paused
   current_step_order INTEGER DEFAULT 1,
-  initiated_by UUID REFERENCES users(id),
+  initiated_by UUID REFERENCES user_management(user_id),
   deadline TIMESTAMPTZ,
   completed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS workflow_routing_steps (
 CREATE TABLE IF NOT EXISTS routing_step_actions (
   id BIGSERIAL PRIMARY KEY,
   routing_step_id BIGINT REFERENCES workflow_routing_steps(id) ON DELETE CASCADE,
-  participant_id UUID REFERENCES users(id),
+  participant_id UUID REFERENCES user_management(user_id),
   participant_role VARCHAR(100),
   action_type VARCHAR(50) NOT NULL, -- approve, reject, review, forward, escalate
   action_status VARCHAR(50) DEFAULT 'pending', -- pending, completed, failed
@@ -116,11 +116,11 @@ CREATE TABLE IF NOT EXISTS routing_step_actions (
 CREATE TABLE IF NOT EXISTS document_routing_history (
   id BIGSERIAL PRIMARY KEY,
   workflow_id BIGINT REFERENCES document_routing_workflows(id) ON DELETE CASCADE,
-  document_id BIGINT REFERENCES a_00900_doccontrol_documents(id),
+  document_id UUID REFERENCES a_00900_doccontrol_documents(id),
   version_id BIGINT REFERENCES a_00900_doccontrol_document_versions(id),
   action_type VARCHAR(100) NOT NULL,
   action_description TEXT,
-  actor_id UUID REFERENCES users(id),
+  actor_id UUID REFERENCES user_management(user_id),
   actor_role VARCHAR(100),
   old_status VARCHAR(50),
   new_status VARCHAR(50),
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS routing_notifications (
   id BIGSERIAL PRIMARY KEY,
   workflow_id BIGINT REFERENCES document_routing_workflows(id) ON DELETE CASCADE,
   routing_step_id BIGINT REFERENCES workflow_routing_steps(id) ON DELETE CASCADE,
-  recipient_id UUID REFERENCES users(id),
+  recipient_id UUID REFERENCES user_management(user_id),
   recipient_role VARCHAR(100),
   notification_type VARCHAR(50) NOT NULL, -- action_required, deadline, escalation, reminder
   notification_priority VARCHAR(20) DEFAULT 'normal',
@@ -191,7 +191,7 @@ CREATE INDEX IF NOT EXISTS idx_routing_step_participants_step ON routing_step_pa
 
 -- Function to initiate a new routing workflow
 CREATE OR REPLACE FUNCTION fn_routing_initiate_workflow(
-  p_document_id BIGINT,
+  p_document_id UUID,
   p_version_id BIGINT,
   p_template_id BIGINT,
   p_initiator_id UUID,
@@ -570,7 +570,7 @@ INSERT INTO document_routing_templates (
   'Standard approval workflow for technical documents with engineering review',
   'Technical',
   NULL,
-  (SELECT id FROM users LIMIT 1),
+  (SELECT user_id FROM user_management LIMIT 1),
   true,
   false
 ), (
@@ -578,7 +578,7 @@ INSERT INTO document_routing_templates (
   'Multi-step approval workflow for contracts with legal and financial review',
   'Contract',
   NULL,
-  (SELECT id FROM users LIMIT 1),
+  (SELECT user_id FROM user_management LIMIT 1),
   true,
   false
 ), (
@@ -586,7 +586,7 @@ INSERT INTO document_routing_templates (
   'Parallel approval workflow for project change requests',
   'Project',
   NULL,
-  (SELECT id FROM users LIMIT 1),
+  (SELECT user_id FROM user_management LIMIT 1),
   true,
   false
 );

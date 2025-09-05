@@ -151,7 +151,9 @@ const ApprovalStepComponent = ({ component, index, onUpdate, onRemove }) => {
           <div className="step-icon">{getIcon()}</div>
           <div className="step-title-section">
             <div className="step-number">#{index + 1}</div>
-            <div className="step-title">{getStepTitle()}</div>
+            <div className="step-title" title={getStepTitle()}>
+              {getStepTitle()}
+            </div>
           </div>
           <div className={`step-status ${validation.status}`}>
             <span title={validation.message}>{validation.icon}</span>

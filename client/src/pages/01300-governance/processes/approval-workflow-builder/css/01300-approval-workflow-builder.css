@@ -57,17 +57,20 @@
 
 .workflow-builder-container {
   display: grid;
-  grid-template-columns: 300px 1fr 350px;
+  grid-template-columns: minmax(280px, 320px) 1fr 1fr;
   gap: var(--spacing-md);
   padding: var(--spacing-md);
-  min-height: calc(100vh - 80px);
+  min-height: calc(100vh - 120px);
+  overflow: hidden;
 }
 
 .left-panel, .center-panel, .right-panel {
   background: var(--white);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
-  overflow: hidden;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .center-panel {
@@ -214,6 +217,8 @@
   padding: var(--spacing-md);
   height: 100%;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .palette-header h3 {
@@ -651,11 +656,14 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
+  min-width: 0;
 }
 
 .step-icon {
   font-size: var(--font-size-xl);
   flex-shrink: 0;
+  margin-right: var(--spacing-sm);
+  line-height: 1;
 }
 
 .step-title-section {
@@ -678,6 +686,11 @@
   color: var(--dark-gray);
   font-size: var(--font-size-sm);
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
 .step-status {
@@ -868,6 +881,8 @@
   padding: var(--spacing-md);
   height: 100%;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .preview-header {
@@ -1091,9 +1106,18 @@
   box-shadow: var(--shadow-lg);
 }
 
-.outcome.approved { right: 20px; border: 2px solid var(--success-color); }
-.outcome.rejected { right: 100px; border: 2px solid var(--danger-color); }
-.outcome.escalated { right: 180px; border: 2px solid var(--warning-color); }
+.outcome.approved {
+  right: 20px;
+  border: 3px solid var(--success-color);
+}
+.outcome.rejected {
+  right: 100px;
+  border: 3px solid var(--danger-color);
+}
+.outcome.escalated {
+  right: 180px;
+  border: 3px solid var(--warning-color);
+}
 
 .outcome-icon {
   font-size: var(--font-size-lg);
@@ -1262,6 +1286,106 @@
   }
 }
 
+/* Templates Table Styles */
+.templates-preview {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+}
+
+.templates-preview h4 {
+  margin: 0 0 var(--spacing-md) 0;
+  color: var(--dark-gray);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.templates-table-container {
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.templates-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.templates-table th {
+  background: var(--primary-light);
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: left;
+  font-weight: 600;
+  color: var(--primary-dark);
+  border-bottom: 2px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.templates-table td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+}
+
+.templates-table tbody tr:nth-child(even) {
+  background: var(--light-gray);
+}
+
+.templates-table tbody tr:hover {
+  background: rgba(0, 123, 255, 0.05);
+  transition: background-color 0.2s ease;
+}
+
+.templates-table .template-name {
+  font-weight: 500;
+  color: var(--dark-gray);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.templates-table .status-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.templates-table .status-badge.active {
+  background: var(--success-light);
+  color: var(--success-color);
+}
+
+.templates-table .status-badge.inactive {
+  background: var(--secondary-color);
+  color: var(--white);
+}
+
+/* Make table responsive */
+@media (max-width: 768px) {
+  .templates-table-container {
+    max-height: 250px;
+  }
+
+  .templates-table {
+    font-size: var(--font-size-xs);
+  }
+
+  .templates-table th,
+  .templates-table td {
+    padding: var(--spacing-xs);
+  }
+}
+
 /* Dark Mode Support */
 @media (prefers-color-scheme: dark) {
   :root {
@@ -1275,5 +1399,22 @@
 
   .empty-state {
     color: var(--secondary-color);
+  }
+
+  .templates-preview {
+    background: var(--white);
+  }
+
+  .templates-table th {
+    background: #2a2a2a;
+    color: var(--dark-gray);
+  }
+
+  .templates-table tbody tr:nth-child(even) {
+    background: #2a2a2a;
+  }
+
+  .templates-table tbody tr:hover {
+    background: rgba(0, 123, 255, 0.1);
   }
 }
