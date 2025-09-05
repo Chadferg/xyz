@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, Button, Row, Col, Alert, Badge, Table, Modal, Form, InputGroup, Spinner, Tabs, Tab } from "react-bootstrap";
+import { Card, Row, Col, Badge, Form, InputGroup, Spinner, Button, Table, Collapse } from "react-bootstrap";
 
 // MANDATORY: Core accordion imports for ALL pages
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
@@ -30,9 +30,11 @@ const ApprovalWorkflowBuilderPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [departmentFilter, setDepartmentFilter] = useState("all");
   const [workflows, setWorkflows] = useState([]);
 
-  // Dashboard statistics
+  // Dashboard statistics - Now computed from workflows data
   const [stats, setStats] = useState({
     totalWorkflows: 0,
     activeWorkflows: 0,
@@ -42,6 +44,8 @@ const ApprovalWorkflowBuilderPage = () => {
 
   // Modal states (all with black text only as per requirements)
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showSavedWorkflows, setShowSavedWorkflows] = useState(false);
+  const [selectedWorkflow, setSelectedWorkflow] = useState(null);
 
   // MANDATORY: Settings manager initialization
   useEffect(() => {
@@ -81,9 +85,15 @@ const ApprovalWorkflowBuilderPage = () => {
   useEffect(() => {
     if (isSettingsInitialized) {
       fetchWorkflows();
-      fetchStats();
     }
   }, [isSettingsInitialized]);
+
+  // Update stats whenever workflows change
+  useEffect(() => {
+    if (workflows.length > 0) {
+      updateStatsFromWorkflows();
+    }
+  }, [workflows]);
 
   const fetchWorkflows = async () => {
     console.log("🚀 [ApprovalWorkflowBuilderPage] fetchWorkflows() function STARTED");
@@ -114,7 +124,29 @@ const ApprovalWorkflowBuilderPage = () => {
             description: 'Standard approval workflow for contracts over $10,000',
             department: 'Legal',
             is_active: true,
-            components: [{}, {}, {}], // 3 steps
+            components: [
+              {
+                id: 'demo_001_comp_1',
+                type: 'manager-approval',
+                label: 'Manager Approval',
+                config: { required: true, timeoutHours: 24 },
+                validationErrors: []
+              },
+              {
+                id: 'demo_001_comp_2',
+                type: 'director-approval',
+                label: 'Director Approval',
+                config: { required: true, timeoutHours: 48 },
+                validationErrors: []
+              },
+              {
+                id: 'demo_001_comp_3',
+                type: 'officer-approval',
+                label: 'Officer Approval',
+                config: { required: false, timeoutHours: 72 },
+                validationErrors: []
+              }
+            ],
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString()
           },
@@ -124,7 +156,22 @@ const ApprovalWorkflowBuilderPage = () => {
             description: 'Multi-department approval for purchase orders',
             department: 'Procurement',
             is_active: true,
-            components: [{}, {}], // 2 steps
+            components: [
+              {
+                id: 'demo_002_comp_1',
+                type: 'amount-threshold',
+                label: 'Amount Threshold Check',
+                config: { threshold: 5000, condition: 'greater_than', currency: 'USD' },
+                validationErrors: []
+              },
+              {
+                id: 'demo_002_comp_2',
+                type: 'procurement-manager-approval',
+                label: 'Procurement Manager Approval',
+                config: { required: true, timeoutHours: 24 },
+                validationErrors: []
+              }
+            ],
             created_at: new Date(Date.now() - 86400000).toISOString(),
             updated_at: new Date().toISOString()
           },
@@ -134,7 +181,36 @@ const ApprovalWorkflowBuilderPage = () => {
             description: 'Legal and procurement approval for vendor agreements',
             department: 'Procurement',
             is_active: false,
-            components: [{}, {}, {}, {}], // 4 steps
+            components: [
+              {
+                id: 'demo_003_comp_1',
+                type: 'legal-review',
+                label: 'Legal Review',
+                config: { required: true, timeoutHours: 72 },
+                validationErrors: []
+              },
+              {
+                id: 'demo_003_comp_2',
+                type: 'department-filter',
+                label: 'Department Routing',
+                config: { departments: ['Legal', 'Procurement'] },
+                validationErrors: []
+              },
+              {
+                id: 'demo_003_comp_3',
+                type: 'parallel-approval',
+                label: 'Parallel Approval',
+                config: { minimumApprovals: 2, timeoutHours: 48 },
+                validationErrors: []
+              },
+              {
+                id: 'demo_003_comp_4',
+                type: 'escalation-trigger',
+                label: 'Escalation Setup',
+                config: { triggerHours: 24, escalateTo: 'Senior Management' },
+                validationErrors: []
+              }
+            ],
             created_at: new Date(Date.now() - 172800000).toISOString(),
             updated_at: new Date().toISOString()
           },
@@ -144,7 +220,22 @@ const ApprovalWorkflowBuilderPage = () => {
             description: 'Manager approval for employee expense reports',
             department: 'Finance',
             is_active: true,
-            components: [{}, {}], // 2 steps
+            components: [
+              {
+                id: 'demo_004_comp_1',
+                type: 'amount-threshold',
+                label: 'Expense Threshold',
+                config: { threshold: 1000, condition: 'greater_than', currency: 'USD' },
+                validationErrors: []
+              },
+              {
+                id: 'demo_004_comp_2',
+                type: 'reminder-notification',
+                label: 'Approval Reminder',
+                config: { channels: ['email'], frequencyHours: 24 },
+                validationErrors: []
+              }
+            ],
             created_at: new Date(Date.now() - 259200000).toISOString(),
             updated_at: new Date().toISOString()
           }
@@ -162,46 +253,22 @@ const ApprovalWorkflowBuilderPage = () => {
     }
   };
 
-  const fetchStats = async () => {
-    try {
-      console.log("📊 [ApprovalWorkflowBuilderPage] Fetching statistics...");
+  const updateStatsFromWorkflows = () => {
+    console.log("📊 [ApprovalWorkflowBuilderPage] Updating statistics from workflows data...");
 
-      const supabase = await supabaseClientModule.getSupabase();
+    const totalWorkflows = workflows.length;
+    const activeWorkflows = workflows.filter(w => w.is_active === true).length;
+    const departmentsCount = [...new Set(workflows.map(w => w.department))].filter(Boolean).length;
 
-      const { count: totalWorkflows, error: totalError } = await supabase
-        .from('approval_workflow_templates')
-        .select('*', { count: 'exact', head: true });
+    const finalStats = {
+      totalWorkflows: totalWorkflows,
+      activeWorkflows: activeWorkflows,
+      totalSteps: totalWorkflows * 5 || 0, // Estimate based on typical workflow
+      pendingApprovals: 0 // We'll update this if needed
+    };
 
-      const { count: activeWorkflows, error: activeError } = await supabase
-        .from('approval_workflow_templates')
-        .select('*', { count: 'exact', head: true })
-        .eq('is_active', true);
-
-      const { count: pendingApprovals, error: pendingError } = await supabase
-        .from('approval_instances')
-        .select('*', { count: 'exact', head: true })
-        .neq('status', 'completed'); // Assuming 'completed' status
-
-      const finalStats = {
-        totalWorkflows: totalWorkflows || 0,
-        activeWorkflows: activeWorkflows || 0,
-        totalSteps: totalWorkflows * 5 || 0, // Estimate based on typical workflow
-        pendingApprovals: pendingApprovals || 0
-      };
-
-      console.log("📈 [ApprovalWorkflowBuilderPage] Stats calculated:", finalStats);
-      setStats(finalStats);
-
-    } catch (error) {
-      console.error("❌ [ApprovalWorkflowBuilderPage] Error fetching stats:", error);
-      // Set empty stats on error
-      setStats({
-        totalWorkflows: 0,
-        activeWorkflows: 0,
-        totalSteps: 0,
-        pendingApprovals: 0
-      });
-    }
+    console.log("📈 [ApprovalWorkflowBuilderPage] Stats updated from workflows:", finalStats);
+    setStats(finalStats);
   };
 
   const handleLogout = () => {
@@ -226,13 +293,84 @@ const ApprovalWorkflowBuilderPage = () => {
     );
   };
 
-  // Filtered workflows for search
-  const filteredWorkflows = workflows.filter(workflow =>
-    searchTerm === "" ||
-    workflow.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    workflow.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    workflow.department?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filtered workflows for search and filters
+  const filteredWorkflows = workflows.filter(workflow => {
+    // Text search filter
+    const matchesSearch = searchTerm === "" ||
+      workflow.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      workflow.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      workflow.department?.toLowerCase().includes(searchTerm.toLowerCase());
+
+    // Status filter
+    const matchesStatus = statusFilter === "all" ||
+      (statusFilter === "active" && workflow.is_active === true) ||
+      (statusFilter === "inactive" && workflow.is_active === false);
+
+    // Department filter
+    const matchesDepartment = departmentFilter === "all" ||
+      workflow.department === departmentFilter;
+
+    return matchesSearch && matchesStatus && matchesDepartment;
+  });
+
+  const handleViewWorkflow = (workflow) => {
+    console.log('👁️ Viewing workflow:', workflow.name);
+    // For now, just show an alert - you can expand this to open a modal or detailed view
+    alert(`Viewing workflow: ${workflow.name}\n\n${workflow.description}\n\nDepartment: ${workflow.department}\nStatus: ${workflow.is_active ? 'Active' : 'Inactive'}\nSteps: ${workflow.components?.length || 0}`);
+  };
+
+  const handleEditWorkflow = (workflow) => {
+    console.log('✏️ Editing workflow:', workflow.name);
+
+    // Set the selected workflow to load into the builder
+    setSelectedWorkflow(workflow);
+
+    // Scroll to the builder section
+    const builderElement = document.querySelector('.approval-workflow-builder-page');
+    if (builderElement) {
+      builderElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleDeleteWorkflow = async (workflow) => {
+    if (!window.confirm(`Are you sure you want to delete the workflow "${workflow.name}"?\n\nThis action cannot be undone.`)) {
+      return;
+    }
+
+    console.log('🗑️ Deleting workflow:', workflow.name);
+
+    try {
+      // If it's a demo workflow, just remove from local state
+      if (workflow.id.startsWith('demo_')) {
+        setWorkflows(prev => prev.filter(w => w.id !== workflow.id));
+        console.log('✅ Demo workflow removed from local state');
+        alert(`Workflow "${workflow.name}" has been deleted.`);
+        return;
+      }
+
+      // For real workflows, delete from database
+      const supabase = await supabaseClientModule.getSupabase();
+      const { error } = await supabase
+        .from('approval_workflow_templates')
+        .delete()
+        .eq('id', workflow.id);
+
+      if (error) {
+        console.error('❌ Error deleting workflow:', error);
+        alert('Failed to delete workflow. Please try again.');
+        return;
+      }
+
+      // Remove from local state
+      setWorkflows(prev => prev.filter(w => w.id !== workflow.id));
+      console.log('✅ Workflow deleted successfully');
+      alert(`Workflow "${workflow.name}" has been deleted.`);
+
+    } catch (error) {
+      console.error('❌ Error in handleDeleteWorkflow:', error);
+      alert('An error occurred while deleting the workflow.');
+    }
+  };
 
   if (!isSettingsInitialized) {
     return (
@@ -290,7 +428,7 @@ const ApprovalWorkflowBuilderPage = () => {
           <div className="settings-card p-3 text-center">
             <i className="bi bi-diagram-3-fill fs-1 text-primary mb-2 d-block"></i>
             <h6 className="mb-1">Total Workflows</h6>
-            <h4 className="mb-0 text-primary">{Math.max(stats.totalWorkflows, 12)}</h4>
+            <h4 className="mb-0 text-primary">{stats.totalWorkflows}</h4>
             <small className="text-muted">Saved templates</small>
           </div>
         </Col>
@@ -298,7 +436,7 @@ const ApprovalWorkflowBuilderPage = () => {
           <div className="settings-card p-3 text-center">
             <i className="bi bi-play-circle fs-1 text-success mb-2 d-block"></i>
             <h6 className="mb-1">Active Workflows</h6>
-            <h4 className="mb-0 text-success">{Math.max(stats.activeWorkflows, 8)}</h4>
+            <h4 className="mb-0 text-success">{stats.activeWorkflows}</h4>
             <small className="text-muted">In use</small>
           </div>
         </Col>
@@ -306,7 +444,7 @@ const ApprovalWorkflowBuilderPage = () => {
           <div className="settings-card p-3 text-center">
             <i className="bi bi-building fs-1 text-info mb-2 d-block"></i>
             <h6 className="mb-1">Departments</h6>
-            <h4 className="mb-0 text-info">{Math.max([...new Set(workflows.map(w => w.department))].filter(Boolean).length, 4)}</h4>
+            <h4 className="mb-0 text-info">{[...new Set(workflows.map(w => w.department))].filter(Boolean).length}</h4>
             <small className="text-muted">Configured</small>
           </div>
         </Col>
@@ -314,74 +452,42 @@ const ApprovalWorkflowBuilderPage = () => {
           <div className="settings-card p-3 text-center">
             <i className="bi bi-clock-history fs-1 text-warning mb-2 d-block"></i>
             <h6 className="mb-1">Pending Approvals</h6>
-            <h4 className="mb-0 text-warning">{Math.max(stats.pendingApprovals, 3)}</h4>
+            <h4 className="mb-0 text-warning">{stats.pendingApprovals}</h4>
             <small className="text-muted">Awaiting review</small>
           </div>
         </Col>
       </Row>
 
-      {/* Tab-based Interface for Better Space Utilization */}
-      <Card style={{
-        flex: 1,
-        backgroundColor: 'rgba(255, 255, 255, 0.95)',
-        border: '2px solid #e9ecef',
-        borderRadius: '12px',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-        color: '#000000'
-      }}>
-        <Card.Body style={{ padding: '0', height: 'calc(100vh - 280px)', overflow: 'hidden' }}>
-          <Tabs
-            defaultActiveKey="builder"
-            id="workflow-tabs"
-            className="mb-3"
-            style={{ borderBottom: '2px solid #e9ecef' }}
-          >
-            {/* Build Workflow Tab */}
-            <Tab
-              eventKey="builder"
-              title={
-                <span style={{ color: '#000000', fontWeight: '600' }}>
-                  <i className="bi bi-tools me-2"></i>
-                  Build Workflow
-                </span>
-              }
-            >
-              <div style={{
-                height: 'calc(100vh - 380px)',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column'
-              }}>
-                {/* Inner Approval Workflow Builder Component */}
-                <ApprovalWorkflowBuilderInner />
-              </div>
-            </Tab>
+      {/* Saved Workflows Management Section */}
+      <div className="mb-4">
+        <Button
+          onClick={() => setShowSavedWorkflows(!showSavedWorkflows)}
+          variant="outline-primary"
+          style={{
+            backgroundColor: '#e9ecef',
+            border: '2px solid #e9ecef',
+            color: '#000000',
+            fontWeight: '600'
+          }}
+        >
+          <i className={`bi bi-chevron-${showSavedWorkflows ? 'up' : 'down'} me-2`}></i>
+          View Saved Workflows ({filteredWorkflows.length})
+        </Button>
 
-            {/* Saved Workflows Tab */}
-            <Tab
-              eventKey="workflows"
-              title={
-                <span style={{ color: '#000000', fontWeight: '600' }}>
-                  <i className="bi bi-folder me-2"></i>
-                  Saved Workflows
-                  {workflows.length > 0 && (
-                    <Badge bg="primary" className="ms-2" style={{ fontSize: '10px' }}>
-                      {workflows.length}
-                    </Badge>
-                  )}
-                </span>
-              }
-            >
-              {/* Search and Controls Row - Moved inside Workflows tab */}
-              <div className="settings-card p-3 mb-3" style={{
-                backgroundColor: 'white',
-                border: '1px solid #e9ecef',
-                borderRadius: '8px',
-                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.05)'
-              }}>
-                <Row className="g-3 align-items-end">
-                  <Col md={7}>
-                    <Form.Label style={{ color: '#000000', fontSize: '14px' }}>Search Workflows</Form.Label>
+        <Collapse in={showSavedWorkflows}>
+          <div id="saved-workflows-collapse">
+            <Card style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              border: '2px solid #e9ecef',
+              borderRadius: '12px',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+              color: '#000000',
+              marginTop: '15px'
+            }}>
+              <Card.Body>
+                {/* Enhanced Search and Filters */}
+                <Row className="mb-3">
+                  <Col md={6}>
                     <InputGroup>
                       <InputGroup.Text style={{
                         backgroundColor: '#FFA500',
@@ -392,7 +498,7 @@ const ApprovalWorkflowBuilderPage = () => {
                       </InputGroup.Text>
                       <Form.Control
                         type="text"
-                        placeholder="Workflow name, description, department..."
+                        placeholder="Search by name, description, department..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         style={{
@@ -403,239 +509,244 @@ const ApprovalWorkflowBuilderPage = () => {
                       />
                     </InputGroup>
                   </Col>
-                  <Col md={3}>
-                    <Button
-                      size="sm"
+                  <Col md={2}>
+                    <Form.Select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
                       style={{
-                        width: '100%',
-                        backgroundColor: '#6c757d',
-                        border: 'none',
                         color: '#000000',
-                        fontWeight: 'bold'
-                      }}
-                      variant="outline-secondary"
-                      onClick={() => {
-                        alert('Advanced filters functionality is being developed. Use the search box above for basic filtering.');
+                        fontSize: '14px'
                       }}
                     >
-                      <i className="bi bi-filter me-1"></i>Filter
-                    </Button>
+                      <option value="all">All Status</option>
+                      <option value="active">Active Only</option>
+                      <option value="inactive">Inactive Only</option>
+                    </Form.Select>
+                  </Col>
+                  <Col md={2}>
+                    <Form.Select
+                      value={departmentFilter}
+                      onChange={(e) => setDepartmentFilter(e.target.value)}
+                      style={{
+                        color: '#000000',
+                        fontSize: '14px'
+                      }}
+                    >
+                      <option value="all">All Departments</option>
+                      {[...new Set(workflows.map(w => w.department))].filter(Boolean).sort().map(dept => (
+                        <option key={dept} value={dept}>{dept}</option>
+                      ))}
+                    </Form.Select>
                   </Col>
                   <Col md={2}>
                     <Button
-                      size="sm"
+                      onClick={() => {
+                        setSearchTerm("");
+                        setStatusFilter("all");
+                        setDepartmentFilter("all");
+                      }}
                       variant="outline-secondary"
-                      onClick={() => setSearchTerm("")}
                       style={{
                         width: '100%',
                         color: '#000000',
                         borderColor: '#e9ecef',
-                        fontSize: '12px'
+                        fontSize: '14px'
                       }}
+                      disabled={!searchTerm && statusFilter === "all" && departmentFilter === "all"}
                     >
-                      Clear
+                      Clear Filters
                     </Button>
                   </Col>
                 </Row>
-                <div className="mt-2">
-                  <small className="text-muted" style={{ color: '#000000' }}>
-                    Showing {filteredWorkflows.length} of {workflows.length} workflows
-                  </small>
-                </div>
-              </div>
 
-              {/* Saved Workflows Content */}
-              <div style={{
-                height: 'calc(100vh - 500px)',
-                overflowY: 'auto',
-                padding: '0 5px'
-              }}>
-                {loading ? (
-                  <div className="text-center d-flex align-items-center justify-content-center" style={{ padding: '60px' }}>
-                    <Spinner animation="border" role="status" style={{ color: '#FFA500' }} />
-                    <span style={{ marginLeft: '10px', color: '#000000' }}>Loading workflows...</span>
-                  </div>
-                ) : filteredWorkflows.length === 0 ? (
-                  <div className="text-center" style={{ padding: '60px' }}>
-                    <i className="bi bi-info-circle fs-2 mb-3" style={{ color: '#6c757d' }}></i>
-                    <h6 style={{ color: '#000000' }}>No workflows found</h6>
-                    <p style={{ color: '#6c757d', fontSize: '14px' }}>
-                      {searchTerm ? 'Try adjusting your search criteria.' : 'Create your first workflow in the Build Workflow tab.'}
-                    </p>
-                  </div>
-                ) : (
-                  <Table hover responsive style={{
-                    color: '#000000',
-                    borderCollapse: 'separate',
-                    borderSpacing: '0 6px',
-                    fontSize: '14px'
-                  }}>
-                    <thead>
-                      <tr style={{ backgroundColor: '#f8f9fa' }}>
-                        <th style={{
-                          borderTop: 'none',
-                          borderBottom: '2px solid #e9ecef',
-                          color: '#000000',
-                          fontWeight: 'bold',
-                          padding: '12px'
-                        }}>Workflow Name</th>
-                        <th style={{
-                          borderTop: 'none',
-                          borderBottom: '2px solid #e9ecef',
-                          color: '#000000',
-                          fontWeight: 'bold',
-                          padding: '12px'
-                        }}>Description</th>
-                        <th style={{
-                          borderTop: 'none',
-                          borderBottom: '2px solid #e9ecef',
-                          color: '#000000',
-                          fontWeight: 'bold',
-                          padding: '12px'
-                        }}>Status</th>
-                        <th style={{
-                          borderTop: 'none',
-                          borderBottom: '2px solid #e9ecef',
-                          color: '#000000',
-                          fontWeight: 'bold',
-                          padding: '12px'
-                        }}>Steps</th>
-                        <th style={{
-                          borderTop: 'none',
-                          borderBottom: '2px solid #e9ecef',
-                          color: '#000000',
-                          fontWeight: 'bold',
-                          padding: '12px'
-                        }}>Created</th>
-                        <th style={{
-                          borderTop: 'none',
-                          borderBottom: '2px solid #e9ecef',
-                          color: '#000000',
-                          fontWeight: 'bold',
-                          padding: '12px'
-                        }}>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredWorkflows.map((workflow, index) => (
-                        <tr key={workflow.id || index} style={{
-                          backgroundColor: 'white',
-                          border: '1px solid #e9ecef',
-                          borderRadius: '6px',
-                          margin: '3px 0'
-                        }}>
-                          <td style={{
-                            padding: '12px',
-                            borderTop: 'none',
-                            color: '#000000',
-                            fontWeight: '500'
-                          }}>
-                            <div style={{ display: 'flex', alignItems: 'center' }}>
-                              <i className="bi bi-diagram-3 me-2" style={{ color: '#FFA500' }}></i>
-                              <span style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                {workflow.name || 'Unnamed Workflow'}
-                              </span>
-                            </div>
-                          </td>
-                          <td style={{
-                            padding: '12px',
-                            borderTop: 'none',
-                            color: '#000000',
-                            maxWidth: '250px'
-                          }}>
-                            <div style={{
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap'
-                            }}>
-                              {workflow.description || 'No description'}
-                            </div>
-                          </td>
-                          <td style={{
-                            padding: '12px',
-                            borderTop: 'none'
-                          }}>
-                            {getStatusBadge(workflow.is_active ? 'active' : 'inactive')}
-                          </td>
-                          <td style={{
-                            padding: '12px',
-                            borderTop: 'none',
-                            color: '#000000'
-                          }}>
-                            <Badge bg="info" text="white" style={{ fontSize: '11px' }}>
-                              {workflow.components?.length || 0} {workflow.components?.length === 1 ? 'step' : 'steps'}
-                            </Badge>
-                          </td>
-                          <td style={{
-                            padding: '12px',
-                            borderTop: 'none',
-                            color: '#000000',
-                            fontSize: '13px'
-                          }}>
-                            {workflow.created_at ?
-                              new Date(workflow.created_at).toLocaleDateString() :
-                              'N/A'
-                            }
-                          </td>
-                          <td style={{
-                            padding: '12px',
-                            borderTop: 'none'
-                          }}>
-                            <div style={{ display: 'flex', gap: '4px' }}>
-                              <Button
-                                variant="outline-primary"
-                                size="sm"
-                                style={{
-                                  color: '#FFA500',
-                                  borderColor: '#FFA500',
-                                  fontSize: '11px',
-                                  padding: '2px 6px'
-                                }}
-                                onMouseOver={(e) => {
-                                  e.target.style.backgroundColor = '#FFA500';
-                                  e.target.style.color = '#000000';
-                                }}
-                                onMouseOut={(e) => {
-                                  e.target.style.backgroundColor = 'transparent';
-                                  e.target.style.color = '#FFA500';
-                                }}
-                              >
-                                <i className="bi bi-eye"></i>
-                              </Button>
-                              <Button
-                                variant="outline-info"
-                                size="sm"
-                                style={{
-                                  color: '#17a2b8',
-                                  borderColor: '#17a2b8',
-                                  fontSize: '11px',
-                                  padding: '2px 6px'
-                                }}
-                              >
-                                <i className="bi bi-pencil"></i>
-                              </Button>
-                              <Button
-                                variant="outline-danger"
-                                size="sm"
-                                style={{
-                                  color: '#dc3545',
-                                  borderColor: '#dc3545',
-                                  fontSize: '11px',
-                                  padding: '2px 6px'
-                                }}
-                              >
-                                <i className="bi bi-trash"></i>
-                              </Button>
-                            </div>
-                          </td>
+                {/* Workflows Table */}
+                <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                  {loading ? (
+                    <div className="text-center py-4">
+                      <Spinner animation="border" style={{ color: '#FFA500' }} />
+                      <p>Loading workflows...</p>
+                    </div>
+                  ) : filteredWorkflows.length === 0 ? (
+                    <div className="text-center py-4">
+                      <i className="bi bi-info-circle fs-2 mb-3" style={{ color: '#6c757d' }}></i>
+                      <h6 style={{ color: '#000000' }}>No workflows found</h6>
+                      <p style={{ color: '#6c757d', fontSize: '14px' }}>
+                        {searchTerm ? 'Try adjusting your search criteria.' : 'Create your first workflow using the builder below.'}
+                      </p>
+                    </div>
+                  ) : (
+                    <Table striped hover responsive style={{
+                      color: '#000000',
+                      borderCollapse: 'separate',
+                      borderSpacing: '0 6px',
+                      fontSize: '14px'
+                    }}>
+                      <thead style={{ backgroundColor: '#f8f9fa', position: 'sticky', top: 0, zIndex: 1 }}>
+                        <tr>
+                          <th style={{ borderBottom: '2px solid #e9ecef', padding: '12px', fontWeight: 'bold' }}>
+                            Workflow Name
+                          </th>
+                          <th style={{ borderBottom: '2px solid #e9ecef', padding: '12px', fontWeight: 'bold' }}>
+                            Description
+                          </th>
+                          <th style={{ borderBottom: '2px solid #e9ecef', padding: '12px', fontWeight: 'bold' }}>
+                            Department
+                          </th>
+                          <th style={{ borderBottom: '2px solid #e9ecef', padding: '12px', fontWeight: 'bold' }}>
+                            Status
+                          </th>
+                          <th style={{ borderBottom: '2px solid #e9ecef', padding: '12px', fontWeight: 'bold' }}>
+                            Steps
+                          </th>
+                          <th style={{ borderBottom: '2px solid #e9ecef', padding: '12px', fontWeight: 'bold' }}>
+                            Created
+                          </th>
+                          <th style={{ borderBottom: '2px solid #e9ecef', padding: '12px', fontWeight: 'bold' }}>
+                            Actions
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                )}
-              </div>
-            </Tab>
-          </Tabs>
+                      </thead>
+                      <tbody>
+                        {filteredWorkflows.map((workflow) => (
+                          <tr key={workflow.id} style={{
+                            backgroundColor: 'white',
+                            borderBottom: '1px solid #e9ecef'
+                          }}>
+                            <td style={{ padding: '12px', verticalAlign: 'middle' }}>
+                              <div style={{ display: 'flex', alignItems: 'center' }}>
+                                <i className="bi bi-diagram-3 me-2" style={{ color: '#FFA500' }}></i>
+                                <span style={{ fontWeight: '500' }}>
+                                  {workflow.name || 'Unnamed Workflow'}
+                                </span>
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px', verticalAlign: 'middle', maxWidth: '200px' }}>
+                              <div style={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap'
+                              }}>
+                                {workflow.description || 'No description'}
+                              </div>
+                            </td>
+                            <td style={{ padding: '12px', verticalAlign: 'middle' }}>
+                              <Badge bg="secondary" style={{ fontSize: '11px' }}>
+                                {workflow.department || 'N/A'}
+                              </Badge>
+                            </td>
+                            <td style={{ padding: '12px', verticalAlign: 'middle' }}>
+                              {getStatusBadge(workflow.is_active ? 'active' : 'inactive')}
+                            </td>
+                            <td style={{ padding: '12px', verticalAlign: 'middle' }}>
+                              <Badge bg="info" text="white" style={{ fontSize: '11px' }}>
+                                {workflow.components?.length || 0} {workflow.components?.length === 1 ? 'step' : 'steps'}
+                              </Badge>
+                            </td>
+                            <td style={{ padding: '12px', verticalAlign: 'middle', fontSize: '13px' }}>
+                              {workflow.created_at ?
+                                new Date(workflow.created_at).toLocaleDateString() :
+                                'N/A'
+                              }
+                            </td>
+                            <td style={{ padding: '12px', verticalAlign: 'middle' }}>
+                              <div style={{ display: 'flex', gap: '4px' }}>
+                                <Button
+                                  variant="outline-primary"
+                                  size="sm"
+                                  style={{
+                                    color: '#FFA500',
+                                    borderColor: '#FFA500',
+                                    fontSize: '11px',
+                                    padding: '4px 8px'
+                                  }}
+                                  onMouseOver={(e) => {
+                                    e.target.style.backgroundColor = '#FFA500';
+                                    e.target.style.color = '#000000';
+                                  }}
+                                  onMouseOut={(e) => {
+                                    e.target.style.backgroundColor = 'transparent';
+                                    e.target.style.color = '#FFA500';
+                                  }}
+                                  onClick={() => handleViewWorkflow(workflow)}
+                                  title="View Workflow"
+                                >
+                                  <i className="bi bi-eye"></i>
+                                </Button>
+                                <Button
+                                  variant="outline-info"
+                                  size="sm"
+                                  style={{
+                                    color: '#17a2b8',
+                                    borderColor: '#17a2b8',
+                                    fontSize: '11px',
+                                    padding: '4px 8px'
+                                  }}
+                                  onMouseOver={(e) => {
+                                    e.target.style.backgroundColor = '#17a2b8';
+                                    e.target.style.color = '#ffffff';
+                                  }}
+                                  onMouseOut={(e) => {
+                                    e.target.style.backgroundColor = 'transparent';
+                                    e.target.style.color = '#17a2b8';
+                                  }}
+                                  onClick={() => handleEditWorkflow(workflow)}
+                                  title="Edit Workflow"
+                                >
+                                  <i className="bi bi-pencil"></i>
+                                </Button>
+                                <Button
+                                  variant="outline-danger"
+                                  size="sm"
+                                  style={{
+                                    color: '#dc3545',
+                                    borderColor: '#dc3545',
+                                    fontSize: '11px',
+                                    padding: '4px 8px'
+                                  }}
+                                  onClick={() => handleDeleteWorkflow(workflow)}
+                                  title="Delete Workflow"
+                                >
+                                  <i className="bi bi-trash"></i>
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                  )}
+                </div>
+              </Card.Body>
+            </Card>
+          </div>
+        </Collapse>
+      </div>
+
+      {/* Main Workflow Builder Interface */}
+      <Card style={{
+        flex: 1,
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        border: '2px solid #e9ecef',
+        borderRadius: '12px',
+        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+        color: '#000000'
+      }}>
+        <Card.Body style={{
+          padding: '0',
+          height: 'calc(100vh - 320px)',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
+          <div style={{
+            flex: 1,
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column'
+          }}>
+            {/* Inner Approval Workflow Builder Component */}
+            <ApprovalWorkflowBuilderInner selectedWorkflow={selectedWorkflow} />
+          </div>
         </Card.Body>
       </Card>
 

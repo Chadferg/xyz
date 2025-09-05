@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import '../css/01300-approval-workflow-builder.css';
 
 const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
   const previewData = useMemo(() => {
@@ -16,13 +17,15 @@ const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
 
     components.forEach((component, index) => {
       // Create node
+      const nodeHeight = 80 + (getNodeTitle(component).length > 15 ? 20 : 0); // Dynamic height based on title length
+      const spacing = Math.max(100, nodeHeight + 20); // Minimum 100px spacing, more for long titles
       const node = {
         id: component.id,
         type: getNodeType(component),
         title: getNodeTitle(component),
         icon: getNodeIcon(component),
         config: component.config || {},
-        position: { x: 50, y: index * 120 },
+        position: { x: 50, y: index * spacing },
         validation: getValidationStatus(component)
       };
 
@@ -166,15 +169,52 @@ const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
   return (
     <div className="workflow-preview">
       <div className="preview-header">
-        <h4>Workflow Preview</h4>
+        <h4 style={{
+          color: 'var(--dark-gray)',
+          fontSize: '20px',
+          fontWeight: '600',
+          margin: '0'
+        }}>Workflow Preview</h4>
         <div className="preview-actions">
           {onExport && (
-            <button onClick={onExport} className="export-btn">
+            <button
+              onClick={onExport}
+              className="export-btn"
+              style={{
+                padding: '8px 16px',
+                border: 'none',
+                borderRadius: '6px',
+                background: 'var(--info-color)',
+                color: 'white',
+                fontSize: '14px',
+                fontWeight: '500',
+                cursor: 'pointer',
+                transition: 'background-color 0.2s ease'
+              }}
+              onMouseOver={(e) => e.target.style.background = '#138496'}
+              onMouseOut={(e) => e.target.style.background = 'var(--info-color)'}
+            >
               📊 Export
             </button>
           )}
           {onSave && (
-            <button onClick={onSave} className="save-btn">
+            <button
+              onClick={onSave}
+              className="save-btn"
+              style={{
+                padding: '8px 16px',
+                border: 'none',
+                borderRadius: '6px',
+                background: 'var(--success-color)',
+                color: 'white',
+                fontSize: '14px',
+                fontWeight: '500',
+                cursor: 'pointer',
+                transition: 'background-color 0.2s ease'
+              }}
+              onMouseOver={(e) => e.target.style.background = '#218838'}
+              onMouseOut={(e) => e.target.style.background = 'var(--success-color)'}
+            >
               💾 Save
             </button>
           )}
@@ -202,7 +242,11 @@ const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
           )}
 
           {/* Visual Flowchart */}
-          <div className="workflow-flowchart">
+          <div className="workflow-flowchart" style={{
+            minHeight: `${Math.max(450, (previewData.nodes.length * 120) + 250)}px`,
+            position: 'relative',
+            paddingBottom: '120px' // Extra padding for outcome icons
+          }}>
             {previewData.nodes.map((node, index) => (
               <React.Fragment key={node.id}>
                 {/* Node */}
@@ -253,34 +297,41 @@ const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
               </React.Fragment>
             ))}
 
-            {/* Final outcome indicators */}
+            {/* Final outcome indicators - Now just simple icons */}
             {previewData.nodes.length > 0 && (
-              <>
-                {/* Approved path */}
-                <div className="outcome approved">
-                  <div className="outcome-icon">✔️</div>
-                  <div className="outcome-label">Approved</div>
-                </div>
-
-                {/* Rejected path */}
-                <div className="outcome rejected">
-                  <div className="outcome-icon">✗</div>
-                  <div className="outcome-label">Rejected</div>
-                </div>
-
-                {/* Escalated path */}
+              <div className="outcome-indicators" style={{
+                position: 'absolute',
+                bottom: '20px',
+                right: '20px',
+                display: 'flex',
+                gap: '16px',
+                alignItems: 'center'
+              }}>
+                <div className="outcome approved" title="Approved" style={{
+                  fontSize: '20px',
+                  opacity: '0.8'
+                }}>✔️</div>
+                <div className="outcome rejected" title="Rejected" style={{
+                  fontSize: '20px',
+                  opacity: '0.8'
+                }}>✗</div>
                 {previewData.nodes.some(n => n.type === 'escalation') && (
-                  <div className="outcome escalated">
-                    <div className="outcome-icon">⚡</div>
-                    <div className="outcome-label">Escalated</div>
-                  </div>
+                  <div className="outcome escalated" title="Escalated" style={{
+                    fontSize: '20px',
+                    opacity: '0.8'
+                  }}>⚡</div>
                 )}
-              </>
+              </div>
             )}
           </div>
 
           {/* Workflow Statistics */}
-          <div className="preview-statistics">
+          <div className="preview-statistics" style={{
+            maxHeight: '200px',
+            overflowY: 'auto',
+            paddingBottom: '20px',
+            scrollbarWidth: 'thin'
+          }}>
             <div className="stat-grid">
               <div className="stat-item">
                 <div className="stat-label">Total Steps</div>
@@ -307,15 +358,36 @@ const WorkflowPreview = ({ components, workflowConfig, onExport, onSave }) => {
             </div>
 
             {/* Validation Summary */}
-            <div className="validation-summary">
-              <h5>Validation Status</h5>
-              <div className="validation-items">
+            <div className="validation-summary" style={{
+              marginTop: '20px'
+            }}>
+              <h5 style={{
+                marginBottom: '12px',
+                fontSize: '16px',
+                fontWeight: '600'
+              }}>Validation Status</h5>
+              <div className="validation-items" style={{
+                maxHeight: '120px',
+                overflowY: 'auto',
+                scrollbarWidth: 'thin'
+              }}>
                 {previewData.nodes.map(node => (
-                  <div key={node.id} className={`validation-item ${node.validation}`}>
+                  <div key={node.id} className={`validation-item ${node.validation}`} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '6px 0',
+                    fontSize: '13px'
+                  }}>
                     <span className="validation-icon">
                       {node.validation === 'valid' ? '✅' : node.validation === 'warning' ? '⚠️' : '❌'}
                     </span>
-                    <span className="validation-label">{node.title}</span>
+                    <span className="validation-label" style={{
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '200px'
+                    }}>{node.title}</span>
                   </div>
                 ))}
               </div>
