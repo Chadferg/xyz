@@ -1,5 +1,5 @@
 // Clean simplified registration
-import App from './App';
+import App from './src/App';
 import { registerRootComponent } from 'expo';
 
 registerRootComponent(App);

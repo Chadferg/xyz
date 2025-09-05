@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,15 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store';
+import { voiceService, VoiceCommand } from '../../services/voiceService';
 
 const SafetyDashboardScreen: React.FC = () => {
   const navigation = useNavigation();
+  const incidents = useSelector((state: RootState) => state.safety.incidents);
+  const hazards = useSelector((state: RootState) => state.safety.hazards);
+  const [isVoiceListening, setIsVoiceListening] = useState(false);
 
   const handleIncidentReport = () => {
     navigation.navigate('IncidentReport' as never);
@@ -30,26 +36,100 @@ const SafetyDashboardScreen: React.FC = () => {
     navigation.navigate('SafetySettings' as never);
   };
 
+  const handleVoiceCommand = async (command: VoiceCommand) => {
+    try {
+      switch (command.command) {
+        case 'report_incident':
+          await voiceService.speak('Opening incident report form');
+          handleIncidentReport();
+          break;
+        case 'report_hazard':
+          await voiceService.speak('Opening hazard report form');
+          handleHazardReport();
+          break;
+        case 'navigate_dashboard':
+          await voiceService.speak('Already on dashboard');
+          break;
+        case 'help':
+          const commands = voiceService.getVoiceCommands();
+          const helpText = `Available commands: ${commands.map(c => c.action).join(', ')}`;
+          await voiceService.speak(helpText);
+          break;
+        default:
+          await voiceService.speak(`Command not recognized: ${command.action}`);
+      }
+    } catch (error) {
+      console.error('Error handling voice command:', error);
+    }
+  };
+
+  const toggleVoiceListening = async () => {
+    try {
+      if (isVoiceListening) {
+        await voiceService.stopListening();
+        setIsVoiceListening(false);
+      } else {
+        await voiceService.startListening(
+          async (result) => {
+            const command = voiceService.processVoiceCommand(result.text);
+            if (command) {
+              await handleVoiceCommand(command);
+            }
+          },
+          (error) => {
+            console.error('Voice error:', error);
+            setIsVoiceListening(false);
+          }
+        );
+        setIsVoiceListening(true);
+        await voiceService.speak('Voice commands activated. Say help for available commands.');
+      }
+    } catch (error) {
+      console.error('Error toggling voice:', error);
+      setIsVoiceListening(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.header}>
           <Text style={styles.title}>ConstructAI Safety</Text>
           <Text style={styles.subtitle}>Keep your workplace safe</Text>
+
+          {/* Voice Control Button */}
+          <TouchableOpacity
+            style={[styles.voiceButton, isVoiceListening && styles.voiceButtonActive]}
+            onPress={toggleVoiceListening}
+          >
+            <Ionicons
+              name={isVoiceListening ? "mic-off" : "mic"}
+              size={24}
+              color="#fff"
+            />
+          </TouchableOpacity>
         </View>
 
         <View style={styles.statsContainer}>
+          <TouchableOpacity
+            style={styles.statCard}
+            onPress={() => navigation.navigate('IncidentReport' as never)}
+          >
+            <Text style={styles.statNumber}>{incidents.length}</Text>
+            <Text style={styles.statLabel}>Total Incidents</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.statCard}
+            onPress={() => navigation.navigate('HazardReport' as never)}
+          >
+            <Text style={styles.statNumber}>{hazards.length}</Text>
+            <Text style={styles.statLabel}>Total Hazards</Text>
+          </TouchableOpacity>
           <View style={styles.statCard}>
-            <Text style={styles.statNumber}>3</Text>
-            <Text style={styles.statLabel}>Active Incidents</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>7</Text>
-            <Text style={styles.statLabel}>Open Hazards</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>92%</Text>
-            <Text style={styles.statLabel}>Safety Score</Text>
+            <Text style={styles.statNumber}>
+              {incidents.length > 0 ? Math.round((incidents.filter(i => i.synced).length / incidents.length) * 100) : 100}%
+            </Text>
+            <Text style={styles.statLabel}>Sync Status</Text>
           </View>
         </View>
 
@@ -73,22 +153,57 @@ const SafetyDashboardScreen: React.FC = () => {
             <Ionicons name="settings" size={32} color="#fff" />
             <Text style={styles.actionButtonText}>Settings</Text>
           </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.actionButton} 
+            onPress={() => navigation.navigate('AIDocumentTools' as never)}
+          >
+            <Ionicons name="document-text" size={32} color="#fff" />
+            <Text style={styles.actionButtonText}>AI Tools</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.recentActivityContainer}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-          <View style={styles.activityItem}>
-            <Ionicons name="time" size={20} color="#666" />
-            <Text style={styles.activityText}>Safety inspection completed at Site A</Text>
-          </View>
-          <View style={styles.activityItem}>
-            <Ionicons name="checkmark-circle" size={20} color="#28a745" />
-            <Text style={styles.activityText}>Hazard #123 resolved</Text>
-          </View>
-          <View style={styles.activityItem}>
-            <Ionicons name="alert-circle" size={20} color="#ffc107" />
-            <Text style={styles.activityText}>New incident reported near Equipment Bay</Text>
-          </View>
+          <Text style={styles.sectionTitle}>Recent Incidents</Text>
+          {incidents.length > 0 ? (
+            incidents.slice(0, 5).map((incident) => (
+              <TouchableOpacity
+                key={incident.id}
+                style={styles.activityItem}
+                onPress={() => navigation.navigate('IncidentDetail' as never, { incidentId: incident.id })}
+              >
+                <Ionicons
+                  name={incident.severity === 'critical' ? 'alert-circle' : 'information-circle'}
+                  size={20}
+                  color={
+                    incident.severity === 'critical' ? '#dc3545' :
+                    incident.severity === 'high' ? '#fd7e14' :
+                    incident.severity === 'medium' ? '#ffc107' : '#28a745'
+                  }
+                />
+                <View style={styles.activityContent}>
+                  <Text style={styles.activityText} numberOfLines={1}>
+                    {incident.incidentType.replace('_', ' ').toUpperCase()}: {incident.description}
+                  </Text>
+                  <Text style={styles.activityTime}>
+                    {new Date(incident.reportedAt).toLocaleDateString()}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color="#ccc" />
+              </TouchableOpacity>
+            ))
+          ) : (
+            <View style={styles.emptyState}>
+              <Ionicons name="document-text-outline" size={48} color="#ccc" />
+              <Text style={styles.emptyStateText}>No incidents reported yet</Text>
+              <TouchableOpacity
+                style={styles.emptyStateButton}
+                onPress={handleIncidentReport}
+              >
+                <Text style={styles.emptyStateButtonText}>Report First Incident</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -192,15 +307,63 @@ const styles = StyleSheet.create({
   activityItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 12,
     borderBottomWidth: 0.5,
     borderBottomColor: '#e0e0e0',
+  },
+  activityContent: {
+    flex: 1,
+    marginLeft: 12,
+    marginRight: 8,
   },
   activityText: {
     fontSize: 14,
     color: '#333',
-    marginLeft: 12,
-    flex: 1,
+    marginBottom: 2,
+  },
+  activityTime: {
+    fontSize: 12,
+    color: '#666',
+  },
+  emptyState: {
+    alignItems: 'center',
+    paddingVertical: 32,
+  },
+  emptyStateText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 16,
+    marginBottom: 16,
+  },
+  emptyStateButton: {
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  emptyStateButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  voiceButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  voiceButtonActive: {
+    backgroundColor: '#FF3B30',
   },
 });
 

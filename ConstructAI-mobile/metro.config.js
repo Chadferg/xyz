@@ -5,7 +5,7 @@ module.exports = (async () => {
 
   // Add web extensions
   config.resolver.assetExts.push('web.tsx', 'web.ts', 'web.js');
-  
+
   // Fix for Node.js v22 ESM compatibility
   config.resolver.extraNodeModules = {
     ...config.resolver.extraNodeModules,
