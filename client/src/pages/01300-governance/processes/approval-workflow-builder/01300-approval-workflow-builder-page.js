@@ -236,61 +236,6 @@ const ApprovalWorkflowBuilderPage = () => {
         </div>
       </div>
 
-      {/* Dashboard Cards - Matching 01900 style */}
-      <Row className="g-4 mb-4">
-        <Col md={3}>
-          <div className="settings-card p-3 text-center" style={{
-            backgroundColor: 'white',
-            border: '2px solid #e9ecef',
-            borderRadius: '12px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
-          }}>
-            <i className="bi bi-layout-wtf fs-1 text-primary mb-2 d-block"></i>
-            <h6 className="mb-1" style={{ color: '#000000' }}>Total Workflows</h6>
-            <h4 className="mb-0 text-primary">{stats.totalWorkflows}</h4>
-            <small className="text-muted" style={{ color: '#000000' }}>Created templates</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center" style={{
-            backgroundColor: 'white',
-            border: '2px solid #e9ecef',
-            borderRadius: '12px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
-          }}>
-            <i className="bi bi-play-circle fs-1 text-success mb-2 d-block"></i>
-            <h6 className="mb-1" style={{ color: '#000000' }}>Active Workflows</h6>
-            <h4 className="mb-0 text-success">{stats.activeWorkflows}</h4>
-            <small className="text-muted" style={{ color: '#000000' }}>In use</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center" style={{
-            backgroundColor: 'white',
-            border: '2px solid #e9ecef',
-            borderRadius: '12px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
-          }}>
-            <i className="bi bi-gear fs-1 text-info mb-2 d-block"></i>
-            <h6 className="mb-1" style={{ color: '#000000' }}>Total Steps</h6>
-            <h4 className="mb-0 text-info">{stats.totalSteps}</h4>
-            <small className="text-muted" style={{ color: '#000000' }}>Process steps</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center" style={{
-            backgroundColor: 'white',
-            border: '2px solid #e9ecef',
-            borderRadius: '12px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
-          }}>
-            <i className="bi bi-clock-history fs-1 text-warning mb-2 d-block"></i>
-            <h6 className="mb-1" style={{ color: '#000000' }}>Pending Approvals</h6>
-            <h4 className="mb-0 text-warning">{stats.pendingApprovals}</h4>
-            <small className="text-muted" style={{ color: '#000000' }}>Awaiting review</small>
-          </div>
-        </Col>
-      </Row>
 
       {/* Search and Controls Row - Matching 01900 style */}
       <div className="settings-card p-3 mb-4" style={{

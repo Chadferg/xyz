@@ -505,22 +505,81 @@ const ApprovalWorkflowBuilderPage = () => {
           </div>
         </div>
 
-        {/* Routing Templates Stats */}
-        <div className="routing-stats-section">
-          <div className="stats-grid">
-            <div className="stat-item">
-              <span className="stat-label">🏗️ Routing Templates:</span>
-              <span className="stat-value">
+        {/* Routing Templates Stats - Moved to top of page */}
+        <div className="routing-stats-section" style={{
+          background: 'var(--light-gray)',
+          padding: 'var(--spacing-lg)',
+          borderRadius: 'var(--radius-md)',
+          marginBottom: 'var(--spacing-lg)',
+          border: '1px solid var(--border-color)'
+        }}>
+          <div className="stats-grid" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: 'var(--spacing-md)',
+            marginBottom: 'var(--spacing-lg)'
+          }}>
+            <div className="stat-item" style={{
+              background: 'var(--white)',
+              padding: 'var(--spacing-md)',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: 'var(--shadow)',
+              textAlign: 'center'
+            }}>
+              <span className="stat-label" style={{
+                display: 'block',
+                fontSize: 'var(--font-size-sm)',
+                color: 'var(--secondary-color)',
+                marginBottom: 'var(--spacing-xs)',
+                fontWeight: '600'
+              }}>🏗️ Routing Templates:</span>
+              <span className="stat-value" style={{
+                fontSize: 'var(--font-size-lg)',
+                fontWeight: '700',
+                color: 'var(--dark-gray)'
+              }}>
                 {routingTemplates.length} template{routingTemplates.length !== 1 ? 's' : ''}
               </span>
             </div>
-            <div className="stat-item">
-              <span className="stat-label">📊 Connected API:</span>
-              <span className="stat-value">✅ Active</span>
+            <div className="stat-item" style={{
+              background: 'var(--white)',
+              padding: 'var(--spacing-md)',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: 'var(--shadow)',
+              textAlign: 'center'
+            }}>
+              <span className="stat-label" style={{
+                display: 'block',
+                fontSize: 'var(--font-size-sm)',
+                color: 'var(--secondary-color)',
+                marginBottom: 'var(--spacing-xs)',
+                fontWeight: '600'
+              }}>📊 Connected API:</span>
+              <span className="stat-value" style={{
+                fontSize: 'var(--font-size-lg)',
+                fontWeight: '700',
+                color: 'var(--success-color)'
+              }}>✅ Active</span>
             </div>
-            <div className="stat-item">
-              <span className="stat-label">🔄 Combined Use:</span>
-              <span className="stat-value">
+            <div className="stat-item" style={{
+              background: 'var(--white)',
+              padding: 'var(--spacing-md)',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: 'var(--shadow)',
+              textAlign: 'center'
+            }}>
+              <span className="stat-label" style={{
+                display: 'block',
+                fontSize: 'var(--font-size-sm)',
+                color: 'var(--secondary-color)',
+                marginBottom: 'var(--spacing-xs)',
+                fontWeight: '600'
+              }}>🔄 Combined Use:</span>
+              <span className="stat-value" style={{
+                fontSize: 'var(--font-size-lg)',
+                fontWeight: '700',
+                color: 'var(--dark-gray)'
+              }}>
                 {departments.length} depts + {documentTypes.length} types
               </span>
             </div>
@@ -528,33 +587,70 @@ const ApprovalWorkflowBuilderPage = () => {
 
           {routingTemplates.length > 0 && (
             <div className="templates-preview">
-              <h4>📋 Routing Templates:</h4>
-              <div className="templates-table-container">
-                <table className="templates-table">
+              <h4 style={{
+                margin: '0 0 var(--spacing-md) 0',
+                color: 'var(--dark-gray)',
+                fontSize: 'var(--font-size-lg)',
+                fontWeight: '600'
+              }}>📋 Recent Routing Templates:</h4>
+              <div className="templates-table-container" style={{
+                maxHeight: '200px',
+                overflowY: 'auto',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border-color)'
+              }}>
+                <table className="templates-table" style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  fontSize: 'var(--font-size-sm)'
+                }}>
                   <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Template Name</th>
-                      <th>Document Type</th>
-                      <th>Steps</th>
-                      <th>Status</th>
-                      <th>Created</th>
+                    <tr style={{ background: 'var(--primary-light)' }}>
+                      <th style={{
+                        padding: 'var(--spacing-sm) var(--spacing-md)',
+                        textAlign: 'left',
+                        fontWeight: '600',
+                        color: 'var(--primary-dark)',
+                        borderBottom: '2px solid var(--border-color)'
+                      }}>Template Name</th>
+                      <th style={{
+                        padding: 'var(--spacing-sm) var(--spacing-md)',
+                        textAlign: 'left',
+                        fontWeight: '600',
+                        color: 'var(--primary-dark)',
+                        borderBottom: '2px solid var(--border-color)'
+                      }}>Steps</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {routingTemplates.map(template => (
-                      <tr key={template.id}>
-                        <td>#{template.id}</td>
-                        <td className="template-name">{template.template_name}</td>
-                        <td>{template.document_type}</td>
-                        <td>{template.step_count || 0} step{(template.step_count || 0) !== 1 ? 's' : ''}</td>
-                        <td>
-                          <span className={`status-badge ${template.is_active ? 'active' : 'inactive'}`}>
-                            {template.is_active ? 'Active' : 'Inactive'}
-                          </span>
+                    {routingTemplates.slice(0, 3).map(template => (
+                      <tr key={template.id} style={{
+                        borderBottom: '1px solid var(--border-color)'
+                      }}>
+                        <td style={{ padding: 'var(--spacing-sm) var(--spacing-md)' }}>
+                          <div style={{ fontWeight: '500', color: 'var(--dark-gray)' }}>
+                            {template.template_name}
+                            <span style={{
+                              display: 'block',
+                              fontSize: 'var(--font-size-xs)',
+                              color: 'var(--secondary-color)',
+                              marginTop: 'var(--spacing-xs)'
+                            }}>
+                              ({template.document_type})
+                            </span>
+                          </div>
                         </td>
-                        <td>
-                          {new Date(template.created_at).toLocaleDateString()}
+                        <td style={{ padding: 'var(--spacing-sm) var(--spacing-md)' }}>
+                          <span style={{
+                            background: 'var(--info-light)',
+                            color: 'var(--info-color)',
+                            padding: '2px 8px',
+                            borderRadius: 'var(--radius-sm)',
+                            fontSize: 'var(--font-size-xs)',
+                            fontWeight: '500'
+                          }}>
+                            {template.step_count || 0} {template.step_count === 1 ? 'step' : 'steps'}
+                          </span>
                         </td>
                       </tr>
                     ))}
