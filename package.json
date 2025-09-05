@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "./start-dev.sh",
-    "build": "npm ci && npm --prefix client ci && npm --prefix client run build",
+    "build": "npm ci && npm --prefix client ci && npm --prefix server ci && npm --prefix client run build",
     "install:server": "cd server && npm install",
     "test": "jest",
     "test:llm": "./test/run-llm-configuration-tests.sh",
