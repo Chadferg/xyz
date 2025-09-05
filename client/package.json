@@ -10,7 +10,7 @@
     "start": "echo 'Client is built and served by the main server - use npm start from root directory'",
     "serve": "lite-server --config=config/0200-bs-middleware.cjs",
     "generate-modal-registry": "node ../scripts/generateModalRegistryFromFiles.js",
-    "build": "npm run build:nomodal",
+    "build": "npm run build:modal",
     "build:modal": "npm run generate-modal-registry && APP_SECTOR=${APP_SECTOR:-construction} SECTOR_TO_GENERATE=$APP_SECTOR rm -rf node_modules/.cache/webpack node_modules/.cache/babel-loader && node -e 'const webpack=require(\"webpack\");const configFn=require(\"./config/webpack.config.cjs\");const config=configFn({},{mode:\"production\"});webpack(config,(err,stats)=>{if(err||stats.hasErrors()){console.error(err||stats.toString(\"errors-only\"));process.exit(1);}console.log(stats.toString({colors:true}));});'",
     "build:nomodal": "APP_SECTOR=${APP_SECTOR:-construction} SECTOR_TO_GENERATE=$APP_SECTOR rm -rf node_modules/.cache/webpack node_modules/.cache/babel-loader && node -e 'const webpack=require(\"webpack\");const configFn=require(\"./config/webpack.config.cjs\");const config=configFn({},{mode:\"production\"});webpack(config,(err,stats)=>{if(err||stats.hasErrors()){console.error(err||stats.toString(\"errors-only\"));process.exit(1);}console.log(stats.toString({colors:true}));});'",
     "build:prod": "npm run generate-modal-registry && APP_SECTOR=${APP_SECTOR:-construction} SECTOR_TO_GENERATE=$APP_SECTOR rm -rf node_modules/.cache/webpack node_modules/.cache/babel-loader && NODE_ENV=production npm run clean && npx webpack --config config/webpack.config.cjs --env production",

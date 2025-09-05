@@ -437,44 +437,29 @@ const ApprovalWorkflowBuilderPage = () => {
 
   return (
     <div className="approval-workflow-builder-page">
-      {/* Page Header */}
-      <div className="page-header">
-        <div className="header-content">
-          <h1>Approval Workflow Builder</h1>
-          <p>Design custom approval workflows for your governance documents</p>
-        </div>
+      {/* Page Header - Removed */}
+        {/* Compact Template Configuration Row */}
+        <div className="template-config-compact">
+          <div className="config-row" style={{ display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div className="config-group" style={{ flex: '1', minWidth: '200px' }}>
+              <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', fontWeight: '600', color: 'var(--dark-gray)' }}>Template Name *</label>
+              <input
+                type="text"
+                value={templateName}
+                onChange={(e) => setTemplateName(e.target.value)}
+                placeholder="e.g., Procurement Approval Matrix"
+                className="template-input"
+                style={{ width: '100%', padding: '6px 8px', border: '1px solid #dee2e6', borderRadius: '4px', fontSize: '14px' }}
+              />
+            </div>
 
-        {/* Template Configuration */}
-        <div className="template-config-section">
-          <div className="config-group">
-            <label>Template Name *</label>
-            <input
-              type="text"
-              value={templateName}
-              onChange={(e) => setTemplateName(e.target.value)}
-              placeholder="e.g., Procurement Approval Matrix"
-              className="template-input"
-            />
-          </div>
-
-          <div className="config-group">
-            <label>Description</label>
-            <textarea
-              value={templateDescription}
-              onChange={(e) => setTemplateDescription(e.target.value)}
-              placeholder="Describe this approval workflow..."
-              rows={3}
-              className="template-textarea"
-            />
-          </div>
-
-          <div className="config-row">
-            <div className="config-group">
-              <label>Department</label>
+            <div className="config-group" style={{ flex: '1', minWidth: '150px' }}>
+              <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', fontWeight: '600', color: 'var(--dark-gray)' }}>Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
                 className="template-select"
+                style={{ width: '100%', padding: '6px 8px', border: '1px solid #dee2e6', borderRadius: '4px', fontSize: '14px' }}
               >
                 <option value="">Select Department</option>
                 {departments.map(dept => (
@@ -486,12 +471,13 @@ const ApprovalWorkflowBuilderPage = () => {
             </div>
 
             {selectedDepartment && (
-              <div className="config-group">
-                <label>Document Type</label>
+              <div className="config-group" style={{ flex: '1', minWidth: '150px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', fontWeight: '600', color: 'var(--dark-gray)' }}>Document Type</label>
                 <select
                   value={selectedDocumentType}
                   onChange={(e) => setSelectedDocumentType(e.target.value)}
                   className="template-select"
+                  style={{ width: '100%', padding: '6px 8px', border: '1px solid #dee2e6', borderRadius: '4px', fontSize: '14px' }}
                 >
                   <option value="">Select Document Type</option>
                   {getDocumentTypesForDepartment(selectedDepartment).map(docType => (
@@ -505,161 +491,7 @@ const ApprovalWorkflowBuilderPage = () => {
           </div>
         </div>
 
-        {/* Routing Templates Stats - Moved to top of page */}
-        <div className="routing-stats-section" style={{
-          background: 'var(--light-gray)',
-          padding: 'var(--spacing-lg)',
-          borderRadius: 'var(--radius-md)',
-          marginBottom: 'var(--spacing-lg)',
-          border: '1px solid var(--border-color)'
-        }}>
-          <div className="stats-grid" style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: 'var(--spacing-md)',
-            marginBottom: 'var(--spacing-lg)'
-          }}>
-            <div className="stat-item" style={{
-              background: 'var(--white)',
-              padding: 'var(--spacing-md)',
-              borderRadius: 'var(--radius-md)',
-              boxShadow: 'var(--shadow)',
-              textAlign: 'center'
-            }}>
-              <span className="stat-label" style={{
-                display: 'block',
-                fontSize: 'var(--font-size-sm)',
-                color: 'var(--secondary-color)',
-                marginBottom: 'var(--spacing-xs)',
-                fontWeight: '600'
-              }}>🏗️ Routing Templates:</span>
-              <span className="stat-value" style={{
-                fontSize: 'var(--font-size-lg)',
-                fontWeight: '700',
-                color: 'var(--dark-gray)'
-              }}>
-                {routingTemplates.length} template{routingTemplates.length !== 1 ? 's' : ''}
-              </span>
-            </div>
-            <div className="stat-item" style={{
-              background: 'var(--white)',
-              padding: 'var(--spacing-md)',
-              borderRadius: 'var(--radius-md)',
-              boxShadow: 'var(--shadow)',
-              textAlign: 'center'
-            }}>
-              <span className="stat-label" style={{
-                display: 'block',
-                fontSize: 'var(--font-size-sm)',
-                color: 'var(--secondary-color)',
-                marginBottom: 'var(--spacing-xs)',
-                fontWeight: '600'
-              }}>📊 Connected API:</span>
-              <span className="stat-value" style={{
-                fontSize: 'var(--font-size-lg)',
-                fontWeight: '700',
-                color: 'var(--success-color)'
-              }}>✅ Active</span>
-            </div>
-            <div className="stat-item" style={{
-              background: 'var(--white)',
-              padding: 'var(--spacing-md)',
-              borderRadius: 'var(--radius-md)',
-              boxShadow: 'var(--shadow)',
-              textAlign: 'center'
-            }}>
-              <span className="stat-label" style={{
-                display: 'block',
-                fontSize: 'var(--font-size-sm)',
-                color: 'var(--secondary-color)',
-                marginBottom: 'var(--spacing-xs)',
-                fontWeight: '600'
-              }}>🔄 Combined Use:</span>
-              <span className="stat-value" style={{
-                fontSize: 'var(--font-size-lg)',
-                fontWeight: '700',
-                color: 'var(--dark-gray)'
-              }}>
-                {departments.length} depts + {documentTypes.length} types
-              </span>
-            </div>
-          </div>
 
-          {routingTemplates.length > 0 && (
-            <div className="templates-preview">
-              <h4 style={{
-                margin: '0 0 var(--spacing-md) 0',
-                color: 'var(--dark-gray)',
-                fontSize: 'var(--font-size-lg)',
-                fontWeight: '600'
-              }}>📋 Recent Routing Templates:</h4>
-              <div className="templates-table-container" style={{
-                maxHeight: '200px',
-                overflowY: 'auto',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-color)'
-              }}>
-                <table className="templates-table" style={{
-                  width: '100%',
-                  borderCollapse: 'collapse',
-                  fontSize: 'var(--font-size-sm)'
-                }}>
-                  <thead>
-                    <tr style={{ background: 'var(--primary-light)' }}>
-                      <th style={{
-                        padding: 'var(--spacing-sm) var(--spacing-md)',
-                        textAlign: 'left',
-                        fontWeight: '600',
-                        color: 'var(--primary-dark)',
-                        borderBottom: '2px solid var(--border-color)'
-                      }}>Template Name</th>
-                      <th style={{
-                        padding: 'var(--spacing-sm) var(--spacing-md)',
-                        textAlign: 'left',
-                        fontWeight: '600',
-                        color: 'var(--primary-dark)',
-                        borderBottom: '2px solid var(--border-color)'
-                      }}>Steps</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {routingTemplates.slice(0, 3).map(template => (
-                      <tr key={template.id} style={{
-                        borderBottom: '1px solid var(--border-color)'
-                      }}>
-                        <td style={{ padding: 'var(--spacing-sm) var(--spacing-md)' }}>
-                          <div style={{ fontWeight: '500', color: 'var(--dark-gray)' }}>
-                            {template.template_name}
-                            <span style={{
-                              display: 'block',
-                              fontSize: 'var(--font-size-xs)',
-                              color: 'var(--secondary-color)',
-                              marginTop: 'var(--spacing-xs)'
-                            }}>
-                              ({template.document_type})
-                            </span>
-                          </div>
-                        </td>
-                        <td style={{ padding: 'var(--spacing-sm) var(--spacing-md)' }}>
-                          <span style={{
-                            background: 'var(--info-light)',
-                            color: 'var(--info-color)',
-                            padding: '2px 8px',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 'var(--font-size-xs)',
-                            fontWeight: '500'
-                          }}>
-                            {template.step_count || 0} {template.step_count === 1 ? 'step' : 'steps'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
 
         {/* Action Buttons */}
         <div className="header-actions">
@@ -678,7 +510,6 @@ const ApprovalWorkflowBuilderPage = () => {
             {saving ? '💾 Saving...' : '💾 Save Template'}
           </button>
         </div>
-      </div>
 
       {/* Main Content Area */}
       <DndContext
