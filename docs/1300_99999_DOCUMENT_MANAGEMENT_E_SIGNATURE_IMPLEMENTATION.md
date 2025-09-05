@@ -1,5 +1,13 @@
 # Construction Procurement Platform - Document Management & E-Signature Integration
 
+## Audit Trail Requirements
+All e-signatures must generate audit records containing:
+1. Cryptographic proof of signature integrity
+2. User session context (IP, device, auth method)
+3. Document version at time of signing
+4. Visual signature representation (vector data)
+5. Complete RLS policy documentation
+
 ## Version History
 - v1.0 (2025-09-15): First revision for immediate implementation
 - v1.0-RC1 (2025-09-15): Release candidate for document management and e-signature integration
@@ -342,7 +350,7 @@ The implementation will establish a complete digital document workflow system wi
 | Document ID | Title | Implementation Usage | Key Integration Points |
 |------------|--------|----------------------|----------------------|
 | 1300_MASTER_IMPLEMENTATION_ROADMAP.md | Master Implementation Roadmap |Overall project coordination | Device assignment, timeline management |
-| 1300_02020_DOCUMENSO_INTEGRATION_GUIDE.md | DocuMenso Integration Guide | E-signature integration foundation | API usage, authentication patterns |
+| 1300_02020_DOCUMENSO_INTEGRATION_GUIDE.md | DocuMenso Integration Guide [GitHub](https://github.com/tennantalistair/documenso) | E-signature integration foundation | API usage, authentication patterns, custom implementation details |
 | 1300_2021_ENTERPRISE_DOCUMENSO_INTEGRATION_SPEC.md | Enterprise Documenso Integration | Multi-tenant signature workflows | Security, compliance frameworks |
 | 1300_0200_ALL_DOCUMENTS_SYSTEM.md | All Documents System | Document lifecycle management | Metadata, versioning, security |
 | 1300_00900_DOCUMENT_CONTROL.md | Document Control System | Version control and audit trails | Regulatory compliance, change management |
@@ -398,7 +406,7 @@ The implementation will establish a complete digital document workflow system wi
 ### **E-Signature Integration Pattern:**
 ```
 🔐 DOCUMENSO INTEGRATION DESIGN:
-├── API Layer: RESTful communication with DocuMenso services
+├── API Layer: RESTful communication with custom DocuMenso instance ([GitHub Repository](https://github.com/tennantalistair/documenso))
 ├── Webhook Layer: Real-time status updates and event handling
 ├── Database Layer: Signature status and completion tracking
 ├── Security Layer: Secure communication and data protection

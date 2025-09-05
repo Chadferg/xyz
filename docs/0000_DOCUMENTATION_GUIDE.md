@@ -327,7 +327,7 @@ This section provides a **complete reference** of all PostgreSQL tables in the s
 | public     | email_vector                                 | postgres   |
 | public     | emails                                       | postgres   |
 | public     | equipment_documentation                      | postgres   |
-| public     | esignature_audit                             | postgres   |
+| public     | esignature_audit                             | postgres   | Complete audit trail for all e-signatures including cryptographic proof, IP logging, and user session context
 | public     | external_api_configurations                  | postgres   |
 | public     | flowise_documents                            | postgres   |
 | public     | flowise_record_manager                       | postgres   |
@@ -443,6 +443,11 @@ This section provides a **complete reference** of all PostgreSQL tables in the s
 - **Smart Replies**: AI-generated contextual response suggestions
 
 **Database Tables:**
+- `esignature_audit`: Tracks cryptographic proof of signatures with columns:
+  - `signature_data`: Encrypted signature payload
+  - `signature_metadata`: JSON structure with client/user agent details
+  - `session_identifier`: Links to authentication logs
+  - RLS Policy: Users can only view their own signatures
 - `emails`: Main email storage with AI processing columns
 - `email_signatures`: User signature management
 - `user_management`: User authentication and profile data

@@ -368,6 +368,7 @@
   font-weight: 500;
   color: var(--dark-gray);
   font-size: var(--font-size-sm);
+  white-space: nowrap;  /* Prevent text wrapping */
 }
 
 .component-description {
@@ -1788,9 +1789,18 @@
     --white: #1a1a1a;
     --light-gray: #2a2a2a;
     --medium-gray: #3a3a3a;
-    --dark-gray: #ffffff;
+    --dark-gray: #e0e0e0;
     --secondary-color: #cccccc;
     --border-color: #444444;
+    --primary-dark: #0056b3;
+  }
+
+  .component-label {
+    color: var(--dark-gray) !important;
+  }
+  
+  .step-title {
+    color: var(--dark-gray) !important;
   }
 
   .empty-state {
