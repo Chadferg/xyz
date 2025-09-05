@@ -12,30 +12,17 @@ npm ci
 echo "Installing client dependencies..."
 npm --prefix client ci
 
-# Install server dependencies - CRITICAL FIX FOR DEPLOYMENT
-echo "Installing server dependencies..."
-npm --prefix server ci
-
+# Server dependencies now installed via root package.json
 # Build client
 echo "Building client application..."
 npm --prefix client run build
 
-# Verify server dependencies are installed
-echo "Verifying server dependencies..."
-if ! npm --prefix server list express-validator > /dev/null 2>&1; then
-    echo "ERROR: express-validator not found in server dependencies"
-    echo "Running server dependency installation..."
-
-    # Try installing one more time if verification fails
-    npm --prefix server ci
-
-    # Verify again
-    if ! npm --prefix server list express-validator > /dev/null 2>&1; then
-        echo "ERROR: express-validator still not found after installation"
-        exit 1
-    fi
+# Verify root dependencies contain express-validator
+echo "Verifying dependencies..."
+if ! npm list express-validator > /dev/null 2>&1; then
+    echo "ERROR: express-validator not found in root dependencies"
+    exit 1
 fi
-
 # Final verification - test server can start
 echo "Testing server startup..."
 cd server
@@ -48,5 +35,5 @@ cd ..
 echo "Build completed successfully!"
 echo "✅ Root dependencies installed"
 echo "✅ Client dependencies installed"
-echo "✅ Server dependencies installed (including express-validator)"
+echo "✅ Root dependencies include server packages (express-validator)"
 echo "✅ Client built successfully"
