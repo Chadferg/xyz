@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Disciplines</title>
+</head>
+<body>
+    <h1>Testing Discipline Connection</h1>
+    <div id="results"></div>
+
+    <script>
+        async function testDisciplines() {
+            try {
+                const apiUrl = 'http://localhost:3060/api/disciplines';
+                const response = await fetch(apiUrl);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('results').innerHTML = `
+                        <h2>Success! Found ${data.length} disciplines:</h2>
+                        <ul>
+                            ${data.map(d => `<li>${d.name} (ID: ${d.id})</li>`).join('')}
+                        </ul>
+                    `;
+                } else {
+                    document.getElementById('results').innerHTML = `
+                        <h2>Error ${response.status}</h2>
+                        <p>Could not load disciplines</p>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <h2>Network Error</h2>
+                    <p>${error.message}</p>
+                    <p>Make sure the API server is running on port 3060</p>
+                `;
+            }
+        }
+
+        testDisciplines();
+    </script>
+</body>
+</html>

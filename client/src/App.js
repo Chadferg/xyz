@@ -20,6 +20,7 @@ import ScopeOfWorkPage from "./pages/01900-procurement/components/01900-scope-of
 // Import more existing page components
 import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
 import GovernancePage from "./pages/01300-governance/components/01300-governance-page.js";
+import TemplateCreationPage from "./pages/01300-governance/01300-template-creation-index.js";
 import DocumentApprovalPage from "./pages/01300-governance/01300-document-approval-page.js";
 import ApprovalMatrixPage from "./pages/01300-governance/01300-approval-matrix-page.js";
 import ApprovalWorkflowBuilderPage from "./pages/01300-governance/processes/approval-workflow-builder/01300-approval-workflow-builder-page.js";
@@ -225,6 +226,7 @@ function App() {
               <Route path="/ethics" element={<EthicsPage />} />
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/governance" element={<GovernancePage />} />
+              <Route path="/template-creation" element={<TemplateCreationPage />} />
               <Route path="/01300-document-approval" element={<DocumentApprovalPage />} />
               <Route path="/01300-approval-matrix" element={<ApprovalMatrixPage />} />
               <Route path="/01300-approval-workflow-builder" element={<ApprovalWorkflowBuilderPage />} />

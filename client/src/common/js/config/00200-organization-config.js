@@ -9,18 +9,18 @@ class OrganizationConfig {
     constructor() {
         this.organizations = [
             {
-                organization_id: 'org-default-uuid',
-                organization_name: 'Default Organization',
+                organization_id: '90cd635a-380f-4586-a3b7-a09103b6df94',
+                organization_name: 'Organizations - EPCM',
                 is_active: true,
                 is_template: false,
-                sector_id: 'global-sector-uuid'
+                sector_id: 'd823e44c-844b-4a2e-9b10-9356d497dc2b'
             },
             {
-                organization_id: 'org-construct-ai-uuid',
-                organization_name: 'Construct AI',
+                organization_id: '02477804-5d5b-416f-9068-33db504807b8',
+                organization_name: 'Organizations - Judicial',
                 is_active: true,
-                is_template: true,
-                sector_id: 'global-sector-uuid'
+                is_template: false,
+                sector_id: '02477804-5d5b-416f-9068-33db504807b8'
             }
         ];
         this.isInitialized = false;

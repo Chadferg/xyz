@@ -5,7 +5,7 @@ const webpack = require('webpack');
 
 module.exports = (env, argv) => {
   const isProduction = argv.mode === 'production';
-  
+
   const config = {
     entry: './src/index.js',
     output: {
@@ -64,7 +64,23 @@ module.exports = (env, argv) => {
           use: {
             loader: 'babel-loader',
             options: {
-              presets: ['@babel/preset-env', '@babel/preset-react'],
+              presets: [
+                ['@babel/preset-env', { 
+                  modules: false, 
+                  loose: true,
+                  targets: {
+                    browsers: ['> 1%', 'last 2 versions']
+                  }
+                }],
+                ['@babel/preset-react', { 
+                  runtime: 'automatic' 
+                }]
+              ],
+              plugins: [
+                '@babel/plugin-syntax-dynamic-import',
+                '@babel/plugin-proposal-class-properties',
+                '@babel/plugin-transform-runtime'
+              ]
             },
           },
         },

@@ -45,13 +45,13 @@ const buttonBaseStyle = {
 const primaryButtonStyle = {
   ...buttonBaseStyle,
   backgroundColor: "#FFDAB9",
-  color: "#000000",
+  color: "#000000", // Black text
 };
 
 const secondaryButtonStyle = {
   ...buttonBaseStyle,
   backgroundColor: "#cccccc",
-  color: "#000000",
+  color: "#000000", // Black text
   marginRight: "10px",
 };
 

@@ -1,98 +1,39 @@
-import React, { useEffect } from 'react';
-import { Provider, useDispatch } from 'react-redux';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import React, { useEffect, useState } from 'react';
+import { View, Text } from 'react-native';
+import { supabase } from './services/supabase';
+import { storeData, getData, storeSecureData, getSecureData } from './services/storage';
 
-import store from './store';
-import { initDatabase } from './services/database';
-import { loadIncidentsFromDB, loadHazardsFromDB } from './store/slices/safetySlice';
-import SafetyDashboard from './screens/safety/SafetyDashboardScreen';
-import IncidentReportScreen from './screens/safety/IncidentReportScreen';
-import IncidentDetailScreen from './screens/safety/IncidentDetailScreen';
-import HazardReportScreen from './screens/safety/HazardReportScreen';
-import SafetySettingsScreen from './screens/settings/SafetySettingsScreen';
-import AIDocumentTools from './components/AIDocumentTools';
-
-const Stack = createStackNavigator();
-
-function AppContent() {
-  const dispatch = useDispatch();
+function ConstructAIApp() {
+  const [data, setData] = useState<string | null>(null);
 
   useEffect(() => {
-    const initializeApp = async () => {
-      try {
-        // Initialize database
-        await initDatabase();
-
-        // Load data from database
-        dispatch(loadIncidentsFromDB());
-        dispatch(loadHazardsFromDB());
-      } catch (error) {
-        console.error('Failed to initialize app:', error);
-      }
+    const fetchData = async () => {
+      const value = await getData('testKey');
+      setData(value);
     };
+    fetchData();
+  }, []);
 
-    initializeApp();
-  }, [dispatch]);
+  const handleStoreData = async () => {
+    await storeData('testKey', 'Hello, Expo Go!');
+    const value = await getData('testKey');
+    setData(value);
+  };
+
+  const handleStoreSecureData = async () => {
+    await storeSecureData('secureKey', 'This is a secure value');
+    const value = await getSecureData('secureKey');
+    setData(value);
+  };
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="SafetyDashboard"
-        screenOptions={{
-          headerStyle: {
-            backgroundColor: '#007AFF',
-          },
-          headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-        }}
-      >
-        <Stack.Screen
-          name="SafetyDashboard"
-          component={SafetyDashboard}
-          options={{ title: 'ConstructAI Safety' }}
-        />
-        <Stack.Screen
-          name="IncidentReport"
-          component={IncidentReportScreen}
-          options={{ title: 'Report Incident' }}
-        />
-        <Stack.Screen
-          name="IncidentDetail"
-          component={IncidentDetailScreen}
-          options={{ title: 'Incident Details' }}
-        />
-        <Stack.Screen
-          name="HazardReport"
-          component={HazardReportScreen}
-          options={{ title: 'Report Hazard' }}
-        />
-        <Stack.Screen
-          name="SafetySettings"
-          component={SafetySettingsScreen}
-          options={{ title: 'Settings' }}
-        />
-        <Stack.Screen
-          name="AIDocumentTools"
-          component={AIDocumentTools}
-          options={{ title: 'AI Document Tools' }}
-        />
-      </Stack.Navigator>
-      <StatusBar style="auto" />
-    </NavigationContainer>
+    <View>
+      <Text>ConstructAI Mobile App</Text>
+      {data && <Text>Stored data: {data}</Text>}
+      <Text onPress={handleStoreData}>Store Data</Text>
+      <Text onPress={handleStoreSecureData}>Store Secure Data</Text>
+    </View>
   );
 }
 
-export default function App() {
-  return (
-    <Provider store={store}>
-      <SafeAreaProvider>
-        <AppContent />
-      </SafeAreaProvider>
-    </Provider>
-  );
-}
+export default ConstructAIApp;

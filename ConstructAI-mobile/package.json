@@ -1,7 +1,7 @@
 {
   "name": "constructai-mobile",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -27,7 +27,7 @@
     "axios": "^1.7.8",
     "buffer": "^6.0.3",
     "crypto-browserify": "^3.12.1",
-    "expo": "53.0.22",
+    "expo": "^53.0.22",
     "expo-barcode-scanner": "~13.0.1",
     "expo-camera": "~16.1.11",
     "expo-constants": "~17.1.7",

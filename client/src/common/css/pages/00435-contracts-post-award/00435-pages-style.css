@@ -1,12 +1,54 @@
-/* Contracts Post-Award page styles - Adapted from 00425-contracts-pre-award */
-/* Based on the working 00425 implementation which correctly displays background images */
-/* This CSS file provides page-specific styling for the 00435 Contracts Post-Award page */
-/* It imports common base styles and component styles, then adds page-specific overrides */
+/* ===================================== */
+/* 00435 CONTRACTS POST-AWARD PAGE STYLES */
+/* ===================================== */
 
 /* Base styles and common component styles */
 /* These imports bring in foundational styles that are shared across the application */
 @import "../../base/00200-all-base.css"; /* Core layout, reset, and utility styles */
 @import "../../components/00200-all-components.css"; /* Common component styles like buttons, accordions, etc. */
+
+/* ==================================================== */
+/* CRITICAL OVERRIDE: Modal trigger button styles AFTER imports */
+/* These rules MUST come AFTER imports to override global common component CSS */
+/* ==================================================== */
+
+.contracts-post-award-page .modal-trigger-button {
+  color: #000000 !important;
+  background: white !important;
+  text-shadow: none !important;
+}
+
+.contracts-post-award-page .modal-trigger-button:hover {
+  color: #000000 !important;
+  background: #ffa500 !important;
+  text-shadow: none !important;
+}
+
+.contracts-post-award-page .A-0435-modal-trigger-button {
+  color: #000000 !important;
+  background: white !important;
+  text-shadow: none !important;
+}
+
+.contracts-post-award-page .A-0435-modal-trigger-button:hover {
+  color: #000000 !important;
+  background: #ffa500 !important;
+  text-shadow: none !important;
+}
+
+/* Specific modal trigger button styles for 00435 */
+.A-0435-button-container .modal-trigger-button {
+  color: #000000 !important;
+  background: white !important;
+  border: 1px solid #ffa500 !important;
+  text-shadow: none !important;
+}
+
+.A-0435-button-container .modal-trigger-button:hover {
+  color: #000000 !important;
+  background: #ffa500 !important;
+  text-shadow: none !important;
+}
 
 /* HTML and Body styling */
 /* Sets up the base viewport for the page - ensures full height coverage */
@@ -19,8 +61,6 @@ body {
   overflow-x: hidden; /* Prevent horizontal scrolling */
   /* overflow: hidden; */ /* Keep commented out to allow scrolling if needed */
 }
-
-/* Main Page Container */
 /* Styles the root element of the 00435 page */
 .contracts-post-award-page { /* Page-specific class name for 00435 */
   width: 100vw; /* Full viewport width */
@@ -137,11 +177,19 @@ body {
   background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
   border-radius: 20px; /* Rounded corners */
-  color: black; /* Black text */
+  color: black !important; /* Black text - FORCE text color */
   padding: 8px 16px; /* Consistent padding */
   cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size for compact display */
   transition: all 0.2s; /* Smooth transition for hover effects */
+  text-shadow: none !important; /* Remove any text shadows */
+}
+
+/* State Button Hover State */
+/* Ensures text stays black when hovering over state buttons */
+.state-button:hover {
+  color: black !important; /* Force black text on hover */
+  text-shadow: none !important; /* Remove any text shadows */
 }
 
 /* Active State Button */
@@ -149,7 +197,13 @@ body {
 /* This style is identical to 00425 and is also defined in common components CSS */
 .state-button.active {
   background: #ffa500; /* Orange background when active */
-  color: white; /* White text when active */
+  color: white !important; /* White text when active - FORCE text color */
+  text-shadow: none !important; /* Remove any text shadows */
+}
+
+/* Ensure active state buttons keep black text when clicked/hovered initially */
+.state-button.active:hover {
+  color: white !important; /* Keep white text on active hover */
 }
 
 /* Primary Navigation Button */
@@ -174,6 +228,48 @@ body {
   background: white; /* White background */
   border: 1px solid #ffa500; /* Orange border */
   border-radius: 20px; /* Rounded corners */
+  color: #000000; /* Black text color */
+  padding: 12px 24px; /* Consistent padding */
+  cursor: pointer; /* Indicates clickable */
+  font-size: 0.9rem; /* Reduced font size */
+  transition: all 0.2s; /* Smooth transition for hover effects */
+  min-width: 200px; /* Minimum width for consistency */
+  text-align: center; /* Center text */
+}
+
+/* Page-specific override for modal trigger buttons on 00435 */
+/* These rules MUST override the global modal-trigger-button rules */
+.contracts-post-award-page .modal-trigger-button,
+.contracts-post-award-page .A-0435-modal-trigger-button {
+  color: #000000 !important; /* Force black text */
+  text-shadow: none !important; /* Remove any text shadows */
+}
+
+/* Page-specific hover override for modal trigger buttons on 00435 */
+/* HIGH PRIORITY override for hover effects within the 00435 page */
+.contracts-post-award-page .modal-trigger-button:hover {
+  color: #000000 !important; /* Keep black text on hover */
+  background: #ffa500 !important; /* Orange background on hover */
+  transform: translateY(-2px) !important; /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important; /* Subtle shadow */
+  text-shadow: none !important; /* Remove any text shadows */
+}
+
+.contracts-post-award-page .A-0435-modal-trigger-button:hover {
+  color: #000000 !important; /* Keep black text on hover - ensure this works */
+  background: #ffa500 !important; /* Orange background on hover */
+  transform: translateY(-2px) !important; /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important; /* Subtle shadow */
+  text-shadow: none !important; /* Remove any text shadows */
+}
+
+/* Modal Trigger Button (00435-specific) */
+/* Styles for the placeholder buttons that will trigger modals - MATCH 00425 */
+.A-0435-modal-trigger-button { /* 00435-specific class name */
+  background: white; /* White background */
+  border: 1px solid #ffa500; /* Orange border */
+  border-radius: 20px; /* Rounded corners */
+  color: #000000 !important; /* Black text color */
   padding: 12px 24px; /* Consistent padding */
   cursor: pointer; /* Indicates clickable */
   font-size: 0.9rem; /* Reduced font size */
@@ -183,37 +279,40 @@ body {
 }
 
 /* Modal Trigger Button Hover State (00435-specific) */
-/* Hover effects for modal trigger buttons - MATCH 00425 */
+/* Hover effects for modal trigger buttons - updated to keep text black */
 .A-0435-modal-trigger-button:hover { /* 00435-specific class name */
   background: #ffa500; /* Orange background on hover */
-  color: white; /* White text on hover */
+  color: #000000 !important; /* Keep black text on hover */
   transform: translateY(-2px); /* Lift effect */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  text-shadow: none !important; /* Remove any text shadows */
 }
 
 /* Modal Trigger Button (Generic) */
 /* Styles for the buttons that trigger modals */
 /* These styles are identical to 00425 and are also defined in common components CSS */
 .modal-trigger-button { /* Generic class name (used by both 00425 and 00435) */
-  background: white; /* White background */
-  border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px; /* Rounded corners */
-  padding: 12px 24px; /* Consistent padding */
-  cursor: pointer; /* Indicates clickable */
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s; /* Smooth transition for hover effects */
-  min-width: 200px; /* Minimum width for consistency */
-  text-align: center; /* Center text */
+  background: white !important; /* White background - FORCE */
+  border: 1px solid #ffa500 !important; /* Orange border - FORCE */
+  border-radius: 20px !important; /* Rounded corners - FORCE */
+  color: #000000 !important; /* Black text color - FORCE */
+  padding: 12px 24px !important; /* Consistent padding - FORCE */
+  cursor: pointer !important; /* Indicates clickable - FORCE */
+  font-size: 0.9rem !important; /* Reduced font size - FORCE */
+  transition: all 0.2s !important; /* Smooth transition for hover effects - FORCE */
+  min-width: 200px !important; /* Minimum width for consistency - FORCE */
+  text-align: center !important; /* Center text - FORCE */
+  text-shadow: none !important; /* Remove any text shadows - FORCE */
 }
 
 /* Modal Trigger Button Hover State (Generic) */
-/* Hover effects for modal trigger buttons */
-/* This style is identical to 00425 and is also defined in common components CSS */
+/* Hover effects for modal trigger buttons - updated to keep text black */
 .modal-trigger-button:hover { /* Generic class name (used by both 00425 and 00435) */
-  background: #ffa500; /* Orange background on hover */
-  color: white; /* White text on hover */
-  transform: translateY(-2px); /* Lift effect */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  background: #ffa500 !important; /* Orange background on hover - FORCE */
+  color: #000000 !important; /* Keep black text on hover - FORCE */
+  transform: translateY(-2px) !important; /* Lift effect - FORCE */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important; /* Subtle shadow - FORCE */
+  text-shadow: none !important; /* Remove any text shadows - FORCE */
 }
 
 /* Logout Button Styles */

@@ -33,6 +33,8 @@ import contractorsRouter from "./src/routes/contractors-routes.js";
 import maintenanceRouter from "./src/routes/maintenance-routes.js";
 import projectRouter from "./src/routes/project-routes.js";
 import scopeOfWorkRouter from "./src/routes/scope-of-work-routes.js";
+import disciplinesRouter from "./src/routes/disciplines-routes.js";
+import templateCreationRouter from "./src/routes/template-creation-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -172,6 +174,12 @@ app.use("/api", projectRouter);
 
 // Use the scope of work router
 app.use("/api", scopeOfWorkRouter);
+
+// Use the disciplines router for template creation dropdowns
+app.use("/api/disciplines", disciplinesRouter);
+
+// Use the template creation router for governance templates and categories
+app.use("/api", templateCreationRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {

@@ -1,195 +1,43 @@
-# ConstructAI Mobile - React Native Safety App
+# ConstructAI Mobile App
 
-Mobile application for safety incident reporting and hazard management using React Native and Expo.
+## Setup Instructions
 
-## 🚀 Getting Started
+1. Ensure you have the following installed on your system:
+   - Node.js (version 14 or higher)
 
-### Prerequisites
-- Node.js (v18 or higher)
-- npm or yarn
-- iOS Simulator (macOS) or Android SDK (Windows/Linux)
+2. Clone the ConstructAI mobile app repository:
+   ```
+   git clone https://github.com/Construct-AI-primary/construct_ai.git
+   ```
 
-### Installation
+3. Navigate to the `ConstructAI-mobile` directory:
+   ```
+   cd construct_ai/ConstructAI-mobile
+   ```
 
-1. **Navigate to mobile project:**
-```bash
-cd ConstructAI-mobile
-```
+4. Install the project dependencies:
+   ```
+   npm install
+   ```
 
-2. **Install dependencies:**
-```bash
-npm install
-```
+5. Start the Expo development server:
+   ```
+   npx expo start --web
+   ```
 
-3. **Start the development server:**
-```bash
-npm start
-```
+   This will open the Expo development environment in your default web browser.
 
-## 📱 Development Options
+6. You can now test the ConstructAI mobile app's UI by interacting with the app running in the browser.
 
-### iOS Development (macOS only)
-```bash
-npm run ios
-```
+**Note on Expo CLI Setup**:
+The global `expo-cli` package has been deprecated, and the new Expo CLI is now bundled within the `expo` package itself. To use the local Expo CLI, you should run the `npx expo <command>` syntax instead of relying on a global installation.
 
-### Android Development
-```bash
-npm run android
-```
+**Troubleshooting Web Bundling Issues**:
+If you encounter issues with the web bundling process, such as the "Unable to resolve './services/storage' from 'src/App.tsx'" error, please try the following:
 
-### Web Development (for testing)
-```bash
-npm run web
-```
+1. Verify that the `storage.ts` file is located in the correct directory relative to the `App.tsx` file.
+2. Check the app's build configuration, specifically the Webpack setup, to ensure the app is properly bundling and resolving all the necessary dependencies.
+3. Examine the `index.ts` (or the main entry point) file to see if there are any issues with the way the app is being bootstrapped or if there are any missing imports or setup steps.
+4. Run the Expo development server in verbose mode by adding the `--verbose` flag to the `npx expo start --web` command. This will provide more detailed logs that may help identify the root cause of the issue.
 
-## 🏗️ Project Structure
-
-```
-ConstructAI-mobile/
-├── src/
-│   ├── components/          # Reusable UI components
-│   ├── screens/            # Screen components
-│   │   ├── safety/        # Safety module screens
-│   │   └── settings/      # Settings screens
-│   ├── services/           # API and business logic
-│   ├── database/           # Offline database schemas
-│   ├── store/             # Redux state management
-│   │   ├── slices/        # Redux slices
-│   │   └── index.ts       # Store configuration
-│   ├── utils/              # Utility functions
-│   └── types/              # TypeScript definitions
-├── assets/                 # Images and static files
-├── app.json               # Expo configuration
-├── package.json           # Dependencies
-└── tsconfig.json          # TypeScript configuration
-```
-
-## 🔧 Key Features
-
-### 📸 Camera Integration
-- Take photos and videos for incident documentation
-- Automatic location tagging
-- Image compression for optimal storage
-
-### 📍 GPS Location
-- Automatic location capture for incidents
-- Offline location mapping
-- GPS accuracy monitoring
-
-### 💾 Offline Storage
-- SQLite encrypted local database
-- WatermelonDB for reactive offline capabilities
-- Background synchronization
-
-### 🔄 Sync Management
-- Automatic data synchronization
-- Conflict resolution
-- Background sync when network is available
-
-### 🤳 Authentication
-- Biometric authentication support
-- Secure credential storage
-- Offline authentication capabilities
-
-## 📋 Development Workflow
-
-### 1. Create Feature Branch
-```bash
-git checkout -b feature/safety-incidents
-```
-
-### 2. Make Changes
-- Follow the existing code structure
-- Add TypeScript types for new data models
-- Update Redux slices for state management
-- Add navigation routes in App.tsx
-
-### 3. Testing
-```bash
-# Run tests
-npm test
-
-# Run linting
-npm run lint
-```
-
-### 4. Build for Device
-```bash
-# Build for iOS
-npx expo build:ios
-
-# Build for Android
-npx expo build:android
-```
-
-## 🔑 Environment Variables
-
-Create a `.env` file in the root:
-```env
-API_BASE_URL=https://your-api-endpoint.com
-SUPABASE_URL=your-supabase-url
-SUPABASE_ANON_KEY=your-anon-key
-```
-
-## 📚 Key Technologies
-
-- **React Native 0.73+** - Cross-platform mobile framework
-- **Expo SDK 50+** - Development platform and build service
-- **TypeScript** - Type-safe JavaScript
-- **Redux Toolkit** - State management
-- **Expo Camera** - Camera functionality
-- **Expo Location** - GPS and location services
-- **Expo SQLite** - Local database storage
-- **Axios** - HTTP client for API calls
-
-## 🚀 Deployment
-
-### EAS Build (Recommended)
-```bash
-# Install EAS CLI
-npm install -g @expo/eas-cli
-
-# Login to Expo
-eas login
-
-# Build for production
-eas build --platform ios
-eas build --platform android
-
-# Submit to app stores
-eas submit --platform ios
-eas submit --platform android
-```
-
-### Manual Builds
-```bash
-# iOS
-npx expo build:ios
-# Download and submit to App Store
-
-# Android
-npx expo build:android
-# Download and submit to Play Store
-```
-
-## 📞 Support
-
-For development issues, please check:
-- [Expo Documentation](https://docs.expo.dev/)
-- [React Native Documentation](https://reactnative.dev/docs/getting-started)
-- [Implementation Guide](./docs/1300_99999_MOBILE_SAFETY_MODULE_IMPLEMENTATION.md)
-
-## 🎯 Next Steps
-
-1. Complete dependency installation
-2. Create remaining screen components
-3. Implement offline storage capabilities
-4. Add camera and GPS functionality
-5. Set up API integration with backend
-6. Test offline synchronization
-7. Prepare for production deployment
-
----
-
-**Happy coding! 🚀**
+If you continue to have trouble, please let me know, and I'll be happy to assist you further. I can provide remote assistance or have you share your screen so I can help you troubleshoot the web bundling issue directly.
