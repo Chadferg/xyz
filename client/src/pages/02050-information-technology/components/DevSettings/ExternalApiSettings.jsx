@@ -30,35 +30,12 @@ const ExternalApiSettings = () => {
 
   // Available API types
   const API_TYPES = [
-    // AI Providers
     'OpenAI',
     'Claude',
     'Google Gemini',
-    'Tavily',
     'Hugging Face',
-    'Anthropic Claude',
-
-    // Search & Data APIs
-    'Google Search',
-    'Bing Search',
-    'Serper',
-    'SerpAPI',
-    'DuckDuckGo',
-
-    // Logistics & Shipping APIs
-    'FedEx',
-    'UPS',
-    'DHL Express',
-    'USPS',
-    'Canada Post',
-    'Royal Mail',
-    'DPD',
-
-    // Other API Types
     'Custom REST API',
     'GraphQL API',
-    'Web Scraping API',
-    'Search API',
     'Other'
   ];
 
@@ -94,21 +71,10 @@ const ExternalApiSettings = () => {
         showNotification(`Loaded ${dataArray.length} API configuration(s)`, 'success');
       }
     } catch (error) {
-      // Safe error logging for load operation
-      console.error('Configuration load failed:', {
-        timestamp: new Date().toISOString(),
-        hasMessage: Boolean(error?.message),
-        hasStatus: Boolean(error?.status)
-      });
-      
+      console.error('Error loading configurations:', error);
       setConfigs([]); // Set empty array on error
-      
-      try {
-        if (showNotification) {
-          showNotification('Failed to load API configurations. Server may not be available.', 'error');
-        }
-      } catch (notifyError) {
-        console.log('Failed to load API configurations');
+      if (showNotification) {
+        showNotification('Failed to load API configurations. Server may not be available.', 'error');
       }
     } finally {
       setLoading(false);
@@ -170,71 +136,11 @@ const ExternalApiSettings = () => {
       await loadConfigurations();
       resetForm();
     } catch (error) {
-      // Ultra-safe error handling to prevent eval issues
-      console.log('=== VERBOSE ERROR LOGGING ===');
-      console.log('Timestamp:', new Date().toISOString());
-      console.log('Operation:', editingConfig ? 'UPDATE' : 'CREATE');
-      console.log('EditingConfig:', editingConfig ? `ID: ${editingConfig.id}, Name: ${editingConfig.api_name}` : 'null');
-      console.log('FormData being sent:', JSON.stringify(configData, null, 2));
-      console.log('Error type:', typeof error);
-      console.log('Error constructor:', error?.constructor?.name);
-      console.log('Error keys:', Object.keys(error || {}));
-      console.log('Error instanceof Error:', error instanceof Error);
-
-      const safeErrorInfo = {
-        timestamp: new Date().toISOString(),
-        operation: editingConfig ? 'update' : 'create',
-        hasMessage: Boolean(error?.message),
-        hasStatus: Boolean(error?.status),
-        hasResponse: Boolean(error?.response),
-        errorConstructor: error?.constructor?.name,
-        errorType: typeof error
-      };
-
-      // Log only safe, serializable properties
-      console.error('API configuration error:', safeErrorInfo);
-
-      // Only log the message if it exists and is a string
-      if (error?.message && typeof error.message === 'string') {
-        console.error('Error message:', error.message);
-      }
-
-      // Enhanced error logging
-      if (error?.response) {
-        console.error('Response data:', error.response.data);
-        console.error('Response status:', error.response.status);
-        console.error('Response headers:', error.response.headers);
-      }
-
-      if (error?.status) {
-        console.error('Error status:', error.status);
-      }
-
-      if (error?.config) {
-        console.error('Request config:', {
-          url: error.config.url,
-          method: error.config.method,
-          data: error.config.data
-        });
-      }
-
-      // Safe notification with comprehensive fallback
-      const errorMsg = editingConfig
-        ? 'Failed to update configuration. Please check your input and try again.'
-        : 'Failed to create configuration. Please check your input and try again.';
-
-      // Multiple fallback layers for notification
-      try {
-        if (showNotification && typeof showNotification === 'function') {
-          showNotification(errorMsg, 'error');
-        } else {
-          // Fallback to basic console log without objects
-          console.log('ERROR: ' + errorMsg);
-        }
-      } catch (notifyError) {
-        // Final fallback - just log a simple string
-        console.log('Configuration operation failed');
-      }
+      console.error('Error saving configuration:', error);
+      showNotification(
+        editingConfig ? 'Failed to update configuration' : 'Failed to create configuration',
+        'error'
+      );
     } finally {
       setLoading(false);
     }
@@ -264,18 +170,8 @@ const ExternalApiSettings = () => {
       showNotification('API configuration deleted successfully', 'success');
       await loadConfigurations();
     } catch (error) {
-      // Safe error logging
-      console.error('Delete operation failed:', {
-        timestamp: new Date().toISOString(),
-        configId: id,
-        hasMessage: Boolean(error?.message)
-      });
-      
-      try {
-        showNotification('Failed to delete configuration', 'error');
-      } catch (notifyError) {
-        console.log('Delete operation failed');
-      }
+      console.error('Error deleting configuration:', error);
+      showNotification('Failed to delete configuration', 'error');
     } finally {
       setLoading(false);
     }
@@ -285,27 +181,14 @@ const ExternalApiSettings = () => {
     setTestingApi(config.id);
     try {
       const result = await testExternalApiConfiguration(config.id);
-      if (result && result.success) {
-        const successMsg = result.message || 'API connection successful';
-        showNotification(`API test successful: ${successMsg}`, 'success');
+      if (result.success) {
+        showNotification(`API test successful: ${result.message}`, 'success');
       } else {
-        const errorMsg = result?.message || 'API connection failed';
-        showNotification(`API test failed: ${errorMsg}`, 'error');
+        showNotification(`API test failed: ${result.message}`, 'error');
       }
     } catch (error) {
-      // Safe error logging for API test
-      console.error('API test failed:', {
-        timestamp: new Date().toISOString(),
-        configId: config?.id,
-        apiName: config?.api_name,
-        hasMessage: Boolean(error?.message)
-      });
-      
-      try {
-        showNotification('Failed to test API connection', 'error');
-      } catch (notifyError) {
-        console.log('API test operation failed');
-      }
+      console.error('Error testing API:', error);
+      showNotification('Failed to test API connection', 'error');
     } finally {
       setTestingApi(null);
     }

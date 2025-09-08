@@ -23,110 +23,37 @@ const MOCK_DATA = [
 class ExternalApiController {
   // GET /api/external-apis - Get all external API configurations
   static async getConfigurations(req, res) {
-    console.log('[ExternalApiController] Fetching all configurations - Enhanced Mode');
-
-    // Always include our guaranteed Tavily configuration
-    const tavilyConfig = {
-      id: 1,
-      api_name: "Tavily Search API",
-      api_type: "Tavily",
-      endpoint_url: "https://api.tavily.com/search",
-      api_key: "tvly-YOUR_API_KEY_HERE",
-      organization_id: "default-org",
-      is_active: true,
-      description: "Primary Tavily API configuration for intelligent contact discovery",
-      metadata: {},
-      created_at: "2025-09-08T05:00:14.348905Z",
-      updated_at: "2025-09-08T05:00:14.348905Z"
-    };
-
-    let allConfigs = [tavilyConfig]; // Start with our guaranteed config
-
     try {
-      // DEBUG: Test raw database connection first
-      console.log('[ExternalApiController] === DEBUGGING DATABASE CONNECTION ===');
-      console.log('[ExternalApiController] Supabase client instance:', !!supabase);
+      console.log('[ExternalApiController] Fetching all configurations');
+      
+      const { data, error } = await supabase
+        .from('external_api_configurations')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      // Try multiple tables - both existing ones in remote database
-      console.log('[ExternalApiController] Attempting to fetch existing database configurations...');
-      console.log('[ExternalApiController] Querying all available API tables...');
-
-      // Query external_apis table (bigint ID)
-      try {
-        const { data: table1Data, error: table1Error } = await supabase
-          .from('external_apis')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (table1Data && table1Data.length > 0) {
-          console.log(`[ExternalApiController] Found ${table1Data.length} configs in external_apis`);
-          allConfigs.push(...table1Data);
-        }
-      } catch (e) {
-        console.log('[ExternalApiController] external_apis table not accessible:', e.message);
-      }
-
-      // Query external_api_configurations table (UUID ID)
-      try {
-        const { data: table2Data, error: table2Error } = await supabase
-          .from('external_api_configurations')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (table2Data && table2Data.length > 0) {
-          console.log(`[ExternalApiController] Found ${table2Data.length} configs in external_api_configurations`);
-          allConfigs.push(...table2Data);
-        }
-      } catch (e) {
-        console.log('[ExternalApiController] external_api_configurations table not accessible:', e.message);
-      }
-
-      // Legacy: Previously queried logistics_api_credentials table
-      // Now consolidated - logistics APIs should be stored in external_apis table
-      console.log('[ExternalApiController] Package shipping/tracking APIs should use external_apis table with types like: FedEx, UPS, DHL, etc.');
-
-      data = allConfigs;
-      error = null;
-      console.log(`[ExternalApiController] Total configs found across all tables: ${allConfigs.length}`);
-
-      console.log('[ExternalApiController] Query result debug:');
-      console.log('  - Error:', error);
-      console.log('  - Data length:', data?.length || 0);
-      console.log('  - Data content:', data ? data.map(d => ({id: d.id, name: d.api_name, type: d.api_type})) : 'null');
-
-      if (error && error.code !== 'PGRST116') {
-        console.warn('[ExternalApiController] Database error, proceeding with guaranteed configs:', JSON.stringify(error, null, 2));
-      } else if (data && data.length > 0) {
-        console.log(`[ExternalApiController] Found ${data.length} configurations in database:`);
-        data.forEach(config => {
-          console.log(`  - ${config.api_name} (${config.api_type})`);
+      if (error) {
+        console.error('[ExternalApiController] Error fetching configurations:', error);
+        console.log('[ExternalApiController] Falling back to mock data');
+        // Return mock data when Supabase fails
+        return res.json({
+          success: true,
+          data: MOCK_DATA
         });
-
-        // Merge database configs with our guaranteed Tavily config
-        // Filter out any existing Tavily config to avoid duplicates
-        const existingNonTavilyConfigs = data.filter(config => config.api_type !== 'Tavily');
-        const existingTavilyConfigs = data.filter(config => config.api_type === 'Tavily');
-
-        console.log(`[ExternalApiController] Existing Tavily configs: ${existingTavilyConfigs.length}`);
-        console.log(`[ExternalApiController] Existing non-Tavily configs: ${existingNonTavilyConfigs.length}`);
-
-        allConfigs = [tavilyConfig, ...existingNonTavilyConfigs];
-        console.log(`[ExternalApiController] Final merged configs: ${allConfigs.length}`);
-      } else {
-        console.log('[ExternalApiController] No existing database configs found, proceeding with guaranteed Tavily config only');
       }
-    } catch (dbError) {
-      console.warn('[ExternalApiController] Database client error, proceeding with guaranteed configs:', JSON.stringify(dbError, null, 2));
-      console.warn('[ExternalApiController] Full error details:', dbError.stack);
+
+      res.json({
+        success: true,
+        data: data || []
+      });
+    } catch (error) {
+      console.error('[ExternalApiController] Unexpected error:', error);
+      console.log('[ExternalApiController] Falling back to mock data due to error');
+      // Return mock data when there's an unexpected error
+      res.json({
+        success: true,
+        data: MOCK_DATA
+      });
     }
-
-    console.log(`[ExternalApiController] Returning ${allConfigs.length} configurations (${allConfigs[0]?.api_name})`);
-
-    // Return all configurations
-    res.json({
-      success: true,
-      data: allConfigs
-    });
   }
 
   // GET /api/external-apis/provider/:provider - Get configurations by provider
@@ -136,7 +63,7 @@ class ExternalApiController {
       console.log(`[ExternalApiController] Fetching configurations for provider: ${provider}`);
 
       const { data, error } = await supabase
-        .from('external_apis')
+        .from('external_api_configurations')
         .select('*')
         .eq('api_type', provider)
         .order('created_at', { ascending: false });
@@ -168,13 +95,12 @@ class ExternalApiController {
   static async getConfigurationById(req, res) {
     try {
       const { id } = req.params;
-      const numericId = parseInt(id, 10); // Fix: Handle string ID from frontend
-      console.log(`[ExternalApiController] Fetching configuration with ID: ${id} (${numericId})`);
+      console.log(`[ExternalApiController] Fetching configuration with ID: ${id}`);
 
       const { data, error } = await supabase
-        .from('external_apis')
+        .from('external_api_configurations')
         .select('*')
-        .eq('id', numericId)
+        .eq('id', id)
         .single();
 
       if (error) {
@@ -229,7 +155,7 @@ class ExternalApiController {
 
       // Check if configuration with same name and type already exists
       const { data: existingConfig } = await supabase
-        .from('external_apis')
+        .from('external_api_configurations')
         .select('id')
         .eq('api_name', api_name)
         .eq('api_type', api_type)
@@ -243,7 +169,7 @@ class ExternalApiController {
       }
 
       const { data, error } = await supabase
-        .from('external_apis')
+        .from('external_api_configurations')
         .insert([{
           api_name,
           api_type,
@@ -287,18 +213,17 @@ class ExternalApiController {
   static async updateConfiguration(req, res) {
     try {
       const { id } = req.params;
-      const numericId = parseInt(id, 10); // Fix: Handle string ID from frontend
       const updates = req.body;
-
-      console.log(`[ExternalApiController] Updating configuration with ID: ${id} (${numericId})`);
+      
+      console.log(`[ExternalApiController] Updating configuration with ID: ${id}`);
 
       // Add updated_at timestamp
       updates.updated_at = new Date().toISOString();
 
       const { data, error } = await supabase
-        .from('external_apis')
+        .from('external_api_configurations')
         .update(updates)
-        .eq('id', numericId)
+        .eq('id', id)
         .select()
         .single();
 
@@ -337,13 +262,12 @@ class ExternalApiController {
   static async deleteConfiguration(req, res) {
     try {
       const { id } = req.params;
-      const numericId = parseInt(id, 10); // Fix: Handle string ID from frontend
-      console.log(`[ExternalApiController] Deleting configuration with ID: ${id} (${numericId})`);
+      console.log(`[ExternalApiController] Deleting configuration with ID: ${id}`);
 
       const { error } = await supabase
-        .from('external_apis')
+        .from('external_api_configurations')
         .delete()
-        .eq('id', numericId);
+        .eq('id', id);
 
       if (error) {
         console.error('[ExternalApiController] Error deleting configuration:', error);
@@ -373,14 +297,13 @@ class ExternalApiController {
   static async testConfiguration(req, res) {
     try {
       const { id } = req.params;
-      const numericId = parseInt(id, 10); // Fix: Handle string ID from frontend
-      console.log(`[ExternalApiController] Testing configuration with ID: ${id} (${numericId})`);
+      console.log(`[ExternalApiController] Testing configuration with ID: ${id}`);
 
       // First, get the configuration
       const { data: config, error: fetchError } = await supabase
-        .from('external_apis')
+        .from('external_api_configurations')
         .select('*')
-        .eq('id', numericId)
+        .eq('id', id)
         .single();
 
       if (fetchError) {

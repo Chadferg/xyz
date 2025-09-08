@@ -607,7 +607,6 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Governance', url: '/governance' },
-      { title: 'Template Creation', url: '/template-creation' },
       { title: 'Approval Workflow Builder', url: '/01300-approval-workflow-builder' },
       { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }

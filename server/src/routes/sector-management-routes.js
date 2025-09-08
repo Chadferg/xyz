@@ -544,9 +544,7 @@ class SectorManagementController {
     async getAllPages(req, res) {
         try {
             console.log("[SectorManagementController] getAllPages called.");
-            const { organisation_id } = req.query;
-            console.log(`[SectorManagementController] Fetching pages for organisation_id: ${organisation_id || 'all'}`);
-
+            
             const supabaseClient = initializeSupabase();
             if (!supabaseClient) {
                 console.log("[SectorManagementController] Supabase not available, returning mock data");
@@ -566,60 +564,10 @@ class SectorManagementController {
                 ]);
             }
 
-            let query = supabaseClient
+            const { data, error } = await supabaseClient
                 .from('pages')
-                .select('page_id, page_prefix, page_name, page_slug, organisation_id, organisation_ids, sector_id');
-
-            if (organisation_id) {
-                console.log(`[SectorManagementController] FILTERING BY ORGANIZATION: ${organisation_id}`);
-
-                // Get all pages first, then filter in JavaScript
-                const { data: allPages, error } = await supabaseClient
-                    .from('pages')
-                    .select('page_id, page_prefix, page_name, page_slug, organisation_id, organisation_ids, sector_id');
-
-                if (error) {
-                    console.warn('Error fetching pages from database, returning mock data:', error.message);
-                    return res.status(200).json([]);
-                }
-
-                console.log(`[SectorManagementController] Fetched all ${allPages?.length || 0} pages, now filtering for organization: ${organisation_id}`);
-
-                // Filter pages manually in JavaScript - check both organisation_id and organisation_ids array
-                const filteredPages = allPages?.filter(page => {
-                    // Check primary organization ID
-                    if (page.organisation_id === organisation_id) {
-                        return true;
-                    }
-
-                    // Check organization IDs array
-                    if (page.organisation_ids && Array.isArray(page.organisation_ids)) {
-                        return page.organisation_ids.includes(organisation_id);
-                    }
-
-                    return false;
-                }) || [];
-
-                console.log(`[SectorManagementController] After filtering: ${filteredPages.length} pages for organization: ${organisation_id}`);
-
-                // Transform data to match expected format
-                const transformedFilteredData = filteredPages.map(page => ({
-                    id: page.page_id,
-                    page_number: page.page_prefix,
-                    name: page.page_name,
-                    description: page.page_slug,
-                    organisation_id: page.organisation_id,
-                    organisation_ids: page.organisation_ids || (page.organisation_id ? [page.organisation_id] : []),
-                    sector_id: page.sector_id
-                }));
-
-                console.log(`[SectorManagementController] Returning ${transformedFilteredData?.length || 0} filtered pages`);
-                return res.status(200).json(transformedFilteredData);
-            } else {
-                console.log(`[SectorManagementController] NO ORGANIZATION FILTER - RETURNING ALL`);
-            }
-
-            const { data, error } = await query.order('page_prefix');
+                .select('page_id, page_prefix, page_name, page_slug, organisation_id, organisation_ids, sector_id')
+                .order('page_prefix');
 
             if (error) {
                 console.warn('Error fetching pages from database, returning mock data:', error.message);

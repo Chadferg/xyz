@@ -52,15 +52,12 @@ router.get('/', async (req, res) => {
     // Try to fetch from pages table if it exists
     let query = supabase
       .from('pages')
-      .select('page_id, page_prefix, page_name, page_slug, organisation_id, organisation_ids, sector_id');
+      .select('page_id, page_prefix, page_name, page_slug, organisation_id, organisation_ids, sector_id')
+      .order('page_prefix', { ascending: true });
 
     if (organisation_id) {
-      // Filter for specific organization - check both organisation_id and organisation_ids array
-      query = query.or(`organisation_id.eq.${organisation_id},organisation_ids.cs.{${organisation_id}}`);
-      console.log(`[Pages Routes] FILTERING BY ORGANIZATION: ${organisation_id}`);
-      console.log(`[Pages Routes] Query build complete`);
-    } else {
-      console.log(`[Pages Routes] NO ORGANIZATION FILTER - RETURNING ALL`);
+      // For backward compatibility, check both organisation_id and organisation_ids
+      query = query.or(`organisation_id.eq.${organisation_id},organisation_ids.cs.{'${organisation_id}'}`);
     }
 
     const { data, error } = await query;

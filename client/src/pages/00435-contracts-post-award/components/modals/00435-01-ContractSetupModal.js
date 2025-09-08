@@ -59,14 +59,14 @@ const buttonBaseStyle = {
 const primaryButtonStyle = {
   ...buttonBaseStyle,
   backgroundColor: "#FFA500", // Light orange
-  color: "#000000", // Black text
+  color: "#000000",
   border: "1px solid #FF8C00",
 };
 
 const secondaryButtonStyle = {
   ...buttonBaseStyle,
   backgroundColor: "#cccccc",
-  color: "#000000", // Black text
+  color: "#000000",
 };
 
 const footerStyle = {

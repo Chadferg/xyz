@@ -480,9 +480,6 @@ This section provides a **complete reference** of all PostgreSQL tables in the s
 - [1373_VECTOR_SEARCH_SYSTEM.md](1373_VECTOR_SEARCH_SYSTEM.md) - Vector Search System
 - [1374_VECTOR_SEARCH_IMPLEMENTATION.md](1374_VECTOR_SEARCH_IMPLEMENTATION.md) - Vector Search Implementation Guide
 - [1375_FLOWISE_VECTOR_SEARCH.md](1375_FLOWISE_VECTOR_SEARCH.md) - Flowise Vector Search Integration
-- [1376_AI_POWERED_PDF_PROCESSING.md](1376_AI_POWERED_PDF_PROCESSING.md) - **AI-Powered PDF Processing Workflow**
-- [1377_AI_ORGANIZATION_DISCIPLINE_SECTOR.md](1377_AI_ORGANIZATION_DISCIPLINE_SECTOR.md) - **AI Organization & Discipline Selection System**
-- [1378_INTELLIGENT_FORM_ANALYSIS.md](1378_INTELLIGENT_FORM_ANALYSIS.md) - **Intelligent Form Analysis & Enhancement**
 - [1380_UNIFIED_FILE_UPLOADER_LANGCHAIN_INTEGRATION.md](1380_UNIFIED_FILE_UPLOADER_LANGCHAIN_INTEGRATION.md) - Unified File Uploader with LangChain Integration
 
 ### 1400-1499 Range - CSS Architecture

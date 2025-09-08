@@ -4,7 +4,6 @@ import { useModal } from "@components/modal/hooks/00170-useModal";
 import { getTavilyApiConfiguration } from "../../../../services/externalApiConfigurationService.js";
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
 import SupplierAnalysisAgent from "../agents/01900-supplier-analysis-agent.js";
-import contactScraperPromptService from "../services/contactScraperPromptService.js";
 import "./01900-ContactScraperModal.css";
 
 const ContactScraperModal = ({ modalProps = {} }) => {
@@ -174,32 +173,15 @@ const ContactScraperModal = ({ modalProps = {} }) => {
       // Step 1: Configure APIs
       dispatchStreamingEvent('⚙️ **Step 1: API Configuration**\n\nChecking Tavily API configuration...');
 
-      // Get Tavily API configuration from the service
-      let tavilyConfig = null;
-      try {
-        tavilyConfig = await getTavilyApiConfiguration();
-        console.log('[ContactScraperModal] Tavily API config:', tavilyConfig);
-      } catch (configError) {
-        console.error('[ContactScraperModal] Error getting Tavily API configuration:', configError);
-      }
+      const tavilyConfig = {
+        api_type: "Tavily",
+        endpoint_url: "https://api.tavily.com/search",
+        api_key: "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",
+        is_active: true,
+      };
 
       if (!tavilyConfig || !tavilyConfig.api_key) {
         dispatchStreamingEvent("❌ **Configuration Error**\n\nTavily API not configured. Please configure it in Developer Settings → External APIs.");
-        setIsProcessing(false);
-        return;
-      }
-
-      // Ensure the config has the correct structure
-      const normalizedTavilyConfig = {
-        api_type: tavilyConfig.api_type || "Tavily",
-        endpoint_url: tavilyConfig.endpoint_url || "https://api.tavily.com/search",
-        api_key: tavilyConfig.api_key,
-        is_active: tavilyConfig.is_active !== false
-      };
-
-      if (!normalizedTavilyConfig.api_key) {
-        dispatchStreamingEvent("❌ **Configuration Error**\n\nTavily API key is missing. Please check your API configuration in Developer Settings.");
-        setIsProcessing(false);
         return;
       }
 
@@ -773,8 +755,8 @@ class ContactScraperLangChain {
     }
   }
 
-  // Extract contact information with intelligent content analysis
-  async extractContactInfo(tavilyResults, searchParams, searchData) {
+  // Extract contact information
+  extractContactInfo(tavilyResults, searchParams) {
     if (!tavilyResults.results || !Array.isArray(tavilyResults.results)) {
       return [
         {
@@ -858,166 +840,7 @@ class ContactScraperLangChain {
       return addresses.join("; ");
     }
 
-    // Intelligent content analysis functions
-    async function analyzeContentAuthenticity(content, url, title) {
-      try {
-        // Load prompt templates for content analysis
-        const authenticityPrompt = await contactScraperPromptService.getContactScraperPrompt(searchData);
-        const analysisPrompt = await contactScraperPromptService.getContactAnalysisPrompt({
-          'Company Name': companyName,
-          Website: url,
-          'Contact Name': '',
-          Email: emails,
-          Phone: phones,
-          Address: address,
-          Industry: searchParams.industry,
-          Country: searchParams.country,
-          Source: 'Tavily Search'
-        }, searchData);
-
-        // Calculate authenticity scores based on content analysis
-        const authenticityScore = calculateAuthenticityScore(content, url, title);
-        const relevanceScore = calculateRelevanceScore(content, searchParams, searchData);
-        const contextualAlignment = assessContextualAlignment(content, searchData);
-
-        return {
-          authenticityScore,
-          relevanceScore,
-          contextualAlignment,
-          metadataQuality: validateMetadata(content, url),
-          riskLevel: assessRiskLevel(content, url, title)
-        };
-      } catch (error) {
-        console.warn('Content analysis failed:', error);
-        return {
-          authenticityScore: 50, // Neutral score on failure
-          relevanceScore: 50,
-          contextualAlignment: 'Unknown',
-          metadataQuality: 'Limited',
-          riskLevel: 'Medium'
-        };
-      }
-    }
-
-    // Helper functions for content analysis
-    function calculateAuthenticityScore(content, url, title) {
-      let score = 50; // Base score
-
-      // Check for legitimate company indicators
-      if (content.includes('About Us') || content.includes('Our Services')) score += 10;
-      if (content.includes('Privacy Policy') || content.includes('Terms')) score += 5;
-      if (content.match(/\b\d{4}\b/)) score += 5; // Year indicators
-      if (content.match(/[A-Z][a-z]+ [A-Z]/)) score += 5; // Proper names
-
-      // Penalize for suspicious patterns
-      if (content.includes('coming soon') || content.includes('under construction')) score -= 15;
-      if (content.match(/⿱⭐/) || content.match(/[*]{3,}/)) score -= 10; // Excessive symbols
-      if (url.includes('wordpress') || url.includes('blogspot')) score -= 5;
-
-      // URL domain analysis
-      const domain = url.split('/')[2];
-      if (domain && domain.includes('.')) {
-        const tld = domain.split('.').pop();
-        if (['com', 'co.za', 'za', 'co.uk', 'de'].includes(tld)) score += 10;
-      }
-
-      return Math.max(0, Math.min(100, score));
-    }
-
-    function calculateRelevanceScore(content, searchParams, searchData) {
-      let score = 50; // Base score
-
-      // Check for product/industry relevance
-      const searchTerms = searchData.selectedProducts || [];
-      searchTerms.forEach(term => {
-        if (content.toLowerCase().includes(term.toLowerCase())) score += 10;
-      });
-
-      // Location relevance
-      const countryTerms = searchParams.country.toLowerCase().split(' ');
-      countryTerms.forEach(term => {
-        if (content.toLowerCase().includes(term)) score += 5;
-      });
-
-      // Industry context
-      const industryTerms = ['construction', 'procurement', 'supplies', 'equipment'];
-      industryTerms.forEach(term => {
-        if (content.toLowerCase().includes(term)) score += 5;
-      });
-
-      return Math.max(0, Math.min(100, score));
-    }
-
-    function assessContextualAlignment(content, searchData) {
-      const content_lower = content.toLowerCase();
-
-      // Check for contractor indicators
-      if (searchData.searchContext === 'contractors') {
-        if (content_lower.includes('contractor') || content_lower.includes('construction') ||
-            content_lower.includes('engineering')) return 'High';
-        if (content_lower.includes('services') || content_lower.includes('company')) return 'Medium';
-      }
-
-      // Check for consultant indicators
-      if (searchData.searchContext === 'consultants') {
-        if (content_lower.includes('consultant') || content_lower.includes('engineer') ||
-            content_lower.includes('architect')) return 'High';
-        if (content_lower.includes('professional') || content_lower.includes('expert')) return 'Medium';
-      }
-
-      // Check for supplier indicators
-      if (searchData.searchContext === 'suppliers') {
-        if (content_lower.includes('supplier') || content_lower.includes('manufacturer') ||
-            content_lower.includes('wholesaler')) return 'High';
-        if (content_lower.includes('product') || content_lower.includes('equipment')) return 'Medium';
-      }
-
-      return 'Low';
-    }
-
-    function validateMetadata(content, url) {
-      let quality = 0;
-
-      // URL validation
-      try {
-        new URL(url);
-        quality += 25;
-      } catch {
-        return 'Invalid';
-      }
-
-      // Content length indicator
-      if (content.length > 500) quality += 25;
-      if (content.length > 1000) quality += 25;
-
-      // Contact information presence
-      if (extractEmails(content)) quality += 15;
-      if (extractPhones(content)) quality += 10;
-
-      if (quality >= 75) return 'Complete';
-      if (quality >= 50) return 'Partial';
-      return 'Limited';
-    }
-
-    function assessRiskLevel(content, url, title) {
-      let risk = 2; // Medium base risk
-
-      // Low risk indicators
-      if (content.includes('Privacy Policy')) risk -= 1;
-      if (content.includes('Terms of Service')) risk -= 0.5;
-      if (url.includes('https')) risk -= 0.5;
-
-      // High risk indicators
-      if (content.length < 200) risk += 2; // Very short content
-      if (content.match(/free.*domain|coming.*soon/i)) risk += 1;
-      if (title.includes('Default') || title.includes('Test')) risk += 1;
-
-      if (risk <= 1.5) return 'Low';
-      if (risk >= 3) return 'High';
-      return 'Medium';
-    }
-
-    // Process each search result with intelligent analysis
+    // Process each search result
     const processedResults = [];
 
     // Common words/phrases to filter out from company names
@@ -1047,8 +870,7 @@ class ContactScraperLangChain {
       " - ",
     ];
 
-    // Use for...of instead of forEach to properly handle async operations
-    for (const result of tavilyResults.results) {
+    tavilyResults.results.forEach((result, index) => {
       const content = result.content || "";
       const title = result.title || "";
       const url = result.url || "";
@@ -1088,10 +910,7 @@ class ContactScraperLangChain {
         companyName = companyName.replace(/^www\./i, "").trim();
       }
 
-      // Perform intelligent content analysis
-      const contentAnalysis = await analyzeContentAuthenticity(content, url, title);
-
-      // Format for storage with enhanced analysis data
+      // Format for storage
       const formattedResult = {
         "Company Name": companyName,
         Website: url,
@@ -1105,40 +924,13 @@ class ContactScraperLangChain {
         Industry: searchParams.industry,
         Country: searchParams.country,
         Source: "Tavily Search",
-
-        // Enhanced content analysis data
-        authenticityScore: contentAnalysis.authenticityScore,
-        relevanceScore: contentAnalysis.relevanceScore,
-        contextualAlignment: contentAnalysis.contextualAlignment,
-        metadataQuality: contentAnalysis.metadataQuality,
-        riskLevel: contentAnalysis.riskLevel,
-
-        // Analysis summary
-        analysisSummary: `${contentAnalysis.authenticityScore}% authentic, ${contentAnalysis.relevanceScore}% relevant, ${contentAnalysis.riskLevel} risk`,
-        recommendedAction: determineRecommendedAction(contentAnalysis),
-
-        // Timestamp of analysis
-        analyzedAt: new Date().toISOString()
       };
 
-      // Only add if we found at least some useful information
-      if (emails || phones || address || contentAnalysis.authenticityScore > 40) {
+      // Only add if we found at least one contact method
+      if (emails || phones || address) {
         processedResults.push(formattedResult);
       }
-    }
-
-    // Helper function to determine recommended action
-    function determineRecommendedAction(analysis) {
-      if (analysis.authenticityScore >= 80 && analysis.relevanceScore >= 70) {
-        return "Contact Immediately";
-      } else if (analysis.authenticityScore >= 60 && analysis.relevanceScore >= 50) {
-        return "Review";
-      } else if (analysis.riskLevel === 'Low') {
-        return "Monitor";
-      } else {
-        return "Reject";
-      }
-    }
+    });
 
     // If no results with contact info, return at least the URLs
     if (processedResults.length === 0) {
@@ -1158,16 +950,6 @@ class ContactScraperLangChain {
             Industry: searchParams.industry,
             Country: searchParams.country,
             Source: "Tavily Search - No contacts found",
-
-            // Default analysis scores for minimal results
-            authenticityScore: 30,
-            relevanceScore: 30,
-            contextualAlignment: 'Low',
-            metadataQuality: 'Limited',
-            riskLevel: 'Medium',
-            analysisSummary: "Limited contact information found",
-            recommendedAction: "Further Investigation Required",
-            analyzedAt: new Date().toISOString()
           });
         });
     }
@@ -1459,8 +1241,7 @@ class ContactScraperLangChain {
         );
       const extractedResults = this.extractContactInfo(
         tavilyResults,
-        preparedSearch.searchParams,
-        searchData
+        preparedSearch.searchParams
       );
 
       // Step 4: Save to database with enhanced functionality

@@ -31,28 +31,7 @@ export interface Equipment {
   updatedAt?: string;
 }
 
-let db: any = null;
-try {
-  // Use the new expo-sqlite API for version 15+
-  db = SQLite.openDatabaseSync('constructai_safety.db');
-
-  // Test the database connection
-  console.log('SQLite database initialized successfully');
-} catch (error) {
-  console.warn('SQLite database initialization failed:', error);
-  // Create a mock database object as fallback
-  db = {
-    transaction: (callback: Function) => {
-      console.log('Using fallback database - not persisting data');
-      callback?.({
-        executeSql: (query: string, params: any[], success?: Function, error?: Function) => {
-          console.log('Fallback SQL execution:', query.substring(0, 50) + '...');
-          success?.(null, { rows: { length: 0, item: () => null } });
-        }
-      });
-    }
-  };
-}
+const db = SQLite.openDatabase('constructai_safety.db');
 
 // Database initialization
 export const initDatabase = (): Promise<void> => {
