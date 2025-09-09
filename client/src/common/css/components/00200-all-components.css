@@ -208,16 +208,19 @@
 
 /* Modal Trigger Button - Individual buttons in the grid */
 /* RELEVANT TO BOTH 00425 & 00435 PAGES */
-.modal-trigger-button {
-  background: white; /* White background */
-  border: 1px solid #ffa500; /* Orange border */
-  border-radius: 20px; /* Rounded corners */
-  padding: 12px 24px; /* Consistent padding */
-  cursor: pointer; /* Indicates clickable */
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s; /* Smooth transition */
-  min-width: 200px; /* Minimum width */
-  text-align: center; /* Center text */
+.modal-trigger-button,
+button[type="button"],
+button[type="submit"] {
+  background: white !important; /* White background - OVERRIDE */
+  border: 1px solid #ffa500 !important; /* Orange border - OVERRIDE */
+  border-radius: 20px !important; /* Rounded corners - OVERRIDE */
+  padding: 12px 24px !important; /* Consistent padding - OVERRIDE */
+  cursor: pointer !important; /* Indicates clickable - OVERRIDE */
+  font-size: 0.9rem !important; /* Reduced font size - OVERRIDE */
+  color: black !important; /* BLACK TEXT - OVERRIDE BOOTSTRAP */
+  transition: all 0.2s !important; /* Smooth transition - OVERRIDE */
+  min-width: 200px !important; /* Minimum width - OVERRIDE */
+  text-align: center !important; /* Center text - OVERRIDE */
 }
 
 /* Modal Trigger Button Hover State */

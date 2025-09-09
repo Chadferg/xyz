@@ -1,0 +1,1 @@
+/Users/_PropAI/construct_ai/client/src/pages/02050-information-technology/components/DevSettings/ExternalApiSettings.jsx

@@ -2,18 +2,10 @@
 // Tests the refactored correspondence agent with generic patterns
 
 import GenericCorrespondenceAgent from './00435-03-generic-correspondence-agent.js';
-import CorrespondenceAgent from './00435-03-correspondence-agent.js';
-import GenericCorrespondenceAgentPrompts from './00435-03-generic-correspondence-agent-prompts.js';
 
-const {
-  buildGenericCorrespondenceAnalyzerPrompt,
-  buildGenericIdentifierExtractorPrompt,
-  buildGenericSpecialistAgentPrompt,
-  buildGenericContractsManagerPrompt,
-  buildGenericFinalFormattingPrompt,
-  buildGenericMetadataFilters,
-  extractGenericIdentifiers
-} = GenericCorrespondenceAgentPrompts;
+// Note: Using Generic Correspondence Agent as the primary implementation
+// All prompt functions are now internal to the GenericCorrespondenceAgent
+// Prompt ID: 550e8400-e29b-41d4-a716-446655440000 (Supabase integration)
 
 // Test data
 const sampleCorrespondence = `RE: Durban Highway Bridge Expansion Project – Request for Extension of Time

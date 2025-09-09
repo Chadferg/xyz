@@ -64,7 +64,7 @@ module.exports = (env, argv) => {
           use: {
             loader: 'babel-loader',
             options: {
-              presets: ['@babel/preset-env', '@babel/preset-react'],
+              configFile: path.resolve(__dirname, '../babel.config.js'),
             },
           },
         },

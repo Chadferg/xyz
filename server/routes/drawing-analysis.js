@@ -5,6 +5,7 @@ import path from 'path';
 import { PDFLoader } from '@langchain/community/document_loaders/fs/pdf';
 import { ChatOpenAI } from '@langchain/openai';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { getApiByType, createOpenAIClient } from '../src/controllers/externalApiController.js';
 
 const router = express.Router();
 
@@ -19,11 +20,24 @@ router.post('/agents/drawing-analysis', upload.fields([
   { name: 'file1', maxCount: 1 },
   { name: 'file2', maxCount: 1 }
 ]), async (req, res) => {
-  console.log('🎯 [Drawing Analysis API] Received architectural drawing analysis request');
-  console.log('Files received:', req.files);
+  console.log('🎯 [Drawing Analysis API] ============ START Drawing Analysis Request ============');
+  console.log('📅 [Drawing Analysis API] Timestamp:', new Date().toISOString());
+  console.log('📂 [Drawing Analysis API] Files received:', req.files);
+
+  if (req.files) {
+    if (req.files.file1) {
+      console.log('📄 [Drawing Analysis API] File 1:', req.files.file1[0].originalname, '- Size:', req.files.file1[0].size, 'bytes');
+    }
+    if (req.files.file2) {
+      console.log('📄 [Drawing Analysis API] File 2:', req.files.file2[0].originalname, '- Size:', req.files.file2[0].size, 'bytes');
+    }
+  }
+
+  console.log('🔍 [Drawing Analysis API] Checking files validation...');
 
   try {
     if (!req.files || !req.files.file1 || !req.files.file2) {
+      console.log('❌ [Drawing Analysis API] File validation failed - missing files');
       return res.status(400).json({
         success: false,
         error: 'Both file1 and file2 are required'
@@ -34,13 +48,18 @@ router.post('/agents/drawing-analysis', upload.fields([
     const file2 = req.files.file2[0];
     
     console.log('📁 Processing architectural drawings:', file1.originalname, 'and', file2.originalname);
+    console.log('📁 [Drawing Analysis API] Step 1: File processing started');
 
-    // Check if OpenAI API key is configured
-    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'your_openai_api_key_here') {
-      console.log('⚠️ [Drawing Analysis API] OpenAI API key not configured');
-      
+    // Get OpenAI API configuration from external_apis table
+    console.log('🔧 [Drawing Analysis API] Step 2: Retrieving OpenAI API configuration from database...');
+    const openAiConfig = await getApiByType('OpenAI', 'drawing');
+    console.log('🔧 [Drawing Analysis API] Step 2 complete - Configuration retrieved:', !!openAiConfig);
+
+    if (!openAiConfig) {
+      console.log('⚠️ [Drawing Analysis API] OpenAI configuration not found in external_apis table');
+
       const fallbackAnalysis = generateFallbackAnalysis(file1, file2);
-      
+
       // Clean up uploaded files
       cleanupFiles([file1.path, file2.path]);
 
@@ -54,12 +73,15 @@ router.post('/agents/drawing-analysis', upload.fields([
       });
     }
 
+    console.log(`✅ [Drawing Analysis API] Using OpenAI configuration: ${openAiConfig.api_name} with model ${openAiConfig.metadata?.model}`);
+    console.log(`🔧 [Drawing Analysis API] Step 3: Loading PDF documents...`);
+
     // Load PDF documents using LangChain's PDFLoader
     console.log('📄 Loading PDF documents using LangChain PDFLoader...');
-    
+
     const loader1 = new PDFLoader(file1.path);
     const loader2 = new PDFLoader(file2.path);
-    
+
     const docs = await Promise.all([
       loader1.load(),
       loader2.load()
@@ -68,16 +90,12 @@ router.post('/agents/drawing-analysis', upload.fields([
     console.log('✅ Successfully loaded PDF documents');
     console.log(`📄 Drawing 1 content length: ${docs[0][0]?.pageContent?.length || 0} characters`);
     console.log(`📄 Drawing 2 content length: ${docs[1][0]?.pageContent?.length || 0} characters`);
+    console.log(`🔧 [Drawing Analysis API] Step 3 complete - PDFs loaded successfully`);
 
-    // Initialize ChatOpenAI model
-    const model = new ChatOpenAI({ 
-      modelName: "gpt-4o",
-      temperature: 0.2,
-      openAIApiKey: process.env.OPENAI_API_KEY,
-      configuration: {
-        organization: null // Remove organization header to avoid mismatch
-      }
-    });
+    // Initialize ChatOpenAI model using configuration from external APIs table
+    console.log(`🚀 [Drawing Analysis API] Step 4: Initializing ChatOpenAI client...`);
+    const model = createOpenAIClient(openAiConfig);
+    console.log(`🚀 [Drawing Analysis API] Step 4 complete - OpenAI client initialized`);
 
     // Comprehensive architectural analysis system message with complete user requirements
     const systemMessage = `Analyse two architectural drawings by extracting detailed architectural information and then comparing the differences between them.
@@ -150,14 +168,18 @@ Notes:
 CRITICAL: You MUST start your response with detailed reasoning that explains your step-by-step observations, and you MUST end your response with a final conclusion that summarizes all findings. The reasoning section must come first, followed by the analyses and comparisons, with the final conclusion appearing only at the very end.`;
 
     console.log('🤖 Sending architectural drawings to ChatOpenAI for analysis...');
+    console.log(`🔧 [Drawing Analysis API] Step 5: Making OpenAI API call with content (${systemMessage.length} chars prompt + composite drawing content)`);
 
     // Perform the analysis using the comprehensive prompt
+    console.log('📤 [Drawing Analysis API] Invoking OpenAI model...');
     const response = await model.invoke([
       new SystemMessage(systemMessage),
       new HumanMessage(`Drawing 1 (${file1.originalname}): ${docs[0][0]?.pageContent || 'No content extracted'}\n\nDrawing 2 (${file2.originalname}): ${docs[1][0]?.pageContent || 'No content extracted'}`)
     ]);
 
     console.log('✅ [Drawing Analysis API] Architectural analysis completed successfully');
+    console.log(`📊 [Drawing Analysis API] Response received - ${response.content.length} characters`);
+    console.log(`🔧 [Drawing Analysis API] Step 5 complete - OpenAI analysis successful`);
 
     // Clean up uploaded files
     cleanupFiles([file1.path, file2.path]);

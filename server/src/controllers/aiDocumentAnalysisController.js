@@ -15,15 +15,18 @@ if (supabaseUrl && supabaseAnonKey) {
   supabase = createClient(supabaseUrl, supabaseAnonKey);
 }
 
-// Initialize OpenAI client
+// Initialize OpenAI client with proper validation
 let openai;
-if (process.env.OPENAI_API_KEY) {
+if (process.env.OPENAI_API_KEY &&
+    process.env.OPENAI_API_KEY !== 'your-actual-openai-api-key-here' &&
+    !process.env.OPENAI_API_KEY.includes('your-actual')) {
   openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
   });
   console.log('[AI Document Analysis] OpenAI client initialized');
 } else {
-  console.log('[AI Document Analysis] OpenAI API key not found - LLM analysis disabled');
+  console.log('[AI Document Analysis] OpenAI API key not configured or using placeholder - LLM analysis disabled');
+  console.log('[AI Document Analysis] To enable LLM features, add OPENAI_API_KEY to your .env file');
 }
 
 /**

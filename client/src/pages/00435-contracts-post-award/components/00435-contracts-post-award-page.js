@@ -15,13 +15,8 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js"; 
 
 // Import page-specific CSS
 import "../../../common/css/pages/00435-contracts-post-award/00435-pages-style.css";
-// Import correspondence agent CSS
-import "./agents/00435-03-correspondence-agent.css";
-// Import correspondence agent
-import "./agents/00435-03-correspondence-agent.js";
-import "./agents/00435-03-correspondence-agent-modal.js";
-import "./agents/00435-03-correspondence-agent-integration.js";
-import "./agents/00435-03-correspondence-agent-demo.js";
+// Import comprehensive Generic Correspondence Agent
+import "./agents/00435-03-contractual-correspondence-reply-agent.js";
 // Import new correspondence modals
 import "./modals/00435-04-CorrespondenceInputModal.js";
 import "./modals/00435-05-CorrespondenceApprovalModal.js";

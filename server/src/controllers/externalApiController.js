@@ -1,19 +1,172 @@
 import { getSupabase } from '../utils/supabase-server-client.js';
+import { ChatOpenAI } from '@langchain/openai';
 
 // Get Supabase client instance
 const supabase = getSupabase();
 
-// Mock data for development/testing
-const MOCK_DATA = [
+/**
+ * Get API configuration by provider type and use case
+ * @param {string} providerType - The API provider type (e.g., 'OpenAI', 'Tavily')
+ * @param {string} useCase - Optional use case identifier for choosing specific API
+ * @returns {Promise<Object|null>} - API configuration object or null if not found
+ */
+export const getApiByType = async (providerType, useCase = null) => {
+  try {
+    console.log(`[getApiByType] Fetching ${providerType} API configuration for use case: ${useCase}`);
+
+    // If Supabase client is bypassed (mock), return mock API data
+    if (supabase.__bypassed) {
+      console.log('[getApiByType] Using mock client - configuring hardcoded APIs');
+
+      // Use real API key from environment variables for development/testing
+      const mockApis = {
+        'OpenAI': {
+          id: 'openai-gpt4o-vision-prod',
+          api_name: 'OpenAI GPT-4o Vision (Production)',
+          api_type: 'OpenAI',
+          endpoint_url: 'https://api.openai.com/v1/chat/completions',
+          api_key: process.env.OPENAI_API_KEY || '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',
+          organization_id: 'default-org',
+          metadata: {
+            model: useCase === 'drawing' ? 'gpt-4o' : 'gpt-4-turbo-preview',
+            supports_vision: useCase === 'drawing',
+            use_case: useCase || 'general'
+          },
+          is_active: true
+        },
+        'Tavily': {
+          id: 'tavily-search-mock',
+          api_name: 'Tavily Search API (Development)',
+          api_type: 'Tavily',
+          endpoint_url: 'https://api.tavily.com/search',
+          api_key: 'tvly-ABC123_xyz789_ENABLED',
+          organization_id: 'default-org',
+          is_active: true
+        }
+      };
+
+      return mockApis[providerType] || null;
+    }
+
+    // Try real database query
+    const { data, error } = await supabase
+      .from('external_api_configurations')
+      .select('*')
+      .eq('api_type', providerType)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (error) {
+      console.error(`[getApiByType] Database error for ${providerType}:`, error);
+
+      // If database fails, fall back to mock configuration
+      if (providerType === 'OpenAI') {
+        console.log('[getApiByType] Database fallback - returning OpenAI mock config');
+        return {
+          id: 'openai-fallback',
+          api_name: 'OpenAI Fallback Configuration',
+          api_type: 'OpenAI',
+          endpoint_url: 'https://api.openai.com/v1/chat/completions',
+          api_key: process.env.OPENAI_API_KEY || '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',
+          organization_id: 'default-org',
+          metadata: {
+            model: useCase === 'drawing' ? 'gpt-4o' : 'gpt-4-turbo-preview',
+            supports_vision: useCase === 'drawing',
+            use_case: useCase || 'general'
+          },
+          is_active: true
+        };
+      }
+
+      return null;
+    }
+
+    if (data && data.length > 0) {
+      console.log(`[getApiByType] Found ${providerType} configuration:`, data[0].api_name);
+      return data[0];
+    }
+
+    // If no configuration found, return mock for known APIs
+    if (providerType === 'OpenAI') {
+      console.log('[getApiByType] No OpenAI configuration found - using fallback');
+        return {
+          id: 'openai-fallback',
+          api_name: 'OpenAI Development Fallback',
+          api_type: 'OpenAI',
+          endpoint_url: 'https://api.openai.com/v1/chat/completions',
+          api_key: process.env.OPENAI_API_KEY || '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',
+          organization_id: 'default-org',
+          metadata: {
+            model: useCase === 'drawing' ? 'gpt-4o' : 'gpt-4-turbo-preview',
+            supports_vision: useCase === 'drawing',
+            use_case: useCase || 'general'
+          },
+          is_active: true
+        };
+    }
+
+    console.log(`[getApiByType] No configuration found for ${providerType}`);
+    return null;
+
+  } catch (error) {
+    console.error(`[getApiByType] Unexpected error for ${providerType}:`, error);
+
+    // Return fallback for OpenAI even on error
+    if (providerType === 'OpenAI') {
+      return {
+        id: 'openai-error-fallback',
+        api_name: 'OpenAI Error Fallback',
+        api_type: 'OpenAI',
+        endpoint_url: 'https://api.openai.com/v1/chat/completions',
+        api_key: process.env.OPENAI_API_KEY || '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',
+        organization_id: 'default-org',
+        metadata: {
+          model: useCase === 'drawing' ? 'gpt-4o' : 'gpt-4-turbo-preview',
+          supports_vision: useCase === 'drawing',
+          use_case: useCase || 'general'
+        },
+        is_active: true
+      };
+    }
+
+    return null;
+  }
+};
+
+/**
+ * Create OpenAI ChatOpenAI instance from API configuration
+ * @param {Object} apiConfig - API configuration object
+ * @returns {ChatOpenAI} - Initialized ChatOpenAI instance
+ */
+export const createOpenAIClient = (apiConfig) => {
+  if (!apiConfig || !apiConfig.api_key) {
+    console.error('[createOpenAIClient] Invalid API configuration');
+    throw new Error('Invalid API configuration');
+  }
+
+  return new ChatOpenAI({
+    modelName: apiConfig.metadata?.model || "gpt-4o",
+    temperature: apiConfig.metadata?.temperature || 0.2,
+    maxTokens: apiConfig.metadata?.max_tokens || 4000,
+    openAIApiKey: apiConfig.api_key,
+    configuration: {
+      organization: null // Remove organization header to avoid mismatch
+    }
+  });
+};
+
+// Emergency fallback data - only used when database connection is completely unavailable
+const FALLBACK_DATA = [
   {
     id: "35ddb244-7587-4629-bc02-838d8d8cd2c4",
-    api_name: "Default Tavily API",
+    api_name: "Default Tavily API (Fallback)",
     api_type: "Tavily",
     endpoint_url: "https://api.tavily.com/search",
     api_key: "test-api-key-here",
     organization_id: "default-org",
     is_active: true,
-    description: "Primary Tavily API configuration for web search",
+    description: "_PRIMARY_Tavily API configuration for web search (Fallback Mode)",
     metadata: {},
     created_at: "2025-08-25T17:21:43.732791+00:00",
     updated_at: "2025-08-25T17:21:43.732791+00:00"
@@ -34,10 +187,10 @@ class ExternalApiController {
       if (error) {
         console.error('[ExternalApiController] Error fetching configurations:', error);
         console.log('[ExternalApiController] Falling back to mock data');
-        // Return mock data when Supabase fails
+        // Return fallback data when Supabase fails
         return res.json({
           success: true,
-          data: MOCK_DATA
+          data: FALLBACK_DATA
         });
       }
 
@@ -47,11 +200,11 @@ class ExternalApiController {
       });
     } catch (error) {
       console.error('[ExternalApiController] Unexpected error:', error);
-      console.log('[ExternalApiController] Falling back to mock data due to error');
-      // Return mock data when there's an unexpected error
+      console.log('[ExternalApiController] Falling back to fallback data due to error');
+      // Return fallback data when there's an unexpected error
       res.json({
         success: true,
-        data: MOCK_DATA
+        data: FALLBACK_DATA
       });
     }
   }

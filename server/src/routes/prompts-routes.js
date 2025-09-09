@@ -18,6 +18,9 @@ router.put('/:id', PromptsController.updatePrompt);
 // DELETE /api/prompts/:id - Delete a prompt
 router.delete('/:id', PromptsController.deletePrompt);
 
+// GET /api/prompts/key/:key - Get a specific prompt by key (used by PromptsService)
+router.get('/key/:key', PromptsController.getPromptByKey);
+
 // GET /api/prompts/search?q=query - Search prompts
 router.get('/search', PromptsController.searchPrompts);
 

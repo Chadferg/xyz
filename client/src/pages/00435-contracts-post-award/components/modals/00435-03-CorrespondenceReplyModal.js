@@ -1,8 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import Modal from '@components/modal/components/00170-Modal';
 import { useModal } from '@components/modal/hooks/00170-useModal';
-import GenericCorrespondenceAgent from '../agents/00435-03-generic-correspondence-agent.js';
-import CorrespondenceAgent from '../agents/00435-03-correspondence-agent.js';
+import GenericCorrespondenceAgent from '../agents/00435-03-contractual-correspondence-reply-agent.js';
 import websocketService from '../../../../lib/streaming/websocketService.js';
 
 // --- Style Definitions ---

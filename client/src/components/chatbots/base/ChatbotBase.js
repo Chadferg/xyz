@@ -1269,9 +1269,9 @@ const ChatbotBase = forwardRef((props, ref) => {
               </div>
             )}
 
-            {messages.map((message) => (
+            {messages.map((message, index) => (
               <div
-                key={message.id}
+                key={`${message.id}-${index}-${message.timestamp}`}
                 className={`message ${message.role} ${
                   message.isError ? "error" : ""
                 }`}

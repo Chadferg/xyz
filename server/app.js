@@ -21,7 +21,8 @@ import emailSendRoutes from "./src/routes/email-send-routes.js";
 import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
 import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
-// import drawingComparisonRouter from "./src/routes/drawing-analysis.js"; // Commented out due to syntax error
+import drawingComparisonRouter from "./routes/drawing-analysis.js";
+import correspondenceAgentRouter from "./src/routes/correspondence-agent-routes.js";
 import promptsRouter from "./src/routes/prompts-routes.js";
 import timesheetRouter from "./src/routes/timesheet-routes.js";
 import externalApiRouter from "./src/routes/external-api-routes.js";
@@ -138,7 +139,7 @@ app.use("/api", approvalsRouter);
 app.use("/api", drawingAnalysisRouter);
 
 // Use the drawing comparison router
-// app.use("/api", drawingComparisonRouter); // Commented out due to syntax error
+app.use("/api", drawingComparisonRouter);
 
 // Use the prompts router
 app.use("/api/prompts", promptsRouter);
@@ -151,6 +152,9 @@ app.use("/api/external-apis", externalApiRouter);
 
 // Use the simple external API router
 app.use("/api/simple-external-apis", simpleExternalApiRouter);
+
+// Use the correspondence agent router
+app.use("/api/chat/agent", correspondenceAgentRouter);
 
 // Use the test router
 app.use("/api", testRouter);

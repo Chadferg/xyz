@@ -81,6 +81,48 @@ class PromptsController {
     }
   }
 
+  // Get a specific prompt by key (used by PromptsService)
+  static async getPromptByKey(req, res) {
+    try {
+      const { key } = req.params;
+      const supabase = getSupabase();
+
+      console.log('🔍 [PromptsController] Looking for prompt with key:', key);
+
+      const { data, error } = await supabase
+        .from('prompts')
+        .select('*')
+        .eq('key', key)
+        .single();
+
+      if (error) {
+        console.error('Database error fetching prompt by key:', error);
+        throw error;
+      }
+
+      if (!data) {
+        console.warn('⚠️ [PromptsController] No prompt found with key:', key);
+        return res.status(404).json({
+          success: false,
+          error: `Prompt not found with key: ${key}`
+        });
+      }
+
+      console.log('✅ [PromptsController] Found prompt:', data.name, '(ID:', data.id, ')');
+
+      res.json({
+        success: true,
+        data: data
+      });
+    } catch (error) {
+      console.error('Error fetching prompt by key:', error);
+      res.status(500).json({
+        success: false,
+        error: error.message
+      });
+    }
+  }
+
   // Create a new prompt
   static async createPrompt(req, res) {
     try {

@@ -5,8 +5,8 @@
   --chat-accent-color: #ff4500;
   --chat-bg-color: #FFF3E0;
   --chat-border-color: #ffe8cc;
-  --chat-text-color: #333;
-  --chat-welcome-color: #8b4513;
+  --chat-text-color: #000000;
+  --chat-welcome-color: #000000;
 }
 
 .document-chatbot-container {
@@ -328,13 +328,13 @@
 
 .message.user .message-content {
   background: #FFF3E0;
-  color: #8B4513;
+  color: #000000;
   border-bottom-right-radius: 4px;
 }
 
 .message.assistant .message-content {
   background: #FFF8F0;
-  color: #8B4513;
+  color: #000000;
   border-bottom-left-radius: 4px;
 }
 
@@ -358,16 +358,14 @@
   padding: 0 4px;
 }
 
-/* Force all elements within messages to use beige/orange theme - override any Bootstrap blue */
+/* Force all elements within messages to use black text - override any Bootstrap blue */
 .message-content *,
 .message-content a,
 .message-content a:visited,
-.message-content a:hover,
 .message-content a:focus,
 .message-content a:active,
 .message-content button,
 .message-content button:visited,
-.message-content button:hover,
 .message-content button:focus,
 .message-content button:active,
 .message-content .text-primary,
@@ -375,14 +373,14 @@
 .message-content .text-success,
 .message-content .text-warning,
 .message-content .text-danger {
-  color: #8B4513 !important;
+  color: #000000 !important;
   background: transparent !important;
   border-color: transparent !important;
   text-decoration: none !important;
 }
 
 .message-content a:hover {
-  color: #FF8C00 !important;
+  color: var(--chat-primary-color) !important;
   text-decoration: underline !important;
 }
 

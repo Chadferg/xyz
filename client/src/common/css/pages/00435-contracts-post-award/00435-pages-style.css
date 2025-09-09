@@ -208,12 +208,12 @@ body {
 
 /* Modal Trigger Button Hover State (Generic) */
 /* Hover effects for modal trigger buttons */
-/* This style is identical to 00425 and is also defined in common components CSS */
+/* These styles are identical to 00425 and are also defined in common components CSS */
 .modal-trigger-button:hover { /* Generic class name (used by both 00425 and 00435) */
-  background: #ffa500; /* Orange background on hover */
-  color: white; /* White text on hover */
-  transform: translateY(-2px); /* Lift effect */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  background: #ffa500 !important; /* Orange background on hover - OVERRIDE */
+  color: white !important; /* White text on hover - OVERRIDE */
+  transform: translateY(-2px) !important; /* Lift effect - OVERRIDE */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important; /* Subtle shadow - OVERRIDE */
 }
 
 /* Logout Button Styles */
