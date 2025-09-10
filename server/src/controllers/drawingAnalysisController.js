@@ -166,18 +166,18 @@ class DrawingAnalysisController {
       const supabase = getSupabase();
 
       console.log(
-        "🔍 [DrawingAnalysisController] Fetching prompt with key: contracts_drawing_comparison_default"
+        "🔍 [DrawingAnalysisController] Fetching prompt with key: contracts_drawing_forceful_room_analysis"
       );
 
       const { data, error } = await supabase
         .from("prompts")
         .select("content")
-        .eq("key", "contracts_drawing_comparison_default")
+        .eq("key", "contracts_drawing_forceful_room_analysis")
         .single();
 
       if (error) {
         console.error(
-          "❌ [DrawingAnalysisController] Error fetching prompt:",
+          "❌ [DrawingAnalysisController] Error fetching final room analysis prompt:",
           error
         );
         throw error;
@@ -185,7 +185,7 @@ class DrawingAnalysisController {
 
       if (!data) {
         console.warn(
-          "⚠️ [DrawingAnalysisController] No prompt found, using fallback"
+          "⚠️ [DrawingAnalysisController] No final room analysis prompt found, using fallback"
         );
         // Return fallback prompt
         return `You are a professional quantity surveying and architectural analysis expert. Your task is to perform a comprehensive analysis of construction drawings by extracting detailed architectural information and then comparing drawings for changes and discrepancies. Please analyze the provided drawing files and provide detailed architectural insights.`;
@@ -241,11 +241,11 @@ class DrawingAnalysisController {
       "🏗️ [DrawingAnalysisController] Generating AI-powered analysis..."
     );
 
-    // Initialize OpenAI client dynamically when needed
-    const openai = await initializeOpenAIClient();
+    // Get OpenAI configuration from Supabase
+    const openaiConfig = await getOpenAiConfiguration();
 
-    // If OpenAI is not available, provide a clear message about the limitation
-    if (!openai) {
+    // If OpenAI is not configured, provide a clear message about the limitation
+    if (!openaiConfig) {
       console.warn(
         "⚠️ [DrawingAnalysisController] OpenAI not configured - analysis limited to metadata"
       );
