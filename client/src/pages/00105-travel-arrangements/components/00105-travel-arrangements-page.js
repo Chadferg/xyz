@@ -42,6 +42,7 @@ const TravelArrangementsPage = () => {
   // Travel booking states
   const [travelRequests, setTravelRequests] = useState([]);
   const [showBookingModal, setShowBookingModal] = useState(false);
+  const [showFlightBookingModal, setShowFlightBookingModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [templates, setTemplates] = useState([]);
@@ -790,6 +791,46 @@ const TravelArrangementsPage = () => {
     }
   };
   
+  // Handle book flight
+  const handleBookFlight = (request) => {
+    // Populate flight booking modal with request data
+    console.log('Book flight requested for:', request);
+
+    // Pre-populate flight segments with request data
+    const prefilledFormData = {
+      ...formData,
+      purpose: request.purpose,
+      destination: request.destination,
+      startDate: request.startDate,
+      endDate: request.endDate,
+      travelers: request.travelers || [],
+      transportMode: request.transportMode,
+      domesticTransport: request.domesticTransport || "",
+      internationalTransport: request.internationalTransport || "",
+      projectTransport: request.projectTransport || "",
+      accommodation: request.accommodation || "",
+      specialRequirements: request.specialRequirements || "",
+      citizenship: request.citizenship || currentUser?.citizenship || "",
+      securityClearance: request.securityClearance || currentUser?.securityClearance || "",
+      frequentTraveler: request.frequentTraveler || currentUser?.frequentTraveler || false,
+      frequentFlyerNumbers: request.frequentFlyerNumbers || currentUser?.frequentFlyerNumbers || [],
+      projectSite: request.projectSite || currentUser?.projectSite || "",
+      visaRequired: request.visaRequired || false,
+      visaCheckCompleted: request.visaCheckCompleted || false,
+      healthCheckRequired: request.healthCheckRequired || false,
+      healthCheckPassed: request.healthCheckPassed || false,
+      routePreferences: request.routePreferences || []
+    };
+
+    setFormData(prefilledFormData);
+
+    // Show the flight booking modal instead of the general booking modal
+    setShowFlightBookingModal(true);
+
+    // Toast notification
+    showToast(`Flight booking modal opened for ${request.purpose}`, "info");
+  };
+
   // Handle view details
   const handleViewDetails = (request) => {
     setSelectedRequest(request);
@@ -1232,7 +1273,7 @@ const TravelArrangementsPage = () => {
             variant="secondary"
             title="Manage templates"
             onClick={() => setShowTemplateModal(true)}
-            style={{ 
+            style={{
               background: '#ffa500',
               color: '#000000',
               border: '1px solid #ffa500'
@@ -1397,6 +1438,14 @@ const TravelArrangementsPage = () => {
                           className="me-2"
                         >
                           <i className="bi bi-eye"></i>
+                        </Button>
+                        <Button
+                          variant="outline-success"
+                          size="sm"
+                          onClick={() => handleBookFlight(request)}
+                          className="me-2"
+                        >
+                          <i className="bi bi-airplane"></i>
                         </Button>
                         <Button
                           variant="outline-secondary"
@@ -2791,6 +2840,417 @@ const TravelArrangementsPage = () => {
             }}
           >
             Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Flight Booking Modal */}
+      <Modal
+        show={showFlightBookingModal}
+        onHide={() => {
+          setShowFlightBookingModal(false);
+          // Reset form data when closing
+          setFormData({
+            purpose: "",
+            travelers: [],
+            accommodation: "",
+            specialRequirements: "",
+            citizenship: "",
+            securityClearance: "",
+            frequentTraveler: false,
+            frequentFlyerNumbers: [],
+            projectSite: "",
+            projectId: "",
+            visaRequired: false,
+            visaCheckCompleted: false,
+            healthCheckRequired: false,
+            healthCheckPassed: false,
+            routePreferences: [],
+            flightSegments: [
+              {
+                id: 1,
+                type: "outbound",
+                departureLocation: "",
+                arrivalLocation: "",
+                departureDate: "",
+                departureTime: "",
+                arrivalDate: "",
+                arrivalTime: "",
+                airline: "",
+                flightNumber: "",
+                frequentFlyerNumber: "",
+                class: "economy",
+                isDomestic: true,
+                notes: ""
+              }
+            ],
+            tripEndDate: "",
+            hasReturnLeg: false,
+            returnSegments: [
+              {
+                id: 1,
+                type: "return",
+                departureLocation: "",
+                arrivalLocation: "",
+                departureDate: "",
+                departureTime: "",
+                arrivalDate: "",
+                arrivalTime: "",
+                airline: "",
+                flightNumber: "",
+                frequentFlyerNumber: "",
+                class: "economy",
+                isDomestic: true,
+                notes: ""
+              }
+            ]
+          });
+        }}
+        size="xl"
+        className="flight-booking-modal"
+      >
+        <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+          <Modal.Title style={{ color: '#000000' }}>
+            <i className="bi bi-airplane me-2"></i>
+            Flight Booking - {formData.purpose}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+          <div className="mb-4">
+            <h5>Travel Request Summary</h5>
+            <div className="p-3 border rounded" style={{ background: 'rgba(248, 249, 250, 0.8)' }}>
+              <Row>
+                <Col md={4}>
+                  <strong>Purpose:</strong> {formData.purpose}
+                </Col>
+                <Col md={4}>
+                  <strong>Destination:</strong> {formData.destination}
+                </Col>
+                <Col md={4}>
+                  <strong>Travelers:</strong> {formData.travelers?.join(", ") || "None specified"}
+                </Col>
+              </Row>
+              <Row className="mt-2">
+                <Col md={6}>
+                  <strong>Transport Mode:</strong> {formData.transportMode}
+                </Col>
+                <Col md={6}>
+                  <strong>Dates:</strong> {formData.startDate} to {formData.endDate}
+                </Col>
+              </Row>
+            </div>
+          </div>
+
+          <div className="mb-4">
+            <h5>Flight Search & Selection</h5>
+            <div className="p-3 border rounded">
+              <Alert variant="info">
+                <i className="bi bi-info-circle me-2"></i>
+                Flight search functionality would integrate with airline APIs and travel booking systems.
+                For demonstration purposes, this modal shows the pre-filled information from the travel request.
+              </Alert>
+
+              <Row>
+                <Col md={6}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Departure Location</Form.Label>
+                    <Form.Control
+                      type="text"
+                      name="departureLocation"
+                      value={formData.flightSegments[0]?.departureLocation || ""}
+                      onChange={handleInputChange}
+                      placeholder="Enter departure location"
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={6}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Arrival Location</Form.Label>
+                    <Form.Control
+                      type="text"
+                      name="arrivalLocation"
+                      value={formData.flightSegments[0]?.arrivalLocation || ""}
+                      onChange={handleInputChange}
+                      placeholder="Enter arrival location"
+                    />
+                  </Form.Group>
+                </Col>
+              </Row>
+
+              <Row>
+                <Col md={4}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Departure Date</Form.Label>
+                    <Form.Control
+                      type="date"
+                      name="departureDate"
+                      value={formData.flightSegments[0]?.departureDate || ""}
+                      onChange={handleInputChange}
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={4}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Return Date</Form.Label>
+                    <Form.Control
+                      type="date"
+                      name="returnDate"
+                      value={formData.flightSegments[0]?.returnDate || ""}
+                      onChange={handleInputChange}
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={4}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Class</Form.Label>
+                    <Form.Select
+                      name="flightClass"
+                      value={formData.flightSegments[0]?.class || "economy"}
+                      onChange={handleInputChange}
+                    >
+                      <option value="economy">Economy</option>
+                      <option value="premium">Premium Economy</option>
+                      <option value="business">Business</option>
+                      <option value="first">First Class</option>
+                    </Form.Select>
+                  </Form.Group>
+                </Col>
+              </Row>
+
+              <div className="mb-3 d-flex gap-3">
+                <Form.Group>
+                  <Form.Label>Passengers</Form.Label>
+                  <Form.Control
+                    type="number"
+                    name="passengers"
+                    value={formData.travelers?.length || 1}
+                    onChange={handleInputChange}
+                    min="1"
+                    max="9"
+                  />
+                </Form.Group>
+                <div className="d-flex align-items-end">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    style={{
+                      background: '#ffa500',
+                      color: '#000000',
+                      border: '1px solid #ffa500'
+                    }}
+                  >
+                    <i className="bi bi-search me-2"></i>Search Flights
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-4">
+            <h5>Available Flights</h5>
+            <div className="border rounded p-3">
+              <Alert variant="secondary">
+                <i className="bi bi-clock me-2"></i>
+                Flight search results would appear here after connecting to airline APIs.
+                This includes pricing, availability, layovers, and booking options.
+              </Alert>
+
+              {/* Sample flight results (mock data) */}
+              <div className="mb-3 p-3 border rounded">
+                <Row className="align-items-center">
+                  <Col md={3}>
+                    <strong>British Airways</strong>
+                    <br /><small>BA 456</small>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-center">
+                      <div><strong>LHR 08:30</strong></div>
+                      <small>2h 30m</small>
+                      <div><strong>JNB 18:00</strong></div>
+                    </div>
+                  </Col>
+                  <Col md={3}>
+                    <Badge bg="success" className="me-2">Available</Badge>
+                    <div>$1,250</div>
+                    <small>Economy</small>
+                  </Col>
+                  <Col md={2}>
+                    <Button
+                      variant="outline-success"
+                      size="sm"
+                      style={{
+                        background: '#ffa500',
+                        color: '#000000',
+                        border: '1px solid #ffa500'
+                      }}
+                    >
+                      Select
+                    </Button>
+                  </Col>
+                </Row>
+              </div>
+
+              <div className="mb-3 p-3 border rounded">
+                <Row className="align-items-center">
+                  <Col md={3}>
+                    <strong>South African Airways</strong>
+                    <br /><small>SA 789</small>
+                  </Col>
+                  <Col md={4}>
+                    <div className="text-center">
+                      <div><strong>CPT 10:15</strong></div>
+                      <small>1 stop (JNB)</small>
+                      <div><strong>JNB 16:45</strong></div>
+                    </div>
+                  </Col>
+                  <Col md={3}>
+                    <Badge bg="success" className="me-2">Available</Badge>
+                    <div>$950</div>
+                    <small>Economy</small>
+                  </Col>
+                  <Col md={2}>
+                    <Button
+                      variant="outline-success"
+                      size="sm"
+                      style={{
+                        background: '#ffa500',
+                        color: '#000000',
+                        border: '1px solid #ffa500'
+                      }}
+                    >
+                      Select
+                    </Button>
+                  </Col>
+                </Row>
+              </div>
+            </div>
+          </div>
+
+          {/* Flight booking form integration */}
+          <div className="mb-4">
+            <h5>Booking Confirmation</h5>
+            <div className="p-3 border rounded">
+              <Form.Group className="mb-3">
+                <Form.Label>Selected Flight</Form.Label>
+                <Form.Control
+                  type="text"
+                  name="selectedFlight"
+                  value={formData.selectedFlight || ""}
+                  onChange={handleInputChange}
+                  placeholder="Flight selection will be populated here"
+                  readOnly
+                />
+              </Form.Group>
+
+              <Form.Group className="mb-3">
+                <Form.Label>Booking Notes</Form.Label>
+                <Form.Control
+                  as="textarea"
+                  rows={3}
+                  name="bookingNotes"
+                  value={formData.bookingNotes || ""}
+                  onChange={handleInputChange}
+                  placeholder="Any special booking requirements or notes"
+                />
+              </Form.Group>
+
+              <Form.Check
+                type="checkbox"
+                label="I confirm that all travel details are accurate and I accept the terms and conditions"
+                name="bookingConfirmation"
+                checked={formData.bookingConfirmation || false}
+                onChange={(e) => setFormData(prev => ({
+                  ...prev,
+                  bookingConfirmation: e.target.checked
+                }))}
+                className="mb-3"
+              />
+            </div>
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setShowFlightBookingModal(false);
+              // Reset form when closing
+              setFormData({
+                purpose: "",
+                travelers: [],
+                accommodation: "",
+                specialRequirements: "",
+                citizenship: "",
+                securityClearance: "",
+                frequentTraveler: false,
+                frequentFlyerNumbers: [],
+                projectSite: "",
+                projectId: "",
+                visaRequired: false,
+                visaCheckCompleted: false,
+                healthCheckRequired: false,
+                healthCheckPassed: false,
+                routePreferences: [],
+                flightSegments: [
+                  {
+                    id: 1,
+                    type: "outbound",
+                    departureLocation: "",
+                    arrivalLocation: "",
+                    departureDate: "",
+                    departureTime: "",
+                    arrivalDate: "",
+                    arrivalTime: "",
+                    airline: "",
+                    flightNumber: "",
+                    frequentFlyerNumber: "",
+                    class: "economy",
+                    isDomestic: true,
+                    notes: ""
+                  }
+                ],
+                tripEndDate: "",
+                hasReturnLeg: false,
+                returnSegments: [
+                  {
+                    id: 1,
+                    type: "return",
+                    departureLocation: "",
+                    arrivalLocation: "",
+                    departureDate: "",
+                    departureTime: "",
+                    arrivalDate: "",
+                    arrivalTime: "",
+                    airline: "",
+                    flightNumber: "",
+                    frequentFlyerNumber: "",
+                    class: "economy",
+                    isDomestic: true,
+                    notes: ""
+                  }
+                ]
+              });
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              if (formData.bookingConfirmation) {
+                showToast("Flight booking request submitted! Integration with airline systems would complete the booking.", "success");
+                setShowFlightBookingModal(false);
+              } else {
+                showToast("Please confirm the booking details", "warning");
+              }
+            }}
+            style={{
+              background: '#ffa500',
+              color: '#000000',
+              border: '1px solid #ffa500'
+            }}
+            disabled={!formData.bookingConfirmation}
+          >
+            <i className="bi bi-airplane me-2"></i>Book Flight
           </Button>
         </Modal.Footer>
       </Modal>

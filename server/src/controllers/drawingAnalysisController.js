@@ -1,17 +1,58 @@
 import { getSupabase } from '../utils/supabase-server-client.js';
 import OpenAI from 'openai';
 
+/**
+ * Helper function to get OpenAI configuration from external API configurations
+ */
+async function getOpenAiConfiguration() {
+  try {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from('external_api_configurations')
+      .select('*')
+      .eq('api_type', 'OpenAI')
+      .eq('is_active', true)
+      .single();
+
+    if (error && error.code !== 'PGRST116') { // PGRST116 = no rows found
+      console.error('[getOpenAiConfiguration] Database error:', error);
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    console.error('[getOpenAiConfiguration] Error:', error);
+    return null;
+  }
+}
+
 // Initialize OpenAI client
 let openai;
-if (process.env.OPENAI_API_KEY && 
+if (process.env.OPENAI_API_KEY &&
     process.env.OPENAI_API_KEY !== 'your-actual-openai-api-key-here' &&
     !process.env.OPENAI_API_KEY.includes('your-actual')) {
   openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
   });
-  console.log('[DrawingAnalysisController] OpenAI client initialized');
+  console.log('[DrawingAnalysisController] OpenAI client initialized from ENV');
 } else {
-  console.log('[DrawingAnalysisController] OpenAI API key not configured - using fallback analysis');
+  // Try to get OpenAI API key from external API configurations
+  console.log('[DrawingAnalysisController] Checking external API configurations for OpenAI...');
+
+  try {
+    const openaiConfig = await getOpenAiConfiguration();
+    if (openaiConfig && openaiConfig.api_key) {
+      openai = new OpenAI({
+        apiKey: openaiConfig.api_key,
+      });
+      console.log('[DrawingAnalysisController] OpenAI client initialized from external API config');
+    } else {
+      console.log('[DrawingAnalysisController] No OpenAI configuration found in external APIs - using fallback analysis');
+    }
+  } catch (error) {
+    console.error('[DrawingAnalysisController] Error checking external API configs:', error);
+    console.log('[DrawingAnalysisController] Using fallback analysis');
+  }
 }
 
 /**

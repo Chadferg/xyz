@@ -177,3 +177,98 @@ export const getApiConfigurationByProvider = async (providerName) => {
     return null;
   }
 };
+
+// Method to get all configured flight booking APIs
+export const getFlightBookingApiConfigurations = async () => {
+  try {
+    const configs = await getExternalApiConfigurations();
+    const flightBookingTypes = [
+      'Amadeus Travel API',
+      'Sabre Travel API',
+      'Microsoft Travel Booking API',
+      'Google Flights API',
+      'Expedia Travel API',
+      'Booking.com API',
+      'Custom Flight API',
+      'External Booking API'
+    ];
+    return configs.filter(config =>
+      flightBookingTypes.includes(config.api_type) && config.is_active
+    );
+  } catch (error) {
+    console.warn('Failed to get flight booking API configurations:', error);
+    return [];
+  }
+};
+
+// Method to get the best available flight booking API (prioritizes Amadeus, then Sabre, etc.)
+export const getBestFlightBookingApi = async () => {
+  try {
+    const configs = await getFlightBookingApiConfigurations();
+    const priorityOrder = [
+      'Amadeus Travel API',
+      'Sabre Travel API',
+      'Google Flights API',
+      'Microsoft Travel Booking API',
+      'Expedia Travel API',
+      'Booking.com API',
+      'Custom Flight API',
+      'External Booking API'
+    ];
+
+    for (const apiType of priorityOrder) {
+      const config = configs.find(c => c.api_type === apiType);
+      if (config) return config;
+    }
+
+    return configs.length > 0 ? configs[0] : null;
+  } catch (error) {
+    console.warn('Failed to get best flight booking API:', error);
+    return null;
+  }
+};
+
+// Method to test flight booking API configuration
+export const testFlightBookingApiConfiguration = async (config) => {
+  try {
+    const testUrl = config.endpoint_url.includes('/search')
+      ? config.endpoint_url
+      : `${config.endpoint_url}/search`;
+
+    const testPayload = {
+      origin: 'JNB',
+      destination: 'CPT',
+      departureDate: new Date().toISOString().split('T')[0],
+      passengers: 1
+    };
+
+    const response = await fetch(testUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${config.api_key}`,
+        'X-API-Key': config.api_key
+      },
+      body: JSON.stringify(testPayload)
+    });
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: `API test failed with status ${response.status}: ${response.statusText}`
+      };
+    }
+
+    const result = await response.json();
+    return {
+      success: true,
+      message: 'Flight booking API connection successful',
+      data: result
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: `Flight booking API test failed: ${error.message}`
+    };
+  }
+};

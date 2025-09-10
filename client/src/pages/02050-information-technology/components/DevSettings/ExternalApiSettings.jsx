@@ -39,6 +39,18 @@ const ExternalApiSettings = () => {
     'Other'
   ];
 
+  // Flight Booking API Types
+  const FLIGHT_BOOKING_API_TYPES = [
+    'Amadeus Travel API',
+    'Sabre Travel API',
+    'Microsoft Travel Booking API',
+    'Google Flights API',
+    'Expedia Travel API',
+    'Booking.com API',
+    'Custom Flight API',
+    'External Booking API'
+  ];
+
   // Safety Analysis API Types
   const SAFETY_API_TYPES = [
     'OpenAI Vision',
@@ -285,9 +297,21 @@ const ExternalApiSettings = () => {
                   className={errors.api_type ? 'error' : ''}
                 >
                   <option value="">Select API Type</option>
-                  {API_TYPES.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
+                  <optgroup label="AI Services">
+                    {API_TYPES.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Flight Booking Services">
+                    {FLIGHT_BOOKING_API_TYPES.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Specialized APIs">
+                    {SAFETY_API_TYPES.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </optgroup>
                 </select>
                 {errors.api_type && <span className="error-message">{errors.api_type}</span>}
               </div>
@@ -452,6 +476,79 @@ const ExternalApiSettings = () => {
             Safety analysis APIs should be configured with appropriate credentials and rate limits. 
             The Safety Analysis Agents will automatically detect and use the configured safety APIs 
             for processing construction images, videos, and identifying potential hazards.
+          </p>
+        </div>
+      </div>
+
+      {/* Travel & Flight Booking APIs Section */}
+      <div className="travel-apis-section" style={{ marginTop: '40px', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+        <h2 style={{ color: '#2c3e50', borderBottom: '2px solid #e74c3c', paddingBottom: '10px' }}>
+          ✈️ Travel & Flight Booking APIs
+        </h2>
+        <p style={{ color: '#666', marginBottom: '20px' }}>
+          Configure external flight booking APIs for the Travel Arrangements module.
+          These APIs integrate with the flight booking modal in the 00105 Travel Arrangements page.
+        </p>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#e74c3c', marginBottom: '10px' }}>Amadeus Travel API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Global distribution system providing real-time flight search, booking, and management for worldwide travel.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#ffeaa7', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Enterprise travel management
+            </div>
+          </div>
+
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#27ae60', marginBottom: '10px' }}>Sabre Travel API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Comprehensive travel technology platform offering flight bookings, hotel reservations, and car rentals.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#a8e6cf', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Full travel lifecycle management
+            </div>
+          </div>
+
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#3498db', marginBottom: '10px' }}>Google Flights API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Google's flight search engine API providing competitive pricing and extensive route coverage.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#dcedc8', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Cost-effective flight search
+            </div>
+          </div>
+
+          <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '6px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ color: '#9b59b6', marginBottom: '10px' }}>Custom Flight API</h3>
+            <p style={{ color: '#666', fontSize: '0.9rem' }}>
+              Integrate your own flight booking API or preferred travel management company services.
+            </p>
+            <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#f8cecc', borderRadius: '4px' }}>
+              <strong>Recommended for:</strong> Custom pricing and specialized requirements
+            </div>
+          </div>
+        </div>
+
+        <div style={{ marginTop: '20px', padding: '15px', backgroundColor: '#fff5dd', borderRadius: '4px', border: '1px solid #e8d5b7' }}>
+          <h4 style={{ color: '#8b5a2b', margin: '0 0 10px 0' }}>✈️ Travel Arrangements Integration</h4>
+          <ul style={{ color: '#8b5a2b', margin: 0, paddingLeft: '20px' }}>
+            <li>The Flight Booking Modal automatically detects configured travel APIs</li>
+            <li>APIs are used for pre-populated flight search based on travel request data</li>
+            <li>Users can select from multiple configured providers for competitive pricing</li>
+            <li>All booking requests include validation and security checks</li>
+            <li>Supports multi-passenger bookings and complex itinerary requirements</li>
+          </ul>
+        </div>
+
+        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#e3f2fd', borderRadius: '4px', border: '1px solid #63a4ff' }}>
+          <h4 style={{ color: '#005b96', margin: '0 0 10px 0' }}>💡 Setup Instructions</h4>
+          <p style={{ color: '#005b96', margin: 0, fontSize: '0.9rem' }}>
+            Configure your preferred travel API above. Once configured, the flight booking modal will automatically
+            use these credentials for searching and booking flights. All flight bookings go through secure
+            HTTPS connections and include proper authentication and rate limiting.
           </p>
         </div>
       </div>

@@ -7,6 +7,7 @@
 - [ ] Audit completed
 
 ## Version History
+- v2.0 (2025-10-09): Added Flight Booking Modal with comprehensive booking workflow, employee management, and payment integration placeholder
 - v1.0 (2025-08-15): Initial version
 
 ## Overview
@@ -48,7 +49,35 @@ The Travel Arrangements Page (00105) is a comprehensive travel management system
 - Domestic/international flight type designation
 - Detailed notes and special requirements per segment
 
-#### 5. Template Management
+#### 5. Flight Booking Modal (v2.0)
+- **Dedicated Flight Booking Interface**: Standalone modal for flight-specific bookings following TravelApp.js template
+- **Comprehensive Booking Workflow**: Multi-step process including search, selection, review, approval, and confirmation
+- **Real-time Flight Search**: Dynamic search with Supabase-stored mock data (no hardcoded values)
+- **Employee Management**: Integrated employee selection and on-the-fly addition capabilities
+- **Payment Integration Ready**: Structured placeholder for future Stripe/PayPal integration
+- **File Operations**: Download tickets, send itineraries, and print confirmations
+- **UI Consistency**: Matches supplier directory layout with orange (#FFA500) buttons and black text
+- **Responsive Design**: Mobile-optimized interface with adaptive form layouts
+- **Chatbot Integration**: Seamless integration with existing travel page chatbot for booking assistance
+
+**Flight Booking Workflow:**
+1. **Flight Search**: From/to airports, dates, passenger count, class selection
+2. **Results Display**: Filterable table with airline, route, timing, and pricing
+3. **Booking Selection**: Visual flight card selection with detailed information
+4. **Review Process**: Comprehensive booking review with passenger and cost details
+5. **Approval Options**: Send for approval workflow OR book directly
+6. **Payment Section**: Cost allocation and payment method selection (future integration)
+7. **Confirmation**: Booking confirmation with reference numbers and file operations
+
+**Key Features:**
+- **Supabase Integration**: Uses existing `travel_requests` and `travel_templates` tables
+- **Mock Data Storage**: All flight data stored as Supabase records for easy management
+- **Template Saving**: Save frequent flight routes as reusable templates
+- **Booking History**: Comprehensive view of previous flight bookings
+- **Real-time Updates**: Live synchronization with Supabase for multi-user environments
+- **Accessibility**: WCAG 2.1 AA compliant with full keyboard navigation and screen reader support
+
+#### 6. Template Management
 - Save travel configurations as reusable templates
 - Load templates for quick booking creation
 - Template library with search and filtering
@@ -122,9 +151,16 @@ The Travel Arrangements Page (00105) is a comprehensive travel management system
 client/src/pages/00105-travel-arrangements/
 ├── 00105-index.js
 ├── components/
-│   └── 00105-travel-arrangements-page.js
-└── css/
-    └── 00105-travel-arrangements.css
+│   ├── 00105-travel-arrangements-page.js
+│   └── modals/
+│       ├── 00105-flight-booking-modal.js
+│       ├── 00105-employee-modal.js
+│       └── 00105-booking-confirmation-modal.js
+├── css/
+│   ├── 00105-travel-arrangements.css
+│   ├── 00105-flight-booking-modal.css
+│   └── 00105-employee-modal.css
+└── index.js
 ```
 
 #### Key Dependencies
@@ -245,8 +281,13 @@ client/src/pages/00105-travel-arrangements/
 
 ## Files
 - `client/src/pages/00105-travel-arrangements/00105-index.js` - Page entry point
-- `client/src/pages/00105-travel-arrangements/components/00105-travel-arrangements-page.js` - Main component
+- `client/src/pages/00105-travel-arrangements/components/00105-travel-arrangements-page.js` - Main component (updated with flight booking button)
+- `client/src/pages/00105-travel-arrangements/components/modals/00105-flight-booking-modal.js` - Flight booking modal component
+- `client/src/pages/00105-travel-arrangements/components/modals/00105-employee-modal.js` - Employee management modal
+- `client/src/pages/00105-travel-arrangements/components/modals/00105-booking-confirmation-modal.js` - Booking confirmation modal
 - `client/src/common/css/pages/00105-travel-arrangements/00105-travel-arrangements.css` - Custom styling
+- `client/src/pages/00105-travel-arrangements/css/00105-flight-booking-modal.css` - Flight booking modal styling
+- `client/src/pages/00105-travel-arrangements/css/00105-employee-modal.css` - Employee modal styling
 - `sql/create-travel-requests-table.sql` - Database schema for requests
 - `sql/create-travel-templates-table.sql` - Database schema for templates
 - `sql/alter-travel-requests-table.sql` - ALTER script for existing tables
