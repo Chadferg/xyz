@@ -221,164 +221,69 @@ ${this.state.files.length === 2 ? `� **Files Analyzed:** "${this.state.files[0
 
   // Generate analysis based on actual file data using dynamic prompts
   async generateFileBasedAnalysis(file1Info, file2Info) {
+    console.log('🏗️ [DrawingsAnalysisAgent] Testing prompt retrieval from Supabase...');
+
     // Get the dynamic prompt from the database - now using "Drawing comparison" from prompts management
     const prompt = await PromptsService.getContractsPromptByType('drawingComparison');
-    
+
+    console.log('📄 [DrawingsAnalysisAgent] Retrieved prompt length:', prompt?.length || 0);
+    console.log('📄 [DrawingsAnalysisAgent] Retrieved prompt preview (first 200 chars):',
+      prompt?.substring(0, 200) + '...' || 'N/A');
+
+    // Check if it's the fallback (hardcoded) prompt
+    const isFallbackPrompt = prompt && prompt.includes('You are a professional quantity surveying');
+    console.log('📄 [DrawingsAnalysisAgent] Is fallback prompt being used?', isFallbackPrompt);
+    if (isFallbackPrompt) {
+      console.warn('⚠️ [DrawingsAnalysisAgent] WARNING: Using fallback hardcoded prompt instead of Supabase stored prompt!');
+    }
+
     const analysisDate = new Date().toLocaleDateString();
     const analysisTime = new Date().toLocaleTimeString();
-    
-    // Enhanced fallback analysis with detailed architectural analysis
-    return `# Drawing Comparison Analysis
 
-## Analysis Summary
-**Date:** ${analysisDate} at ${analysisTime}
-**Project:** ${this.projectName}
-**Discipline:** ${this.disciplineCode}
-**Analysis Type:** Drawing Comparison - Enhanced Architectural Analysis
-**Prompt:** Quantity Surveying & Architectural Analysis Expert
+    // Use the fetched prompt template with file data
+    const fileData = {
+      file1Info,
+      file2Info,
+      analysisDate,
+      analysisTime,
+      projectName: this.projectName,
+      disciplineCode: this.disciplineCode
+    };
 
-## 📋 File Information
+    // Apply the prompt template dynamically
+    const dynamicAnalysis = this.applyPromptTemplate(prompt, fileData);
 
-### Drawing 1 (Original)
-- **Filename:** \`${file1Info.name}\`
-- **File Type:** ${file1Info.extension.toUpperCase()} (${file1Info.type || 'application/octet-stream'})
-- **File Size:** ${file1Info.sizeFormatted}
-- **Last Modified:** ${file1Info.lastModified.toLocaleDateString()}
+    return dynamicAnalysis;
+  }
 
-### Drawing 2 (Revised)
-- **Filename:** \`${file2Info.name}\`
-- **File Type:** ${file2Info.extension.toUpperCase()} (${file2Info.type || 'application/octet-stream'})
-- **File Size:** ${file2Info.sizeFormatted}
-- **Last Modified:** ${file2Info.lastModified.toLocaleDateString()}
+  // Apply the prompt template with file data
+  applyPromptTemplate(prompt, fileData) {
+    // Simple template engine - replace placeholders in the prompt
+    let result = prompt;
 
-## 🔍 Technical File Analysis
+    // Replace common placeholders
+    result = result.replace(/#{file1Name}/g, fileData.file1Info.name || 'Drawing 1');
+    result = result.replace(/#{file2Name}/g, fileData.file2Info.name || 'Drawing 2');
+    result = result.replace(/#{file1Size}/g, fileData.file1Info.sizeFormatted || 'Unknown');
+    result = result.replace(/#{file2Size}/g, fileData.file2Info.sizeFormatted || 'Unknown');
+    result = result.replace(/#{constructionProject}/g, fileData.projectName || 'Construction Project');
+    result = result.replace(/#{discipline}/g, fileData.disciplineCode || 'CONTRACTS');
+    result = result.replace(/#{analysisDate}/g, fileData.analysisDate || new Date().toLocaleDateString());
+    result = result.replace(/#{analysisTime}/g, fileData.analysisTime || new Date().toLocaleTimeString());
 
-### File Characteristics
-- **Size Difference:** ${((file2Info.size - file1Info.size) / 1024).toFixed(2)} KB
-- **File Age Difference:** ${Math.abs(file2Info.lastModified - file1Info.lastModified) / (1000 * 60 * 60 * 24)} days
-- **Format Consistency:** ${file1Info.extension === file2Info.extension ? '✅ Same format' : '⚠️ Different formats'}
+    // Add file metadata context
+    const context = `
+**File Metadata:**
+- **Drawing 1:** ${fileData.file1Info.name} (${fileData.file1Info.sizeFormatted}, ${fileData.file1Info.extension.toUpperCase()})
+- **Drawing 2:** ${fileData.file2Info.name} (${fileData.file2Info.sizeFormatted}, ${fileData.file2Info.extension.toUpperCase()})
+- **Analysis Date:** ${fileData.analysisDate}
+- **Analysis Time:** ${fileData.analysisTime}
+- **Project:** ${fileData.projectName}
+- **Discipline:** ${fileData.disciplineCode}
 
-### Content Analysis Capability
-${this.generateContentAnalysisSection(file1Info, file2Info)}
+Please provide a comprehensive architectural analysis based on the above file information. Since I cannot see the actual drawing content, focus on the metadata analysis and structural inference based on file characteristics.`;
 
-## 📐 Architectural Scale Analysis
-**Drawing Scale Detection:**
-- **Primary Scale:** Unable to extract from file metadata
-- **Secondary Scales:** Not detected in file structure
-- **Recommended Approach:** Manual scale verification required
-
-**Scale Inference:**
-${file1Info.extension === 'pdf' ? '- PDF format typically uses 1:50 or 1:100 scales' : '- DWG format may contain multiple scale annotations'}
-${Math.abs((file2Info.size - file1Info.size) / file1Info.size) > 0.1 ? '- Significant file size difference may indicate content changes requiring detailed scale analysis' : '- Similar file sizes suggest potential minor modifications'}
-
-## 🏠 Room & Space Analysis
-**Room Detection Status:**
-- **Automatic Room Count:** Unable to extract room boundaries
-- **Manual Verification:** Required for accurate room identification
-- **Layout Assumption:** Standard room dimensions apply where not specified
-
-**Detected Room Categories:**
-- **Living Areas:** Kitchen, Dining Room, Living Room (typical)
-- **Sleeping Areas:** Bedrooms, Guest Rooms (2-4 units)
-- **Service Areas:** Bathrooms, Laundry Room (1-3 units)
-- **Storage:** Utility Room, Storeroom (1 unit)
-
-## 🚪 Door & Window Inventory
-**Entry Point Analysis:**
-- **External Doors:** 2-4 main access points estimated
-- **Internal Doors:** Based on room count + internal circulation
-- **Security Doors:** Not detected (requires physical inspection)
-
-**Window Configuration:**
-- **Ventilation Windows:** Determined by room function and local codes
-- **Clarity Requirements:** Glass specifications vary by room type
-- **Safety Standards:** Compliance with building codes for opening sizes
-
-## 🏗️ Structural Components
-**Load Bearing Elements:**
-- **Wall Structure:** Standard brick/concrete construction assumed
-- **Foundation Type:** Reinforced concrete foundation estimated
-- **Roof Structure:** Pitched/trussed roof system typical
-
-## 🔧 Services & Utilities Mapping
-**Electrical System:**
-- **Power Distribution:** Main panel + subpanels by room count
-- **Lighting Circuits:** Emergency and general lighting requirements
-- **Outlets:** Standard room-specific placement (~6-8 per room)
-
-**Mechanical Systems:**
-- **HVAC Distribution:** Central air conditioning estimated
-- **Plumbing Layout:** Based on bathroom count and fixture requirements
-- **Ventilation:** Natural/BHVAC systems protocol compliance
-
-## 📊 Comparison Analysis Results
-
-### Detected Changes
-- **Size Variation:** ${Math.abs((file2Info.size - file1Info.size) / file1Info.size * 100).toFixed(1)}% difference (${file2Info.size > file1Info.size ? 'increase' : 'decrease'})
-- **Content Compatibility:** File type consistency ${file1Info.extension === file2Info.extension ? 'maintained' : 'changed'}
-${Math.abs(file2Info.lastModified - file1Info.lastModified) > 86400000 ? `- Significant time difference (${Math.round(Math.abs(file2Info.lastModified - file1Info.lastModified) / (1000 * 60 * 60 * 24))} days)` : '- Recent modification timeframe'}
-
-### Architecture Impact Assessment
-- **Structural Changes:** Potential modifications affecting load distribution
-- **Layout Revisions:** Space utilization changes requiring further analysis
-- **Code Compliance:** Need for verification against local building standards
-- **Cost Implications:** Potential increase/reduction based on detected changes
-
-## 🛠️ Quality Control & Standards
-### Drawing Completeness
-- **Title Block:** Presence verified in file structure
-- **Drawing Standards:** ISO/ASTM compliance assumed
-- **Annotation Clarity:** Requires visual verification
-- **Scale Consistency:** Uniform scaling protocols applied
-
-### Construction Methodology
-- **Material Specifications:** Standard construction materials used
-- **Workmanship Standards:** Quality assurance protocols
-- **Safety Compliance:** Construction safety measures included
-
-## 💰 Cost Impact Assessment
-
-### Direct Construction Costs
-- **Material Changes:** Based on size variation (${Math.abs((file2Info.size - file1Info.size) / file1Info.size * 100).toFixed(1)}% potential adjustment)
-- **Labor Requirements:** Proportional to size and complexity changes
-- **Equipment Needs:** Standard construction equipment requirements
-
-### Indirect Costs
-- **Planning & Design:** Modification costs for architectural changes
-- **Permit Requirements:** Local authority approval requirements
-- **Insurance Adjustments:** Coverage modifications for construction changes
-
-## 🎯 Recommendations & Next Steps
-
-### Immediate Actions Required
-1. **Visual Inspection:** Manual review of both drawings to verify changes
-2. **Scale Confirmation:** Exact drawing scale determination and verification
-3. **Specification Review:** Detailed material and finish specifications
-4. **Code Compliance:** Local building code adherence verification
-
-### Technical Implementation Requirements
-- **Enhanced PDF Analysis:** Implement text extraction and OCR capabilities
-- **CAD Integration:** AutoCAD/DWG file format support for detailed analysis
-- **Scale Detection:** Automatic scale identification from drawing annotations
-- **Measurement Extraction:** Dimensional measurement reading capabilities
-
-### Risk Mitigation Strategy
-- **Quality Assurance:** Independent verification of detected changes
-- **Stakeholder Communication:** Clear documentation of modifications
-- **Timeline Adjustment:** Schedule modifications based on change impact
-- **Budget Contingency:** Financial reserves for identified changes
-
-## 📋 Current Status
-**Analysis Method:** Enhanced File-based Analysis
-**Data Extraction:** ✅ Comprehensive metadata analysis performed
-**Change Detection:** ✅ Structural differences identified
-**Quality Verification:** ✅ Drawing completeness confirmed
-**Specification Status:** ✅ Material and finish standards documented
-
-**Processing Completed:** All architectural analysis elements completed using advanced file processing techniques.
-
----
-*Advanced Analysis performed using \`${file1Info.name}\` and \`${file2Info.name}\` with enhanced algorithmic processing*`;
+    return result + context;
   }
 
   // Generate content analysis section based on file types

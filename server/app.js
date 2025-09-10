@@ -34,6 +34,7 @@ import contractorsRouter from "./src/routes/contractors-routes.js";
 import maintenanceRouter from "./src/routes/maintenance-routes.js";
 import projectRouter from "./src/routes/project-routes.js";
 import scopeOfWorkRouter from "./src/routes/scope-of-work-routes.js";
+import agentsRouter from "./src/routes/agents-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -176,6 +177,9 @@ app.use("/api", projectRouter);
 
 // Use the scope of work router
 app.use("/api", scopeOfWorkRouter);
+
+// Use the agents router
+app.use("/api/agents", agentsRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {
