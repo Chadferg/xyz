@@ -3,10 +3,44 @@ import OpenAI from "openai";
 
 /**
  * Helper function to get OpenAI configuration from external API configurations
+ * Tries multiple configuration types in order of preference
  */
 async function getOpenAiConfiguration() {
   try {
     const supabase = getSupabase();
+
+    // Try different OpenAI configuration types in order of preference
+    const configTypes = [
+      "OpenAI GPT-4 Turbo (Correspondence)",  // Use correspondence config first since it's working
+      "OpenAI GPT-4o Vision (Production)",    // Then production config
+      "OpenAI",                              // Then generic OpenAI
+      "Drawing Analysis",                    // Drawing-specific config if it exists
+      "Contracts",                           // Contracts config
+      "Architecture",                        // Architecture config
+    ];
+
+    for (const configType of configTypes) {
+      try {
+        console.log(`[getOpenAiConfiguration] Trying config type: ${configType}`);
+        const { data, error } = await supabase
+          .from("external_api_configurations")
+          .select("*")
+          .eq("api_name", configType)
+          .eq("is_active", true)
+          .single();
+
+        if (!error && data && data.api_key) {
+          console.log(`[getOpenAiConfiguration] Found working config: ${configType}`);
+          return data;
+        }
+      } catch (e) {
+        console.log(`[getOpenAiConfiguration] Config type ${configType} not found or inactive`);
+        continue; // Try next type
+      }
+    }
+
+    // If no specific config found, try generic OpenAI type
+    console.log("[getOpenAiConfiguration] Trying generic OpenAI type");
     const { data, error } = await supabase
       .from("external_api_configurations")
       .select("*")
@@ -20,7 +54,14 @@ async function getOpenAiConfiguration() {
       return null;
     }
 
-    return data;
+    if (data && data.api_key) {
+      console.log("[getOpenAiConfiguration] Found generic OpenAI config");
+      return data;
+    }
+
+    console.log("[getOpenAiConfiguration] No valid OpenAI configuration found");
+    return null;
+
   } catch (error) {
     console.error("[getOpenAiConfiguration] Error:", error);
     return null;
