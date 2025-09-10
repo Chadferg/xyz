@@ -68,6 +68,8 @@ export const VoiceCommandHandler: React.FC<VoiceCommandHandlerProps> = ({
   return (
     <View style={[styles.container, style]}>
       <TouchableOpacity
+        testID="voice-command-container"
+        accessibilityRole="button"
         style={[styles.voiceButton, isListening && styles.voiceButtonActive]}
         onPress={toggleListening}
         disabled={isProcessing}

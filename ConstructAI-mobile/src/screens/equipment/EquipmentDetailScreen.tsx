@@ -9,6 +9,7 @@ import {
   Alert,
   Platform,
 } from 'react-native';
+import QRCode from 'react-qr-code';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector, useDispatch } from 'react-redux';
@@ -17,6 +18,7 @@ import { Equipment } from '../../services/database';
 import { updateEquipment } from '../../store/slices/equipmentSlice';
 
 const EquipmentDetailScreen: React.FC = () => {
+  const [showQRCode, setShowQRCode] = React.useState(false);
   const navigation = useNavigation();
   const route = useRoute();
   const dispatch = useDispatch();
@@ -328,10 +330,7 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
     elevation: 3,
   },
   title: {

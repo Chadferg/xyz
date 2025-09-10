@@ -10,6 +10,17 @@ interface EquipmentState {
   loading: boolean;
   error: string | null;
   syncStatus: 'idle' | 'syncing' | 'success' | 'error';
+  aiInsights: {
+    totalEquipment: number;
+    avgHealthScore: number;
+    criticalEquipment: number;
+    upcomingMaintenance: number;
+    costSavings: number;
+    predictionsAccuracy: number;
+    optimizationOpportunities: number;
+  };
+  maintenanceTasks: any[];
+  alerts: any[];
 }
 
 // Initial state
@@ -18,6 +29,17 @@ const initialState: EquipmentState = {
   loading: false,
   error: null,
   syncStatus: 'idle',
+  aiInsights: {
+    totalEquipment: 0,
+    avgHealthScore: 0,
+    criticalEquipment: 0,
+    upcomingMaintenance: 0,
+    costSavings: 0,
+    predictionsAccuracy: 0,
+    optimizationOpportunities: 0,
+  },
+  maintenanceTasks: [],
+  alerts: [],
 };
 
 // Async thunks for database operations
@@ -142,6 +164,39 @@ const equipmentSlice = createSlice({
         state.equipment[index] = { ...state.equipment[index], ...action.payload };
       }
     },
+    updateAIInsights: (state, action: PayloadAction<Partial<EquipmentState['aiInsights']>>) => {
+      state.aiInsights = { ...state.aiInsights, ...action.payload };
+    },
+    generateAIPrediction: (state, action: PayloadAction<{ equipmentId: string }>) => {
+      // Simulate AI prediction generation
+      const randomHealthScore = Math.floor(Math.random() * 30) + 70; // 70-100
+      const randomPrediction = Math.random() > 0.7 ? 'needs_maintenance' : 'healthy';
+      
+      // Update equipment with prediction
+      const equipmentIndex = state.equipment.findIndex(item => item.id === action.payload.equipmentId);
+      if (equipmentIndex !== -1) {
+        state.equipment[equipmentIndex] = {
+          ...state.equipment[equipmentIndex],
+          healthScore: randomHealthScore,
+          lastPrediction: randomPrediction,
+          lastPredictionDate: new Date().toISOString(),
+        };
+      }
+      
+      // Update AI insights
+      state.aiInsights.predictionsAccuracy = Math.floor(Math.random() * 20) + 80; // 80-100%
+      state.aiInsights.optimizationOpportunities += Math.floor(Math.random() * 3);
+    },
+    completeMaintenanceTask: (state, action: PayloadAction<{ taskId: string }>) => {
+      // Remove completed task from maintenance tasks
+      state.maintenanceTasks = state.maintenanceTasks.filter(
+        task => task.id !== action.payload.taskId
+      );
+      
+      // Update AI insights
+      state.aiInsights.upcomingMaintenance = Math.max(0, state.aiInsights.upcomingMaintenance - 1);
+      state.aiInsights.costSavings += Math.floor(Math.random() * 1000) + 500;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -204,7 +259,7 @@ const equipmentSlice = createSlice({
 });
 
 // Export actions
-export const { clearError, setSyncStatus, updateEquipment } = equipmentSlice.actions;
+export const { clearError, setSyncStatus, updateEquipment, updateAIInsights, completeMaintenanceTask, generateAIPrediction } = equipmentSlice.actions;
 
 // Export reducer
 export default equipmentSlice.reducer;

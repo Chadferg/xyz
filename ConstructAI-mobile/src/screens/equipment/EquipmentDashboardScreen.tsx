@@ -15,7 +15,8 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../store';
-import { updateAIInsights, generateAIPrediction, completeMaintenanceTask } from '../../store/slices/equipmentSlice';
+import equipmentSlice, { updateAIInsights, completeMaintenanceTask, generateAIPrediction } from '../../store/slices/equipmentSlice';
+import { voiceService } from '../../services/voiceService';
 
 const { width } = Dimensions.get('window');
 
@@ -255,6 +256,7 @@ const EquipmentDashboardScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
+        testID="equipment-dashboard-scrollview"
         contentContainerStyle={styles.scrollContainer}
         refreshControl={
           <RefreshControl
@@ -306,7 +308,7 @@ const EquipmentDashboardScreen: React.FC = () => {
         {/* Quick AI Actions */}
         <View style={styles.aiActionsContainer}>
           <TouchableOpacity style={styles.aiActionButton} onPress={generateAIPredictionForEquipment}>
-            <Ionicons name="brain" size={24} color="#fff" />
+            <Ionicons name="analytics" size={24} color="#fff" />
             <Text style={styles.aiActionButtonText}>Generate AI Prediction</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.aiActionButton} onPress={() => navigation.navigate('MaintenanceSchedule')}>
@@ -390,7 +392,7 @@ const EquipmentDashboardScreen: React.FC = () => {
                 </Text>
                 {equipment.aiPredictedFailures > 0 && (
                   <View style={styles.aiWarning}>
-                    <Ionicons name="brain" size={12} color="#dc3545" />
+                  <Ionicons name="analytics" size={12} color="#dc3545" />
                     <Text style={styles.aiWarningText}>
                       {equipment.aiPredictedFailures} AI predictions
                     </Text>
@@ -471,7 +473,7 @@ const EquipmentDashboardScreen: React.FC = () => {
 
               {maintenance.aiOptimized && (
                 <View style={styles.aiOptimizedContainer}>
-                  <Ionicons name="brain" size={16} color="#007AFF" />
+                  <Ionicons name="analytics" size={16} color="#007AFF" />
                   <Text style={styles.aiConfidence}>
                     AI Optimized ({maintenance.aiConfidence}% confidence)
                   </Text>
@@ -570,7 +572,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   aiActionButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -581,9 +583,11 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     width: (width - 52) / 2,
+    borderWidth: 2,
+    borderColor: '#007AFF',
   },
   aiActionButtonText: {
-    color: '#fff',
+    color: '#000',
     fontSize: 14,
     fontWeight: '600',
     marginTop: 8,
@@ -868,25 +872,29 @@ const styles = StyleSheet.create({
   },
   rescheduleButton: {
     flex: 1,
-    backgroundColor: '#6c757d',
+    backgroundColor: '#fff',
     borderRadius: 8,
     paddingVertical: 10,
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#6c757d',
   },
   rescheduleButtonText: {
-    color: '#fff',
+    color: '#000',
     fontSize: 14,
     fontWeight: '600',
   },
   completeButton: {
     flex: 1,
-    backgroundColor: '#28a745',
+    backgroundColor: '#fff',
     borderRadius: 8,
     paddingVertical: 10,
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#28a745',
   },
   completeButtonText: {
-    color: '#fff',
+    color: '#000',
     fontSize: 14,
     fontWeight: '600',
   },
