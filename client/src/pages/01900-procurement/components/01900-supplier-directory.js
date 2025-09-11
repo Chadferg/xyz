@@ -1211,7 +1211,7 @@ const SupplierDirectoryPage = () => {
         <Accordion.Item eventKey="0" className="settings-card">
           <Accordion.Header>
             <h5 className="mb-0" style={{ textAlign: "center", width: "100%" }}>
-              <i className="bi bi-table me-2"></i>Supplier Directory
+              ⚙️ Scope of Work Management
             </h5>
           </Accordion.Header>
           <Accordion.Body className="p-0">

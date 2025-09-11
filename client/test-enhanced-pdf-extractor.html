@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced PDF Extractor Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        pre { background: #f8f9fa; padding: 10px; overflow-x: auto; }
+
+        /* Orange theme buttons matching the form creation page */
+        button {
+            background-color: #FFA500;
+            color: #000000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #ffb733;
+        }
+
+        button:active {
+            background-color: #e69500;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Enhanced PDF Extractor Test Suite</h1>
+
+    <div class="test-section info">
+        <h3>📋 Test Information</h3>
+        <p><strong>Form Creation Page:</strong> <a href="http://localhost:3001/form-creation" target="_blank">http://localhost:3001/form-creation</a></p>
+        <p><strong>API Server:</strong> <a href="http://localhost:3060" target="_blank">http://localhost:3060</a></p>
+        <p><strong>Test Steps:</strong> Upload a PDF on the form creation page using the orange "From PDF" button</p>
+    </div>
+
+    <div class="test-section" id="diagnostics-section">
+        <h3>🔧 Diagnostics</h3>
+        <button onclick="runDiagnostics()">Run Diagnostics</button>
+        <div id="diagnostics-output"></div>
+    </div>
+
+    <div class="test-section" id="worker-test-section">
+        <h3>👷 Worker Test</h3>
+        <button onclick="testPDFWorker()">Test PDF Worker</button>
+        <div id="worker-test-output"></div>
+    </div>
+
+    <div class="test-section" id="extractor-test-section">
+        <h3>📄 Extractor Class Test</h3>
+        <button onclick="testPDFExtractorClass()">Test EnhancedPDFFormExtractor</button>
+        <div id="extractor-test-output"></div>
+    </div>
+
+    <div class="test-section" id="mock-file-section">
+        <h3>📁 Mock PDF File Test</h3>
+        <button onclick="testWithMockFile()">Test with Mock File</button>
+        <div id="mock-file-output"></div>
+    </div>
+
+    <div class="test-section" id="console-section">
+        <h3>📝 Console Output</h3>
+        <p>Open browser console (F12) to see detailed logs from PDF processing</p>
+        <div id="console-output"></div>
+    </div>
+
+    <script>
+        console.log('🚀 Starting PDF Extractor Test Suite');
+
+        // Test diagnostics
+        function runDiagnostics() {
+            console.log('🔍 Running diagnostics...');
+            const output = document.getElementById('diagnostics-output');
+
+            output.innerHTML = '<h4>Diagnostic Results:</h4>';
+
+            // Check PDF.js availability
+            if (typeof pdfjsLib !== 'undefined') {
+                output.innerHTML += `<p class="success">✅ PDF.js library available: v${pdfjsLib.version}</p>`;
+                output.innerHTML += `<p class="info">Worker path: ${pdfjsLib.GlobalWorkerOptions.workerSrc}</p>`;
+            } else {
+                output.innerHTML += '<p class="error">❌ PDF.js library not found</p>';
+            }
+
+            // Check EnhancedPDFExtractor
+            if (typeof window.EnhancedPDFFormExtractor !== 'undefined') {
+                output.innerHTML += '<p class="success">✅ EnhancedPDFFormExtractor available</p>';
+            } else {
+                output.innerHTML += '<p class="error">❌ EnhancedPDFFormExtractor not found</p>';
+            }
+
+            // Test worker accessibility
+            testWorkerAccess();
+        }
+
+        async function testWorkerAccess() {
+            const output = document.getElementById('diagnostics-output');
+
+            try {
+                if (typeof pdfjsLib !== 'undefined') {
+                    const workerSrc = pdfjsLib.GlobalWorkerOptions.workerSrc;
+                    const response = await fetch(workerSrc);
+
+                    if (response.ok) {
+                        output.innerHTML += `<p class="success">✅ Worker accessible at: ${workerSrc}</p>`;
+                        const workerContent = await response.text();
+                        output.innerHTML += `<p class="info">Worker size: ${workerContent.length} characters</p>`;
+                    } else {
+                        output.innerHTML += `<p class="error">❌ Worker not accessible: ${response.status}</p>`;
+                    }
+                }
+            } catch (error) {
+                output.innerHTML += `<p class="error">❌ Worker test error: ${error.message}</p>`;
+            }
+        }
+
+        // Test PDF worker
+        async function testPDFWorker() {
+            console.log('👷 Testing PDF worker...');
+            const output = document.getElementById('worker-test-output');
+
+            output.innerHTML = '<h4>Worker Test Results:</h4>';
+
+            try {
+                if (typeof pdfjsLib !== 'undefined') {
+                    // Try to create a simple PDF document
+                    const loadingTask = pdfjsLib.getDocument({
+                        data: new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10]) // Minimal PDF header
+                    });
+
+                    output.innerHTML += '<p class="info">🔄 Attempting to load test document...</p>';
+
+                    const pdf = await loadingTask.promise;
+                    output.innerHTML += `<p class="success">✅ Worker working! Loaded document with ${pdf.numPages} pages</p>`;
+                }
+            } catch (error) {
+                output.innerHTML += `<p class="error">❌ Worker test failed: ${error.message}</p>`;
+                console.error('Worker test error:', error);
+            }
+        }
+
+        // Test EnhancedPDFFormExtractor class
+        function testPDFExtractorClass() {
+            console.log('📄 Testing EnhancedPDFFormExtractor class...');
+            const output = document.getElementById('extractor-test-output');
+
+            output.innerHTML = '<h4>Extractor Test Results:</h4>';
+
+            try {
+                if (typeof window.EnhancedPDFFormExtractor === 'undefined') {
+                    output.innerHTML += '<p class="error">❌ EnhancedPDFFormExtractor not available on window</p>';
+                    return;
+                }
+
+                output.innerHTML += '<p class="success">✅ EnhancedPDFFormExtractor class available</p>';
+
+                // Create instance
+                const extractor = new window.EnhancedPDFFormExtractor();
+                output.innerHTML += '<p class="success">✅ Extractor instance created successfully</p>';
+
+                // Check properties
+                output.innerHTML += `<p class="info">Max pages: ${extractor.maxPages}</p>`;
+
+                console.log('Extractor methods:', Object.getOwnPropertyNames(extractor.__proto__));
+
+            } catch (error) {
+                output.innerHTML += `<p class="error">❌ Extractor test error: ${error.message}</p>`;
+                console.error('Extractor test error:', error);
+            }
+        }
+
+        // Test with mock file
+        function testWithMockFile() {
+            console.log('📁 Testing with mock file...');
+            const output = document.getElementById('mock-file-output');
+
+            output.innerHTML = '<h4>Mock File Test Results:</h4>';
+
+            try {
+                // Create a mock File object (this won't be a real PDF but will test the flow)
+                const mockFile = new File(
+                    ['This is not a real PDF but will test the file handling'],
+                    'test-file.pdf',
+                    { type: 'application/pdf' }
+                );
+
+                if (typeof window.EnhancedPDFFormExtractor === 'undefined') {
+                    output.innerHTML += '<p class="error">❌ EnhancedPDFFormExtractor not available</p>';
+                    return;
+                }
+
+                output.innerHTML += '<p class="info">🔄 Processing mock file...</p>';
+
+                const extractor = new window.EnhancedPDFFormExtractor();
+
+                extractor.extractFormFields(mockFile)
+                    .then(result => {
+                        output.innerHTML += '<p class="success">✅_mock file processed successfully</p>';
+                        if (result.fields && result.fields.length > 0) {
+                            output.innerHTML += `<p class="success">✅_${result.fields.length} fields extracted</p>`;
+                            output.innerHTML += '<p class="info">First field: ' + (result.fields[0].label || 'N/A') + '</p>';
+                        }
+                        console.log('Mock file result:', result);
+                    })
+                    .catch(error => {
+                        console.error('Mock file processing error:', error);
+                        output.innerHTML += `<p class="error">❌ Mock file processing failed: ${error.message}</p>`;
+                        output.innerHTML += '<p class="info">This is expected for non-PDF content</p>';
+                    });
+
+            } catch (error) {
+                output.innerHTML += `<p class="error">❌ Mock file test error: ${error.message}</p>`;
+                console.error('Mock file test error:', error);
+            }
+        }
+
+        // Run initial diagnostics
+        setTimeout(runDiagnostics, 1000);
+    </script>
+</body>
+</html>

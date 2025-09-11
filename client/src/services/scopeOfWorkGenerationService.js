@@ -1,0 +1,1236 @@
+/**
+ * AI Scope of Work Generation Service
+ * Uses OpenAI/Anthropic to generate comprehensive Scope of Work documents
+ * Integrates with procurement categories and user templates
+ */
+
+import { createClient } from '@supabase/supabase-js';
+
+// Use shared Supabase client instance
+import supabase from '../lib/supabaseClient.js';
+
+class ScopeOfWorkGenerationService {
+  constructor() {
+    this.maxRetries = 2;
+    this.generationTimeout = 30000; // 30 seconds
+  }
+
+  /**
+   * Generate comprehensive Scope of Work using AI
+   * @param {Object} params - Generation parameters
+   * @param {string} params.title - SOW title
+   * @param {string} params.description - User requirements/descriptions
+   * @param {string} params.category - Selected procurement category code
+   * @param {string} params.categoryName - Category display name
+   * @param {string} params.subcategory - Selected subcategory code
+   * @param {string} params.subcategoryName - Subcategory display name
+   * @param {string} params.scopeType - Type of SOW (purchase_order, work_order, service_order)
+   * @param {string} params.targetCompletionDate - Target completion date
+   * @param {string} params.template - Selected template name
+   * @param {string} params.language - Generation language ('en' or 'fr')
+   * @returns {Promise<Object>} Generated SOW with sections and metadata
+   */
+  async generateScopeOfWork(params) {
+    console.log('🎯 Starting SOW generation with params:', params);
+
+    const {
+      title,
+      description,
+      category,
+      categoryName,
+      subcategory,
+      subcategoryName,
+      scopeType,
+      targetCompletionDate,
+      template,
+      language = 'en'
+    } = params;
+
+    // 1. Load category-specific context
+    const categoryContext = await this._loadCategoryContext(category, subcategory, language);
+    console.log('📋 Category context loaded:', categoryContext);
+
+    // 2. Get AI configuration
+    const aiConfig = await this._loadAIConfiguration();
+    console.log('🤖 AI configuration loaded:', aiConfig);
+
+    // 3. Generate the comprehensive prompt
+    const prompt = this._buildGenerationPrompt({
+      ...params,
+      categoryContext
+    });
+    console.log('📝 Generated prompt:', prompt.substring(0, 500) + '...');
+
+    // 4. Generate SOW with retry logic
+    let attempt = 0;
+    let generatedContent = null;
+    let error = null;
+
+    while (attempt <= this.maxRetries) {
+      try {
+        console.log(`🔄 Generation attempt ${attempt + 1}/${this.maxRetries + 1}`);
+        generatedContent = await this._generateWithAI(prompt, aiConfig, language);
+        break;
+      } catch (genError) {
+        console.warn(`❌ Generation attempt ${attempt + 1} failed:`, genError);
+        error = genError;
+        attempt++;
+
+        if (attempt > this.maxRetries) {
+          console.error('🚨 All generation attempts failed');
+          throw new Error(`AI generation failed after ${this.maxRetries + 1} attempts: ${error.message}`);
+        }
+
+        // Wait before retry
+        await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+
+    // 5. Post-process and structure the content
+    const processedContent = await this._processGeneratedContent(generatedContent, params);
+
+    // 6. Save generation metadata
+    await this._logGeneration(params, generatedContent, aiConfig);
+
+    return processedContent;
+  }
+
+  /**
+   * Load category-specific context for more informed generation
+   * @param {string} category - Main category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Promise<Object>} Category context information
+   */
+  async _loadCategoryContext(category, subcategory, language = 'en') {
+    try {
+      // Get detailed category information
+      const categoryDetails = await this._getCategoryDetails(category, language);
+
+      // Get typical requirements for this category
+      const typicalRequirements = this._getTypicalRequirements(category, subcategory, language);
+
+      // Get industry best practices for this category
+      const bestPractices = this._getCategoryBestPractices(category, subcategory, language);
+
+      return {
+        details: categoryDetails,
+        requirements: typicalRequirements,
+        bestPractices: bestPractices,
+        keywords: this._getCategoryKeywords(category, subcategory, language)
+      };
+    } catch (error) {
+      console.warn('Failed to load category context, using defaults:', error);
+      return this._getDefaultCategoryContext(category, subcategory, language);
+    }
+  }
+
+  /**
+   * Get detailed category information from database
+   * @param {string} category - Category code
+   * @param {string} language - Language code
+   * @returns {Promise<Object>} Category details
+   */
+  async _getCategoryDetails(category, language = 'en') {
+    try {
+      const { data, error } = await supabase
+        .from('procurement_categories')
+        .select('*')
+        .eq('level1_code', category)
+        .eq('is_active', true)
+        .orderby('display_order', { ascending: false });
+
+      if (error) throw error;
+
+      return data.reduce((details, record) => {
+        if (record.level1_code) {
+          details.categoryName = language === 'fr' ? record.level1_name_fr || record.level1_name : record.level1_name;
+        }
+        if (record.level2_code && record.level2_code.startsWith(category)) {
+          if (!details.subcategories) details.subcategories = [];
+          details.subcategories.push({
+            code: record.level2_code,
+            name: language === 'fr' ? record.level2_name_fr || record.level2_name : record.level2_name
+          });
+        }
+        return details;
+      }, { subcategories: [] });
+
+    } catch (error) {
+      console.warn('Failed to load category details:', error);
+      return this._getFallbackCategoryDetails(category, language);
+    }
+  }
+
+  /**
+   * Build comprehensive AI generation prompt
+   * @param {Object} params - Generation parameters with context
+   * @returns {string} Complete AI prompt
+   */
+  _buildGenerationPrompt(params) {
+    const {
+      title,
+      description,
+      category,
+      categoryName,
+      subcategory,
+      subcategoryName,
+      scopeType,
+      targetCompletionDate,
+      template,
+      language,
+      categoryContext
+    } = params;
+
+    const isFrench = language === 'fr';
+
+    // Base prompt structure with dynamic content
+    const prompt = `${isFrench ? 'FRANÇAIS' : 'ENGLISH'} SCOPE OF WORK GENERATOR
+
+You are an expert procurement professional creating comprehensive Scope of Work documents.
+
+${isFrench ? `LANGUE: Français (utilisez uniquement le français)`
+           : `LANGUAGE: English (use only English)`}
+
+${isFrench ? `CONTEXTE DE BASE:` : `BASIC CONTEXT:`}
+- ${isFrench ? 'Titre du document' : 'Document Title'}: ${title}
+- ${isFrench ? 'Type de contrat' : 'Contract Type'}: ${this._getContractTypeLabel(scopeType, isFrench)}
+- ${isFrench ? 'Catégorie' : 'Category'}: ${categoryName || category}
+- ${isFrench ? 'Sous-catégorie' : 'Sub-category'}: ${subcategoryName || subcategory}
+- ${isFrench ? 'Date d\'achèvement souhaité' : 'Target Completion Date'}: ${targetCompletionDate || 'Not specified'}
+- ${isFrench ? 'Modèle utilisé' : 'Template Used'}: ${template || 'Standard template'}
+
+${isFrench ? `EXIGENCES DE L'UTILISATEUR:` : `USER REQUIREMENTS:`}
+${description || (isFrench ? 'Aucune description spécifique fournie' : 'No specific description provided')}
+
+${isFrench ? `CONTEXTE PROCUREMENTS (INFORMATION DE CATÉGORIE):` : `PROCUREMENT CONTEXT (CATEGORY INFORMATION):`}
+${this._formatCategoryContext(categoryContext, isFrench)}
+
+${isFrench ? `INSTRUCTIONS DÉTAILLÉES:` : `DETAILED INSTRUCTIONS:`}
+
+${isFrench ? `1. STRUCTURE OBLIGATOIRE DU SOW:` : `1. MANDATORY SOW STRUCTURE:`}
+
+${this._getSOWStructure(isFrench)}
+
+${isFrench ? `2. CONTENU PAR SECTION:` : `2. CONTENT BY SECTION:`}
+
+${this._getSectionGuidelines(category, subcategory, isFrench)}
+
+${isFrench ? `3. RAPPORTS ET LIVRABLES:` : `3. REPORTS AND DELIVERABLES:`}
+
+${this._getDeliverablesGuidelines(category, subcategory, isFrench)}
+
+${isFrench ? `4. CONSIDÉRATIONS CONTRACTUELLES:` : `4. CONTRACTUAL CONSIDERATIONS:`}
+
+${this._getContractualConsiderations(category, subcategory, isFrench)}
+
+${isFrench ? `AUTRES CONSIDÉRATIONS IMPORTANTES:` : `OTHER IMPORTANT CONSIDERATIONS:`}
+- ${isFrench ? 'Assurez-vous que tous les termes soient clairement définis' : 'Ensure all terms are clearly defined'}
+- ${isFrench ? 'Faites attention aux conditions spécifiques de votre secteur' : 'Pay attention to sector-specific conditions'}
+- ${isFrench ? 'Inclure des clauses de responsabilité et de conformité appropriées' : 'Include appropriate liability and compliance clauses'}
+- ${isFrench ? 'Formater le document pour une lecture facile et professionnelle' : 'Format document for easy, professional reading'}
+
+${isFrench ? `RÉSULTAT ATTENDU:` : `EXPECTED OUTPUT:`}
+${isFrench ? `Un Scope of Work complet, professionnel et reconstructible avec:` : `A complete, professional, and reconstructible Scope of Work with:`}
+- ${isFrench ? 'Structure logique et organisées en sections' : 'Logical structure and organized in sections'}
+- ${isFrench ? 'Contenu spécifique basé sur les exigences utilisateur' : 'Content specific to user requirements'}
+- ${isFrench ? 'Termes et conditions appropriés à la catégorie' : 'Terms and conditions appropriate to the category'}
+- ${isFrench ? 'Formatage professionnel et cohérent' : 'Professional formatting and consistent'}
+- ${isFrench ? 'Contenu réaliste et pratique' : 'Realistic and practical content'}`;
+
+    return prompt;
+  }
+
+  /**
+   * Get contract type label in appropriate language
+   * @param {string} scopeType - Contract type
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Contract type label
+   */
+  _getContractTypeLabel(scopeType, isFrench) {
+    const labels = {
+      purchase_order: isFrench ? 'Ordre d\'achat' : 'Purchase Order',
+      work_order: isFrench ? 'Ordre de travail' : 'Work Order',
+      service_order: isFrench ? 'Ordre de service' : 'Service Order'
+    };
+    return labels[scopeType] || (isFrench ? 'Ordre de service' : 'Service Order');
+  }
+
+  /**
+   * Format category context for prompt inclusion
+   * @param {Object} context - Category context
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Formatted context
+   */
+  _formatCategoryContext(context, isFrench) {
+    if (!context) return (isFrench ? 'Non disponible' : 'Not available');
+
+    return `${isFrench ? 'Catégorie principale' : 'Main Category'}: ${context.details?.categoryName || 'Unknown'}
+${isFrench ? 'Sous-catégories' : 'Sub-categories'}: ${context.details?.subcategories?.length || 0} available
+${isFrench ? 'Mots-clés' : 'Keywords'}: ${context.keywords?.join(', ') || 'General procurement'}`;
+  }
+
+  /**
+   * Get mandatory SOW structure
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} SOW structure requirements
+   */
+  _getSOWStructure(isFrench) {
+    if (isFrench) {
+      return `# Structure obligatoire du Scope of Work
+
+## 1. Introduction
+## 2. Portée du travail
+## 3. Livrables et résultats attendus
+## 4. Chronogramme et jalons
+## 5. Conditions contractuelles
+## 6. Critères d'acceptation
+## 7. Responsabilités des parties
+## 8. Annexes et documents de référence
+
+Chaque section doit être clairement identifiée et contenir le contenu approprié à la catégorie de procurement.`;
+    }
+
+    return `# Mandatory Scope of Work Structure
+
+## 1. Introduction
+## 2. Scope of Work
+## 3. Deliverables and Expected Results
+## 4. Timeline and Milestones
+## 5. Contract Terms
+## 6. Acceptance Criteria
+## 7. Responsibilities of Parties
+## 8. Appendices and Reference Documents
+
+Each section must be clearly identified and contain content appropriate to the procurement category.`;
+  }
+
+  /**
+   * Get section-specific guidelines based on category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Section guidelines
+   */
+  _getSectionGuidelines(category, subcategory, isFrench) {
+    const guidelines = this._getCategorySpecificGuidelines(category, subcategory, isFrench);
+
+    if (isFrench) {
+      return `DIRECTIVES PAR SECTION:
+
+a) Introduction: Fournir le contexte, les objectifs et l'importance du travail
+b) Portée du travail: Détailler exactement ce qui doit être fait, comment et quand
+c) Livrables: Spécifier les produits, services ou résultats attendus avec critères d'acceptation
+d) Chronogramme: Calendrier réaliste avec jalons mesurables
+e) Conditions contractuelles: Aspects juridiques, paiement, garanties
+
+DIRECTIVES SPÉCIFIQUES À LA CATÉGORIE:
+${guidelines}
+`;
+    }
+
+    return `GUIDELINES BY SECTION:
+
+a) Introduction: Provide context, objectives, and importance of the work
+b) Scope of Work: Detail exactly what needs to be done, how, and when
+c) Deliverables: Specify expected products, services or results with acceptance criteria
+d) Timeline: Realistic schedule with measurable milestones
+e) Contract Terms: Legal aspects, payment, warranties
+
+CATEGORY-SPECIFIC DIRECTIVES:
+${guidelines}
+`;
+  }
+
+  /**
+   * Get category-specific guidelines
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Category-specific guidelines
+   */
+  _getCategorySpecificGuidelines(category, subcategory, isFrench) {
+    // Engineering/Services categories get different considerations
+    if (['E', 'F', 'J', 'K', 'L', 'M'].includes(category)) {
+      return (isFrench ?
+        `- Mettre l'accent sur les qualifications et certifications
+- Détailler les procédures d'approbation et révision
+- Inclure des exigences de conformité réglementaire
+- Spécifier les modalités de rapport et communication` :
+        `- Emphasize qualifications and certifications
+- Detail approval and revision procedures
+- Include regulatory compliance requirements
+- Specify reporting and communication modalities`
+      );
+    }
+
+    // Industrial supplies (including lubricants)
+    if (category === 'C') {
+      if (subcategory?.startsWith('C06')) { // Lubricants
+        return (isFrench ?
+          `- Spécifier les grades, spécifications et normes de produits
+- Détailler les quantités, fréquence de livraison et conditions de stockage
+- Inclure les procédures de test et certification qualité
+- Prévoir les besoins en formation pour l'utilisation et maintenance` :
+          `- Specify product grades, specifications and standards
+- Detail quantities, delivery frequency and storage conditions
+- Include testing and quality certification procedures
+- Provide for training needs for use and maintenance`
+        );
+      } else {
+        return (isFrench ?
+          `- Spécifier les normes et certifications requises
+- Détailler les exigences de performance et qualité
+- Inclure les programmes de maintenance préventive
+- Prévoir les pièces de rechange et support technique` :
+          `- Specify required standards and certifications
+- Detail performance and quality requirements
+- Include preventive maintenance programs
+- Provide for spare parts and technical support`
+        );
+      }
+    }
+
+    // Energy and Fluid
+    if (category === 'A') {
+      return (isFrench ?
+        `- Inclure les considérations de sécurité énergétique
+- Spécifier les normes environnementales et de conformité
+- Détailler les procédures d'urgence et de secours
+- Prévoir les exigences de maintenance et inspection` :
+        `- Include energy safety considerations
+- Specify environmental and compliance standards
+- Detail emergency and backup procedures
+- Provide for maintenance and inspection requirements`
+      );
+    }
+
+    // Default engineering/construction considerations
+    if (['B', 'G', 'H', 'D'].includes(category)) {
+      return (isFrench ?
+        `- Intégrer les exigences de conception et d'ingénierie
+- Spécifier les normes de construction et matériaux
+- Inclure les considérations de sécurité et environnementales
+- Détailler les exigences d'inspection et de test` :
+        `- Integrate design and engineering requirements
+- Specify construction and material standards
+- Include safety and environmental considerations
+- Detail inspection and testing requirements`
+      );
+    }
+
+    // Default general guidelines
+    return (isFrench ?
+      `- Inclure les bonnes pratiques de l'industrie
+- Spécifier les normes de qualité et de performance
+- Détailler les procédures de livraison et d'acceptation
+- Prévoir les aspects contractuels et légaux appropriés` :
+      `- Include industry best practices
+- Specify quality and performance standards
+- Detail delivery and acceptance procedures
+- Provide for appropriate contractual and legal aspects`
+    );
+  }
+
+  /**
+   * Get deliverables guidelines based on category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Deliverables guidelines
+   */
+  _getDeliverablesGuidelines(category, subcategory, isFrench) {
+    const deliverables = this._getCategoryDeliverables(category, subcategory, isFrench);
+
+    if (isFrench) {
+      return `LIVRABLES PAR CATÉGORIE:
+
+a) Documentation et rapports
+b) Tests et certifications
+c) Formation et support
+d) Maintenances et garanties
+
+SPÉCIFIQUES À CETTE CATÉGORIE:
+${deliverables}
+
+Toutes les livrables doivent inclure:
+- Critères d'acceptation clairs
+- Dates de livraison précises
+- Responsabilités d'approbation
+- Procédures de validation`;
+    }
+
+    return `DELIVERABLES BY CATEGORY:
+
+a) Documentation and reports
+b) Tests and certifications
+c) Training and support
+d) Maintenance and warranties
+
+SPECIFIC TO THIS CATEGORY:
+${deliverables}
+
+All deliverables must include:
+- Clear acceptance criteria
+- Specific delivery dates
+- Approval responsibilities
+- Validation procedures`;
+  }
+
+  /**
+   * Get category-specific deliverables
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Category-specific deliverables
+   */
+  _getCategoryDeliverables(category, subcategory, isFrench) {
+    // Engineering/Services
+    if (['J', 'K', 'L', 'M'].includes(category)) {
+      return (isFrench ?
+        `- Rapports d'avancement hebdomadaires
+- Documentation technique complète
+- Certificats de conformité et approbation
+- Programme de formation pour les utilisateurs
+- Manuel d'entretien et d'exploitation
+- Support technique pendant la garantie` :
+        `- Weekly progress reports
+- Complete technical documentation
+- Compliance certificates and approvals
+- User training program
+- Operation and maintenance manual
+- Technical support during warranty`
+      );
+    }
+
+    // Industrial equipment
+    if (category === 'B') {
+      return (isFrench ?
+        `- Equipement installé et opérationnel
+- Manuel d'utilisation et d'entretien
+- Certificats de sécurité et conformité
+- Formation du personnel d'exploitation
+- Pièces de rechange et consommables
+- Service de garantie et support technique` :
+        `- Installed and operational equipment
+- Operation and maintenance manual
+- Safety and compliance certificates
+- Operating personnel training
+- Spare parts and consumables
+- Warranty and technical support services`
+      );
+    }
+
+    // Industrial supplies (including lubricants)
+    if (category === 'C') {
+      return (isFrench ?
+        `- Fournitures suivant spécifications-contractuelles
+- Certificats d'analyse et conformité
+- Fiches de données de sécurité (SDS)
+- Manuel d'utilisation et manipulation
+- Étiquetage approprié et marquage
+- Livraison selon le planning convenu` :
+        `- Supplies according to contractual specifications
+- Analysis certificates and compliance
+- Safety data sheets (SDS)
+- Usage and handling manual
+- Appropriate labeling and marking
+- Delivery according to agreed schedule`
+      );
+    }
+
+    // Real estate
+    if (category === 'E') {
+      return (isFrench ?
+        `- Propriété/facilité transférée avec documents
+- Certificats d'occupation et conformité
+- Bilans environnementaux et d'inspection
+- Manuels d'exploitation du bâtiment
+- Plans et spécifications comme construit
+- Garanties et couvertures d'assurance` :
+        `- Property/facility transferred with documents
+- Occupancy certificates and compliance
+- Environmental and inspection reports
+- Building operation manuals
+- As-built plans and specifications
+- Warranties and insurance coverage`
+      );
+    }
+
+    // Default deliverables
+    return (isFrench ?
+      `- Produits/prestations comme spécifié
+- Documentation complète requise
+- Certificats et rapports d'inspection
+- Support d'installation/configurations
+- Formation et transfert de connaissances
+- Garanties et conditions de support` :
+      `- Products/services as specified
+- Complete required documentation
+- Inspection certificates and reports
+- Installation/configuration support
+- Training and knowledge transfer
+- Warranties and support conditions`
+    );
+  }
+
+  /**
+   * Get contractual considerations based on category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Contractual considerations
+   */
+  _getContractualConsiderations(category, subcategory, isFrench) {
+    const considerations = this._getCategoryContractualconsiderations(category, subcategory, isFrench);
+
+    if (isFrench) {
+      return `ASPECTS CONTRACTUELS IMPORTANTES:
+
+a) Modalités de paiement et conditions
+b) Conditions de garantie et responsabilité
+c) Conditions d'annulation et modification
+d) Propriété intellectuelle et confidentialité
+e) Conditions d'assurance et de risque
+
+SPÉCIFIQUES À CETTE CATÉGORIE:
+${considerations}`;
+    }
+
+    return `IMPORTANT CONTRACTUAL ASPECTS:
+
+a) Payment terms and conditions
+b) Warranty and liability conditions
+c) Cancellation and modification conditions
+d) Intellectual property and confidentiality
+e) Insurance and risk conditions
+
+SPECIFIC TO THIS CATEGORY:
+${considerations}`;
+  }
+
+  /**
+   * Get category-specific contractual considerations
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Category-specific considerations
+   */
+  _getCategoryContractualconsiderations(category, subcategory, isFrench) {
+    // Engineering/Services
+    if (['J', 'K', 'L', 'M'].includes(category)) {
+      return (isFrench ?
+        `- Clauses de performance et pénalités
+- Conditions de confidentialité stricte
+- Protection de la propriété intellectuelle
+- Modalités d'escalade et résolution de problèmes
+- Exigences de certification et qualification
+- Procédures de changement d'ordre` :
+        `- Performance clauses and penalties
+- Strict confidentiality conditions
+- Intellectual property protection
+- Escalation and problem-solving modalities
+- Certification and qualification requirements
+- Change order procedures`
+      );
+    }
+
+    // Industrial equipment and supplies
+    if (['B', 'C', 'A'].includes(category)) {
+      return (isFrench ?
+        `- Conditions de garantie du fabricant
+- Modalités de livraison et réception
+- Responsabilités de performance technique
+- Exigences de conformité réglementaire
+- Procédures d'inspection et acceptation
+- Conditions de retour et remplacement` :
+        `- Manufacturer warranty conditions
+- Delivery and receipt modalities
+- Technical performance responsibilities
+- Regulatory compliance requirements
+- Inspection and acceptance procedures
+- Return and replacement conditions`
+      );
+    }
+
+    // Real estate
+    if (category === 'E') {
+      return (isFrench ?
+        `- Conditions de titre et propriété
+- Responsabilités de conformité environnementale
+- Couverture d'assurance complète
+- Modalités de transfert et zmian
+- Conditions d'accès et occupation
+- Procédures de résolution des litiges` :
+        `- Title and property conditions
+- Environmental compliance responsibilities
+- Complete insurance coverage
+- Transfer and closing modalities
+- Access and occupancy conditions
+- Dispute resolution procedures`
+      );
+    }
+
+    // Default considerations
+    return (isFrench ?
+      `- Modalités de livraison et réception standard
+- Conditions de garantie de base
+- Responsabilités des parties respectives
+- Procédures de réclamation et résolution
+- Exigences de documentation et communication
+- Modalités de résolution des différends` :
+      `- Standard delivery and receipt modalities
+- Basic warranty conditions
+- Respectf parties' responsibilities
+- Claim and resolution procedures
+- Documentation and communication requirements
+- Dispute resolution modalities`
+    );
+  }
+
+  /**
+   * Generate SOW using AI with configured provider
+   * @param {string} prompt - Complete prompt for AI generation
+   * @param {Object} aiConfig - AI configuration object
+   * @param {string} language - Generation language
+   * @returns {Promise<string>} Generated SOW content
+   */
+  async _generateWithAI(prompt, aiConfig, language) {
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('AI generation timeout')), this.generationTimeout);
+    });
+
+    const generationPromise = this._performAIGeneration(prompt, aiConfig, language);
+
+    const timeoutRace = Promise.race([generationPromise, timeoutPromise]);
+
+    try {
+      return await timeoutRace;
+    } catch (error) {
+      if (error.message === 'AI generation timeout') {
+        throw new Error('AI generation timed out. Please try again.');
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Perform the actual AI generation with provider-specific logic
+   * @param {string} prompt - Complete prompt
+   * @param {Object} aiConfig - AI configuration
+   * @param {string} language - Language
+   * @returns {Promise<string>} Generated content
+   */
+  async _performAIGeneration(prompt, aiConfig, language) {
+    const { provider, model, apiKey, temperature } = aiConfig;
+
+    console.log('🤖 Generating with provider:', provider, 'model:', model);
+
+    switch (provider?.toLowerCase()) {
+      case 'anthropic':
+      case 'claude':
+        return this._generateWithAnthropic(prompt, model, apiKey, temperature, language);
+
+      case 'openai':
+      case 'gpt':
+      default:
+        return this._generateWithOpenAI(prompt, model, apiKey, temperature, language);
+    }
+  }
+
+  /**
+   * Generate using Anthropic/Claude
+   * @param {string} prompt - Generation prompt
+   * @param {string} model - Claude model
+   * @param {string} apiKey - API key
+   * @param {number} temperature - Temperature setting
+   * @param {string} language - Language
+   * @returns {Promise<string>} Generated content
+   */
+  async _generateWithAnthropic(prompt, model, apiKey, temperature, language) {
+    try {
+      const Anthropic = (await import('@anthropic-ai/sdk')).default;
+      const anthropic = new Anthropic({ apiKey });
+
+      const systemPrompt = `${language === 'fr' ?
+        'Vous êtes un expert professionnel en procurement avec plus de 20 ans d\'expérience. Générez un Scope of Work complet, professionnel et prête à utiliser.' :
+        'You are a procurement professional expert with over 20 years of experience. Generate a complete, professional, and ready-to-use Scope of Work.'}`;
+
+      const response = await anthropic.messages.create({
+        model: model || 'claude-3-haiku-20240307',
+        max_tokens: 4000,
+        temperature: temperature || 0.1,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: prompt }],
+      });
+
+      return response.content[0].text;
+    } catch (error) {
+      console.error('Anthropic generation error:', error);
+      throw new Error(`Anthropic API error: ${error.message}`);
+    }
+  }
+
+  /**
+   * Generate using OpenAI
+   * @param {string} prompt - Generation prompt
+   * @param {string} model - GPT model
+   * @param {string} apiKey - API key
+   * @param {number} temperature - Temperature setting
+   * @param {string} language - Language
+   * @returns {Promise<string>} Generated content
+   */
+  async _generateWithOpenAI(prompt, model, apiKey, temperature, language) {
+    // Check if API key is available
+    if (!apiKey) {
+      throw new Error('OpenAI API key is not configured. Please configure your API key in the External API Settings page.');
+    }
+
+    try {
+      const OpenAI = (await import('openai')).default;
+      const openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
+
+      const systemMessage = language === 'fr' ?
+        'Vous êtes un expert en procurement professionnel avec expérience dans la création de contrats détaillés et Scope of Work.' :
+        'You are a professional procurement expert with experience in creating detailed contracts and Scope of Work documents.';
+
+      const response = await openai.chat.completions.create({
+        model: model || 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: systemMessage },
+          { role: 'user', content: prompt }
+        ],
+        max_tokens: 4000,
+        temperature: temperature || 0.1,
+      });
+
+      return response.choices[0].message.content;
+    } catch (error) {
+      console.error('OpenAI generation error:', error);
+
+      // Provide more specific error messages
+      if (error.response) {
+        if (error.response.status === 401) {
+          throw new Error('OpenAI API authentication failed. Please check your API key in the External API Settings.');
+        } else if (error.response.status === 403) {
+          throw new Error('OpenAI API access denied. Your API key may not have sufficient permissions.');
+        } else if (error.response.status === 429) {
+          throw new Error('OpenAI API rate limit exceeded. Please try again later.');
+        } else if (error.response.status === 500) {
+          throw new Error('OpenAI API server error. Please try again later.');
+        }
+      }
+
+      throw new Error(`OpenAI API error: ${error.message}`);
+    }
+  }
+
+  /**
+   * Load AI configuration from preferences and external API settings
+   * @returns {Promise<Object>} AI configuration
+   */
+  async _loadAIConfiguration() {
+    try {
+      // Try to get from user preferences in database first
+      const { data: prefs, error } = await supabase
+        .from('user_llm_preferences')
+        .select('llm_provider, llm_model, llm_temperature')
+        .limit(1);
+
+      if (!error && prefs && prefs.length > 0) {
+        const pref = prefs[0];
+        const provider = pref.llm_provider || 'openai';
+
+        // Get the actual API key from external API configurations
+        const apiKey = await this._getApiKeyFromConfiguration(provider);
+
+        return {
+          provider: provider,
+          model: pref.llm_model || 'gpt-4o-mini',
+          apiKey: apiKey,
+          temperature: pref.llm_temperature || 0.1
+        };
+      }
+
+      console.warn('No user preferences found, using defaults');
+    } catch (error) {
+      console.warn('Failed to load AI configuration from database:', error);
+    }
+
+    // Fallback to defaults with attempt to get API key
+    const defaultProvider = 'openai';
+    const defaultApiKey = await this._getApiKeyFromConfiguration(defaultProvider);
+
+    return {
+      provider: defaultProvider,
+      model: 'gpt-4o-mini',
+      apiKey: defaultApiKey,
+      temperature: 0.1
+    };
+  }
+
+  /**
+   * Get API key from external API configuration
+   * @param {string} provider - AI provider name
+   * @returns {Promise<string|null>} API key or null if not found
+   */
+  async _getApiKeyFromConfiguration(provider) {
+    try {
+      // For now, we'll use direct Supabase query to avoid circular dependencies
+      // Map provider names to API types used in external_api_configurations
+      const apiTypeMapping = {
+        'openai': 'OpenAI',
+        'claude': 'Claude',
+        'anthropic': 'Claude',
+        'google': 'Google Gemini',
+        'gemini': 'Google Gemini'
+      };
+
+      const apiType = apiTypeMapping[provider.toLowerCase()] || provider;
+
+      const { data, error } = await supabase
+        .from('external_api_configurations')
+        .select('api_key')
+        .eq('api_type', apiType)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.warn(`Failed to fetch API key for provider ${provider}:`, error);
+        return null;
+      }
+
+      if (data && data.length > 0) {
+        console.log(`✅ Found API key for provider ${provider}`);
+        return data[0].api_key;
+      } else {
+        console.warn(`No active API configuration found for provider ${provider} (api_type: ${apiType})`);
+        return null;
+      }
+    } catch (error) {
+      console.error(`Error fetching API key for provider ${provider}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Process and structure the generated SOW content
+   * @param {string} rawContent - Raw AI-generated content
+   * @param {Object} params - Original generation parameters
+   * @returns {Promise<Object>} Processed SOW with sections
+   */
+  async _processGeneratedContent(rawContent, params) {
+    // Parse the AI response and structure it
+    const structuredContent = this._parseSOWContent(rawContent, params.language);
+
+    // Validate and enhance the content
+    const enhancedContent = this._enhanceGeneratedContent(structuredContent, params);
+
+    return {
+      title: params.title,
+      content: enhancedContent,
+      metadata: {
+        category: params.category,
+        subcategory: params.subcategory,
+        templateType: params.template,
+        generatedAt: new Date().toISOString(),
+        language: params.language,
+        aiProvider: 'configured-provider', // Will be filled from actual generation
+        wordCount: this._calculateWordCount(enhancedContent),
+        sectionsCount: enhancedContent.sections?.length || 1
+      }
+    };
+  }
+
+  /**
+   * Parse AI-generated content into structured SOW format
+   * @param {string} content - Raw AI-generated content
+   * @param {string} language - Language code
+   * @returns {Object} Structured SOW content
+   */
+  _parseSOWContent(content, language) {
+    const isFrench = language === 'fr';
+
+    // Try to extract sections from the generated content
+    const sections = [];
+
+    // Basic section extraction - this can be enhanced
+    const sectionPatterns = isFrench ?
+      /^(##\s*|\d+\.\s*)(.*)/gm :
+      /^(##\s*|\d+\.\s*)(.*)/gm;
+
+    const matches = [...content.matchAll(sectionPatterns)];
+    let currentSection = null;
+    let currentContent = '';
+
+    for (let i = 0; i < content.split('\\n').length; i++) {
+      const line = content.split('\\n')[i];
+
+      if (line.match(sectionPatterns)) {
+        // Save previous section if exists
+        if (currentSection) {
+          sections.push({
+            title: currentSection,
+            content: currentContent.trim()
+          });
+        }
+
+        // Start new section
+        currentSection = line.replace(/^##\s*|\d+\.\s*/, '').trim();
+        currentContent = '';
+      } else if (currentSection) {
+        currentContent += line + '\\n';
+      }
+    }
+
+    // Add final section
+    if (currentSection) {
+      sections.push({
+        title: currentSection,
+        content: currentContent.trim()
+      });
+    }
+
+    // Fallback if no sections found
+    if (sections.length === 0) {
+      sections.push({
+        title: isFrench ? 'Portée du travail' : 'Scope of Work',
+        content: content
+      });
+    }
+
+    return {
+      sections,
+      rawContent: content
+    };
+  }
+
+  /**
+   * Enhance generated content with additional formatting and validation
+   * @param {Object} structuredContent - Structured content
+   * @param {Object} params - Generation parameters
+   * @returns {Object} Enhanced content
+   */
+  _enhanceGeneratedContent(structuredContent, params) {
+    const { language, category, subcategory } = params;
+    const isFrench = language === 'fr';
+
+    let enhancedSections = structuredContent.sections.map(section => ({
+      ...section,
+      content: this._formatSectionContent(section.content, language)
+    }));
+
+    // Add required sections if missing
+    enhancedSections = this._addMissingSections(enhancedSections, isFrench);
+
+    return {
+      sections: enhancedSections,
+      summary: this._generateSummary(enhancedSections, params, isFrench)
+    };
+  }
+
+  /**
+   * Format individual section content for better readability
+   * @param {string} content - Raw section content
+   * @param {string} language - Language code
+   * @returns {string} Formatted content
+   */
+  _formatSectionContent(content, language) {
+    if (!content || content.length === 0) return '';
+
+    // Basic formatting improvements
+    let formatted = content
+      .replace(/\\n{3,}/g, '\\n\\n')  // Reduce excessive blank lines
+      .replace(/^[•*\-\s]*$/gm, '')   // Remove empty bullet points
+      .trim();
+
+    // Add proper bullet points for lists
+    if (formatted.includes('\\n-')) {
+      formatted = formatted.replace(
+        /^(\d+\.\s*|[\•\*\-\+\x00B7]\s*|•)/gm,
+        '• $1'
+      );
+    }
+
+    return formatted;
+  }
+
+  /**
+   * Add required sections if they're missing from the generated content
+   * @param {Array} sections - Existing sections
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {Array} Complete sections
+   */
+  _addMissingSections(sections, isFrench) {
+    const requiredSections = isFrench ? [
+      'Introduction',
+      'Portée du travail',
+      'Livrables et résultats attendus',
+      'Chronogramme et jalons',
+      'Conditions contractuelles',
+      'Critères d\'acceptation',
+      'Responsabilités des parties',
+      'Annexe et documents de référence'
+    ] : [
+      'Introduction',
+      'Scope of Work',
+      'Deliverables and Expected Results',
+      'Timeline and Milestones',
+      'Contract Terms',
+      'Acceptance Criteria',
+      'Responsibilities of Parties',
+      'Appendices and Reference Documents'
+    ];
+
+    const existingTitles = sections.map(s => s.title.toLowerCase());
+
+    requiredSections.forEach(required => {
+      if (!existingTitles.includes(required.toLowerCase())) {
+        console.log(`Adding missing section: ${required}`);
+        sections.push({
+          title: required,
+          content: isFrench ? `(Contenu à définir selon vos besoins spécifiques)` : `(Content to be defined according to your specific needs)`,
+          isAutoGenerated: true
+        });
+      }
+    });
+
+    return sections;
+  }
+
+  /**
+   * Generate a summary of the SOW for the response
+   * @param {Array} sections - SOW sections
+   * @param {Object} params - Generation parameters
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Summary text
+   */
+  _generateSummary(sections, params, isFrench) {
+    const { title, categoryName, subcategoryName } = params;
+
+    return isFrench ?
+      `Scope of Work généré pour "${title}" dans la catégorie ${categoryName}${subcategoryName ? ` (${subcategoryName})` : ''}. Document structuré en ${sections.length} sections.` :
+      `Scope of Work generated for "${title}" in category ${categoryName}${subcategoryName ? ` (${subcategoryName})` : ''}. Document structured in ${sections.length} sections.`;
+  }
+
+  /**
+   * Calculate word count for content
+   * @param {Object} content - Structured content
+   * @returns {number} Word count
+   */
+  _calculateWordCount(content) {
+    if (!content || !content.sections) return 0;
+
+    const allText = content.sections
+      .map(section => section.content)
+      .join(' ');
+
+    return allText.split(/\\s+/).filter(word => word.length > 0).length;
+  }
+
+  /**
+   * Log generation metadata for analytics
+   * @param {Object} params - Generation parameters
+   * @param {string} content - Generated content
+   * @param {Object} aiConfig - AI configuration used
+   * @returns {Promise<void>}
+   */
+  async _logGeneration(params, content, aiConfig) {
+    try {
+      const metadata = {
+        content_type: 'scope_of_work',
+        category: params.category,
+        subcategory: params.subcategory,
+        language: params.language,
+        ai_provider: aiConfig.provider,
+        ai_model: aiConfig.model,
+        content_length: content.length,
+        word_count: this._calculateWordCount(this._parseSOWContent(content, params.language)),
+        timestamp: new Date().toISOString()
+      };
+
+      await supabase
+        .from('generation_logs')
+        .insert([metadata]);
+
+      console.log('📊 Generation logged:', metadata);
+    } catch (error) {
+      console.warn('Failed to log generation:', error);
+      // Don't throw error - logging failure shouldn't stop the main process
+    }
+  }
+
+  // Helper methods for fallback data
+  _getTypicalRequirements(category, subcategory, language) {
+    if (category === 'C' && subcategory?.startsWith('C06')) {
+      return language === 'fr' ?
+        ['Spécifications de lubrifiant', 'Quantités requises', 'Conditions de livraison', 'Certifications de qualité'] :
+        ['Lubricant specifications', 'Required quantities', 'Delivery conditions', 'Quality certifications'];
+    }
+    return language === 'fr' ?
+      ['Spécifications techniques', 'Calendrier', 'Budgets', 'Exigences de qualité'] :
+      ['Technical specifications', 'Schedule', 'Budget', 'Quality requirements'];
+  }
+
+  _getCategoryBestPractices(category, subcategory, language) {
+    const practices = [];
+    if (category === 'C' && subcategory?.startsWith('C06')) {
+      practices.push(
+        language === 'fr' ?
+        'Suivre les spécifications OEM pour éviter les problèmes de garantie' :
+        'Follow OEM specifications to avoid warranty issues'
+      );
+    }
+    if (['J', 'K', 'L', 'M'].includes(category)) {
+      practices.push(
+        language === 'fr' ?
+        'Inclure des clauses de performance avec pénalités/prime' :
+        'Include performance clauses with penalties/bonuses'
+      );
+    }
+    practices.push(
+      language === 'fr' ?
+      'Définir clairement les critères d\'acceptation et les mécanismes d\'approbation' :
+      'Clearly define acceptance criteria and approval mechanisms'
+    );
+    return practices;
+  }
+
+  _getCategoryKeywords(category, subcategory, language) {
+    if (category === 'C' && subcategory?.startsWith('C06')) {
+      return language === 'fr' ?
+        ['lubrifiant', 'huile', 'graisse', 'maintenance', 'machine'] :
+        ['lubricant', 'oil', 'grease', 'maintenance', 'machinery'];
+    }
+    return language === 'fr' ?
+      ['procurement', 'contrat', 'livrables', 'qualité', 'respect des délais'] :
+      ['procurement', 'contract', 'deliverables', 'quality', 'timeline'];
+  }
+
+  _getDefaultCategoryContext(category, subcategory, language) {
+    return {
+      details: {
+        categoryName: category,
+        subcategories: []
+      },
+      requirements: ['General procurement requirements'],
+      bestPractices: ['Follow standard procurement practices'],
+      keywords: ['procurement', 'contract', 'delivery']
+    };
+  }
+
+  _getFallbackCategoryDetails(category, language) {
+    return {
+      categoryName: category,
+      subcategories: []
+    };
+  }
+}
+
+// Create singleton instance
+const scopeOfWorkGenerationService = new ScopeOfWorkGenerationService();
+
+// Export both the class and the singleton instance
+export { ScopeOfWorkGenerationService };
+export default scopeOfWorkGenerationService;

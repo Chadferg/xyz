@@ -180,6 +180,229 @@ const MASTER_TEMPLATE = [
 
 This section provides a **complete reference** of all PostgreSQL tables in the system (updated September 2025):
 
+### 📋 System Infrastructure
+| Table | Description |
+|-------|-------------|
+| sections | Section definitions and menu navigation |
+| pages | Dynamic page management and routing |
+| organizations | Organization definitions and settings |
+| sectors | Industry sectors for categorization |
+| active_entities | Currently active system entities |
+
+### 👥 User Management
+| Table | Description |
+|-------|-------------|
+| user_management | Core user authentication and profiles |
+| personnel_records | Employee and personnel data |
+| user_roles | User role assignments and permissions |
+| user_department_access | Department-level access controls |
+| user_organization_access | Organization-level access controls |
+| user_profiles | Extended user profile information |
+| user_email_accounts | Email account configurations |
+| user_email_aliases | Email alias management |
+
+### ✋ Workflow & Approvals
+| Table | Description |
+|-------|-------------|
+| approval_workflow_templates | Approval workflow definitions |
+| approval_workflows | Active approval workflows |
+| approval_instances | Individual approval instances |
+| approval_steps | Workflow step definitions |
+| approval_delegations | Approval delegation rules |
+| approval_document_links | Document approval links |
+| approval_history_log | Approval action history |
+
+### 🤖 AI & Vector Search
+| Table | Description |
+|-------|-------------|
+| vector_search_criteria | Vector search configuration |
+| a_001000_environmental_vector | Environmental discipline embeddings |
+| a_001200_finance_vector | Financial discipline embeddings |
+| a_001300_governance_vector | Governance discipline embeddings |
+| a_001400_health_vector | Health discipline embeddings |
+| prompt_management | AI prompt templates |
+| form_instances | Form instance data |
+| form_templates | Form template definitions |
+
+### 📄 Document Control & Management
+| Table | Description |
+|-------|-------------|
+| a_00900_doccontrol_documents | Document control main records |
+| a_00900_doccontrol_document_versions | Document control versions |
+| a_00900_doccontrol_approvals | Document approvals |
+| a_00900_doccontrol_approval_rules | Approval rules |
+| document_types | Document type definitions |
+| document_versions | Document version control |
+| document_categories | Document categorization |
+| document_hashes | Document hash tracking |
+| document_references | Document cross-references |
+| document_stores | Document storage locations |
+| document_comparisons | Document comparison results |
+| document_embeddings | Document AI embeddings |
+| document_numbering_methodologies | Document numbering methods |
+| document_number_sequences | Document number sequences |
+| document_processing_queue | Document processing tasks |
+| document_access_logs | Document access tracking |
+| a_00900_doccontrol_document_embeddings | Document control embeddings |
+| a_00900_user_langchain_settings | User AI settings |
+
+### 📧 Email & Communication
+| Table | Description |
+|-------|-------------|
+| emails | Main email storage |
+| email_signatures | Email signature templates |
+| email_templates | Email template library |
+| email_threads | Email conversation threads |
+| email_attachments | Email attachment storage |
+| email_notification_queue | Email notification processing |
+| email_send_attachments | Email send attachments |
+| email_sends | Email sending records |
+| email_ai_processing_queue | AI email processing queue |
+| email_search_history | Email search history |
+| email_content_storage | Email content storage |
+| email_sync_log | Email synchronization logs |
+| email_drafts | Email draft storage |
+| email_providers | Email provider configurations |
+| email_access_logs | Email access tracking |
+
+### 🤝 Organizations & Companies
+| Table | Description |
+|-------|-------------|
+| organisations_backup | Organization backup records |
+| organization_collaborations | Organization collaboration settings |
+| organization_organization_mapping | Organization mapping |
+| companies | Company definitions and settings |
+| consultants | Consultant management |
+
+### 📝 Contracts & Procurement
+| Table | Description |
+|-------|-------------|
+| contracts | Contract management main records |
+| procurement_signatures | Procurement signature tracking |
+| suppliers | Supplier management system |
+| contractors | Contractor main records |
+| contractor_vetting | Contractor vetting records |
+| contractor_vetting_dashboard_stats | Contractor dashboard data |
+| contractor_evaluation_results | Contractor evaluation results |
+| scope_of_work | Scope of work definitions |
+| fuel_lubricants | Fuel and lubricants tracking |
+| a_002025_invoice_processing | Invoice processing data |
+| a_002025_qs_data | Quantity survey data |
+
+### 🏗️ Engineering Disciplines
+| Table | Description |
+|-------|-------------|
+| a_00825_architectural_vector | Architectural discipline vector search |
+| a_00835_chemeng_vector | Chemical engineering vector search |
+| a_00850_civileng_vector | Civil engineering vector search |
+| a_00860_eleceng_vector | Electrical engineering vector search |
+| a_00870_mecheng_vector | Mechanical engineering vector search |
+| a_00872_developer_vector | Developer discipline vector search |
+| a_00875_sales_vector | Sales discipline vector search |
+| a_00877_sundry_vector | Business operations vector search |
+| a_00880_boarddir_vector | Board directorate vector search |
+| a_00882_dirconst_vector | Director construction vector search |
+| a_00883_dircontracts_vector | Director contracts vector search |
+| a_00884_1_dirfinance_vector | Director finance vector search |
+| a_00884_direng_vector | Director engineering vector search |
+| a_00885_dirhse_vector | Director HSEQ vector search |
+| a_00886_dirlogistics_vector | Director logistics vector search |
+| a_00888_dirprocurement_vector | Director procurement vector search |
+| a_00890_dirprojects_vector | Director projects vector search |
+| a_00895_dirproject_vector | Director project vector search |
+
+### 📊 Project Management
+| Table | Description |
+|-------|-------------|
+| projects | Project main records |
+| project_phase_assignments | Project phase assignments |
+| project_phases | Project phase definitions |
+| a_002035_scheduling_vector | Scheduling vector search |
+| timesheets | Timesheet main records |
+| timesheet_entries | Individual timesheet entries |
+| timesheet_submissions | Timesheet submission records |
+| timesheet_templates | Timesheet templates |
+| timesheet_amendments | Timesheet amendment tracking |
+| timesheet_audit_logs | Timesheet audit logs巅
+
+### 🏭 Operations & Logistics
+| Table | Description |
+|-------|-------------|
+| operations_equipment | Equipment management |
+| maintenance_assets | Asset maintenance tracking |
+| maintenance_history | Maintenance history logs |
+| maintenance_schedules | Scheduled maintenance |
+| maintenance_work_orders | Maintenance work orders |
+| materials | Materials inventory |
+| logistics_shipments | Logistics shipment tracking |
+| logistics_alerts | Logistics alert system |
+| logistics_api_credentials | Logistics API configurations |
+| shipment_containers | Shipment container tracking |
+
+### 🔬 Quality & Safety
+| Table | Description |
+|-------|-------------|
+| a_002200_qa_vector | Quality assurance vector search |
+| a_002250_qc_vector | Quality control vector search |
+| a_002400_safety_data | Safety data processing |
+| a_002400_safety_vector | Safety vector search |
+| inspections | Inspection records |
+| inspection_items | Inspection checklist items |
+| inspection_media | Inspection multimedia attachments |
+| a_002075_inspection_data | Inspection data processing |
+| a_002075_inspection_vector | Inspection vector search |
+| compliance_reports | Compliance reporting |
+
+### 🛫 Travel & Fleet Management
+| Table | Description |
+|-------|-------------|
+| travel_requests | Travel request processing |
+| travel_airports | Airport information database |
+| travel_equipment_filters | Travel equipment filtering |
+| travel_ground_routes | Ground transportation routes |
+| travel_hazard_alerts | Travel hazard alerts |
+| travel_helipads | Helicopter landing locations |
+| travel_templates | Travel request templates |
+| vessels | Vessel information database |
+
+### 💼 Finance & Administration
+| Table | Description |
+|-------|-------------|
+| petty_cash | Petty cash management |
+| a_001200_finance_vector | Financial discipline vector search |
+| risk_assessments | Risk assessment records |
+| role_definitions | Role definitions |
+| section_hierarchy | Section hierarchy definitions |
+| section_organization_mapping | Section organization mappings |
+
+### 📊 Analytics & Monitoring
+| Table | Description |
+|-------|-------------|
+| chat_analytics | Chat analytics and reporting |
+| chat_messages | Individual chat messages |
+| chat_sessions | Chat session tracking |
+| chatbots | Chatbot definitions and configurations |
+| chatbots_backup | Chatbot backup configurations |
+| internal_notifications | System notification management |
+| migration_rename_log | Migration tracking logs |
+| migration_validation_results | Migration validation results |
+| sql_file_tracking | SQL file change tracking |
+| tracking_events | System event tracking |
+
+### ⚙️ Configuration & UI
+| Table | Description |
+|-------|-------------|
+| ui_button_settings | UI button configuration |
+| ui_display_settings | Display settings management |
+| user_accordion_settings | User accordion preferences |
+| button_options | Button option definitions |
+| modal_configurations | Modal configuration settings |
+| pathways | Pathway configurations |
+| dropdown_options | Dropdown option lists |
+| numbering_config | Numbering system configuration |
+| numbering_patterns | Numbering pattern definitions |
+| numbering_methodologies | Numbering methodology definitions |
+
 | schemaname | tablename                                    | tableowner |
 | ---------- | -------------------------------------------- | ---------- |
 | public     | a_000435_contracts_post_data                 | postgres   |
@@ -1111,3 +1334,270 @@ docs/0950_ACCORDION_MANAGEMENT_AUDIT.md
 # Current Mode
 ACT MODE
 </environment_details>
+
+
+
+### 📋 Core System
+| Table | Description |
+|-------|-------------|
+| **🔹 System Infrastructure** | |
+| sections | Section definitions and menu navigation |
+| pages | Dynamic page management and routing |
+| organizations | Organization definitions and settings |
+| sectors | Industry sectors for categorization |
+| active_entities | Currently active system entities |
+| **🔹 User Management** | |
+| user_management | Core user authentication and profiles |
+| personnel_records | Employee and personnel data |
+| user_roles | User role assignments and permissions |
+| user_department_access | Department-level access controls |
+| user_organization_access | Organization-level access controls |
+| user_profiles | Extended user profile information |
+| user_email_accounts | Email account configurations |
+| user_email_aliases | Email alias management |
+| **🔹 Workflow & Approvals** | |
+| approval_workflow_templates | Approval workflow definitions |
+| approval_workflows | Active approval workflows |
+| approval_instances | Individual approval instances |
+| approval_steps | Workflow step definitions |
+| approval_delegations | Approval delegation rules |
+| approval_document_links | Document approval links |
+| approval_history_log | Approval action history |
+
+### 📊 Vector Search & AI
+| Table | Description |
+|-------|-------------|
+| **🔹 Vector Embeddings** | |
+| vector_search_criteria | Vector search configuration |
+| a_001000_environmental_vector | Environmental discipline embeddings |
+| a_001200_finance_vector | Financial discipline embeddings |
+| a_001300_governance_vector | Governance discipline embeddings |
+| a_001400_health_vector | Health discipline embeddings |
+| **🔹 Document Processing** | |
+| flowise_documents | Flowise document management |
+| flowise_record_manager | Record management system |
+| external_api_configurations | External API settings |
+| llm_configurations | LLM model configurations |
+| llm_document_type_mappings | LLM document type mappings |
+| llm_functions | AI function definitions |
+
+### 📋 Document Control
+| Table | Description |
+|-------|-------------|
+| **🔹 Document Management** | |
+| document_types | Document type definitions |
+| document_versions | Document version control |
+| document_categories | Document categorization |
+| document_hashes | Document hash tracking |
+| document_references | Document cross-references |
+| document_stores | Document storage locations |
+| document_comparisons | Document comparison results |
+| document_embeddings | Document AI embeddings |
+| **🔹 Document Control** | |
+| a_00900_doccontrol_documents | Document control main records |
+| a_00900_doccontrol_document_versions | Document control versions |
+| a_00900_doccontrol_approvals | Document approvals |
+| a_00900_doccontrol_approval_rules | Approval rules |
+| a_00900_doccontrol_document_embeddings | Document embeddings |
+| a_00900_user_langchain_settings | User AI settings |
+| document_numbering_methodologies | Document numbering methods |
+| document_number_sequences | Document number sequences |
+| **🔹 Document Processing** | |
+| document_processing_queue | Document processing tasks |
+| document_access_logs | Document access tracking |
+
+### 🏢 Contract & Procurement
+| Table | Description |
+|-------|-------------|
+| **🔹 Contracts & Procurement** | |
+| contracts | Contract management main records |
+| procurement_signatures | Procurement signature tracking |
+| suppliers | Supplier management system |
+| scope_of_work | Scope of work definitions |
+| fuel_lubricants | Fuel and lubricants tracking |
+| **🔹 Contractor Management** | |
+| contractor_vetting | Contractor vetting records |
+| contractor_vetting_dashboard_stats | Contractor dashboard data |
+| contractor_evaluation_results | Contractor evaluation results |
+| contractors | Contractor main records |
+| **🔹 Purchasing Orders** | |
+| a_002025_invoice_processing | Invoice processing data |
+| a_002025_qs_data | Quantity survey data |
+
+### 📧 Email & Communication
+| Table | Description |
+|-------|-------------|
+| **🔹 Email System** | |
+| emails | Main email storage |
+| email_signatures | Email signature templates |
+| email_templates | Email template library |
+| email_threads | Email conversation threads |
+| email_attachments | Email attachment storage |
+| email_notification_queue | Email notification processing |
+| email_send_attachments | Email send attachments |
+| email_sends | Email sending records |
+| **🔹 Email Processing** | |
+| email_ai_processing_queue | AI email processing queue |
+| email_search_history | Email search history |
+| email_content_storage | Email content storage |
+| email_sync_log | Email synchronization logs |
+| email_drafts | Email draft storage |
+| email_providers | Email provider configurations |
+| email_access_logs | Email access tracking |
+
+### 🏗️ Engineering Disciplines
+| Table | Description |
+|-------|-------------|
+| **🔹 Architectural** | |
+| a_00825_architectural_vector | Architectural discipline vector search |
+| **🔹 Chemical Engineering** | |
+| a_00835_chemeng_vector | Chemical engineering vector search |
+| **🔹 Civil Engineering** | |
+| a_00850_civileng_vector | Civil engineering vector search |
+| **🔹 Electrical Engineering** | |
+| a_00860_eleceng_vector | Electrical engineering vector search |
+| **🔹 Mechanical Engineering** | |
+| a_00870_mecheng_vector | Mechanical engineering vector search |
+| **🔹 Developer Tools** | |
+| a_00872_developer_vector | Developer discipline vector search |
+| **🔹 Sales & Marketing** | |
+| a_00875_sales_vector | Sales discipline vector search |
+| **🔹 Business Operations** | |
+| a_00877_sundry_vector | Business operations vector search |
+| **🔹 Directorate Level** | |
+| a_00880_boarddir_vector | Board directorate vector search |
+| a_00882_dirconst_vector | Director construction vector search |
+| a_00883_dircontracts_vector | Director contracts vector search |
+| a_00884_1_dirfinance_vector | Director finance vector search |
+
+### 🎯 Project Management
+| Table | Description |
+|-------|-------------|
+| **🔹 Project Data** | |
+| projects | Project main records |
+| project_phase_assignments | Project phase assignments |
+| project_phases | Project phase definitions |
+| **🔹 Timesheet Management** | |
+| timesheets | Timesheet main records |
+| timesheet_entries | Individual timesheet entries |
+| timesheet_submissions | Timesheet submission records |
+| timesheet_templates | Timesheet templates |
+| timesheet_amendments | Timesheet amendment tracking |
+| timesheet_audit_logs | Timesheet audit logs |
+| timesheet_descriptions | Timesheet description catalog |
+| **🔹 Scheduling** | |
+| a_002035_scheduling_vector | Scheduling vector search |
+
+### 🏭 Operations & Logistics
+| Table | Description |
+|-------|-------------|
+| **🔹 Operations** | |
+| operations_equipment | Equipment management |
+| maintenance_assets | Asset maintenance tracking |
+| maintenance_history | Maintenance history logs |
+| maintenance_schedules | Scheduled maintenance |
+| maintenance_work_orders | Maintenance work orders |
+| materials | Materials inventory |
+| **🔹 Logistics** | |
+| logistics_shipments | Logistics shipment tracking |
+| logistics_alerts | Logistics alert system |
+| logistics_api_credentials | Logistics API configurations |
+| shipment_containers | Shipment container tracking |
+| **🔹 Inspections** | |
+| inspections | Inspection records |
+| inspection_items | Inspection checklist items |
+| inspection_media | Inspection multimedia attachments |
+| a_002075_inspection_data | Inspection data processing |
+| a_002075_inspection_vector | Inspection vector search |
+
+### 🔄 System Administration
+| Table | Description |
+|-------|-------------|
+| **🔹 UI & Configuration** | |
+| ui_button_settings | UI button configuration |
+| ui_display_settings | Display settings management |
+| user_accordion_settings | User accordion preferences |
+| button_options | Button option definitions |
+| modal_configurations | Modal configuration settings |
+| pathway_configurations | Pathway configurations |
+| dropdown_options | Dropdown option lists |
+| numbering_config | Numbering system configuration |
+| numbering_patterns | Numbering pattern definitions |
+| numbering_methodologies | Numbering methodology definitions |
+| **🔹 System & Metadata** | |
+| migration_rename_log | Migration tracking logs |
+| migration_validation_results | Migration validation results |
+| sql_file_tracking | SQL file change tracking |
+| tracking_events | System event tracking |
+| ports | Port configuration management |
+| distress_signals | System distress signals |
+
+### 📚 Knowledge Base
+| Table | Description |
+|-------|-------------|
+| **🔹 Knowledge Management** | |
+| a_002075_knowledge_base | Knowledge base content |
+| a_002075_knowledge_base_data | Knowledge base data processing |
+| disciplines | Discipline definitions |
+| resource_documentation | Resource documentation |
+| resource_prompts | Resource prompts library |
+| **🔹 AI Tools** | |
+| prompts | AI prompt templates |
+| form_instances | Form instance data |
+| form_templates | Form template definitions |
+| llm_functions | LLM function definitions |
+
+### 🛡️ Safety & Quality
+| Table | Description |
+|-------|-------------|
+| **🔹 Safety Management** | |
+| a_002400_safety_data | Safety data processing |
+| a_002400_safety_vector | Safety vector search |
+| **🔹 Quality Assurance** | |
+| a_002200_qa_vector | Quality assurance vector search |
+| a_002250_qc_vector | Quality control vector search |
+| a_002075_inspection_data | Inspection data processing |
+| defect_processing | Defect processing data |
+
+### 🚢 Travel & Florida Logistics
+| Table | Description |
+|-------|-------------|
+| **🔹 Travel Management** | |
+| travel_requests | Travel request processing |
+| travel_airports | Airport information database |
+| travel_equipment_filters | Travel equipment filtering |
+| travel_ground_routes | Ground transportation routes |
+| travel_hazard_alerts | Travel hazard alerts |
+| travel_helipads | Helicopter landing locations |
+| travel_templates | Travel request templates |
+| **🔹 Vessel Management** | |
+| vessels | Vessel information database |
+
+### 💰 Finance & Administration
+| Table | Description |
+|-------|-------------|
+| **🔹 Financial Management** | |
+| petty_cash | Petty cash management |
+| **🔹 Company Management** | |
+| companies | Company definitions and settings |
+| consultants | Consultant management |
+| **🔹 Organization Records** | |
+| organisations_backup | Organization backup records |
+| organization_collaborations | Organization collaboration settings |
+| compliance_reports | Compliance reporting |
+| governance_approval_instances | Governance approval workflows |
+| governance_approval_matrices | Approval matrix definitions |
+| governance_approval_steps | Approval workflow steps |
+| governance_document_templates | Document templates |
+
+### 📊 Analytics & Monitoring
+| Table | Description |
+|-------|-------------|
+| **🔹 User Analytics** | |
+| chat_analytics | Chat analytics and reporting |
+| chat_messages | Individual chat messages |
+| chat_sessions | Chat session tracking |
+| chatbots | Chatbot definitions and configurations |
+| chatbots_backup | Chatbot backup configurations |
+| **🔹 Internal Notifications** | |
+| internal_notifications | System notification management |
