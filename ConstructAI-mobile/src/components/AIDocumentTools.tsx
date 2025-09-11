@@ -62,6 +62,8 @@ const AIDocumentTools: React.FC<AIDocumentToolsProps> = ({ onClose }) => {
             key={tool.id}
             style={styles.toolCard}
             onPress={() => handleToolSelect(tool.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${tool.title} tool`}
           >
             <Text style={styles.toolIcon}>{tool.icon}</Text>
             <Text style={styles.toolTitle}>{tool.title}</Text>

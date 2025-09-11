@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,12 +13,34 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { voiceService, VoiceCommand } from '../../services/voiceService';
+import { aiService } from '../../services/aiService';
 
 const SafetyDashboardScreen: React.FC = () => {
   const navigation = useNavigation();
   const incidents = useSelector((state: RootState) => state.safety.incidents);
   const hazards = useSelector((state: RootState) => state.safety.hazards);
   const [isVoiceListening, setIsVoiceListening] = useState(false);
+  const [languageTrigger, setLanguageTrigger] = useState(0);
+  const unsubscribeRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    // Listen for language changes with proper cleanup
+    const unsubscribe = aiService.onLanguageChange(() => {
+      setLanguageTrigger(prev => prev + 1);
+    });
+
+    unsubscribeRef.current = unsubscribe;
+
+    // Force initial render to ensure translation is applied
+    setLanguageTrigger(prev => prev + 1);
+
+    return () => {
+      if (unsubscribeRef.current) {
+        unsubscribeRef.current();
+        unsubscribeRef.current = null;
+      }
+    };
+  }, []);
 
   const handleIncidentReport = () => {
     navigation.navigate('IncidentReport' as never);
@@ -94,8 +116,8 @@ const SafetyDashboardScreen: React.FC = () => {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.header}>
-          <Text style={styles.title}>ConstructAI Safety</Text>
-          <Text style={styles.subtitle}>Keep your workplace safe</Text>
+          <Text style={styles.title}>{aiService.getText('safetyDashboardTitle')}</Text>
+          <Text style={styles.subtitle}>{aiService.getText('safetyDashboardSubtitle')}</Text>
 
           {/* Voice Control Button */}
           <TouchableOpacity
@@ -116,42 +138,42 @@ const SafetyDashboardScreen: React.FC = () => {
             onPress={() => navigation.navigate('IncidentReport' as never)}
           >
             <Text style={styles.statNumber}>{incidents.length}</Text>
-            <Text style={styles.statLabel}>Total Incidents</Text>
+            <Text style={styles.statLabel}>{aiService.getText('totalIncidents')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.statCard}
             onPress={() => navigation.navigate('HazardReport' as never)}
           >
             <Text style={styles.statNumber}>{hazards.length}</Text>
-            <Text style={styles.statLabel}>Total Hazards</Text>
+            <Text style={styles.statLabel}>{aiService.getText('totalHazards')}</Text>
           </TouchableOpacity>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>
               {incidents.length > 0 ? Math.round((incidents.filter(i => i.synced).length / incidents.length) * 100) : 100}%
             </Text>
-            <Text style={styles.statLabel}>Sync Status</Text>
+            <Text style={styles.statLabel}>{aiService.getText('syncStatus')}</Text>
           </View>
         </View>
 
         <View style={styles.quickActionsContainer}>
           <TouchableOpacity style={styles.actionButton} onPress={handleIncidentReport}>
             <Ionicons name="alert-circle" size={32} color="#fff" />
-            <Text style={styles.actionButtonText}>Report Incident</Text>
+            <Text style={styles.actionButtonText}>{aiService.getText('reportIncident')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton} onPress={handleHazardReport}>
             <Ionicons name="warning" size={32} color="#fff" />
-            <Text style={styles.actionButtonText}>Report Hazard</Text>
+            <Text style={styles.actionButtonText}>{aiService.getText('reportHazard')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton} onPress={handleSyncData}>
             <Ionicons name="sync" size={32} color="#fff" />
-            <Text style={styles.actionButtonText}>Sync Data</Text>
+            <Text style={styles.actionButtonText}>{aiService.getText('syncData')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton} onPress={handleSettings}>
             <Ionicons name="settings" size={32} color="#fff" />
-            <Text style={styles.actionButtonText}>Settings</Text>
+            <Text style={styles.actionButtonText}>{aiService.getText('settings')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
@@ -159,12 +181,12 @@ const SafetyDashboardScreen: React.FC = () => {
             onPress={() => navigation.navigate('AIDocumentTools' as never)}
           >
             <Ionicons name="document-text" size={32} color="#fff" />
-            <Text style={styles.actionButtonText}>AI Tools</Text>
+            <Text style={styles.actionButtonText}>{aiService.getText('aiTools')}</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.recentActivityContainer}>
-          <Text style={styles.sectionTitle}>Recent Incidents</Text>
+          <Text style={styles.sectionTitle}>{aiService.getText('recentIncidents')}</Text>
           {incidents.length > 0 ? (
             incidents.slice(0, 5).map((incident) => (
               <TouchableOpacity
@@ -195,12 +217,12 @@ const SafetyDashboardScreen: React.FC = () => {
           ) : (
             <View style={styles.emptyState}>
               <Ionicons name="document-text-outline" size={48} color="#ccc" />
-              <Text style={styles.emptyStateText}>No incidents reported yet</Text>
+              <Text style={styles.emptyStateText}>{aiService.getText('noIncidentsReported')}</Text>
               <TouchableOpacity
                 style={styles.emptyStateButton}
                 onPress={handleIncidentReport}
               >
-                <Text style={styles.emptyStateButtonText}>Report First Incident</Text>
+                <Text style={styles.emptyStateButtonText}>{aiService.getText('reportFirstIncident')}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -268,7 +290,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   actionButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -280,9 +302,11 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
     width: '48%',
+    borderWidth: 2,
+    borderColor: '#007AFF',
   },
   actionButtonText: {
-    color: '#fff',
+    color: '#000',
     fontSize: 14,
     fontWeight: '600',
     marginTop: 8,
@@ -336,13 +360,15 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyStateButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#fff',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#007AFF',
   },
   emptyStateButtonText: {
-    color: '#fff',
+    color: '#000',
     fontSize: 14,
     fontWeight: '600',
   },

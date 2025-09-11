@@ -1,5 +1,7 @@
 module.exports = {
-  preset: './jest.custom-preset.js',
+  testEnvironment: 'node',
+  testMatch: ['**/__tests__/**/*.test.{js,jsx,ts,tsx}'],
+  moduleFileExtensions: ['js', 'json', 'jsx', 'ts', 'tsx'],
   testPathIgnorePatterns: [
     '<rootDir>/node_modules/',
     '<rootDir>/web/',
@@ -17,4 +19,50 @@ module.exports = {
   moduleNameMapper: {
     '^@expo/vector-icons$': '<rootDir>/__mocks__/expo-vector-icons.js',
   },
+  transform: {
+    '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
+  },
+  transformIgnorePatterns: [
+    'node_modules/(?!(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@react-navigation/.*|@react-native-async-storage/async-storage/.*)',
+  ],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  projects: [
+    {
+      displayName: 'node',
+      testEnvironment: 'node',
+      testMatch: ['**/__tests__/**/*.test.{js,jsx,ts,tsx}'],
+      testPathIgnorePatterns: [
+        '<rootDir>/node_modules/',
+        '<rootDir>/web/',
+        '<rootDir>/WorkingApp/',
+        '<rootDir>/WebPreview/',
+        '<rootDir>/src/screens/equipment/__tests__/EquipmentRegistrationForm.test.tsx',
+      ],
+      moduleNameMapper: {
+        '^@expo/vector-icons$': '<rootDir>/__mocks__/expo-vector-icons.js',
+      },
+      transform: {
+        '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
+      },
+      transformIgnorePatterns: [
+        'node_modules/(?!(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@react-navigation/.*|@react-native-async-storage/async-storage/.*)',
+      ],
+      setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+    },
+    {
+      displayName: 'jsdom',
+      testEnvironment: 'jsdom',
+      testMatch: ['<rootDir>/src/screens/equipment/__tests__/EquipmentRegistrationForm.test.tsx'],
+      moduleNameMapper: {
+        '^@expo/vector-icons$': '<rootDir>/__mocks__/expo-vector-icons.js',
+      },
+      transform: {
+        '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
+      },
+      transformIgnorePatterns: [
+        'node_modules/(?!(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@react-navigation/.*|@react-native-async-storage/async-storage/.*)',
+      ],
+      setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+    },
+  ],
 };

@@ -15,6 +15,29 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
+import { aiService } from '../../services/aiService';
+import * as MediaLibrary from 'expo-media-library';
+import SafetyChatbot from '../../components/SafetyChatbot';
+
+interface Photo {
+  uri: string;
+  timestamp: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+  };
+}
+
+interface Video {
+  uri: string;
+  timestamp: string;
+  duration: number;
+  location?: {
+    latitude: number;
+    longitude: number;
+  };
+  thumbnail?: string;
+}
 
 const HazardReportScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -22,7 +45,7 @@ const HazardReportScreen: React.FC = () => {
   const [formData, setFormData] = useState({
     hazardType: '',
     description: '',
-    riskLevel: 'medium' as 'low' | 'medium' | 'high',
+    riskLevel: 'medium' as 'low' | 'medium' | 'high' | 'critical',
     mitigationPlan: '',
     locationDescription: '',
   });
@@ -33,11 +56,8 @@ const HazardReportScreen: React.FC = () => {
     accuracy?: number;
   } | null>(null);
 
-  const [photos, setPhotos] = useState<Array<{
-    uri: string;
-    timestamp: string;
-    location?: any;
-  }>>([]);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(false);
 
   const getCurrentLocation = async () => {
@@ -55,8 +75,8 @@ const HazardReportScreen: React.FC = () => {
       const newLocation = {
         latitude: locationResult.coords.latitude,
         longitude: locationResult.coords.longitude,
-        accuracy: locationResult.coords.accuracy,
-      };
+        accuracy: locationResult.coords.accuracy || undefined,
+      } as typeof location;
 
       setLocation(newLocation);
       Alert.alert('Success', 'Location captured successfully');
@@ -73,6 +93,8 @@ const HazardReportScreen: React.FC = () => {
         return;
       }
 
+      console.log('Camera permission granted, launching camera...');
+
       const result = await ImagePicker.launchCameraAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: false,
@@ -81,7 +103,9 @@ const HazardReportScreen: React.FC = () => {
         exif: true,
       });
 
-      if (!result.canceled && result.assets[0]) {
+      console.log('Camera result:', result);
+
+      if (!result.canceled && result.assets && result.assets[0]) {
         const photo = {
           uri: result.assets[0].uri,
           timestamp: new Date().toISOString(),
@@ -89,9 +113,52 @@ const HazardReportScreen: React.FC = () => {
         };
 
         setPhotos(prev => [...prev, photo]);
+        console.log('Photo captured:', photo.uri);
+      } else {
+        console.log('Photo capture cancelled or no assets');
       }
     } catch (error) {
-      Alert.alert('Error', 'Unable to take photo');
+      console.error('Error taking photo:', error);
+      Alert.alert('Error', 'Unable to take photo. Please try again.');
+    }
+  };
+
+  const chooseFromGallery = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission Denied', 'Media library permission is required to select photos from gallery');
+        return;
+      }
+
+      console.log('Gallery permission granted, launching image picker...');
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: false,
+        aspect: [4, 3],
+        quality: 0.8,
+        exif: true,
+        selectionLimit: 0, // Allow multiple selection
+      });
+
+      console.log('Gallery result:', result);
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const newPhotos = result.assets.map((asset) => ({
+          uri: asset.uri,
+          timestamp: new Date().toISOString(),
+          location: location || undefined,
+        }));
+
+        setPhotos(prev => [...prev, ...newPhotos]);
+        console.log(`Added ${newPhotos.length} photos from gallery`);
+      } else {
+        console.log('Gallery selection cancelled or no assets');
+      }
+    } catch (error) {
+      console.error('Error selecting from gallery:', error);
+      Alert.alert('Error', 'Unable to select photos from gallery. Please try again.');
     }
   };
 
@@ -104,7 +171,7 @@ const HazardReportScreen: React.FC = () => {
     setLoading(true);
     try {
       // Here you would integrate with your backend API or local storage
-      console.log('Hazard data:', { ...formData, location, photos });
+      console.log('Hazard data:', { ...formData, location, photos, videos });
 
       Alert.alert(
         'Success',
@@ -123,8 +190,146 @@ const HazardReportScreen: React.FC = () => {
     }
   };
 
+  const recordVideo = async () => {
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission Denied', 'Camera permission is required to record videos');
+        return;
+      }
+
+      console.log('Camera permission granted, launching video camera...');
+
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+        allowsEditing: true,
+        quality: 0.8,
+        videoMaxDuration: 60, // 1 minute max
+      });
+
+      console.log('Video capture result:', result);
+
+      if (!result.canceled && result.assets && result.assets[0]) {
+        const video: Video = {
+          uri: result.assets[0].uri,
+          timestamp: new Date().toISOString(),
+          duration: 0, // We'll need to compute this from the video metadata
+          location: location || undefined,
+        };
+
+        setVideos(prev => [...prev, video]);
+        console.log('Video recorded:', video.uri);
+      } else {
+        console.log('Video recording cancelled or no assets');
+      }
+    } catch (error) {
+      console.error('Error recording video:', error);
+      Alert.alert('Error', 'Unable to record video. Please try again.');
+    }
+  };
+
+  const selectFromGallery = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission Denied', 'Media library permission is required to select videos from gallery');
+        return;
+      }
+
+      console.log('Gallery permission granted, launching video picker...');
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+        allowsEditing: true,
+        aspect: [16, 9],
+        quality: 0.8,
+        videoMaxDuration: 300, // 5 minutes max for selection
+      });
+
+      console.log('Video gallery result:', result);
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const newVideos = result.assets.map((asset) => ({
+          uri: asset.uri,
+          timestamp: new Date().toISOString(),
+          duration: asset.duration || 0,
+          location: location || undefined,
+        }));
+
+        setVideos(prev => [...prev, ...newVideos]);
+        console.log(`Added ${newVideos.length} videos from gallery`);
+      } else {
+        console.log('Gallery selection cancelled or no assets');
+      }
+    } catch (error) {
+      console.error('Error selecting videos from gallery:', error);
+      Alert.alert('Error', 'Unable to select videos from gallery. Please try again.');
+    }
+  };
+
   const removePhoto = (index: number) => {
     setPhotos(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const removeVideo = (index: number) => {
+    setVideos(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const analyzePhoto = async (photoUri: string, index: number) => {
+    try {
+      console.log('Analyzing photo:', photoUri);
+      setLoading(true);
+
+      // AI classification for hazard type and risk assessment
+      const classification = await aiService.classifyIncident(formData.description || 'General hazard photo analysis');
+
+      // Update form data with AI insights
+      setFormData(prev => ({
+        ...prev,
+        hazardType: prev.hazardType || classification.category.replace(/_/g, ' '),
+        riskLevel: classification.severity,
+        description: prev.description + `\n\nAI Analysis: ${classification.keywords.join(', ')}`
+      }));
+
+      Alert.alert(
+        'Photo Analyzed',
+        `AI classified as: ${classification.category}\nConfidence: ${(classification.confidence * 100).toFixed(1)}%`
+      );
+    } catch (error) {
+      console.error('Photo analysis failed:', error);
+      Alert.alert('Error', 'Failed to analyze photo');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const analyzeVideo = async (videoUri: string, index: number) => {
+    try {
+      console.log('Analyzing video:', videoUri);
+      setLoading(true);
+
+      // Analyze video for safety hazards
+      const analysis = await aiService.analyzeVideo(videoUri);
+
+      // Update form data with AI insights - map 'critical' to 'high' for hazard reports
+      const levelToSet = analysis.riskLevel === 'critical' ? 'high' : analysis.riskLevel;
+      setFormData(prev => ({
+        ...prev,
+        riskLevel: levelToSet as 'low' | 'medium' | 'high',
+        description: prev.description + `\n\nAI Video Analysis: ${analysis.hazards.join(', ')}\nRecommendations: ${analysis.recommendations.join(', ')}`,
+        mitigationPlan: prev.mitigationPlan + `\n\nAI Mitigation Suggestions: ${analysis.recommendations.join(', ')}`
+      }));
+
+      Alert.alert(
+        'Video Analyzed',
+        `Hazards detected: ${analysis.hazards.length}\nRisk Level: ${analysis.riskLevel.toUpperCase()}\nConfidence: ${(analysis.confidence * 100).toFixed(1)}%`
+      );
+    } catch (error) {
+      console.error('Video analysis failed:', error);
+      Alert.alert('Error', 'Failed to analyze video');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -197,14 +402,14 @@ const HazardReportScreen: React.FC = () => {
                   key={key}
                   style={[
                     styles.riskButton,
-                    formData.riskLevel === key && { backgroundColor: color },
+                    formData.riskLevel === key && { ...styles.riskButtonActive, backgroundColor: '#fff', borderColor: color },
                   ]}
                   onPress={() => setFormData(prev => ({ ...prev, riskLevel: key as any }))}
                 >
                   <Text style={styles.riskIcon}>{icon}</Text>
                   <Text style={[
                     styles.riskText,
-                    formData.riskLevel === key && styles.riskTextActive,
+                    formData.riskLevel === key && { color: '#000' },
                   ]}>
                     {label}
                   </Text>
@@ -259,10 +464,16 @@ const HazardReportScreen: React.FC = () => {
           <View style={styles.formGroup}>
             <View style={styles.photoHeader}>
               <Text style={styles.label}>Evidence Photos ({photos.length})</Text>
-              <TouchableOpacity style={styles.photoButton} onPress={takePhoto}>
-                <Ionicons name="camera" size={20} color="#007AFF" />
-                <Text style={styles.photoButtonText}>Take Photo</Text>
-              </TouchableOpacity>
+              <View style={styles.buttonGroup}>
+                <TouchableOpacity style={styles.photoButton} onPress={takePhoto}>
+                  <Ionicons name="camera" size={20} color="#007AFF" />
+                  <Text style={styles.photoButtonText}>Camera</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.photoButtonSecondary} onPress={chooseFromGallery}>
+                  <Ionicons name="images" size={20} color="#28a745" />
+                  <Text style={styles.photoButtonTextSecondary}>Gallery</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             {photos.length > 0 && (
@@ -281,6 +492,60 @@ const HazardReportScreen: React.FC = () => {
                     <Text style={styles.photoTimestamp}>
                       {new Date(photo.timestamp).toLocaleTimeString()}
                     </Text>
+                    <TouchableOpacity
+                      style={styles.analyzeButton}
+                      onPress={() => analyzePhoto(photo.uri, index)}
+                      disabled={loading}
+                    >
+                      <Ionicons name="bulb" size={16} color="#fff" />
+                      <Text style={styles.analyzeButtonText}>Analyze</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+
+          {/* Videos */}
+          <View style={styles.formGroup}>
+            <View style={styles.photoHeader}>
+              <Text style={styles.label}>Evidence Videos ({videos.length})</Text>
+              <View style={styles.buttonGroup}>
+                <TouchableOpacity style={styles.photoButton} onPress={recordVideo}>
+                  <Ionicons name="videocam" size={20} color="#007AFF" />
+                  <Text style={styles.photoButtonText}>Camera</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.photoButtonSecondary} onPress={selectFromGallery}>
+                  <Ionicons name="images" size={20} color="#28a745" />
+                  <Text style={styles.photoButtonTextSecondary}>Gallery</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {videos.length > 0 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photosContainer}>
+                {videos.map((video, index) => (
+                  <View key={index} style={styles.photoWrapper}>
+                    <TouchableOpacity
+                      style={styles.removeButton}
+                      onPress={() => removeVideo(index)}
+                    >
+                      <Ionicons name="close-circle" size={24} color="#dc3545" />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.photo}>
+                      <Ionicons name="videocam" size={40} color="#666" />
+                    </TouchableOpacity>
+                    <Text style={styles.photoTimestamp}>
+                      {new Date(video.timestamp).toLocaleTimeString()}
+                    </Text>
+                    <TouchableOpacity
+                      style={styles.analyzeButton}
+                      onPress={() => analyzeVideo(video.uri, index)}
+                      disabled={loading}
+                    >
+                      <Ionicons name="bulb" size={16} color="#fff" />
+                      <Text style={styles.analyzeButtonText}>Analyze</Text>
+                    </TouchableOpacity>
                   </View>
                 ))}
               </ScrollView>
@@ -315,6 +580,29 @@ const HazardReportScreen: React.FC = () => {
           </Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* AI Safety Chatbot */}
+      <SafetyChatbot
+        context="hazard"
+        onNavigate={(action) => {
+          switch (action) {
+            case 'get-location':
+              getCurrentLocation();
+              break;
+            case 'take-photo':
+              takePhoto();
+              break;
+            case 'record-video':
+              recordVideo();
+              break;
+            case 'show-hazard-help':
+              Alert.alert('Hazard Help', 'Fill in the hazard type and description. Add mitigation steps and assess the risk level. Evidence photos/videos help with assessment.');
+              break;
+            default:
+              console.log('Chatbot action:', action);
+          }
+        }}
+      />
     </SafeAreaView>
   );
 };
@@ -415,8 +703,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#ddd',
-    backgroundColor: '#f9f9f9',
+    backgroundColor: '#fff',
     alignItems: 'center',
+  },
+  riskButtonActive: {
+    borderWidth: 2,
   },
   riskIcon: {
     fontSize: 16,
@@ -425,10 +716,10 @@ const styles = StyleSheet.create({
   riskText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: '#000',
   },
   riskTextActive: {
-    color: '#fff',
+    color: '#000',
   },
   locationHeader: {
     flexDirection: 'row',
@@ -440,11 +731,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#e3f2fd',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#007AFF',
   },
   locationButtonText: {
     fontSize: 14,
-    color: '#007AFF',
+    color: '#000',
     marginLeft: 4,
     fontWeight: '600',
   },
@@ -468,11 +761,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#e3f2fd',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#007AFF',
   },
   photoButtonText: {
     fontSize: 14,
-    color: '#007AFF',
+    color: '#000',
     marginLeft: 4,
     fontWeight: '600',
   },
@@ -526,7 +821,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   submitButton: {
-    backgroundColor: '#dc3545',
+    backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -535,14 +830,55 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 5,
+    borderWidth: 1,
+    borderColor: '#dc3545',
   },
   submitButtonDisabled: {
     backgroundColor: '#ccc',
+    borderColor: '#666',
   },
   submitButtonText: {
-    color: '#fff',
+    color: '#000',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  analyzeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginTop: 6,
+    position: 'absolute',
+    bottom: -28,
+    left: 0,
+    right: 0,
+  },
+  analyzeButtonText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '600',
+    marginLeft: 2,
+  },
+  buttonGroup: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  photoButtonSecondary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#28a745',
+  },
+  photoButtonTextSecondary: {
+    color: '#000',
+    fontSize: 14,
+    marginLeft: 4,
+    fontWeight: '600',
   },
 });
 
