@@ -121,6 +121,7 @@ const SafetyDashboardScreen: React.FC = () => {
 
           {/* Voice Control Button */}
           <TouchableOpacity
+            testID="voice-button"
             style={[styles.voiceButton, isVoiceListening && styles.voiceButtonActive]}
             onPress={toggleVoiceListening}
           >

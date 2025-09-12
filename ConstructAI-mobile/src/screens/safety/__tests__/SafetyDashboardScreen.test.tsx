@@ -15,25 +15,102 @@ jest.mock('@react-navigation/native', () => ({
 const mockSelector = jest.fn();
 jest.mock('react-redux', () => ({
   ...jest.requireActual('react-redux'),
-  useSelector: (selector) => mockSelector(selector),
+  useSelector: (selector: any) => mockSelector(selector),
 }));
 
-// Mock voice service
-const mockStartListening = jest.fn();
-const mockStopListening = jest.fn();
-const mockSpeak = jest.fn();
-const mockProcessVoiceCommand = jest.fn();
-const mockGetVoiceCommands = jest.fn();
+const mockState = {
+  safety: {
+    incidents: [
+      {
+        id: '1',
+        incidentType: 'safety_violation',
+        description: 'Worker not wearing safety helmet',
+        severity: 'high',
+        reportedAt: new Date().toISOString(),
+        synced: true,
+      },
+      {
+        id: '2',
+        incidentType: 'equipment_failure',
+        description: 'Crane malfunction',
+        severity: 'critical',
+        reportedAt: new Date().toISOString(),
+        synced: false,
+      },
+    ],
+    hazards: [
+      {
+        id: '1',
+        hazardType: 'electrical',
+        description: 'Exposed wiring',
+        severity: 'medium',
+        reportedAt: new Date().toISOString(),
+      },
+    ],
+  },
+};
 
-jest.mock('../../../services/voiceService', () => ({
-  voiceService: {
+// Mock selector implementation to properly apply selector functions
+beforeEach(() => {
+  mockSelector.mockImplementation((selector: any) => {
+    // Create a mock root state
+    const mockRootState = {
+      safety: mockState.safety,
+    };
+    // Apply the selector function to the mock root state
+    return selector(mockRootState);
+  });
+});
+
+// Mock voice service - Define mocks with jest.fn() directly in the mock
+jest.mock('../../../services/voiceService', () => {
+  const mockStartListening = jest.fn();
+  const mockStopListening = jest.fn().mockResolvedValue(undefined);
+  const mockSpeak = jest.fn().mockResolvedValue(undefined);
+  const mockProcessVoiceCommand = jest.fn().mockImplementation((text) => {
+    if (text.includes('report incident')) {
+      return { command: 'report_incident', action: 'report incident' };
+    } else if (text.includes('report hazard')) {
+      return { command: 'report_hazard', action: 'report hazard' };
+    } else if (text.includes('help')) {
+      return { command: 'help', action: 'help' };
+    }
+    return null;
+  });
+  const mockGetVoiceCommands = jest.fn().mockReturnValue([
+    { action: 'report incident' },
+    { action: 'report hazard' },
+    { action: 'navigate dashboard' },
+  ]);
+
+  const mockVoiceService = {
     startListening: mockStartListening,
     stopListening: mockStopListening,
     speak: mockSpeak,
     processVoiceCommand: mockProcessVoiceCommand,
     getVoiceCommands: mockGetVoiceCommands,
-  },
-}));
+    isCurrentlyListening: jest.fn().mockReturnValue(false),
+    getVoiceStatus: jest.fn().mockResolvedValue({
+      isAvailable: true,
+      isRecognizing: false,
+      isListening: false,
+    }),
+    destroy: jest.fn().mockResolvedValue(undefined),
+  };
+
+  return {
+    voiceService: mockVoiceService,
+    default: mockVoiceService,
+    VoiceCommand: jest.fn(),
+    VoiceResult: jest.fn(),
+  };
+});
+
+// Import the mocked service to access the mock functions
+import { voiceService } from '../../../services/voiceService';
+
+// Get the mocked functions for test expectations
+const mockVoiceService = voiceService as jest.Mocked<typeof voiceService>;
 
 // Mock Alert
 jest.mock('react-native/Libraries/Alert/Alert', () => ({
@@ -45,46 +122,51 @@ jest.mock('@expo/vector-icons', () => ({
   Ionicons: 'Ionicons',
 }));
 
-describe('SafetyDashboardScreen', () => {
-  const mockState = {
-    safety: {
-      incidents: [
-        {
-          id: '1',
-          incidentType: 'safety_violation',
-          description: 'Worker not wearing safety helmet',
-          severity: 'high',
-          reportedAt: new Date().toISOString(),
-          synced: true,
-        },
-        {
-          id: '2',
-          incidentType: 'equipment_failure',
-          description: 'Crane malfunction',
-          severity: 'critical',
-          reportedAt: new Date().toISOString(),
-          synced: false,
-        },
-      ],
-      hazards: [
-        {
-          id: '1',
-          hazardType: 'electrical',
-          description: 'Exposed wiring',
-          severity: 'medium',
-          reportedAt: new Date().toISOString(),
-        },
-      ],
-    },
-  };
+// Mock aiService
+jest.mock('../../../services/aiService', () => ({
+  aiService: {
+    getText: jest.fn((key) => {
+      const translations: Record<string, string> = {
+        safetyDashboardTitle: 'ConstructAI Safety',
+        safetyDashboardSubtitle: 'Keep your workplace safe',
+        totalIncidents: 'Total Incidents',
+        totalHazards: 'Total Hazards',
+        syncStatus: 'Sync Status',
+        recentIncidents: 'Recent Incidents',
+        noIncidentsReported: 'No incidents reported yet',
+        reportFirstIncident: 'Report First Incident',
+        reportIncident: 'Report Incident',
+        reportHazard: 'Report Hazard',
+        syncData: 'Sync Data',
+        settings: 'Settings',
+        aiTools: 'AI Tools',
+      };
+      return translations[key] || key;
+    }),
+    onLanguageChange: jest.fn((listener) => {
+      // Return a mock unsubscribe function
+      return () => {};
+    }),
+    getLanguage: jest.fn(() => 'en'),
+  },
+}));
 
+describe('SafetyDashboardScreen', () => {
   beforeEach(() => {
-    mockSelector.mockReturnValue(mockState.safety);
+    mockSelector.mockImplementation((selector: any) => {
+      // Create a mock root state
+      const mockRootState = {
+        safety: mockState.safety,
+      };
+      // Apply the selector function to the mock root state
+      return selector(mockRootState);
+    });
     mockNavigate.mockClear();
-    mockStartListening.mockClear();
-    mockStopListening.mockClear();
-    mockSpeak.mockClear();
-    mockProcessVoiceCommand.mockClear();
+    mockVoiceService.startListening.mockClear();
+    mockVoiceService.stopListening.mockClear();
+    mockVoiceService.speak.mockClear();
+    mockVoiceService.processVoiceCommand.mockClear();
+    mockVoiceService.getVoiceCommands.mockClear();
     jest.clearAllMocks();
   });
 
@@ -248,8 +330,16 @@ describe('SafetyDashboardScreen', () => {
   });
 
   it('toggles voice listening when voice button is pressed', async () => {
-    mockStartListening.mockResolvedValue(undefined);
-    mockSpeak.mockResolvedValue(undefined);
+    mockVoiceService.startListening.mockImplementation((onResult, onError) => {
+      // Simulate calling the onResult callback immediately
+      setTimeout(() => {
+        if (onResult) {
+          onResult({ text: 'test', confidence: 0.9, isFinal: true });
+        }
+      }, 10);
+      return Promise.resolve();
+    });
+    mockVoiceService.speak.mockResolvedValue(undefined);
 
     render(<SafetyDashboardScreen />);
 
@@ -257,148 +347,189 @@ describe('SafetyDashboardScreen', () => {
 
     // Start listening
     fireEvent.press(voiceButton);
-    expect(mockStartListening).toHaveBeenCalled();
-    expect(mockSpeak).toHaveBeenCalledWith('Voice commands activated. Say help for available commands.');
+    // Wait for the async operations to complete
+    await waitFor(() => {
+      expect(mockVoiceService.startListening).toHaveBeenCalled();
+    });
+    expect(mockVoiceService.speak).toHaveBeenCalledWith('Voice commands activated. Say help for available commands.');
 
     // Stop listening
     fireEvent.press(voiceButton);
-    expect(mockStopListening).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockVoiceService.stopListening).toHaveBeenCalled();
+    });
   });
 
   it('handles voice command for report incident', async () => {
-    const mockVoiceResult = { text: 'report incident', confidence: 0.9 };
-    const mockCommand = { command: 'report_incident', action: 'report incident' };
+    const mockVoiceResult = { text: 'report incident', confidence: 0.9, isFinal: true };
+    const mockCommand = { command: 'report_incident', action: 'report incident', keywords: ['report', 'incident'] };
 
-    mockStartListening.mockImplementation((onResult) => {
-      onResult(mockVoiceResult);
+    mockVoiceService.startListening.mockImplementation((onResult, onError) => {
+      // Simulate calling the onResult callback immediately
+      setTimeout(() => {
+        if (onResult) {
+          onResult(mockVoiceResult);
+        }
+      }, 10);
       return Promise.resolve();
     });
-    mockProcessVoiceCommand.mockReturnValue(mockCommand);
-    mockSpeak.mockResolvedValue(undefined);
+    mockVoiceService.processVoiceCommand.mockReturnValue(mockCommand);
+    mockVoiceService.speak.mockResolvedValue(undefined);
 
     render(<SafetyDashboardScreen />);
 
     const voiceButton = screen.getByTestId('voice-button');
     fireEvent.press(voiceButton);
 
+    // Wait for the async operations to complete
     await waitFor(() => {
-      expect(mockSpeak).toHaveBeenCalledWith('Opening incident report form');
-      expect(mockNavigate).toHaveBeenCalledWith('IncidentReport');
-    });
+      expect(mockVoiceService.speak).toHaveBeenCalledWith('Opening incident report form');
+    }, { timeout: 2000 });
+    expect(mockNavigate).toHaveBeenCalledWith('IncidentReport');
   });
 
   it('handles voice command for report hazard', async () => {
-    const mockVoiceResult = { text: 'report hazard', confidence: 0.9 };
-    const mockCommand = { command: 'report_hazard', action: 'report hazard' };
+    const mockVoiceResult = { text: 'report hazard', confidence: 0.9, isFinal: true };
+    const mockCommand = { command: 'report_hazard', action: 'report hazard', keywords: ['report', 'hazard'] };
 
-    mockStartListening.mockImplementation((onResult) => {
-      onResult(mockVoiceResult);
+    mockVoiceService.startListening.mockImplementation((onResult, onError) => {
+      // Simulate calling the onResult callback immediately
+      setTimeout(() => {
+        if (onResult) {
+          onResult(mockVoiceResult);
+        }
+      }, 10);
       return Promise.resolve();
     });
-    mockProcessVoiceCommand.mockReturnValue(mockCommand);
-    mockSpeak.mockResolvedValue(undefined);
+    mockVoiceService.processVoiceCommand.mockReturnValue(mockCommand);
+    mockVoiceService.speak.mockResolvedValue(undefined);
 
     render(<SafetyDashboardScreen />);
 
     const voiceButton = screen.getByTestId('voice-button');
     fireEvent.press(voiceButton);
 
+    // Wait for the async operations to complete
     await waitFor(() => {
-      expect(mockSpeak).toHaveBeenCalledWith('Opening hazard report form');
-      expect(mockNavigate).toHaveBeenCalledWith('HazardReport');
-    });
+      expect(mockVoiceService.speak).toHaveBeenCalledWith('Opening hazard report form');
+    }, { timeout: 2000 });
+    expect(mockNavigate).toHaveBeenCalledWith('HazardReport');
   });
 
   it('handles voice command for help', async () => {
-    const mockVoiceResult = { text: 'help', confidence: 0.9 };
-    const mockCommand = { command: 'help', action: 'help' };
+    const mockVoiceResult = { text: 'help', confidence: 0.9, isFinal: true };
+    const mockCommand = { command: 'help', action: 'help', keywords: ['help'] };
     const mockCommands = [
-      { action: 'report incident' },
-      { action: 'report hazard' },
-      { action: 'navigate dashboard' },
+      { command: 'report_incident', action: 'report incident', keywords: ['report', 'incident'] },
+      { command: 'report_hazard', action: 'report hazard', keywords: ['report', 'hazard'] },
+      { command: 'navigate_dashboard', action: 'navigate dashboard', keywords: ['navigate', 'dashboard'] },
     ];
 
-    mockStartListening.mockImplementation((onResult) => {
-      onResult(mockVoiceResult);
+    mockVoiceService.startListening.mockImplementation((onResult, onError) => {
+      // Simulate calling the onResult callback immediately
+      setTimeout(() => {
+        if (onResult) {
+          onResult(mockVoiceResult);
+        }
+      }, 10);
       return Promise.resolve();
     });
-    mockProcessVoiceCommand.mockReturnValue(mockCommand);
-    mockGetVoiceCommands.mockReturnValue(mockCommands);
-    mockSpeak.mockResolvedValue(undefined);
+    mockVoiceService.processVoiceCommand.mockReturnValue(mockCommand);
+    mockVoiceService.getVoiceCommands.mockReturnValue(mockCommands);
+    mockVoiceService.speak.mockResolvedValue(undefined);
 
     render(<SafetyDashboardScreen />);
 
     const voiceButton = screen.getByTestId('voice-button');
     fireEvent.press(voiceButton);
 
+    // Wait for the async operations to complete
     await waitFor(() => {
-      expect(mockSpeak).toHaveBeenCalledWith('Available commands: report incident, report hazard, navigate dashboard');
-    });
+      expect(mockVoiceService.speak).toHaveBeenCalledWith('Available commands: report incident, report hazard, navigate dashboard');
+    }, { timeout: 2000 });
   });
 
   it('handles unrecognized voice command', async () => {
-    const mockVoiceResult = { text: 'unknown command', confidence: 0.9 };
-    const mockCommand = { command: 'unknown', action: 'unknown command' };
+    const mockVoiceResult = { text: 'unknown command', confidence: 0.9, isFinal: true };
+    const mockCommand = { command: 'unknown', action: 'unknown command', keywords: ['unknown'] };
 
-    mockStartListening.mockImplementation((onResult) => {
-      onResult(mockVoiceResult);
+    mockVoiceService.startListening.mockImplementation((onResult, onError) => {
+      // Simulate calling the onResult callback immediately
+      setTimeout(() => {
+        if (onResult) {
+          onResult(mockVoiceResult);
+        }
+      }, 10);
       return Promise.resolve();
     });
-    mockProcessVoiceCommand.mockReturnValue(mockCommand);
-    mockSpeak.mockResolvedValue(undefined);
+    mockVoiceService.processVoiceCommand.mockReturnValue(mockCommand);
+    mockVoiceService.speak.mockResolvedValue(undefined);
 
     render(<SafetyDashboardScreen />);
 
     const voiceButton = screen.getByTestId('voice-button');
     fireEvent.press(voiceButton);
 
+    // Wait for the async operations to complete
     await waitFor(() => {
-      expect(mockSpeak).toHaveBeenCalledWith('Command not recognized: unknown command');
-    });
+      expect(mockVoiceService.speak).toHaveBeenCalledWith('Command not recognized: unknown command');
+    }, { timeout: 2000 });
   });
 
   it('handles voice service errors gracefully', async () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
     const mockError = 'Microphone permission denied';
 
-    mockStartListening.mockImplementation((onResult, onError) => {
-      onError(mockError);
+    mockVoiceService.startListening.mockImplementation((onResult, onError) => {
+      // Simulate calling the onError callback immediately
+      setTimeout(() => {
+        if (onError) {
+          onError(mockError);
+        }
+      }, 10);
       return Promise.resolve();
     });
-    mockSpeak.mockResolvedValue(undefined);
+    mockVoiceService.speak.mockResolvedValue(undefined);
 
     render(<SafetyDashboardScreen />);
 
     const voiceButton = screen.getByTestId('voice-button');
     fireEvent.press(voiceButton);
 
+    // Wait for the async operations to complete
     await waitFor(() => {
       expect(consoleSpy).toHaveBeenCalledWith('Voice error:', mockError);
-    });
+    }, { timeout: 2000 });
 
     consoleSpy.mockRestore();
   });
 
   it('handles voice command processing errors gracefully', async () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-    const mockVoiceResult = { text: 'test command', confidence: 0.9 };
-    const mockCommand = { command: 'report_incident', action: 'report incident' };
+    const mockVoiceResult = { text: 'test command', confidence: 0.9, isFinal: true };
+    const mockCommand = { command: 'report_incident', action: 'report incident', keywords: ['report', 'incident'] };
 
-    mockStartListening.mockImplementation((onResult) => {
-      onResult(mockVoiceResult);
+    mockVoiceService.startListening.mockImplementation((onResult, onError) => {
+      // Simulate calling the onResult callback immediately
+      setTimeout(() => {
+        if (onResult) {
+          onResult(mockVoiceResult);
+        }
+      }, 10);
       return Promise.resolve();
     });
-    mockProcessVoiceCommand.mockReturnValue(mockCommand);
-    mockSpeak.mockRejectedValue(new Error('TTS error'));
+    mockVoiceService.processVoiceCommand.mockReturnValue(mockCommand);
+    mockVoiceService.speak.mockRejectedValue(new Error('TTS error'));
 
     render(<SafetyDashboardScreen />);
 
     const voiceButton = screen.getByTestId('voice-button');
     fireEvent.press(voiceButton);
 
+    // Wait for the async operations to complete
     await waitFor(() => {
       expect(consoleSpy).toHaveBeenCalledWith('Error handling voice command:', expect.any(Error));
-    });
+    }, { timeout: 2000 });
 
     consoleSpy.mockRestore();
   });
@@ -406,7 +537,7 @@ describe('SafetyDashboardScreen', () => {
   it('handles voice toggle errors gracefully', async () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    mockStartListening.mockRejectedValue(new Error('Permission denied'));
+    mockVoiceService.startListening.mockRejectedValue(new Error('Permission denied'));
 
     render(<SafetyDashboardScreen />);
 
@@ -430,6 +561,7 @@ describe('SafetyDashboardScreen', () => {
   });
 
   it('shows only first 5 incidents in recent activity', () => {
+    // Create 10 incidents with the same format as the component
     const manyIncidents = Array.from({ length: 10 }, (_, i) => ({
       id: `${i + 1}`,
       incidentType: 'safety_violation',
@@ -439,16 +571,25 @@ describe('SafetyDashboardScreen', () => {
       synced: true,
     }));
 
-    mockSelector.mockReturnValue({
-      ...mockState.safety,
-      incidents: manyIncidents,
+    // Update the mock state with many incidents
+    const updatedMockState = {
+      safety: {
+        ...mockState.safety,
+        incidents: manyIncidents,
+      },
+    };
+
+    // Mock the selector to return the updated state
+    mockSelector.mockImplementation((selector: any) => {
+      // Apply the selector function to the updated mock state
+      return selector(updatedMockState);
     });
 
     render(<SafetyDashboardScreen />);
 
-    // Should only show first 5 incidents
-    expect(screen.getByText('Incident 1')).toBeTruthy();
-    expect(screen.getByText('Incident 5')).toBeTruthy();
-    expect(screen.queryByText('Incident 6')).toBeNull();
+    // Should only show first 5 incidents (with the correct format)
+    expect(screen.getByText('SAFETY VIOLATION: Incident 1')).toBeTruthy();
+    expect(screen.getByText('SAFETY VIOLATION: Incident 5')).toBeTruthy();
+    expect(screen.queryByText('SAFETY VIOLATION: Incident 6')).toBeNull();
   });
 });
