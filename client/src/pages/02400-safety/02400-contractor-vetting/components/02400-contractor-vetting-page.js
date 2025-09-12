@@ -1,16 +1,4 @@
 import React, { useState, useEffect } from "react";
-import {
-  Card,
-  Button,
-  Row,
-  Col,
-  Tabs,
-  Tab,
-  Table,
-  Form,
-  Modal,
-  Alert
-} from "react-bootstrap";
 
 // MANDATORY: Core imports for ALL pages
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
@@ -24,6 +12,10 @@ import PerformanceAnalysisAgent from './agents/02400-performance-analysis-agent.
 import LicensingAnalysisAgent from './agents/02400-licensing-analysis-agent.js';
 import SafetyAnalysisAgent from './agents/02400-safety-analysis-agent.js';
 import PromptsService from "@common/js/services/promptsService.js";
+
+// Modal imports
+import DocumentUploadModal from './modals/02400-DocumentUploadModal.js';
+import ContractorDetailsModal from './modals/02400-ContractorDetailsModal.js';
 
 // Page-specific imports
 import "./css/02400-contractor-vetting.css";
@@ -49,9 +41,9 @@ const ContractorVettingPageComponent = () => {
   const [chatInput, setChatInput] = useState("");
   
   // Modal states
-  const [showModal, setShowModal] = useState(false);
-  const [modalType, setModalType] = useState("");
-  const [modalTitle, setModalTitle] = useState("");
+  const [showDocumentUploadModal, setShowDocumentUploadModal] = useState(false);
+  const [showContractorDetailsModal, setShowContractorDetailsModal] = useState(false);
+  const [currentSection, setCurrentSection] = useState("");
 
   // MANDATORY: Settings manager initialization
   useEffect(() => {
@@ -171,16 +163,65 @@ const ContractorVettingPageComponent = () => {
     setSelectedContractor(contractor);
   };
 
-  const openModal = (type, title) => {
-    setModalType(type);
-    setModalTitle(title);
-    setShowModal(true);
+  const openDocumentUploadModal = (section) => {
+    console.log(`[ContractorVetting] Opening document upload modal for section: ${section}`);
+    setCurrentSection(section);
+    setShowDocumentUploadModal(true);
   };
 
-  const closeModal = () => {
-    setShowModal(false);
-    setModalType("");
-    setModalTitle("");
+  const openContractorDetailsModal = () => {
+    console.log('[ContractorVetting] Opening contractor details modal');
+    setShowContractorDetailsModal(true);
+  };
+
+  const handleDocumentUploadComplete = (results) => {
+    console.log('[ContractorVetting] Document upload completed', results);
+    // Refresh evaluation results or update UI as needed
+    // For now, we'll just show a success message in chat
+    const successCount = results.filter(r => r.success).length;
+    const failureCount = results.length - successCount;
+    
+    const chatMessage = {
+      type: 'agent',
+      sender: 'Document Analysis Agent',
+      message: `Document upload completed: ${successCount} successful, ${failureCount} failed. Ready for analysis.`
+    };
+    setChatMessages(prev => [...prev, chatMessage]);
+  };
+
+  const handleContractorSave = (contractorData, isNew) => {
+    console.log('[ContractorVetting] Contractor saved', { contractorData, isNew });
+    
+    if (isNew) {
+      // Add new contractor to list
+      setContractors(prev => [...prev, { 
+        id: contractorData.id, 
+        name: contractorData.company_name 
+      }]);
+    } else {
+      // Update existing contractor in list
+      setContractors(prev => prev.map(c => 
+        c.id === contractorData.id 
+          ? { ...c, name: contractorData.company_name }
+          : c
+      ));
+      
+      // Update selected contractor if it's the same one
+      if (selectedContractor && selectedContractor.id === contractorData.id) {
+        setSelectedContractor({ 
+          id: contractorData.id, 
+          name: contractorData.company_name 
+        });
+      }
+    }
+    
+    // Show success message in chat
+    const chatMessage = {
+      type: 'agent',
+      sender: 'System Agent',
+      message: `Contractor ${isNew ? 'added' : 'updated'} successfully: ${contractorData.company_name}`
+    };
+    setChatMessages(prev => [...prev, chatMessage]);
   };
 
   const analyzeSection = async (section) => {
@@ -327,364 +368,696 @@ const ContractorVettingPageComponent = () => {
     return 'score-low';
   };
 
-  const filteredResults = evaluationResults.filter(result => 
+  const filteredResults = evaluationResults.filter(result =>
     result.contractor.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.documentType.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.commentary.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Custom CSS styles
+  const styles = {
+    container: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      padding: '20px',
+      backgroundColor: '#f8f9fa',
+      minHeight: '100vh'
+    },
+    header: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '24px',
+      padding: '16px',
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    title: {
+      margin: 0,
+      color: '#333',
+      fontWeight: 600
+    },
+    subtitle: {
+      margin: '4px 0 0 0',
+      color: '#666',
+      fontSize: '14px'
+    },
+    statsContainer: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+      gap: '16px',
+      marginBottom: '24px'
+    },
+    statCard: {
+      backgroundColor: 'white',
+      padding: '16px',
+      borderRadius: '8px',
+      textAlign: 'center',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    statIcon: {
+      fontSize: '24px',
+      marginBottom: '8px'
+    },
+    statTitle: {
+      margin: '0 0 8px 0',
+      fontSize: '14px',
+      color: '#666'
+    },
+    statValue: {
+      margin: '0 0 4px 0',
+      fontSize: '20px',
+      fontWeight: 'bold'
+    },
+    statSubtitle: {
+      margin: 0,
+      fontSize: '12px',
+      color: '#999'
+    },
+    card: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+      marginBottom: '24px'
+    },
+    cardHeader: {
+      padding: '16px',
+      borderBottom: '1px solid #eee',
+      backgroundColor: '#f8f9fa',
+      borderRadius: '8px 8px 0 0'
+    },
+    cardTitle: {
+      margin: 0,
+      fontSize: '18px',
+      color: '#333'
+    },
+    cardBody: {
+      padding: '16px'
+    },
+    formGroup: {
+      marginBottom: '16px'
+    },
+    formLabel: {
+      display: 'block',
+      marginBottom: '4px',
+      fontWeight: '500',
+      color: '#333'
+    },
+    formControl: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px'
+    },
+    formSelect: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px',
+      backgroundColor: 'white'
+    },
+    button: {
+      padding: '8px 16px',
+      borderRadius: '4px',
+      border: '1px solid #ddd',
+      backgroundColor: '#007bff',
+      color: 'white',
+      cursor: 'pointer',
+      fontSize: '14px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px'
+    },
+    buttonPrimary: {
+      backgroundColor: '#007bff',
+      color: 'white'
+    },
+    buttonSecondary: {
+      backgroundColor: '#6c757d',
+      color: 'white'
+    },
+    buttonSuccess: {
+      backgroundColor: '#28a745',
+      color: 'white'
+    },
+    buttonDanger: {
+      backgroundColor: '#dc3545',
+      color: 'white'
+    },
+    buttonWarning: {
+      backgroundColor: '#ffc107',
+      color: '#212529'
+    },
+    table: {
+      width: '100%',
+      borderCollapse: 'collapse',
+      backgroundColor: 'white'
+    },
+    tableHeader: {
+      backgroundColor: 'white',
+      borderBottom: '2px solid #dee2e6'
+    },
+    tableHeaderCell: {
+      padding: '12px 16px',
+      textAlign: 'left',
+      fontWeight: '600',
+      color: '#000000',
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableBody: {
+      backgroundColor: 'white'
+    },
+    tableRow: {
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableCell: {
+      padding: '12px 16px',
+      verticalAlign: 'top',
+      color: '#000000'
+    },
+    badge: {
+      display: 'inline-block',
+      padding: '4px 8px',
+      borderRadius: '4px',
+      fontSize: '12px',
+      fontWeight: '500',
+      textTransform: 'capitalize'
+    },
+    badgeSuccess: {
+      backgroundColor: '#d4edda',
+      color: '#155724'
+    },
+    badgeDanger: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24'
+    },
+    badgeWarning: {
+      backgroundColor: '#fff3cd',
+      color: '#856404'
+    },
+    badgeInfo: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460'
+    },
+    modal: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000
+    },
+    modalContent: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+      maxWidth: '600px',
+      width: '90%',
+      maxHeight: '90vh',
+      overflowY: 'auto'
+    },
+    modalHeader: {
+      padding: '16px 24px',
+      borderBottom: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    },
+    modalTitle: {
+      margin: 0,
+      fontSize: '18px',
+      fontWeight: '500'
+    },
+    modalClose: {
+      background: 'none',
+      border: 'none',
+      fontSize: '24px',
+      cursor: 'pointer',
+      color: '#999'
+    },
+    modalBody: {
+      padding: '24px'
+    },
+    modalFooter: {
+      padding: '16px 24px',
+      borderTop: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: '12px'
+    },
+    spinner: {
+      display: 'inline-block',
+      width: '20px',
+      height: '20px',
+      border: '2px solid #f3f3f3',
+      borderTop: '2px solid #007bff',
+      borderRadius: '50%',
+      animation: 'spin 1s linear infinite'
+    },
+    '@keyframes spin': {
+      '0%': { transform: 'rotate(0deg)' },
+      '100%': { transform: 'rotate(360deg)' }
+    }
+  };
+
   return (
-    <div className="contractor-vetting-page-container">
+    <div style={styles.container}>
       {/* Header */}
-      <div className="page-header">
-        <Card className="header-card">
-          <Card.Body className="text-center">
-            <h1>Contractor Vetting System</h1>
-            <p>Comprehensive evaluation and documentation management for contractor qualification</p>
-          </Card.Body>
-        </Card>
+      <div style={styles.header}>
+        <div>
+          <h4 style={styles.title}>
+            <span style={{ marginRight: '8px' }}>🏗️</span>Contractor Vetting System
+          </h4>
+          <p style={styles.subtitle}>
+            Comprehensive evaluation and documentation management for contractor qualification
+          </p>
+        </div>
       </div>
 
-      {/* Dashboard Stats */}
-      <div className="dashboard-section">
-        <Card className="dashboard-card">
-          <Card.Body>
-            <Row className="dashboard-stats">
-              <Col md={3} className="text-center">
-                <div className="stat-card">
-                  <h3>{dashboardStats.totalContractors}</h3>
-                  <p>Total Contractors</p>
-                </div>
-              </Col>
-              <Col md={3} className="text-center">
-                <div className="stat-card">
-                  <h3>{dashboardStats.avgScore}%</h3>
-                  <p>Average Score</p>
-                </div>
-              </Col>
-              <Col md={3} className="text-center">
-                <div className="stat-card">
-                  <h3>{dashboardStats.highScores}</h3>
-                  <p>High Scores (85+)</p>
-                </div>
-              </Col>
-              <Col md={3} className="text-center">
-                <div className="stat-card">
-                  <h3>{dashboardStats.pendingReviews}</h3>
-                  <p>Pending Reviews</p>
-                </div>
-              </Col>
-            </Row>
-          </Card.Body>
-        </Card>
+      {/* Statistics Cards */}
+      <div style={styles.statsContainer}>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#007bff'}}>👥</div>
+          <h6 style={styles.statTitle}>Total Contractors</h6>
+          <h4 style={{...styles.statValue, color: '#007bff'}}>{dashboardStats.totalContractors}</h4>
+          <small style={styles.statSubtitle}>Registered contractors</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#28a745'}}>📊</div>
+          <h6 style={styles.statTitle}>Average Score</h6>
+          <h4 style={{...styles.statValue, color: '#28a745'}}>{dashboardStats.avgScore}%</h4>
+          <small style={styles.statSubtitle}>Overall performance</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#ffc107'}}>⭐</div>
+          <h6 style={styles.statTitle}>High Scores</h6>
+          <h4 style={{...styles.statValue, color: '#ffc107'}}>{dashboardStats.highScores}</h4>
+          <small style={styles.statSubtitle}>85+ score range</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#17a2b8'}}>⏳</div>
+          <h6 style={styles.statTitle}>Pending Reviews</h6>
+          <h4 style={{...styles.statValue, color: '#17a2b8'}}>{dashboardStats.pendingReviews}</h4>
+          <small style={styles.statSubtitle}>Awaiting evaluation</small>
+        </div>
       </div>
 
       {/* Main Content */}
-      <div className="main-content-section">
-        <Row>
-          {/* Left Column - Tabbed Interface */}
-          <Col lg={8}>
-            <Card className="content-card">
-              <Card.Body>
-                {/* Contractor Selection */}
-                <div className="contractor-selection">
-                  <Form.Label>Select Contractor:</Form.Label>
-                  <Form.Select 
-                    value={selectedContractor?.id || ''} 
-                    onChange={handleContractorChange}
-                  >
-                    <option value="">Select a contractor...</option>
-                    {contractors.map(contractor => (
-                      <option key={contractor.id} value={contractor.id}>
-                        {contractor.name}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </div>
-                <Tabs
-                  activeKey={activeTab}
-                  onSelect={(key) => setActiveTab(key)}
-                  className="contractor-tabs"
-                  mountOnEnter={true}
-                  unmountOnExit={true}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', marginBottom: '24px' }}>
+        {/* Left Column - Tabbed Interface */}
+        <div style={{ flex: '1', minWidth: '500px' }}>
+          <div style={styles.card}>
+            <div style={styles.cardBody}>
+              {/* Contractor Selection */}
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Select Contractor:</label>
+                <select
+                  style={styles.formSelect}
+                  value={selectedContractor?.id || ''}
+                  onChange={handleContractorChange}
                 >
-                  <Tab eventKey="details" title="Contractor Details">
-                    <div className="tab-content-area">
-                      <div className="section-header">
-                        <h4>Contractor Details</h4>
-                        <Button
-                          variant="primary"
-                          onClick={() => openModal('details', 'Contractor Details')}
-                        >
-                          Edit Details
-                        </Button>
-                      </div>
-                      <div className="agent-output">
-                        <h5>Agent Analysis Output</h5>
-                        <p>No analysis performed yet. Click "Analyze Contractor Details" to process.</p>
-                      </div>
-                      <Button
-                        variant="primary"
-                        onClick={() => analyzeSection('details')}
-                        className="mt-3"
-                      >
-                        Analyze Contractor Details
-                      </Button>
-                    </div>
-                  </Tab>
-                  
-                  {(showAllTabs || selectedContractor) && (
-                    <>
-                  
-                  <Tab eventKey="financial" title="Financial Info">
-                    <div className="tab-content-area">
-                      <div className="section-header">
-                        <h4>Financial Information</h4>
-                        <Button
-                          variant="primary"
-                          onClick={() => openModal('financial', 'Financial Information')}
-                        >
-                          Upload Documents
-                        </Button>
-                      </div>
-                      <div className="agent-output">
-                        <h5>Agent Analysis Output</h5>
-                        <p>No analysis performed yet. Upload documents and click "Analyze Financial Info" to process.</p>
-                      </div>
-                      <Button
-                        variant="primary"
-                        onClick={() => analyzeSection('financial')}
-                        className="mt-3"
-                      >
-                        Analyze Financial Info
-                      </Button>
-                    </div>
-                  </Tab>
-                  
-                  <Tab eventKey="licensing" title="Licensing">
-                    <div className="tab-content-area">
-                      <div className="section-header">
-                        <h4>Licensing and Certifications</h4>
-                        <Button
-                          variant="primary"
-                          onClick={() => openModal('licensing', 'Licensing and Certifications')}
-                        >
-                          Upload Documents
-                        </Button>
-                      </div>
-                      <div className="agent-output">
-                        <h5>Agent Analysis Output</h5>
-                        <p>No analysis performed yet. Upload documents and click "Analyze Licensing" to process.</p>
-                      </div>
-                      <Button
-                        variant="primary"
-                        onClick={() => analyzeSection('licensing')}
-                        className="mt-3"
-                      >
-                        Analyze Licensing
-                      </Button>
-                    </div>
-                  </Tab>
-                  
-                  <Tab eventKey="performance" title="Performance">
-                    <div className="tab-content-area">
-                      <div className="section-header">
-                        <h4>Past Performance & References</h4>
-                        <Button
-                          variant="primary"
-                          onClick={() => openModal('performance', 'Past Performance & References')}
-                        >
-                          Upload Documents
-                        </Button>
-                      </div>
-                      <div className="agent-output">
-                        <h5>Agent Analysis Output</h5>
-                        <p>No analysis performed yet. Upload documents and click "Analyze Performance" to process.</p>
-                      </div>
-                      <Button
-                        variant="primary"
-                        onClick={() => analyzeSection('performance')}
-                        className="mt-3"
-                      >
-                        Analyze Performance
-                      </Button>
-                    </div>
-                  </Tab>
-                  
-                  <Tab eventKey="safety" title="Safety">
-                    <div className="tab-content-area">
-                      <div className="section-header">
-                        <h4>Health and Safety Documentation</h4>
-                        <Button
-                          variant="primary"
-                          onClick={() => openModal('safety', 'Health and Safety Documentation')}
-                        >
-                          Upload Documents
-                        </Button>
-                      </div>
-                      <div className="agent-output">
-                        <h5>Agent Analysis Output</h5>
-                        <p>No analysis performed yet. Upload documents and click "Analyze Safety" to process.</p>
-                      </div>
-                      <Button
-                        variant="primary"
-                        onClick={() => analyzeSection('safety')}
-                        className="mt-3"
-                      >
-                        Analyze Safety
-                      </Button>
-                    </div>
-                  </Tab>
-                  
-                  <Tab eventKey="quality" title="Quality">
-                    <div className="tab-content-area">
-                      <div className="section-header">
-                        <h4>Quality Management</h4>
-                        <Button
-                          variant="primary"
-                          onClick={() => openModal('quality', 'Quality Management')}
-                        >
-                          Upload Documents
-                        </Button>
-                      </div>
-                      <div className="agent-output">
-                        <h5>Agent Analysis Output</h5>
-                        <p>No analysis performed yet. Upload documents and click "Analyze Quality" to process.</p>
-                      </div>
-                      <Button
-                        variant="primary"
-                        onClick={() => analyzeSection('quality')}
-                        className="mt-3"
-                      >
-                        Analyze Quality
-                      </Button>
-                    </div>
-                  </Tab>
-                </>
-                  )}
-                </Tabs>
-              </Card.Body>
-            </Card>
-          </Col>
+                  <option value="">Select a contractor...</option>
+                  {contractors.map(contractor => (
+                    <option key={contractor.id} value={contractor.id}>
+                      {contractor.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          {/* Right Column - Chat Assistant */}
-          <Col lg={4}>
-            <Card className="chatbot-card">
-              <Card.Header className="chat-header">
-                <h4>Vetting Assistant</h4>
-              </Card.Header>
-              <Card.Body className="d-flex flex-column p-0">
-                <div className="chat-messages">
-                  {chatMessages.map((message, index) => (
-                    <div key={index} className={`message ${message.type}-message`}>
-                      <div className="message-header">{message.sender}</div>
-                      <div className="message-content">{message.message}</div>
-                    </div>
+              {/* Tab Navigation */}
+              <div style={{ borderBottom: '1px solid #dee2e6', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', gap: '0' }}>
+                  {[
+                    { key: 'details', title: 'Contractor Details' },
+                    ...(showAllTabs || selectedContractor ? [
+                      { key: 'financial', title: 'Financial Info' },
+                      { key: 'licensing', title: 'Licensing' },
+                      { key: 'performance', title: 'Performance' },
+                      { key: 'safety', title: 'Safety' },
+                      { key: 'quality', title: 'Quality' }
+                    ] : [])
+                  ].map(tab => (
+                    <button
+                      key={tab.key}
+                      style={{
+                        ...styles.button,
+                        backgroundColor: activeTab === tab.key ? '#007bff' : '#f8f9fa',
+                        color: activeTab === tab.key ? 'white' : '#007bff',
+                        border: '1px solid #dee2e6',
+                        borderBottom: activeTab === tab.key ? '1px solid white' : '1px solid #dee2e6',
+                        borderRadius: '4px 4px 0 0',
+                        padding: '8px 16px',
+                        cursor: 'pointer',
+                        fontSize: '14px'
+                      }}
+                      onClick={() => setActiveTab(tab.key)}
+                    >
+                      {tab.title}
+                    </button>
                   ))}
                 </div>
-                <div className="chat-input">
-                  <Form.Control
-                    type="text"
-                    placeholder="Ask about contractor evaluation..."
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyPress={handleChatKeyPress}
-                  />
-                  <Button variant="primary" onClick={copyLastMessage} className="ms-2 wider-copy-button">
-                    Copy
-                  </Button>
-                </div>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
+              </div>
+
+              {/* Tab Content */}
+              <div style={{ padding: '16px' }}>
+                {activeTab === 'details' && (
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h4 style={{ margin: 0 }}>Contractor Details</h4>
+                    <button
+                      style={{...styles.button, ...styles.buttonPrimary}}
+                      onClick={openContractorDetailsModal}
+                    >
+                      Edit Details
+                    </button>
+                    </div>
+                    <div style={{ marginBottom: '16px' }}>
+                      <h5 style={{ margin: '0 0 8px 0' }}>Agent Analysis Output</h5>
+                      <p style={{ margin: 0, color: '#666' }}>No analysis performed yet. Click "Analyze Contractor Details" to process.</p>
+                    </div>
+                    <button
+                      style={{...styles.button, ...styles.buttonPrimary, marginTop: '12px'}}
+                      onClick={() => analyzeSection('details')}
+                    >
+                      Analyze Contractor Details
+                    </button>
+                  </div>
+                )}
+
+                {(showAllTabs || selectedContractor) && (
+                  <>
+                    {activeTab === 'financial' && (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                          <h4 style={{ margin: 0 }}>Financial Information</h4>
+                          <button
+                            style={{...styles.button, ...styles.buttonPrimary}}
+                            onClick={() => openDocumentUploadModal('financial')}
+                          >
+                            Upload Documents
+                          </button>
+                        </div>
+                        <div style={{ marginBottom: '16px' }}>
+                          <h5 style={{ margin: '0 0 8px 0' }}>Agent Analysis Output</h5>
+                          <p style={{ margin: 0, color: '#666' }}>No analysis performed yet. Upload documents and click "Analyze Financial Info" to process.</p>
+                        </div>
+                        <button
+                          style={{...styles.button, ...styles.buttonPrimary, marginTop: '12px'}}
+                          onClick={() => analyzeSection('financial')}
+                        >
+                          Analyze Financial Info
+                        </button>
+                      </div>
+                    )}
+
+                    {activeTab === 'licensing' && (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                          <h4 style={{ margin: 0 }}>Licensing and Certifications</h4>
+                          <button
+                            style={{...styles.button, ...styles.buttonPrimary}}
+                            onClick={() => openDocumentUploadModal('licensing')}
+                          >
+                            Upload Documents
+                          </button>
+                        </div>
+                        <div style={{ marginBottom: '16px' }}>
+                          <h5 style={{ margin: '0 0 8px 0' }}>Agent Analysis Output</h5>
+                          <p style={{ margin: 0, color: '#666' }}>No analysis performed yet. Upload documents and click "Analyze Licensing" to process.</p>
+                        </div>
+                        <button
+                          style={{...styles.button, ...styles.buttonPrimary, marginTop: '12px'}}
+                          onClick={() => analyzeSection('licensing')}
+                        >
+                          Analyze Licensing
+                        </button>
+                      </div>
+                    )}
+
+                    {activeTab === 'performance' && (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                          <h4 style={{ margin: 0 }}>Past Performance & References</h4>
+                          <button
+                            style={{...styles.button, ...styles.buttonPrimary}}
+                            onClick={() => openDocumentUploadModal('performance')}
+                          >
+                            Upload Documents
+                          </button>
+                        </div>
+                        <div style={{ marginBottom: '16px' }}>
+                          <h5 style={{ margin: '0 0 8px 0' }}>Agent Analysis Output</h5>
+                          <p style={{ margin: 0, color: '#666' }}>No analysis performed yet. Upload documents and click "Analyze Performance" to process.</p>
+                        </div>
+                        <button
+                          style={{...styles.button, ...styles.buttonPrimary, marginTop: '12px'}}
+                          onClick={() => analyzeSection('performance')}
+                        >
+                          Analyze Performance
+                        </button>
+                      </div>
+                    )}
+
+                    {activeTab === 'safety' && (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                          <h4 style={{ margin: 0 }}>Health and Safety Documentation</h4>
+                          <button
+                            style={{...styles.button, ...styles.buttonPrimary}}
+                            onClick={() => openDocumentUploadModal('safety')}
+                          >
+                            Upload Documents
+                          </button>
+                        </div>
+                        <div style={{ marginBottom: '16px' }}>
+                          <h5 style={{ margin: '0 0 8px 0' }}>Agent Analysis Output</h5>
+                          <p style={{ margin: 0, color: '#666' }}>No analysis performed yet. Upload documents and click "Analyze Safety" to process.</p>
+                        </div>
+                        <button
+                          style={{...styles.button, ...styles.buttonPrimary, marginTop: '12px'}}
+                          onClick={() => analyzeSection('safety')}
+                        >
+                          Analyze Safety
+                        </button>
+                      </div>
+                    )}
+
+                    {activeTab === 'quality' && (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                          <h4 style={{ margin: 0 }}>Quality Management</h4>
+                          <button
+                            style={{...styles.button, ...styles.buttonPrimary}}
+                            onClick={() => openDocumentUploadModal('quality')}
+                          >
+                            Upload Documents
+                          </button>
+                        </div>
+                        <div style={{ marginBottom: '16px' }}>
+                          <h5 style={{ margin: '0 0 8px 0' }}>Agent Analysis Output</h5>
+                          <p style={{ margin: 0, color: '#666' }}>No analysis performed yet. Upload documents and click "Analyze Quality" to process.</p>
+                        </div>
+                        <button
+                          style={{...styles.button, ...styles.buttonPrimary, marginTop: '12px'}}
+                          onClick={() => analyzeSection('quality')}
+                        >
+                          Analyze Quality
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column - Chat Assistant */}
+        <div style={{ flex: '0 0 350px' }}>
+          <div style={styles.card}>
+            <div style={styles.cardHeader}>
+              <h4 style={{ margin: 0 }}>Vetting Assistant</h4>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', height: '400px' }}>
+              <div style={{
+                flex: 1,
+                overflowY: 'auto',
+                padding: '16px',
+                backgroundColor: '#f8f9fa'
+              }}>
+                {chatMessages.map((message, index) => (
+                  <div key={index} style={{
+                    marginBottom: '12px',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    backgroundColor: message.type === 'user' ? '#007bff' : 'white',
+                    color: message.type === 'user' ? 'white' : '#333',
+                    alignSelf: message.type === 'user' ? 'flex-end' : 'flex-start'
+                  }}>
+                    <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '4px' }}>
+                      {message.sender}
+                    </div>
+                    <div style={{ fontSize: '14px' }}>
+                      {message.message}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div style={{
+                padding: '16px',
+                borderTop: '1px solid #dee2e6',
+                display: 'flex',
+                gap: '8px'
+              }}>
+                <input
+                  type="text"
+                  style={{...styles.formControl, flex: 1}}
+                  placeholder="Ask about contractor evaluation..."
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyPress={handleChatKeyPress}
+                />
+                <button
+                  style={{...styles.button, ...styles.buttonPrimary, padding: '8px 12px'}}
+                  onClick={copyLastMessage}
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Results Table */}
-      <div className="results-section">
-        <Card className="results-card">
-          <Card.Header>
-            <h4>Evaluation Results</h4>
-            <Form.Control
-              type="text"
-              placeholder="Search contractors, document types, or keywords..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="mt-3"
-            />
-          </Card.Header>
-          <Card.Body>
-            <div className="table-responsive">
-              <Table striped hover>
-                <thead>
-                  <tr>
-                    <th>Contractor</th>
-                    <th>Document Type</th>
-                    <th>Document Path</th>
-                    <th>Data Processing</th>
-                    <th>Score</th>
-                    <th>Confidence</th>
-                    <th>Commentary</th>
-                    <th>Actions</th>
+      <div style={styles.card}>
+        <div style={styles.cardHeader}>
+          <h4 style={{ margin: 0 }}>Evaluation Results</h4>
+          <input
+            type="text"
+            style={{...styles.formControl, marginTop: '12px'}}
+            placeholder="Search contractors, document types, or keywords..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div style={styles.cardBody}>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={styles.table}>
+              <thead style={styles.tableHeader}>
+                <tr>
+                  <th style={styles.tableHeaderCell}>Contractor</th>
+                  <th style={styles.tableHeaderCell}>Document Type</th>
+                  <th style={styles.tableHeaderCell}>Document Path</th>
+                  <th style={styles.tableHeaderCell}>Data Processing</th>
+                  <th style={styles.tableHeaderCell}>Score</th>
+                  <th style={styles.tableHeaderCell}>Confidence</th>
+                  <th style={styles.tableHeaderCell}>Commentary</th>
+                  <th style={styles.tableHeaderCell}>Actions</th>
+                </tr>
+              </thead>
+              <tbody style={styles.tableBody}>
+                {filteredResults.map((result) => (
+                  <tr key={result.id} style={styles.tableRow}>
+                    <td style={styles.tableCell}>{result.contractor}</td>
+                    <td style={styles.tableCell}>{result.documentType}</td>
+                    <td style={styles.tableCell}>
+                      <small style={{ color: '#666' }}>{result.path}</small>
+                    </td>
+                    <td style={styles.tableCell}>{result.processing}</td>
+                    <td style={styles.tableCell}>
+                      <span style={{
+                        ...styles.badge,
+                        backgroundColor: result.score >= 85 ? '#d4edda' : result.score >= 70 ? '#fff3cd' : '#f8d7da',
+                        color: result.score >= 85 ? '#155724' : result.score >= 70 ? '#856404' : '#721c24'
+                      }}>
+                        {result.score}%
+                      </span>
+                    </td>
+                    <td style={styles.tableCell}>
+                      <div style={{
+                        width: '100px',
+                        height: '8px',
+                        backgroundColor: '#e9ecef',
+                        borderRadius: '4px',
+                        overflow: 'hidden'
+                      }}>
+                        <div
+                          style={{
+                            width: `${result.confidence}%`,
+                            height: '100%',
+                            backgroundColor: result.confidence >= 80 ? '#28a745' : result.confidence >= 60 ? '#ffc107' : '#dc3545'
+                          }}
+                        ></div>
+                      </div>
+                      <small style={{ color: '#666', marginTop: '4px', display: 'block' }}>
+                        {result.confidence}%
+                      </small>
+                    </td>
+                    <td style={styles.tableCell}>
+                      <small style={{ color: '#666' }}>{result.commentary}</small>
+                    </td>
+                    <td style={{...styles.tableCell, display: 'flex', gap: '4px'}}>
+                      <button
+                        style={{
+                          ...styles.button,
+                          backgroundColor: '#f8f9fa',
+                          color: '#007bff',
+                          border: '1px solid #007bff',
+                          padding: '4px 8px',
+                          fontSize: '12px'
+                        }}
+                      >
+                        View
+                      </button>
+                      <button
+                        style={{
+                          ...styles.button,
+                          backgroundColor: '#f8f9fa',
+                          color: '#6c757d',
+                          border: '1px solid #6c757d',
+                          padding: '4px 8px',
+                          fontSize: '12px'
+                        }}
+                      >
+                        Copy
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {filteredResults.map((result) => (
-                    <tr key={result.id}>
-                      <td>{result.contractor}</td>
-                      <td>{result.documentType}</td>
-                      <td><small className="text-muted">{result.path}</small></td>
-                      <td>{result.processing}</td>
-                      <td>
-                        <span className={`score-badge ${getScoreClass(result.score)}`}>
-                          {result.score}%
-                        </span>
-                      </td>
-                      <td>
-                        <div className="confidence-bar">
-                          <div 
-                            className="confidence-fill" 
-                            style={{ width: `${result.confidence}%` }}
-                          ></div>
-                        </div>
-                        <small>{result.confidence}%</small>
-                      </td>
-                      <td><small>{result.commentary}</small></td>
-                      <td>
-                        <Button size="sm" variant="outline-primary" className="me-1">
-                          View
-                        </Button>
-                        <Button size="sm" variant="outline-secondary">
-                          Copy
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </div>
-          </Card.Body>
-        </Card>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      {/* Generic Modal */}
-      <Modal show={showModal} onHide={closeModal} size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title>{modalTitle}</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p>This would contain the form for {modalTitle.toLowerCase()}.</p>
-          <p>File upload areas and form fields would be implemented here.</p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={closeModal}>
-            Close
-          </Button>
-          <Button variant="primary" onClick={closeModal}>
-            Save Changes
-          </Button>
-        </Modal.Footer>
-      </Modal>
+      {/* Document Upload Modal */}
+      <DocumentUploadModal
+        show={showDocumentUploadModal}
+        onHide={() => setShowDocumentUploadModal(false)}
+        onUploadComplete={handleDocumentUploadComplete}
+        sectionName={currentSection}
+        contractorName={selectedContractor?.name || ''}
+        projectId="default"
+      />
+
+      {/* Contractor Details Modal */}
+      <ContractorDetailsModal
+        show={showContractorDetailsModal}
+        onHide={() => setShowContractorDetailsModal(false)}
+        contractor={selectedContractor}
+        onSave={handleContractorSave}
+        isNew={!selectedContractor}
+      />
 
       {/* MANDATORY: Accordion Integration */}
       {isSettingsInitialized ? (

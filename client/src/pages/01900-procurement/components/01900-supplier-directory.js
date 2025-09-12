@@ -1,31 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  Card,
-  Button,
-  Alert,
-  Row,
-  Col,
-  Badge,
-  Spinner,
-  Modal,
-  Form,
-  Accordion,
-  Table,
-  InputGroup,
-  Dropdown,
-  ProgressBar,
-  OverlayTrigger,
-  Popover,
-  Toast,
-  ToastContainer,
-} from "react-bootstrap";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import { useModalContext } from "@components/modal/context/00170-ModalContext.js";
+import VoiceCallModal from './modals/01900-VoiceCallModal.js';
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
 import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
-import "../css/01900-supplier-directory.css";
 
 const SupplierDirectoryPage = () => {
   // State management
@@ -42,6 +21,7 @@ const SupplierDirectoryPage = () => {
   const [showSupplierDetailModal, setShowSupplierDetailModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showVoiceCallModal, setShowVoiceCallModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editFormData, setEditFormData] = useState({});
@@ -72,8 +52,6 @@ const SupplierDirectoryPage = () => {
 
   // Toast notifications
   const [toasts, setToasts] = useState([]);
-
-  const { openModal, closeModal } = useModalContext();
 
   // Supplier types configuration
   const supplierTypes = [
@@ -931,48 +909,292 @@ const SupplierDirectoryPage = () => {
     });
   };
 
+  // Custom CSS styles
+  const styles = {
+    container: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      padding: '20px',
+      backgroundColor: '#f8f9fa',
+      minHeight: '100vh'
+    },
+    header: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '24px',
+      padding: '16px',
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    title: {
+      margin: 0,
+      color: '#333',
+      fontWeight: 600
+    },
+    subtitle: {
+      margin: '4px 0 0 0',
+      color: '#666',
+      fontSize: '14px'
+    },
+    buttonGroup: {
+      display: 'flex',
+      gap: '12px'
+    },
+    button: {
+      padding: '8px 16px',
+      borderRadius: '4px',
+      border: '1px solid #ddd',
+      backgroundColor: '#007bff',
+      color: 'white',
+      cursor: 'pointer',
+      fontSize: '14px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px'
+    },
+    buttonSecondary: {
+      backgroundColor: '#6c757d',
+      color: 'white'
+    },
+    buttonSuccess: {
+      backgroundColor: '#28a745',
+      color: 'white'
+    },
+    buttonInfo: {
+      backgroundColor: '#17a2b8',
+      color: 'white'
+    },
+    buttonDanger: {
+      backgroundColor: '#dc3545',
+      color: 'white'
+    },
+    buttonWarning: {
+      backgroundColor: '#ffc107',
+      color: '#212529'
+    },
+    statsContainer: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+      gap: '16px',
+      marginBottom: '24px'
+    },
+    statCard: {
+      backgroundColor: 'white',
+      padding: '16px',
+      borderRadius: '8px',
+      textAlign: 'center',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    statIcon: {
+      fontSize: '24px',
+      marginBottom: '8px'
+    },
+    statTitle: {
+      margin: '0 0 8px 0',
+      fontSize: '14px',
+      color: '#666'
+    },
+    statValue: {
+      margin: '0 0 4px 0',
+      fontSize: '20px',
+      fontWeight: 'bold'
+    },
+    statSubtitle: {
+      margin: 0,
+      fontSize: '12px',
+      color: '#999'
+    },
+    card: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+      marginBottom: '24px'
+    },
+    cardHeader: {
+      padding: '16px',
+      borderBottom: '1px solid #eee',
+      backgroundColor: '#f8f9fa',
+      borderRadius: '8px 8px 0 0'
+    },
+    cardTitle: {
+      margin: 0,
+      fontSize: '18px',
+      color: '#333'
+    },
+    cardBody: {
+      padding: '16px'
+    },
+    formGroup: {
+      marginBottom: '16px'
+    },
+    formLabel: {
+      display: 'block',
+      marginBottom: '4px',
+      fontWeight: '500',
+      color: '#333'
+    },
+    formControl: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px'
+    },
+    formSelect: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px',
+      backgroundColor: 'white'
+    },
+    row: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      margin: '0 -8px'
+    },
+    col: {
+      padding: '0 8px',
+      flex: 1,
+      minWidth: '200px'
+    },
+    table: {
+      width: '100%',
+      borderCollapse: 'collapse',
+      backgroundColor: 'white'
+    },
+    tableHeader: {
+      backgroundColor: 'white',
+      borderBottom: '2px solid #dee2e6'
+    },
+    tableHeaderCell: {
+      padding: '12px 16px',
+      textAlign: 'left',
+      fontWeight: '600',
+      color: '#000000',
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableBody: {
+      backgroundColor: 'white'
+    },
+    tableRow: {
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableCell: {
+      padding: '12px 16px',
+      verticalAlign: 'top',
+      color: '#000000'
+    },
+    badge: {
+      display: 'inline-block',
+      padding: '4px 8px',
+      borderRadius: '4px',
+      fontSize: '12px',
+      fontWeight: '500',
+      textTransform: 'capitalize'
+    },
+    badgeSuccess: {
+      backgroundColor: '#d4edda',
+      color: '#155724'
+    },
+    badgeDanger: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24'
+    },
+    badgeWarning: {
+      backgroundColor: '#fff3cd',
+      color: '#856404'
+    },
+    badgeInfo: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460'
+    },
+    modal: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000
+    },
+    modalContent: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+      maxWidth: '600px',
+      width: '90%',
+      maxHeight: '90vh',
+      overflowY: 'auto'
+    },
+    modalHeader: {
+      padding: '16px 24px',
+      borderBottom: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    },
+    modalTitle: {
+      margin: 0,
+      fontSize: '18px',
+      fontWeight: '500'
+    },
+    modalClose: {
+      background: 'none',
+      border: 'none',
+      fontSize: '24px',
+      cursor: 'pointer',
+      color: '#999'
+    },
+    modalBody: {
+      padding: '24px'
+    },
+    modalFooter: {
+      padding: '16px 24px',
+      borderTop: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: '12px'
+    },
+    spinner: {
+      display: 'inline-block',
+      width: '20px',
+      height: '20px',
+      border: '2px solid #f3f3f3',
+      borderTop: '2px solid #007bff',
+      borderRadius: '50%',
+      animation: 'spin 1s linear infinite'
+    },
+    '@keyframes spin': {
+      '0%': { transform: 'rotate(0deg)' },
+      '100%': { transform: 'rotate(360deg)' }
+    }
+  };
+
   if (isLoading && suppliers.length === 0) {
     return (
-      <div
-        className="d-flex justify-content-center align-items-center"
-        style={{ minHeight: "300px" }}
-      >
-        <div className="text-center">
-          <Spinner animation="border" role="status" className="mb-3" />
-          <div>Loading Supplier Directory...</div>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: '300px'
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={styles.spinner}></div>
+          <div style={{ marginTop: '12px' }}>Loading Supplier Directory...</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="supplier-directory-container">
-      {/* Toast Container */}
-      <ToastContainer
-        position="top-end"
-        className="p-3 supplier-toast-container"
-        style={{ zIndex: 9999 }}
-      >
-        {toasts.map((toast) => (
-          <Toast
-            key={toast.id}
-            show={toast.show}
-            onClose={() =>
-              setToasts((prev) => prev.filter((t) => t.id !== toast.id))
-            }
-            delay={5000}
-            autohide
-            bg={toast.variant}
-            className="supplier-toast"
-          >
-            <Toast.Header closeButton={true}>
-              <strong className="me-auto">{toast.title}</strong>
-            </Toast.Header>
-            <Toast.Body className="text-white">{toast.message}</Toast.Body>
-          </Toast>
-        ))}
-      </ToastContainer>
-
+    <div style={styles.container}>
       {/* Accordion Component */}
       {isSettingsInitialized && (
         <AccordionProvider>
@@ -981,38 +1203,32 @@ const SupplierDirectoryPage = () => {
       )}
 
       {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4 p-4 supplier-directory-header">
+      <div style={styles.header}>
         <div>
-          <h4
-            className="mb-0"
-            style={{
-              color: "var(--text-color)",
-              fontWeight: "600",
-            }}
-          >
-            <i className="bi bi-people me-2"></i>Supplier Directory
+          <h4 style={styles.title}>
+            <span style={{ marginRight: '8px' }}>👥</span>Supplier Directory
           </h4>
-          <p className="mb-0 text-muted small">
+          <p style={styles.subtitle}>
             Comprehensive supplier management and approval system
           </p>
         </div>
-        <div className="d-flex gap-3">
-          <Button
-            variant="info"
+        <div style={styles.buttonGroup}>
+          <button
+            style={{...styles.button, ...styles.buttonInfo}}
             title="Import suppliers from file"
             onClick={() => setShowImportModal(true)}
           >
-            <i className="bi bi-upload me-2"></i>Import
-          </Button>
-          <Button
-            variant="success"
+            <span>📤</span>Import
+          </button>
+          <button
+            style={{...styles.button, ...styles.buttonSuccess}}
             title="Export supplier data"
             onClick={() => setShowExportModal(true)}
           >
-            <i className="bi bi-download me-2"></i>Export
-          </Button>
-          <Button
-            variant="info"
+            <span>📥</span>Export
+          </button>
+          <button
+            style={{...styles.button, ...styles.buttonInfo}}
             title="Sync contacts with external systems"
             onClick={() => addToast({
               title: "Sync Started",
@@ -1020,1432 +1236,532 @@ const SupplierDirectoryPage = () => {
               variant: "info",
             })}
           >
-            <i className="bi bi-arrow-repeat me-2"></i>Sync Contacts
-          </Button>
+            <span>🔄</span>Sync Contacts
+          </button>
           {selectedSuppliers.size > 0 && (
-            <Button
-              variant="primary"
+            <button
+              style={{...styles.button, ...styles.buttonPrimary}}
               title="Bulk approve selected suppliers"
               onClick={() => setShowBulkApprovalModal(true)}
             >
-              <i className="bi bi-check-circle me-2"></i>
+              <span>✅</span>
               Bulk Approve ({selectedSuppliers.size})
-            </Button>
+            </button>
           )}
-          <Button
-            variant="outline-primary"
+          <button
+            style={{...styles.button, ...styles.buttonSecondary}}
             title="Refresh supplier list"
             onClick={fetchSuppliers}
             disabled={isLoading}
           >
-            <i className="bi bi-arrow-clockwise me-2"></i>
+            <span>🔄</span>
             {isLoading ? "Refreshing..." : "Refresh"}
-          </Button>
+          </button>
         </div>
       </div>
 
       {/* Status Messages */}
       {error && (
-        <Alert
-          variant="danger"
-          dismissible
-          onClose={() => setError(null)}
-          className="mb-4"
-        >
+        <div style={{
+          backgroundColor: '#f8d7da',
+          color: '#721c24',
+          padding: '12px',
+          borderRadius: '4px',
+          marginBottom: '24px',
+          border: '1px solid #f5c6cb'
+        }}>
           {error}
-        </Alert>
+          <button
+            style={{
+              float: 'right',
+              background: 'none',
+              border: 'none',
+              color: '#721c24',
+              cursor: 'pointer',
+              fontSize: '18px'
+            }}
+            onClick={() => setError(null)}
+          >
+            ×
+          </button>
+        </div>
       )}
 
       {/* Statistics Cards */}
-      <Row className="g-4 mb-4">
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-people fs-1 text-primary mb-2 d-block"></i>
-            <h6 className="mb-1">Total Suppliers</h6>
-            <h4 className="mb-0 text-primary">{stats.totalSuppliers}</h4>
-            <small className="text-muted">Registered suppliers</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-check-circle fs-1 text-success mb-2 d-block"></i>
-            <h6 className="mb-1">Approved</h6>
-            <h4 className="mb-0 text-success">{stats.approvedSuppliers}</h4>
-            <small className="text-muted">Active suppliers</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-clock-history fs-1 text-warning mb-2 d-block"></i>
-            <h6 className="mb-1">Pending</h6>
-            <h4 className="mb-0 text-warning">{stats.pendingSuppliers}</h4>
-            <small className="text-muted">Awaiting approval</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-star fs-1 text-info mb-2 d-block"></i>
-            <h6 className="mb-1">Average Rating</h6>
-            <h4 className="mb-0 text-info">{stats.averageRating}</h4>
-            <small className="text-muted">Out of 5.0</small>
-          </div>
-        </Col>
-      </Row>
+      <div style={styles.statsContainer}>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#007bff'}}>👥</div>
+          <h6 style={styles.statTitle}>Total Suppliers</h6>
+          <h4 style={{...styles.statValue, color: '#007bff'}}>{stats.totalSuppliers}</h4>
+          <small style={styles.statSubtitle}>Registered suppliers</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#28a745'}}>✅</div>
+          <h6 style={styles.statTitle}>Approved</h6>
+          <h4 style={{...styles.statValue, color: '#28a745'}}>{stats.approvedSuppliers}</h4>
+          <small style={styles.statSubtitle}>Active suppliers</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#ffc107'}}>⏳</div>
+          <h6 style={styles.statTitle}>Pending</h6>
+          <h4 style={{...styles.statValue, color: '#ffc107'}}>{stats.pendingSuppliers}</h4>
+          <small style={styles.statSubtitle}>Awaiting approval</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#17a2b8'}}>⭐</div>
+          <h6 style={styles.statTitle}>Average Rating</h6>
+          <h4 style={{...styles.statValue, color: '#17a2b8'}}>{stats.averageRating}</h4>
+          <small style={styles.statSubtitle}>Out of 5.0</small>
+        </div>
+      </div>
 
       {/* Search and Filters */}
-      <div className="settings-card p-3 mb-4">
-        <Row className="g-3 align-items-end">
-          <Col md={3}>
-            <Form.Label>Search Suppliers</Form.Label>
-            <InputGroup>
-              <InputGroup.Text>
-                <i className="bi bi-search"></i>
-              </InputGroup.Text>
-              <Form.Control
-                type="text"
-                placeholder="Search by name, email, phone..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </InputGroup>
-          </Col>
-          <Col md={2}>
-            <Form.Label>Supplier Type</Form.Label>
-            <Form.Select
-              value={supplierTypeFilter}
-              onChange={(e) => setSupplierTypeFilter(e.target.value)}
-            >
-              {supplierTypes.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-          <Col md={2}>
-            <Form.Label>Status</Form.Label>
-            <Form.Select
-              value={approvalStatusFilter}
-              onChange={(e) => setApprovalStatusFilter(e.target.value)}
-            >
-              {approvalStatuses.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-          <Col md={3}>
-            <Form.Label>Project</Form.Label>
-            <Form.Select
-              value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
-            >
-              {projects.map((project) => (
-                <option key={project.value} value={project.value}>
-                  {project.label}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-          <Col md={2}>
-            <Button
-              variant="outline-secondary"
-              className="w-100"
-              onClick={() => {
-                setSearchTerm("");
-                setSupplierTypeFilter("all");
-                setApprovalStatusFilter("all");
-                setProjectFilter("all");
-              }}
-            >
-              Clear Filters
-            </Button>
-          </Col>
-        </Row>
-        <div className="mt-2 d-flex justify-content-between align-items-center">
-          <small className="text-muted">
-            Showing {filteredAndSortedSuppliers.length} of {suppliers.length} suppliers
-          </small>
-          <div className="d-flex gap-2 align-items-center">
-            {selectedSuppliers.size > 0 && (
-              <>
-                <Badge bg="primary" className="me-2">
-                  {selectedSuppliers.size} selected
-                </Badge>
-                <Button
-                  variant="success"
-                  size="sm"
-                  onClick={() => setShowBulkApprovalModal(true)}
-                  title="Bulk approve selected suppliers"
+      <div style={styles.card}>
+        <div style={styles.cardBody}>
+          <div style={styles.row}>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Search Suppliers</label>
+                <div style={{ display: 'flex' }}>
+                  <span style={{
+                    padding: '8px 12px',
+                    border: '1px solid #ddd',
+                    borderRight: 'none',
+                    borderRadius: '4px 0 0 4px',
+                    backgroundColor: '#f8f9fa'
+                  }}>🔍</span>
+                  <input
+                    type="text"
+                    style={styles.formControl}
+                    placeholder="Search by name, email, phone..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Supplier Type</label>
+                <select
+                  style={styles.formSelect}
+                  value={supplierTypeFilter}
+                  onChange={(e) => setSupplierTypeFilter(e.target.value)}
                 >
-                  <i className="bi bi-check-circle me-1"></i>
-                  Bulk Actions
-                </Button>
-                <Button
-                  variant="outline-secondary"
-                  size="sm"
-                  onClick={handleClearSelection}
-                  title="Clear selection"
+                  {supplierTypes.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Status</label>
+                <select
+                  style={styles.formSelect}
+                  value={approvalStatusFilter}
+                  onChange={(e) => setApprovalStatusFilter(e.target.value)}
                 >
-                  <i className="bi bi-x-circle me-1"></i>
-                  Clear
-                </Button>
-              </>
-            )}
-            <Button
-              variant={selectionMode ? "primary" : "outline-primary"}
-              size="sm"
-              onClick={() => setSelectionMode(!selectionMode)}
-              title="Toggle selection mode"
-            >
-              <i className="bi bi-check-square me-1"></i>
-              {selectionMode ? "Exit Selection" : "Select Mode"}
-            </Button>
+                  {approvalStatuses.map((status) => (
+                    <option key={status.value} value={status.value}>
+                      {status.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Project</label>
+                <select
+                  style={styles.formSelect}
+                  value={projectFilter}
+                  onChange={(e) => setProjectFilter(e.target.value)}
+                >
+                  {projects.map((project) => (
+                    <option key={project.value} value={project.value}>
+                      {project.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>&nbsp;</label>
+                <button
+                  style={{...styles.button, width: '100%'}}
+                  onClick={() => {
+                    setSearchTerm("");
+                    setSupplierTypeFilter("all");
+                    setApprovalStatusFilter("all");
+                    setProjectFilter("all");
+                  }}
+                >
+                  Clear Filters
+                </button>
+              </div>
+            </div>
+          </div>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: '12px'
+          }}>
+            <small style={{ color: '#666' }}>
+              Showing {filteredAndSortedSuppliers.length} of {suppliers.length} suppliers
+            </small>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              {selectedSuppliers.size > 0 && (
+                <>
+                  <span style={{
+                    backgroundColor: '#007bff',
+                    color: 'white',
+                    padding: '4px 8px',
+                    borderRadius: '4px',
+                    fontSize: '12px'
+                  }}>
+                    {selectedSuppliers.size} selected
+                  </span>
+                  <button
+                    style={{...styles.button, ...styles.buttonSuccess, fontSize: '12px', padding: '4px 8px'}}
+                    onClick={() => setShowBulkApprovalModal(true)}
+                    title="Bulk approve selected suppliers"
+                  >
+                    <span>✅</span>
+                    Bulk Actions
+                  </button>
+                  <button
+                    style={{...styles.button, ...styles.buttonSecondary, fontSize: '12px', padding: '4px 8px'}}
+                    onClick={handleClearSelection}
+                    title="Clear selection"
+                  >
+                    <span>❌</span>
+                    Clear
+                  </button>
+                </>
+              )}
+              <button
+                style={{
+                  ...styles.button,
+                  backgroundColor: selectionMode ? '#007bff' : '#6c757d',
+                  fontSize: '12px',
+                  padding: '4px 8px'
+                }}
+                onClick={() => setSelectionMode(!selectionMode)}
+                title="Toggle selection mode"
+              >
+                <span>☑️</span>
+                {selectionMode ? "Exit Selection" : "Select Mode"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Supplier Table */}
-      <Accordion defaultActiveKey="0" className="mb-4">
-        <Accordion.Item eventKey="0" className="settings-card">
-          <Accordion.Header>
-            <h5 className="mb-0" style={{ textAlign: "center", width: "100%" }}>
-              <i className="bi bi-table me-2"></i>Supplier Directory
-            </h5>
-          </Accordion.Header>
-          <Accordion.Body className="p-0">
-            {isLoading ? (
-              <div className="text-center py-4">
-                <Spinner animation="border" role="status" className="mb-3" />
-                <div>Loading suppliers...</div>
-              </div>
-            ) : filteredAndSortedSuppliers.length === 0 ? (
-              <div className="text-center py-4">
-                <i className="bi bi-people fs-1 text-muted mb-3 d-block"></i>
-                <p className="text-muted">
-                  No suppliers found matching your criteria.
-                </p>
-                <Button 
-                  variant="primary" 
-                  onClick={() => setShowAddSupplierModal(true)}
-                >
-                  <i className="bi bi-plus-circle me-2"></i>Add First Supplier
-                </Button>
-              </div>
-            ) : (
-              <div className="table-responsive">
-                <Table hover className="mb-0">
-                  <thead>
-                    <tr>
-                      {selectionMode && (
-                        <th style={{ width: "50px" }}>
-                          <Form.Check
-                            type="checkbox"
-                            checked={
-                              selectedSuppliers.size === filteredAndSortedSuppliers.length &&
-                              filteredAndSortedSuppliers.length > 0
-                            }
-                            onChange={handleSelectAll}
-                            title="Select all visible suppliers"
-                          />
-                        </th>
-                      )}
-                      <th 
-                        className={sortField === "name" ? "sorted" : ""}
-                        onClick={() => handleSort("name")}
-                        title="Click to sort by name"
-                      >
-                        Name{" "}
-                        {sortField === "name" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th 
-                        className={sortField === "contact_person" ? "sorted" : ""}
-                        onClick={() => handleSort("contact_person")}
-                        title="Click to sort by contact person"
-                      >
-                        Contact Person{" "}
-                        {sortField === "contact_person" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th 
-                        className={sortField === "email" ? "sorted" : ""}
-                        onClick={() => handleSort("email")}
-                        title="Click to sort by email"
-                      >
-                        Email{" "}
-                        {sortField === "email" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th 
-                        className={sortField === "phone" ? "sorted" : ""}
-                        onClick={() => handleSort("phone")}
-                        title="Click to sort by phone"
-                      >
-                        Phone{" "}
-                        {sortField === "phone" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th 
-                        className={sortField === "website" ? "sorted" : ""}
-                        onClick={() => handleSort("website")}
-                        title="Click to sort by website"
-                      >
-                        Website{" "}
-                        {sortField === "website" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th 
-                        className={sortField === "supplier_type" ? "sorted" : ""}
-                        onClick={() => handleSort("supplier_type")}
-                        title="Click to sort by type"
-                      >
-                        Type{" "}
-                        {sortField === "supplier_type" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th 
-                        className={sortField === "approval_status" ? "sorted" : ""}
-                        onClick={() => handleSort("approval_status")}
-                        title="Click to sort by status"
-                      >
-                        Status{" "}
-                        {sortField === "approval_status" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th 
-                        className={sortField === "rating" ? "sorted" : ""}
-                        onClick={() => handleSort("rating")}
-                        title="Click to sort by rating"
-                      >
-                        Rating{" "}
-                        {sortField === "rating" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th style={{ width: "150px" }}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredAndSortedSuppliers.map((supplier) => (
-                      <tr
-                        key={supplier.id}
-                        className={
-                          supplier.approval_status === "pending" ||
-                          supplier.approval_status === "under_review"
-                            ? "supplier-row-unapproved"
-                            : supplier.approval_status === "rejected"
-                              ? "supplier-row-rejected"
-                              : supplier.approval_status === "suspended"
-                                ? "supplier-row-suspended"
-                                : ""
-                        }
-                        style={{
-                          cursor: "pointer",
-                        }}
-                        onClick={() => {
-                          setSelectedSupplier(supplier);
-                          setShowSupplierDetailModal(true);
-                        }}
-                      >
-                        {selectionMode && (
-                          <td onClick={(e) => e.stopPropagation()}>
-                            <Form.Check
-                              type="checkbox"
-                              checked={selectedSuppliers.has(supplier.id)}
-                              onChange={() => handleSupplierSelect(supplier.id)}
-                            />
-                          </td>
-                        )}
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <i className={`bi ${supplierTypes.find(t => t.value === supplier.supplier_type)?.icon || 'bi-building'} me-2 text-primary`}></i>
-                            <div>
-                              <strong>{supplier.name}</strong>
-                              <br />
-                              <small className="text-muted">{supplier.project_name}</small>
-                            </div>
-                          </div>
-                        </td>
-                        <td>{supplier.contact_person}</td>
-                        <td>
-                          <a href={`mailto:${supplier.email}`} onClick={(e) => e.stopPropagation()}>
-                            {supplier.email}
-                          </a>
-                        </td>
-                        <td>
-                          <a href={`tel:${supplier.phone}`} onClick={(e) => e.stopPropagation()}>
-                            {supplier.phone}
-                          </a>
-                        </td>
-                        <td>
-                          {supplier.website && (
-                            <a href={supplier.website.startsWith('http') ? supplier.website : `https://${supplier.website}`} 
-                               target="_blank" 
-                               rel="noopener noreferrer"
-                               onClick={(e) => e.stopPropagation()}>
-                              {supplier.website.replace('https://', '').replace('http://', '').split('/')[0]}
-                            </a>
-                          )}
-                        </td>
-                        <td>
-                          <Badge bg="info" className="text-capitalize">
-                            {supplier.supplier_type.replace('_', ' ')}
-                          </Badge>
-                        </td>
-                        <td>
-                          <Badge 
-                            bg={approvalStatuses.find(s => s.value === supplier.approval_status)?.color || "secondary"}
-                            className="text-capitalize"
-                          >
-                            {supplier.approval_status.replace('_', ' ')}
-                          </Badge>
-                        </td>
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <div className="me-2">
-                              {[...Array(5)].map((_, i) => (
-                                <i
-                                  key={i}
-                                  className={`bi bi-star${i < Math.floor(supplier.rating) ? "-fill" : ""} text-warning`}
-                                  style={{ fontSize: "12px" }}
-                                ></i>
-                              ))}
-                            </div>
-                            <small>{supplier.rating}</small>
-                          </div>
-                        </td>
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <div className="d-flex gap-1">
-                            {supplier.approval_status === "pending" && (
-                              <>
-                                <Button
-                                  variant="success"
-                                  size="sm"
-                                  onClick={() => handleApprovalAction(supplier, "approved")}
-                                  title="Approve supplier"
-                                >
-                                  <i className="bi bi-check"></i>
-                                </Button>
-                                <Button
-                                  variant="danger"
-                                  size="sm"
-                                  onClick={() => handleApprovalAction(supplier, "rejected")}
-                                  title="Reject supplier"
-                                >
-                                  <i className="bi bi-x"></i>
-                                </Button>
-                              </>
-                            )}
-                            <Dropdown>
-                              <Dropdown.Toggle variant="outline-secondary" size="sm">
-                                <i className="bi bi-three-dots"></i>
-                              </Dropdown.Toggle>
-                              <Dropdown.Menu>
-                                <Dropdown.Item
-                                  onClick={() => {
-                                    setSelectedSupplier(supplier);
-                                    setShowSupplierDetailModal(true);
-                                  }}
-                                >
-                                  <i className="bi bi-eye me-2"></i>View Details
-                                </Dropdown.Item>
-                                <Dropdown.Divider />
-                                {supplier.approval_status !== "approved" && (
-                                  <Dropdown.Item
-                                    onClick={() => handleApprovalAction(supplier, "approved")}
-                                  >
-                                    <i className="bi bi-check-circle me-2 text-success"></i>Approve
-                                  </Dropdown.Item>
-                                )}
-                                {supplier.approval_status !== "rejected" && (
-                                  <Dropdown.Item
-                                    onClick={() => handleApprovalAction(supplier, "rejected")}
-                                  >
-                                    <i className="bi bi-x-circle me-2 text-danger"></i>Reject
-                                  </Dropdown.Item>
-                                )}
-                                {supplier.approval_status !== "under_review" && (
-                                  <Dropdown.Item
-                                    onClick={() => handleApprovalAction(supplier, "under_review")}
-                                  >
-                                    <i className="bi bi-clock me-2 text-info"></i>Mark for Review
-                                  </Dropdown.Item>
-                                )}
-                                <Dropdown.Divider />
-                                <Dropdown.Item
-                                  onClick={() => console.log("Edit supplier:", supplier.id)}
-                                >
-                                  <i className="bi bi-pencil me-2"></i>Edit
-                                </Dropdown.Item>
-                              </Dropdown.Menu>
-                            </Dropdown>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-            )}
-          </Accordion.Body>
-        </Accordion.Item>
-      </Accordion>
-
-      {/* Add Supplier Modal */}
-      <Modal
-        show={showAddSupplierModal}
-        onHide={() => setShowAddSupplierModal(false)}
-        size="lg"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            <i className="bi bi-plus-circle me-2"></i>Add to Directory
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Form>
-            <Row className="g-3">
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Supplier Name *</Form.Label>
-                  <Form.Control type="text" placeholder="Enter supplier name" required />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Contact Person *</Form.Label>
-                  <Form.Control type="text" placeholder="Enter contact person" required />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Email *</Form.Label>
-                  <Form.Control type="email" placeholder="Enter email address" required />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Phone *</Form.Label>
-                  <Form.Control type="tel" placeholder="Enter phone number" required />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Supplier Type *</Form.Label>
-                  <Form.Select required>
-                    <option value="">Select type...</option>
-                    {supplierTypes.filter(t => t.value !== "all").map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Associated Project</Form.Label>
-                  <Form.Select>
-                    <option value="">Select project...</option>
-                    {projects.filter(p => p.value !== "all").map((project) => (
-                      <option key={project.value} value={project.value}>
-                        {project.label}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-              <Col md={12}>
-                <Form.Group>
-                  <Form.Label>Address</Form.Label>
-                  <Form.Control as="textarea" rows={2} placeholder="Enter full address" />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Tax Number</Form.Label>
-                  <Form.Control type="text" placeholder="Enter tax/VAT number" />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Initial Status</Form.Label>
-                  <Form.Select defaultValue="pending">
-                    {approvalStatuses.filter(s => s.value !== "all").map((status) => (
-                      <option key={status.value} value={status.value}>
-                        {status.label}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-            </Row>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowAddSupplierModal(false)}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={() => {
-            // Handle add supplier logic here
-            setShowAddSupplierModal(false);
-            addToast({
-              title: "Supplier Added",
-              message: "Supplier has been added to the directory",
-              variant: "success",
-            });
-          }}>
-            <i className="bi bi-plus-circle me-2"></i>Add Supplier
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Bulk Approval Modal */}
-      <Modal
-        show={showBulkApprovalModal}
-        onHide={() => setShowBulkApprovalModal(false)}
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            <i className="bi bi-check-circle me-2"></i>Bulk Approval Actions
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <div className="mb-3">
-            <h6>Selected Suppliers ({selectedSuppliers.size}):</h6>
-            <div
-              className="p-3 bg-light rounded"
-              style={{ maxHeight: "200px", overflowY: "auto" }}
-            >
-              {filteredAndSortedSuppliers
-                .filter((s) => selectedSuppliers.has(s.id))
-                .map((supplier) => (
-                  <div
-                    key={supplier.id}
-                    className="d-flex justify-content-between align-items-center mb-2 p-2 bg-white rounded"
-                  >
-                    <div>
-                      <strong>{supplier.name}</strong>
-                      <br />
-                      <small className="text-muted">
-                        {supplier.contact_person} • {supplier.supplier_type}
-                      </small>
-                    </div>
-                    <Badge
-                      bg={
-                        approvalStatuses.find((s) => s.value === supplier.approval_status)
-                          ?.color || "secondary"
-                      }
-                    >
-                      {supplier.approval_status}
-                    </Badge>
-                  </div>
-                ))}
-            </div>
-          </div>
-          
-          <div className="d-grid gap-2">
-            <Button
-              variant="success"
-              onClick={() => handleBulkApproval("approved")}
-            >
-              <i className="bi bi-check-circle me-2"></i>
-              Approve All Selected ({selectedSuppliers.size})
-            </Button>
-            <Button
-              variant="info"
-              onClick={() => handleBulkApproval("under_review")}
-            >
-              <i className="bi bi-clock me-2"></i>
-              Mark for Review ({selectedSuppliers.size})
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => handleBulkApproval("rejected")}
-            >
-              <i className="bi bi-x-circle me-2"></i>
-              Reject All Selected ({selectedSuppliers.size})
-            </Button>
-          </div>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowBulkApprovalModal(false)}>
-            Cancel
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Enhanced Supplier Detail/Edit Modal */}
-      <Modal
-        show={showSupplierDetailModal}
-        onHide={() => {
-          setShowSupplierDetailModal(false);
-          handleCancelEdit();
-        }}
-        className="supplier-edit-modal-enhanced"
-        backdrop="static"
-        keyboard={false}
-      >
-        <Modal.Header closeButton>
-          <Modal.Title className="text-black">
-            <i className="bi bi-building me-2 text-black"></i>
-            {isEditMode ? "Edit Supplier" : "Supplier Details"}
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {selectedSupplier && (
-            <Row className="g-4">
-              <Col md={8}>
-                <Card>
-                  <Card.Header className="bg-primary text-white">
-                    <h5 className="mb-0 text-white">
-                      {isEditMode ? (
-                        <Form.Control
-                          type="text"
-                          value={editFormData.name || ''}
-                          onChange={(e) => handleEditInputChange('name', e.target.value)}
-                          className="form-control-lg fw-bold text-black"
-                          style={{ color: '#000000 !important' }}
-                        />
-                      ) : (
-                        selectedSupplier.name
-                      )}
-                      {!isEditMode && (
-                        <Badge
-                          bg={
-                            approvalStatuses.find(
-                              (s) => s.value === selectedSupplier.approval_status
-                            )?.color || "secondary"
-                          }
-                          className="ms-2"
-                        >
-                          {selectedSupplier.approval_status.replace("_", " ")}
-                        </Badge>
-                      )}
-                    </h5>
-                  </Card.Header>
-                  <Card.Body>
-                    <Row className="g-3">
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Contact Person:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Control
-                            type="text"
-                            value={editFormData.contact_person || ''}
-                            onChange={(e) => handleEditInputChange('contact_person', e.target.value)}
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          />
-                        ) : (
-                          <p className="mb-0 text-black">{selectedSupplier.contact_person}</p>
-                        )}
-                      </Col>
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Email:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Control
-                            type="email"
-                            value={editFormData.email || ''}
-                            onChange={(e) => handleEditInputChange('email', e.target.value)}
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          />
-                        ) : (
-                          <p className="mb-0">
-                            <a href={`mailto:${selectedSupplier.email}`} className="text-black">
-                              {selectedSupplier.email}
-                            </a>
-                          </p>
-                        )}
-                      </Col>
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Phone:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Control
-                            type="tel"
-                            value={editFormData.phone || ''}
-                            onChange={(e) => handleEditInputChange('phone', e.target.value)}
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          />
-                        ) : (
-                          <p className="mb-0">
-                            <a href={`tel:${selectedSupplier.phone}`} className="text-black">
-                              {selectedSupplier.phone}
-                            </a>
-                          </p>
-                        )}
-                      </Col>
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Website:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Control
-                            type="url"
-                            value={editFormData.website || ''}
-                            onChange={(e) => handleEditInputChange('website', e.target.value)}
-                            placeholder="https://example.com"
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          />
-                        ) : (
-                          <p className="mb-0">
-                            {selectedSupplier.website && (
-                              <a 
-                                href={selectedSupplier.website.startsWith('http') ? selectedSupplier.website : `https://${selectedSupplier.website}`}
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="text-black"
-                              >
-                                {selectedSupplier.website}
-                              </a>
-                            )}
-                          </p>
-                        )}
-                      </Col>
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Supplier Type:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Select
-                            value={editFormData.supplier_type || ''}
-                            onChange={(e) => handleEditInputChange('supplier_type', e.target.value)}
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          >
-                            {supplierTypes.filter(t => t.value !== "all").map((type) => (
-                              <option key={type.value} value={type.value} className="text-black">
-                                {type.label}
-                              </option>
-                            ))}
-                          </Form.Select>
-                        ) : (
-                          <p className="mb-0 text-capitalize text-black">
-                            {selectedSupplier.supplier_type.replace("_", " ")}
-                          </p>
-                        )}
-                      </Col>
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Compliance Status:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Select
-                            value={editFormData.compliance_status || ''}
-                            onChange={(e) => handleEditInputChange('compliance_status', e.target.value)}
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          >
-                            {complianceStatuses.map((status) => (
-                              <option key={status.value} value={status.value} className="text-black">
-                                {status.label}
-                              </option>
-                            ))}
-                          </Form.Select>
-                        ) : (
-                          <p className="mb-0">
-                            <Badge
-                              bg={
-                                complianceStatuses.find(s => s.value === selectedSupplier.compliance_status)?.color || "warning"
-                              }
-                            >
-                              {selectedSupplier.compliance_status.replace("_", " ")}
-                            </Badge>
-                          </p>
-                        )}
-                      </Col>
-                      <Col md={12}>
-                        <Form.Label className="fw-bold text-black">Address:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Control
-                            as="textarea"
-                            rows={2}
-                            value={editFormData.address || ''}
-                            onChange={(e) => handleEditInputChange('address', e.target.value)}
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          />
-                        ) : (
-                          <p className="mb-0 text-black">{selectedSupplier.address}</p>
-                        )}
-                      </Col>
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Tax Number:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Control
-                            type="text"
-                            value={editFormData.tax_number || ''}
-                            onChange={(e) => handleEditInputChange('tax_number', e.target.value)}
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          />
-                        ) : (
-                          <p className="mb-0 text-black">{selectedSupplier.tax_number}</p>
-                        )}
-                      </Col>
-                      <Col md={6}>
-                        <Form.Label className="fw-bold text-black">Goods & Services:</Form.Label>
-                        {isEditMode ? (
-                          <Form.Control
-                            as="textarea"
-                            rows={1}
-                            value={editFormData.goods_services || ''}
-                            onChange={(e) => handleEditInputChange('goods_services', e.target.value)}
-                            placeholder="Describe goods and services provided"
-                            className="text-black"
-                            style={{ color: '#000000 !important' }}
-                          />
-                        ) : (
-                          <p className="mb-0 text-black">{selectedSupplier.goods_services}</p>
-                        )}
-                      </Col>
-                    </Row>
-
-                    {/* Associated Projects Multi-Select Section */}
-                    <div className="mt-4 border-top pt-4">
-                      <Form.Label className="fw-bold text-black mb-3">
-                        <i className="bi bi-diagram-3 me-2"></i>Associated Projects:
-                      </Form.Label>
-                      {isEditMode ? (
-                        <div className="projects-multi-select p-3 border rounded" style={{ maxHeight: "300px", overflowY: "auto" }}>
-                          {availableProjects.length === 0 ? (
-                            <p className="text-muted text-black">Loading projects...</p>
-                          ) : (
-                            availableProjects.map((project) => (
-                              <Form.Check
-                                key={project.id}
-                                type="checkbox"
-                                id={`project-${project.id}`}
-                                label={
-                                  <div className="text-black">
-                                    <strong className="text-black">{project.name}</strong>
-                                    {project.project_code && (
-                                      <Badge bg="info" className="ms-2">{project.project_code}</Badge>
-                                    )}
-                                    {project.description && (
-                                      <div className="small text-muted text-black mt-1">{project.description}</div>
-                                    )}
-                                  </div>
-                                }
-                                checked={selectedProjects.includes(project.id)}
-                                onChange={() => handleProjectToggle(project.id)}
-                                className="mb-3 text-black"
-                              />
-                            ))
-                          )}
-                          {selectedProjects.length > 0 && (
-                            <div className="mt-3 pt-3 border-top">
-                              <small className="text-muted text-black">
-                                Selected {selectedProjects.length} project{selectedProjects.length !== 1 ? 's' : ''}
-                              </small>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="projects-display">
-                          {selectedSupplier.project_name ? (
-                            <div className="d-flex align-items-center">
-                              <i className="bi bi-folder me-2 text-primary"></i>
-                              <div>
-                                <h6 className="mb-0 text-primary text-black">{selectedSupplier.project_name}</h6>
-                                <small className="text-muted text-black">Project ID: {selectedSupplier.project_id}</small>
-                              </div>
-                            </div>
-                          ) : (
-                            <p className="text-muted text-black mb-0">No projects assigned</p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </Card.Body>
-                </Card>
-              </Col>
-              <Col md={4}>
-                <Card>
-                  <Card.Header>
-                    <h6 className="mb-0 text-black">Performance Metrics</h6>
-                  </Card.Header>
-                  <Card.Body>
-                    <div className="text-center mb-3">
-                      <div className="display-4 text-warning">
-                        {selectedSupplier.rating}
-                      </div>
-                      <div className="mb-2">
-                        {[...Array(5)].map((_, i) => (
-                          <i
-                            key={i}
-                            className={`bi bi-star${
-                              i < Math.floor(selectedSupplier.rating) ? "-fill" : ""
-                            } text-warning`}
-                          ></i>
-                        ))}
-                      </div>
-                      <small className="text-muted text-black">Average Rating</small>
-                    </div>
-                    
-                    <div className="border-top pt-3">
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span className="text-black">Completed Projects:</span>
-                        <Badge bg="info">{selectedSupplier.completed_projects}</Badge>
-                      </div>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span className="text-black">Registration Date:</span>
-                        <small className="text-black">{selectedSupplier.registration_date}</small>
-                      </div>
-                      <div className="d-flex justify-content-between align-items-center">
-                        <span className="text-black">Last Activity:</span>
-                        <small className="text-black">{selectedSupplier.last_activity}</small>
-                      </div>
-                    </div>
-                  </Card.Body>
-                </Card>
-                
-                {!isEditMode && (
-                  <Card className="mt-3">
-                    <Card.Header>
-                      <h6 className="mb-0 text-black">Quick Actions</h6>
-                    </Card.Header>
-                    <Card.Body>
-                      <div className="d-grid gap-2">
-                        {selectedSupplier.approval_status === "pending" && (
-                          <>
-                            <Button
-                              variant="success"
-                              size="sm"
-                              onClick={() => {
-                                handleApprovalAction(selectedSupplier, "approved");
-                              }}
-                            >
-                              <i className="bi bi-check-circle me-2"></i>Approve
-                            </Button>
-                            <Button
-                              variant="danger"
-                              size="sm"
-                              onClick={() => {
-                                handleApprovalAction(selectedSupplier, "rejected");
-                              }}
-                            >
-                              <i className="bi bi-x-circle me-2"></i>Reject
-                            </Button>
-                          </>
-                        )}
-                        <Button
-                          variant="info"
-                          size="sm"
-                          onClick={() => handleApprovalAction(selectedSupplier, "under_review")}
-                        >
-                          <i className="bi bi-clock me-2"></i>Mark for Review
-                        </Button>
-                      </div>
-                    </Card.Body>
-                  </Card>
-                )}
-              </Col>
-            </Row>
-          )}
-        </Modal.Body>
-        <Modal.Footer>
-          <div className="d-flex justify-content-between w-100">
-            <div className="d-flex gap-2">
-              {!isEditMode ? (
-                <Button 
-                  variant="outline-primary"
-                  onClick={() => handleEditSupplier(selectedSupplier)}
-                >
-                  <i className="bi bi-pencil me-2"></i>Edit Supplier
-                </Button>
-              ) : (
-                <>
-                  <Button variant="success" onClick={handleSaveSupplier}>
-                    <i className="bi bi-check-lg me-2"></i>Save Changes
-                  </Button>
-                  <Button variant="outline-secondary" onClick={handleCancelEdit}>
-                    <i className="bi bi-x-lg me-2"></i>Cancel
-                  </Button>
-                </>
-              )}
-            </div>
-            <Button 
-              variant="secondary" 
-              onClick={() => {
-                setShowSupplierDetailModal(false);
-                handleCancelEdit();
-              }}
-            >
-              <i className="bi bi-arrow-left me-2"></i>Close
-            </Button>
-          </div>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Export Modal */}
-      <Modal
-        show={showExportModal}
-        onHide={() => setShowExportModal(false)}
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            <i className="bi bi-download me-2"></i>Export Supplier Data
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <div className="text-center mb-4">
-            <p>Export {filteredAndSortedSuppliers.length} suppliers in your preferred format:</p>
-          </div>
-          <div className="d-grid gap-2">
-            <Button
-              variant="outline-primary"
-              onClick={() => handleExport("csv")}
-              className="text-start"
-            >
-              <i className="bi bi-filetype-csv me-3"></i>
-              <div>
-                <strong>CSV Format</strong>
-                <br />
-                <small className="text-muted">Compatible with Excel and Google Sheets</small>
-              </div>
-            </Button>
-            <Button
-              variant="outline-primary"
-              onClick={() => handleExport("excel")}
-              className="text-start"
-            >
-              <i className="bi bi-file-earmark-excel me-3"></i>
-              <div>
-                <strong>Excel Format</strong>
-                <br />
-                <small className="text-muted">Native Excel file with formatting</small>
-              </div>
-            </Button>
-            <Button
-              variant="outline-primary"
-              onClick={() => handleExport("pdf")}
-              className="text-start"
-            >
-              <i className="bi bi-filetype-pdf me-3"></i>
-              <div>
-                <strong>PDF Report</strong>
-                <br />
-                <small className="text-muted">Formatted report for printing</small>
-              </div>
-            </Button>
-          </div>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowExportModal(false)}>
-            Cancel
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Import Modal */}
-      <Modal
-        show={showImportModal}
-        onHide={() => {
-          setShowImportModal(false);
-          resetImport();
-        }}
-        size="xl"
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            <i className="bi bi-upload me-2"></i>Import Suppliers
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {importStep === 'upload' && (
-            <div>
-              <div className="text-center mb-4">
-                <i className="bi bi-cloud-upload fs-1 text-primary mb-3 d-block"></i>
-                <h5>Upload Supplier Data</h5>
-                <p className="text-muted">
-                  Import suppliers from CSV or JSON files. Supported formats include Excel exports and standard data files.
-                </p>
-              </div>
-              
-              <div className="mb-4">
-                <Form.Group>
-                  <Form.Label>Select File</Form.Label>
-                  <Form.Control
-                    type="file"
-                    accept=".csv,.json"
-                    onChange={handleFileUpload}
-                    className="mb-2"
-                  />
-                  <Form.Text className="text-muted">
-                    Supported formats: CSV (.csv), JSON (.json). Maximum file size: 10MB
-                  </Form.Text>
-                </Form.Group>
-              </div>
-
-              <Alert variant="info">
-                <Alert.Heading><i className="bi bi-info-circle me-2"></i>Import Tips</Alert.Heading>
-                <ul className="mb-0">
-                  <li>Ensure your file has headers in the first row</li>
-                  <li>Required fields: Name, Email</li>
-                  <li>Optional fields: Contact Person, Phone, Type, Address, Tax Number</li>
-                  <li>All imported suppliers will be set to "Pending" status for review</li>
-                </ul>
-              </Alert>
-            </div>
-          )}
-
-          {importStep === 'mapping' && (
-            <div>
-              <div className="mb-4">
-                <h5>Field Mapping</h5>
-                <p className="text-muted">
-                  Map your file columns to supplier fields. Required fields are marked with an asterisk (*).
-                </p>
-              </div>
-
-              <Row className="g-3">
-                <Col md={6}>
-                  <Form.Group>
-                    <Form.Label>Supplier Name *</Form.Label>
-                    <Form.Select
-                      value={importMapping.name || ''}
-                      onChange={(e) => handleImportMappingChange('name', e.target.value)}
-                    >
-                      <option value="">Select column...</option>
-                      {Object.keys(importData[0] || {}).map(field => (
-                        <option key={field} value={field}>{field}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={6}>
-                  <Form.Group>
-                    <Form.Label>Email *</Form.Label>
-                    <Form.Select
-                      value={importMapping.email || ''}
-                      onChange={(e) => handleImportMappingChange('email', e.target.value)}
-                    >
-                      <option value="">Select column...</option>
-                      {Object.keys(importData[0] || {}).map(field => (
-                        <option key={field} value={field}>{field}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={6}>
-                  <Form.Group>
-                    <Form.Label>Contact Person</Form.Label>
-                    <Form.Select
-                      value={importMapping.contact_person || ''}
-                      onChange={(e) => handleImportMappingChange('contact_person', e.target.value)}
-                    >
-                      <option value="">Select column...</option>
-                      {Object.keys(importData[0] || {}).map(field => (
-                        <option key={field} value={field}>{field}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={6}>
-                  <Form.Group>
-                    <Form.Label>Phone</Form.Label>
-                    <Form.Select
-                      value={importMapping.phone || ''}
-                      onChange={(e) => handleImportMappingChange('phone', e.target.value)}
-                    >
-                      <option value="">Select column...</option>
-                      {Object.keys(importData[0] || {}).map(field => (
-                        <option key={field} value={field}>{field}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={6}>
-                  <Form.Group>
-                    <Form.Label>Supplier Type</Form.Label>
-                    <Form.Select
-                      value={importMapping.supplier_type || ''}
-                      onChange={(e) => handleImportMappingChange('supplier_type', e.target.value)}
-                    >
-                      <option value="">Select column...</option>
-                      {Object.keys(importData[0] || {}).map(field => (
-                        <option key={field} value={field}>{field}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={6}>
-                  <Form.Group>
-                    <Form.Label>Address</Form.Label>
-                    <Form.Select
-                      value={importMapping.address || ''}
-                      onChange={(e) => handleImportMappingChange('address', e.target.value)}
-                    >
-                      <option value="">Select column...</option>
-                      {Object.keys(importData[0] || {}).map(field => (
-                        <option key={field} value={field}>{field}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={6}>
-                  <Form.Group>
-                    <Form.Label>Tax Number</Form.Label>
-                    <Form.Select
-                      value={importMapping.tax_number || ''}
-                      onChange={(e) => handleImportMappingChange('tax_number', e.target.value)}
-                    >
-                      <option value="">Select column...</option>
-                      {Object.keys(importData[0] || {}).map(field => (
-                        <option key={field} value={field}>{field}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-              </Row>
-
-              {importErrors.length > 0 && (
-                <Alert variant="danger" className="mt-3">
-                  <Alert.Heading>Mapping Issues</Alert.Heading>
-                  <ul className="mb-0">
-                    {importErrors.map((error, index) => (
-                      <li key={index}>{error}</li>
-                    ))}
-                  </ul>
-                </Alert>
-              )}
-
-              <div className="mt-3">
-                <small className="text-muted">
-                  Found {importData.length} rows in your file. Auto-detected mappings are shown above.
-                </small>
-              </div>
-            </div>
-          )}
-
-          {importStep === 'preview' && (
-            <div>
-              <div className="mb-4">
-                <h5>Preview Import Data</h5>
-                <p className="text-muted">
-                  Review the supplier data before importing. Click "Import Suppliers" to proceed.
-                </p>
-              </div>
-
-              <div className="table-responsive" style={{ maxHeight: "400px", overflowY: "auto" }}>
-                <Table striped bordered hover size="sm">
-                  <thead className="table-dark">
-                    <tr>
-                      <th>Name</th>
-                      <th>Contact</th>
-                      <th>Email</th>
-                      <th>Phone</th>
-                      <th>Type</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {importData.slice(0, 10).map((row, index) => (
-                      <tr key={index}>
-                        <td>{row[importMapping.name] || '-'}</td>
-                        <td>{row[importMapping.contact_person] || '-'}</td>
-                        <td>{row[importMapping.email] || '-'}</td>
-                        <td>{row[importMapping.phone] || '-'}</td>
-                        <td>{row[importMapping.supplier_type] || 'Services'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-
-              {importData.length > 10 && (
-                <small className="text-muted">
-                  Showing first 10 rows of {importData.length} total rows.
-                </small>
-              )}
-
-              <Alert variant="success" className="mt-3">
-                <i className="bi bi-check-circle me-2"></i>
-                Ready to import {importData.length} suppliers. All suppliers will be set to "Pending" status for approval.
-              </Alert>
-            </div>
-          )}
-
-          {importStep === 'importing' && (
-            <div className="text-center py-4">
-              <Spinner animation="border" size="lg" className="mb-3" />
-              <h5>Importing Suppliers...</h5>
-              <ProgressBar now={importProgress} className="mb-3" style={{ height: '10px' }} />
-              <p className="text-muted">
-                Processing {Math.round((importProgress / 100) * importData.length)} of {importData.length} suppliers
-              </p>
-            </div>
-          )}
-        </Modal.Body>
-        <Modal.Footer>
-          <div className="d-flex justify-content-between w-100">
-            <div>
-              {importStep !== 'upload' && importStep !== 'importing' && (
-                <Button
-                  variant="outline-secondary"
-                  onClick={() => {
-                    if (importStep === 'mapping') setImportStep('upload');
-                    else if (importStep === 'preview') setImportStep('mapping');
-                  }}
-                >
-                  <i className="bi bi-arrow-left me-2"></i>Back
-                </Button>
-              )}
-            </div>
-            <div className="d-flex gap-2">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setShowImportModal(false);
-                  resetImport();
-                }}
-                disabled={importStep === 'importing'}
-              >
-                Cancel
-              </Button>
-              {importStep === 'mapping' && (
-                <Button variant="primary" onClick={handleImportPreview}>
-                  <i className="bi bi-eye me-2"></i>Preview Data
-                </Button>
-              )}
-              {importStep === 'preview' && (
-                <Button variant="success" onClick={handleImportConfirm}>
-                  <i className="bi bi-upload me-2"></i>Import Suppliers ({importData.length})
-                </Button>
-              )}
-            </div>
-          </div>
-        </Modal.Footer>
-      </Modal>
-      {currentUser && (
-        <div className="document-chatbot-container">
-          {createDocumentChatbot({
-            pageId: "01900-supplier-directory",
-            disciplineCode: "01900",
-            userId: currentUser.id,
-            chatType: "agent-supplier-analysis",
-            title: "Supplier Analysis Assistant",
-            welcomeMessage: "I'll help you analyze suppliers, research vendors, and provide procurement recommendations. What supplier information do you need?",
-            exampleQueries: [
-              "Find suppliers for construction materials in our region",
-              "Analyze vendor pricing trends for the past quarter",
-              "Research potential suppliers for specialized equipment",
-              "Compare supplier ratings and performance metrics"
-            ],
-            theme: {
-              primary: "#FF6B35",
-              secondary: "#FF8C42"
-            }
-          })}
+      <div style={styles.card}>
+        <div style={styles.cardHeader}>
+          <h5 style={styles.cardTitle}>
+            <span style={{ marginRight: '8px' }}>📋</span>Supplier Directory
+          </h5>
         </div>
+        <div style={styles.cardBody}>
+          {isLoading ? (
+            <div style={{ textAlign: 'center', padding: '32px' }}>
+              <div style={styles.spinner}></div>
+              <div style={{ marginTop: '12px' }}>Loading suppliers...</div>
+            </div>
+          ) : filteredAndSortedSuppliers.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '32px' }}>
+              <div style={{ fontSize: '48px', marginBottom: '16px' }}>👥</div>
+              <p style={{ color: '#666' }}>
+                No suppliers found matching your criteria.
+              </p>
+              <button 
+                style={{...styles.button, ...styles.buttonPrimary}}
+                onClick={() => setShowAddSupplierModal(true)}
+              >
+                <span>➕</span>Add First Supplier
+              </button>
+            </div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={styles.table}>
+                <thead style={styles.tableHeader}>
+                  <tr>
+                    {selectionMode && (
+                      <th style={{...styles.tableHeaderCell, width: '50px'}}>
+                        <input
+                          type="checkbox"
+                          checked={
+                            selectedSuppliers.size === filteredAndSortedSuppliers.length &&
+                            filteredAndSortedSuppliers.length > 0
+                          }
+                          onChange={handleSelectAll}
+                          title="Select all visible suppliers"
+                        />
+                      </th>
+                    )}
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "name" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("name")}
+                      title="Click to sort by name"
+                    >
+                      Name {sortField === "name" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "contact_person" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("contact_person")}
+                      title="Click to sort by contact person"
+                    >
+                      Contact Person {sortField === "contact_person" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "email" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("email")}
+                      title="Click to sort by email"
+                    >
+                      Email {sortField === "email" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "phone" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("phone")}
+                      title="Click to sort by phone"
+                    >
+                      Phone {sortField === "phone" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "website" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("website")}
+                      title="Click to sort by website"
+                    >
+                      Website {sortField === "website" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "supplier_type" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("supplier_type")}
+                      title="Click to sort by type"
+                    >
+                      Type {sortField === "supplier_type" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "approval_status" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("approval_status")}
+                      title="Click to sort by status"
+                    >
+                      Status {sortField === "approval_status" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th 
+                      style={{
+                        ...styles.tableHeaderCell,
+                        cursor: 'pointer',
+                        backgroundColor: sortField === "rating" ? '#e9ecef' : 'transparent'
+                      }}
+                      onClick={() => handleSort("rating")}
+                      title="Click to sort by rating"
+                    >
+                      Rating {sortField === "rating" && (sortDirection === "asc" ? "↑" : "↓")}
+                    </th>
+                    <th style={{...styles.tableHeaderCell, width: '150px'}}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody style={styles.tableBody}>
+                  {filteredAndSortedSuppliers.map((supplier) => (
+                    <tr
+                      key={supplier.id}
+                      style={{
+                        ...styles.tableRow,
+                        backgroundColor: 'white',
+                        cursor: 'pointer'
+                      }}
+                      onClick={() => {
+                        setSelectedSupplier(supplier);
+                        setShowSupplierDetailModal(true);
+                      }}
+                    >
+                      {selectionMode && (
+                        <td style={styles.tableCell} onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={selectedSuppliers.has(supplier.id)}
+                            onChange={() => handleSupplierSelect(supplier.id)}
+                          />
+                        </td>
+                      )}
+                      <td style={styles.tableCell}>
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span style={{ marginRight: '8px' }}>🏢</span>
+                          <div>
+                            <strong>{supplier.name}</strong>
+                            <br />
+                            <small style={{ color: '#666' }}>{supplier.project_name}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={styles.tableCell}>{supplier.contact_person}</td>
+                      <td style={styles.tableCell}>
+                        <a 
+                          href={`mailto:${supplier.email}`} 
+                          onClick={(e) => e.stopPropagation()}
+                          style={{ color: '#007bff', textDecoration: 'none' }}
+                        >
+                          {supplier.email}
+                        </a>
+                      </td>
+                      <td style={styles.tableCell}>
+                        <a 
+                          href={`tel:${supplier.phone}`} 
+                          onClick={(e) => e.stopPropagation()}
+                          style={{ color: '#007bff', textDecoration: 'none' }}
+                        >
+                          {supplier.phone}
+                        </a>
+                      </td>
+                      <td style={styles.tableCell}>
+                        {supplier.website && (
+                          <a 
+                            href={supplier.website.startsWith('http') ? supplier.website : `https://${supplier.website}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ color: '#007bff', textDecoration: 'none' }}
+                          >
+                            {supplier.website.replace('https://', '').replace('http://', '').split('/')[0]}
+                          </a>
+                        )}
+                      </td>
+                      <td style={styles.tableCell}>
+                        <span style={{
+                          ...styles.badge,
+                          backgroundColor: '#d1ecf1',
+                          color: '#0c5460'
+                        }}>
+                          {supplier.supplier_type.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td style={styles.tableCell}>
+                        <span style={{
+                          ...styles.badge,
+                          backgroundColor: approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'success' ? '#d4edda' :
+                                         approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'danger' ? '#f8d7da' :
+                                         approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'warning' ? '#fff3cd' :
+                                         approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'info' ? '#d1ecf1' :
+                                         '#e2e3e5',
+                          color: approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'success' ? '#155724' :
+                                 approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'danger' ? '#721c24' :
+                                 approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'warning' ? '#856404' :
+                                 approvalStatuses.find(s => s.value === supplier.approval_status)?.color === 'info' ? '#0c5460' :
+                                 '#383d41'
+                        }}>
+                          {supplier.approval_status.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td style={styles.tableCell}>
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <div style={{ marginRight: '8px' }}>
+                            {[...Array(5)].map((_, i) => (
+                              <span
+                                key={i}
+                                style={{
+                                  color: i < Math.floor(supplier.rating) ? '#ffc107' : '#ddd',
+                                  fontSize: '12px'
+                                }}
+                              >
+                                ⭐
+                              </span>
+                            ))}
+                          </div>
+                          <small>{supplier.rating}</small>
+                        </div>
+                      </td>
+                      <td style={{...styles.tableCell, display: 'flex', gap: '4px'}} onClick={(e) => e.stopPropagation()}>
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          {supplier.approval_status === "pending" && (
+                            <>
+                              <button
+                                style={{...styles.button, ...styles.buttonSuccess, padding: '4px 8px', fontSize: '12px'}}
+                                onClick={() => handleApprovalAction(supplier, "approved")}
+                                title="Approve supplier"
+                              >
+                                ✓
+                              </button>
+                              <button
+                                style={{...styles.button, ...styles.buttonDanger, padding: '4px 8px', fontSize: '12px'}}
+                                onClick={() => handleApprovalAction(supplier, "rejected")}
+                                title="Reject supplier"
+                              >
+                                ✕
+                              </button>
+                            </>
+                          )}
+                          <button
+                            style={{...styles.button, ...styles.buttonWarning, padding: '4px 8px', fontSize: '12px'}}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedSupplier(supplier);
+                              setShowVoiceCallModal(true);
+                            }}
+                            title="Make voice call"
+                          >
+                            📞
+                          </button>
+                          <button
+                            style={{...styles.button, ...styles.buttonSecondary, padding: '4px 8px', fontSize: '12px'}}
+                            title="More actions"
+                          >
+                            ⋮
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Voice Call Modal */}
+      {showVoiceCallModal && (
+        <VoiceCallModal
+          show={showVoiceCallModal}
+          onHide={() => setShowVoiceCallModal(false)}
+          supplier={selectedSupplier}
+          currentUser={currentUser}
+        />
       )}
     </div>
   );
