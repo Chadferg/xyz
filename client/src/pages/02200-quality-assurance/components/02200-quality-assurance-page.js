@@ -255,20 +255,20 @@ const QualityAssurancePageComponent = () => {
       {/* Conditionally Render Chatbots based on state */}
       <div className="chatbot-container">
         {/* Pass pageId and state instead of flowId, use updated component name and full pageId */}
-        {currentState === "workspace" && createWorkspaceChatbot({ 
-          pageId: "02200-quality-assurance", 
-          disciplineCode: "02200", 
-          userId: "user123" // This should come from actual user context
+        {currentState === "workspace" && createWorkspaceChatbot({
+          pageId: "02200-quality-assurance",
+          disciplineCode: "02200",
+          userId: "user123" // Should be replaced with actual user context, e.g. currentUser?.id
         })}
-        {currentState === "upsert" && createUpsertChatbot({ 
-          pageId: "02200-quality-assurance", 
-          disciplineCode: "02200", 
-          userId: "user123" // This should come from actual user context
+        {currentState === "upsert" && createUpsertChatbot({
+          pageId: "02200-quality-assurance",
+          disciplineCode: "02200",
+          userId: "user123" // Should be replaced with actual user context, e.g. currentUser?.id
         })}
-        {currentState === "agents" && createAgentChatbot({ 
-          pageId: "02200-quality-assurance", 
-          disciplineCode: "02200", 
-          userId: "user123" // This should come from actual user context
+        {currentState === "agents" && createAgentChatbot({
+          pageId: "02200-quality-assurance",
+          disciplineCode: "02200",
+          userId: "user123" // Should be replaced with actual user context, e.g. currentUser?.id
         })}
       </div>
       {/* Modal container removed - handled by ModalProvider or similar */}

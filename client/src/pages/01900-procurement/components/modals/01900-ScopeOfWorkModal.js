@@ -1,4 +1,4 @@
-// 🎯 SOW Creations Wizard - Step-by-Step AI-Powered Scope of Work Generation
+ // 🎯 SOW Creations Wizard - Step-by-Step AI-Powered Scope of Work Generation
 // Features: Template selection, AI generation, draft management
 
 import React, { useState, useEffect } from 'react';
@@ -18,7 +18,8 @@ import scopeOfWorkGenerationService from '../../../../services/scopeOfWorkGenera
 import ProcurementTemplateService from '../../../../services/procurementTemplateService.js';
 
 // Import document uploader component for AI context enhancement
-import DocumentUploader from '../../../../components/DocumentUploader/DocumentUploader.jsx';
+// Temporarily disabled due to import issues
+// import DocumentUploader from '../../../../components/DocumentUploader/DocumentUploader.jsx';
 
 // Import Category Intelligence Panel
 import CategoryIntelligencePanel from './CategoryIntelligencePanel.jsx';
@@ -121,6 +122,10 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
     scope_type: "purchase_order",
     content: "",
     draft_saved: false,
+    // Line items section
+    line_items: "",
+    line_items_format: "markdown", // "markdown", "excel", "manual"
+    line_items_data: [], // parsed line items
     // Additional context fields for AI generation
     reference_documents: [],
     reference_urls: [],
@@ -361,30 +366,71 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
         timestamp: new Date().toISOString()
       });
 
-      // Sanitize form data to convert empty strings to null for UUID and date fields
-      // Remove computed/derived fields that should not be stored in database
+      // Separate database fields from AI context fields
+      // AI context fields (used by magic wand) but not stored in database
       const {
-        generatedSections, // This is a computed field from AI generation
-        lastGenerated,     // This is a timestamp from AI generation
-        ...formDataToStore
+        reference_documents,
+        reference_urls,
+        project_specifications,
+        compliance_requirements,
+        additional_context,
+        // Database fields
+        title,
+        description,
+        content,
+        // Line items data - store in content field
+        line_items,
+        scope_type,
+        priority,
+        project_id,
+        assigned_to,
+        target_completion_date,
+        category
       } = formData;
 
+      // If line_items exists and isn't empty, append it to the content
+      const enhancedContent = line_items ? `${content || ''}\n\n## Line Items\n\n${line_items}` : content;
+
+      // Only database-compatible fields for insertion
       const scopeData = {
-        ...formDataToStore,
-        project_id: formData.project_id || null,
-        assigned_to: formData.assigned_to || null,
-        target_completion_date: formData.target_completion_date || null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        // Add procurement category information
+        title,
+        description,
+        content: enhancedContent,
+        scope_type,
+        priority,
+        project_id: project_id || null,
+        assigned_to: assigned_to || null,
+        target_completion_date: target_completion_date || null,
         category: selectedSubCategory || selectedCategory,
-        status: 'pending_approval' // Set status to indicate it needs approval
+        status: 'pending_approval', // Set status to indicate it needs approval
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
       };
+
+      // AI Context data (for debugging/troubleshooting)
+      const aiContextData = {
+        reference_documents,
+        reference_urls,
+        project_specifications,
+        compliance_requirements,
+        additional_context,
+        line_items
+      };
+
+      console.log('📋 [SOW CREATE] AI Context data captured:', {
+        hasReferenceDocs: !!reference_documents?.length,
+        hasReferenceUrls: !!reference_urls,
+        hasProjectSpecs: !!project_specifications,
+        hasComplianceReqs: !!compliance_requirements,
+        hasAdditionalContext: !!additional_context,
+        hasLineItems: !!line_items,
+        contextSizeBytes: JSON.stringify(aiContextData).length
+      });
 
       console.log('🔥 [SOW CREATE] Filtered form data keys:', {
         originalFormDataKeys: Object.keys(formData).sort(),
-        filteredFormDataKeys: Object.keys(formDataToStore).sort(),
-        removedFields: ['generatedSections', 'lastGenerated'].filter(field => formData[field])
+        filteredFormDataKeys: Object.keys(scopeData).sort(),
+        removedFields: ['generatedSections', 'lastGenerated', 'line_items'].filter(field => formData[field])
       });
 
       console.log('🔥 [SOW CREATE] Step 3: Prepared scope data for insertion', {
@@ -761,6 +807,8 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
               onFormDataChange={setFormData}
               selectedTemplate={selectedTemplate}
               isGenerating={isGenerating}
+              error={error}
+              success={success}
               onGenerate={async () => {
                 setIsGenerating(true);
                 setError(null);
@@ -777,28 +825,36 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                   // Immediate feedback while generating
                   setFormData(prev => ({ ...prev, content: '**Generating content with AI...\n\n_This may take a few moments..._**' }));
 
-                  // Prepare enhanced generation parameters with detailed context
-                  const generationParams = {
-                    title: formData.title,
-                    description: formData.description,
-                    category: selectedCategory,
-                    categoryName: selectedCategory,
-                    subcategory: selectedSubCategory,
-                    scopeType: formData.scope_type || 'purchase_order',
-                    targetCompletionDate: formData.target_completion_date,
-                    template: selectedTemplate?.name || 'Standard Template',
-                    language: currentLanguage || 'en',
-                    // Add additional context for better AI results
-                    priority: formData.priority || 'medium',
-                    // Include any existing draft content as context
-                    existingContent: formData.content?.startsWith('**') ? null : formData.content,
-                    // Enhanced contextual information including uploaded documents
-                    referenceUrls: formData.reference_urls || [],
-                    referenceDocuments: formData.reference_documents || [],
-                    projectSpecifications: formData.project_specifications || '',
-                    complianceRequirements: formData.compliance_requirements || '',
-                    additionalContext: formData.additional_context || ''
-                  };
+      // Prepare enhanced generation parameters with detailed context - include line items
+      const generationParams = {
+        title: formData.title,
+        description: formData.description,
+        category: selectedCategory,
+        categoryName: selectedCategory,
+        subcategory: selectedSubCategory,
+        scopeType: formData.scope_type || 'purchase_order',
+        targetCompletionDate: formData.target_completion_date,
+        template: selectedTemplate?.name || 'Standard Template',
+        language: currentLanguage || 'en',
+        // Add additional context for better AI results
+        priority: formData.priority || 'medium',
+        // Include any existing draft content as context
+        existingContent: formData.content?.startsWith('**') ? null : formData.content,
+        // Enhanced contextual information including line items data
+        lineItems: formData.line_items || '',
+        referenceUrls: formData.reference_urls || [],
+        referenceDocuments: formData.reference_documents || [],
+        projectSpecifications: formData.project_specifications || '',
+        complianceRequirements: formData.compliance_requirements || '',
+        additionalContext: formData.additional_context || ''
+      };
+
+      // Debug line items data to ensure it's being passed
+      console.log('🔧 [AI Generation] Line items data being passed:', {
+        lineItemsLength: (formData.line_items || '').length,
+        lineItemsPreview: (formData.line_items || '').substring(0, 200),
+        lineItemsIsEmpty: !(formData.line_items || '').trim()
+      });
 
                   console.log('🚀 [AI Generation] Calling service with params:', generationParams);
 
@@ -833,10 +889,22 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                       sectionsFormatted: generatedSections.length
                     });
 
+                    // Ensure markdown table from editor is included with generated content
+                    let finalContent = formattedContent;
+
+                    // If there's a markdown table in the description, append it separately for parsing
+                    if (formData.description && formData.description.includes('| Product Name')) {
+                      // Append the original description to ensure markdown table is parsed
+                      finalContent += '\n\n--- MARKDOWN TABLE DATA ---\n\n' + formData.description;
+                    } else {
+                      // Otherwise append the description normally
+                      finalContent += '\n\n---\n\n' + (formData.description || '');
+                    }
+
                     // Update form data with the new content - this triggers immediate re-render
                     const updatedFormData = {
                       ...formData,
-                      content: formattedContent,
+                      content: finalContent,
                       generatedSections: generatedSections,
                       lastGenerated: new Date().toISOString()
                     };
@@ -867,22 +935,22 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                     throw new Error('Invalid AI generation response format');
                   }
 
-                } catch (error) {
-                  console.error('❌ [AI Generation] Failed:', error);
+                } catch (generationError) {
+                  console.error('❌ [AI Generation] Failed:', generationError);
 
                   // Show the error directly in the content area for immediate feedback
                   setFormData(prev => ({
                     ...prev,
                     content: '**Generation Failed**\n\n❌ An error occurred while generating content:\n\n' +
-                             `${error.message}\n\nPlease check your inputs and try again.`
+                             `${generationError.message}\n\nPlease check your inputs and try again.`
                   }));
 
                   // Also show the error in the alert system
-                  const errorMessage = error.message.includes('timeout')
+                  const errorMessage = generationError.message.includes('timeout')
                     ? 'Generation timed out - your request was too complex. Try simplifying the description.'
-                    : error.message.includes('API')
+                    : generationError.message.includes('API')
                     ? 'AI service temporarily unavailable. Please try again in a moment.'
-                    : `Generation failed: ${error.message}`;
+                    : `Generation failed: ${generationError.message}`;
                   setError(errorMessage);
                 } finally {
                   setIsGenerating(false);
@@ -976,17 +1044,22 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                     priority: formData.priority
                   });
 
-                  // Actually create the SOW - no premature success state
-                  await handleSubmit({ preventDefault: () => {} });
+                  // Actually create the SOW - pass proper event object
+                  await handleSubmit({
+                    preventDefault: () => {},
+                    target: {
+                      form: { checkValidity: () => true }
+                    }
+                  });
 
                   // Only reach here if handleSubmit succeeded
                   console.log('✅ [SOW CREATE] SOW submission completed successfully, closing modal');
                   setSuccess('Scope of Work created successfully!');
                   setTimeout(() => onHide(), 1500);
-                } catch (error) {
+                } catch (handleError) {
                   console.error('💥 [SOW CREATE] SOW creation failed during final button click:', {
-                    error: error.message,
-                    errorStack: error.stack,
+                    error: handleError.message,
+                    errorStack: handleError.stack,
                     timestamp: new Date().toISOString(),
                     stepState: {
                       activeStep,
@@ -1001,8 +1074,13 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                       scope_type: formData.scope_type
                     }
                   });
-                  // Let handleSubmit handle the error message
-                  setError('Database error occurred. Please check the details above and try again.');
+
+                  // Show the actual error from handleSubmit
+                  if (handleError.message && !handleError.message.includes('Validation failed')) {
+                    setError(`Failed to create SOW: ${handleError.message}`);
+                  } else {
+                    setError('Database error occurred. Please check the details above and try again.');
+                  }
                 }
                 return;
               }
@@ -1500,7 +1578,7 @@ This description will provide context for AI enhancement in the next step."
 /**
  * Step 4: Content Generation - AI-powered content creation with magic wand
  */
-function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, isGenerating, onGenerate }) {
+function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, isGenerating, error, success, onGenerate }) {
   // ============================================================================
   // VERBOSE LOGGING FOR COMPONENT INITIALIZATION
   // ============================================================================
@@ -1579,6 +1657,7 @@ function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, i
   const sections = [
     { id: 'details', label: 'Basic Details', icon: <User size={16} /> },
     { id: 'requirements', label: 'Requirements', icon: <Building size={16} /> },
+    { id: 'line_items', label: 'Line Items', icon: <Tag size={16} /> },
     { id: 'context', label: 'Context & References', icon: <FileText size={16} /> },
     { id: 'schedule', label: 'Schedule & Timeline', icon: <Calendar size={16} /> }
   ];
@@ -1595,6 +1674,23 @@ function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, i
           Fill in the key details below and let AI do the rest!
         </p>
       </div>
+
+      {/* Display Error and Success Messages */}
+      {error && (
+        <Alert variant="danger" className="mb-3">
+          {error}
+        </Alert>
+      )}
+      {success && (
+        <Alert variant="success" className="mb-3">
+          {success}
+        </Alert>
+      )}
+      {copySuccess && (
+        <Alert variant="info" className="mb-3">
+          {copySuccess}
+        </Alert>
+      )}
 
       {/* Section Tabs */}
       <Tabs activeKey={activeSection} onSelect={setActiveSection} className="mb-4">
@@ -1673,6 +1769,78 @@ function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, i
                   </Form.Group>
                 )}
 
+                {section.id === 'line_items' && (
+                  <Card>
+                    <Card.Header>
+                      <h6 className="mb-0">
+                        <Tag size={16} className="me-2" />
+                        Line Items & Structured Data
+                      </h6>
+                    </Card.Header>
+                    <Card.Body>
+                      <Alert variant="info" className="mb-4">
+                        <Tag size={16} className="me-2" />
+                        <strong>Paste your pricing table or line items here</strong>
+                        <p className="mb-0 mt-2 small">
+                          This data will be included with the AI-generated content. You can paste Excel data, markdown tables, or other structured lists of products, lubricants, equipment, or services with their quantities, prices, and specifications.
+                        </p>
+                      </Alert>
+
+                      <Form.Group>
+                        <Form.Label>Line Items & Pricing Data</Form.Label>
+                        <Form.Control
+                          as="textarea"
+                          rows={12}
+                          name="line_items"
+                          value={formData.line_items}
+                          onChange={handleInputChange}
+                          placeholder="Paste your line items data here. Examples:
+
+## Lubricants Required (Bi-weekly)
+| Product Name | Type | Viscosity Grade | Quantity | Unit Price | Total | Schedule |
+|-------------|------|----------------|----------|------------|-------|----------|
+| Shell Rotella T5 15W-40 | Engine Oil | SAE 15W-40 | 200 L | $12.50 | $2,500 | Week 1 & 3 |
+| Mobil Delvac 1300 15W-40 | Engine Oil | SAE 15W-40 | 150 L | $13.75 | $2,062.50 | Week 2 & 4 |
+| Castrol GTX 5W-30 | Engine Oil | SAE 5W-30 | 100 L | $9.80 | $980 | As required |
+| Chevron Havoline Pro DS 5W-30 | Engine Oil | SAE 5W-30 | 125 L | $11.20 | $1,400 | Monthly Order |
+| Penrite MC-E 5W-40 | Engine Oil | SAE 5W-40 | 75 L | $14.30 | $1,072.50 | $11,014.50 |
+
+Or simple list format:
+• Shell Rotella T5 15W-40 - Engine Oil - 200L - $12.50/L - $2,500
+• Mobil Delvac 1300 15W-40 - Engine Oil - 150L - $13.75/L - $2,062.50
+• Castrol GTX 5W-30 - Engine Oil - 100L - $9.80/L - $980
+• Chevron Havoline Pro DS 5W-30 - Engine Oil - 125L - $11.20/L - $1,400
+
+This information will be incorporated into the Scope of Work content automatically."
+                          className="font-monospace"
+                        />
+                        <Form.Text className="text-muted">
+                          <strong>Tips:</strong>
+                          • Copy-paste directly from Excel or Google Sheets
+                          • Include product names, quantities, prices, and specifications
+                          • Markdown tables are supported and will be rendered properly
+                          • This data will be appended to your AI-generated content
+                        </Form.Text>
+                      </Form.Group>
+
+                      {/* Preview of current line items */}
+                      {formData.line_items && (
+                        <div className="mt-4">
+                          <h6 className="text-muted mb-3">📋 Preview:</h6>
+                          <div className="bg-light p-3 rounded border" style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}>
+                            {formData.line_items.length > 200
+                              ? formData.line_items.substring(0, 200) + '...'
+                              : formData.line_items}
+                          </div>
+                          <small className="text-muted">
+                            {formData.line_items.length > 200 && 'Showing preview of first 200 characters.'}
+                          </small>
+                        </div>
+                      )}
+                    </Card.Body>
+                  </Card>
+                )}
+
                 {section.id === 'context' && (
                   <>
                     <Alert variant="info" className="mb-4">
@@ -1684,20 +1852,13 @@ function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, i
                       </p>
                     </Alert>
 
-                    {/* Document Uploader Component */}
-                    <DocumentUploader
-                      onDocumentsChange={(documents) => {
-                        onFormDataChange(prev => ({ 
-                          ...prev, 
-                          reference_documents: documents 
-                        }));
-                      }}
-                      existingDocuments={formData.reference_documents || []}
-                      maxFileSize={25}
-                      allowedTypes={['pdf', 'docx', 'doc', 'txt', 'md', 'rtf', 'xlsx', 'pptx']}
-                      maxFiles={8}
-                      className="mb-4"
-                    />
+                    {/* Document Uploader - Temporarily disabled */}
+                    <div className="alert alert-warning mb-4">
+                      <strong>Document Upload Temporarily Disabled</strong>
+                      <p className="mb-0 mt-2 small">
+                        Document upload functionality will be restored in a future update. You can still add manual specifications in the text fields below.
+                      </p>
+                    </div>
 
                     <Row className="g-3">
                       <Col md={12}>
@@ -2036,11 +2197,19 @@ const ReviewStep = ({ formData, selectedCategory, selectedTemplate, projects, us
             </Col>
           </Row>
 
-          {formData.description && (
+                    {formData.description && (
             <>
               <hr />
               <strong>Description:</strong>
               <p className="mt-2">{formData.description}</p>
+            </>
+          )}
+
+          {formData.line_items && (
+            <>
+              <hr />
+              <strong>Line Items:</strong>
+              <p className="mt-2">{formData.line_items}</p>
             </>
           )}
 

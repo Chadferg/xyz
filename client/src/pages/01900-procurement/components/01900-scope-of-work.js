@@ -1179,7 +1179,7 @@ const ScopeOfWorkPage = () => {
     {createDocumentChatbot({
       pageId: "01900-scope-of-work",
       disciplineCode: "01900",
-      userId: currentUser?.id || "debug-user",
+      userId: currentUser?.id || "development-user", // Use proper fallback user ID
       title: "Scope of Work Chat",
       welcomeMessage:
         "Ask me anything about your scope of work documents. I can help you find information, summarize content, and answer questions about your project scopes.",

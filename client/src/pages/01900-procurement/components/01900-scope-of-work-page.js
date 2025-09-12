@@ -5,25 +5,12 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-  Button,
-  Card,
-  Table,
-  Badge,
-  Alert,
-  Spinner,
-  Modal,
-  Form,
-  Row,
-  Col,
-  InputGroup,
-  Tabs,
-  Tab,
-} from "react-bootstrap";
 
 // Page-specific imports
 import ScopeOfWorkModal from "./modals/01900-ScopeOfWorkModal.js";
+import SowTransferModal from "./modals/01900-SowTransferModal.js";
 import supabase from "../../../lib/supabaseClient.js";
+import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
 import "./css/01900-scope-of-work.css";
 
 const ScopeOfWorkPage = () => {
@@ -33,6 +20,8 @@ const ScopeOfWorkPage = () => {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferringScope, setTransferringScope] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [projects, setProjects] = useState([]);
   const [users, setUsers] = useState([]);
@@ -235,9 +224,9 @@ const ScopeOfWorkPage = () => {
   if (loading && scopes.length === 0) {
     return (
       <div className="scope-of-work-page">
-        <div className="text-center py-5">
-          <Spinner animation="border" role="status" style={{ color: '#FFA500' }} />
-          <div className="mt-3">Loading Scope of Work Management...</div>
+        <div className="sow-loading-spinner">
+          <div className="sow-spinner" style={{ borderColor: '#FFA500' }}></div>
+          <div className="sow-spinner-text">Loading Scope of Work Management...</div>
         </div>
       </div>
     );
@@ -247,9 +236,9 @@ const ScopeOfWorkPage = () => {
     <div className="scope-of-work-page">
       <div className="scope-of-work-container">
         {/* Page Header */}
-        <div className="mb-4">
-          <h2 style={{ color: '#000000' }}>Scope of Work Management</h2>
-          <p className="text-muted">Manage project scopes, assignments, and deliverables</p>
+        <div className="sow-page-header">
+          <h2>Scope of Work Management</h2>
+          <p className="sow-subtitle">Manage project scopes, assignments, and deliverables</p>
         </div>
 
         {/* Dashboard Stats */}
@@ -280,93 +269,97 @@ const ScopeOfWorkPage = () => {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs
-          activeKey={activeTab}
-          onSelect={setActiveTab}
-          className="mb-3"
-          style={{ borderBottomColor: '#FFA500' }}
-        >
-          <Tab eventKey="all-scopes" title="All Scopes">
+        <div className="sow-tabs">
+          <div className="sow-tab-navigation">
+            <button
+              className={`sow-tab-button ${activeTab === 'all-scopes' ? 'active' : ''}`}
+              onClick={() => setActiveTab('all-scopes')}
+            >
+              All Scopes
+            </button>
+          </div>
+          <div className="sow-tab-content">
             {/* Search and Filters */}
-            {error && <Alert variant="danger">{error}</Alert>}
-            {success && <Alert variant="success">{success}</Alert>}
+            {error && <div className="sow-alert sow-alert-danger">{error}</div>}
+            {success && <div className="sow-alert sow-alert-success">{success}</div>}
 
-            <Card className="mb-4">
-              <Card.Body>
-                <Row className="g-3 align-items-end">
-                  <Col md={4}>
-                    <Form.Label>Search Scopes</Form.Label>
-                    <InputGroup>
-                      <InputGroup.Text>
-                        <i className="bi bi-search"></i>
-                      </InputGroup.Text>
-                      <Form.Control
-                        type="text"
-                        placeholder="Search by title or description..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        style={{ color: '#000000' }}
-                      />
-                    </InputGroup>
-                  </Col>
-                  <Col md={3}>
-                    <Form.Label>Type</Form.Label>
-                    <Form.Select
-                      value={typeFilter}
-                      onChange={(e) => setTypeFilter(e.target.value)}
-                    >
-                      <option value="all">All Types</option>
-                      {scopeTypes.map((type) => (
-                        <option key={type.value} value={type.value}>
-                          {type.label}
-                        </option>
-                      ))}
-                    </Form.Select>
-                  </Col>
-                  <Col md={3}>
-                    <Form.Label>Status</Form.Label>
-                    <Form.Select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                    >
-                      <option value="all">All Statuses</option>
-                      {statuses.map((status) => (
-                        <option key={status.value} value={status.value}>
-                          {status.label}
-                        </option>
-                      ))}
-                    </Form.Select>
-                  </Col>
-                  <Col md={2}>
-                    <Button
-                      variant="outline-secondary"
-                      className="w-100"
-                      onClick={() => {
-                        setSearchTerm("");
-                        setTypeFilter("all");
-                        setStatusFilter("all");
-                      }}
-                    >
-                      Clear
-                    </Button>
-                  </Col>
-                </Row>
-              </Card.Body>
-            </Card>
+            <div className="sow-filter-card">
+              <div className="sow-form-row">
+                <div className="sow-form-group sow-col-4">
+                  <label className="sow-form-label">Search Scopes</label>
+                  <div className="sow-input-group">
+                    <div className="sow-input-group-text">
+                      <i className="bi bi-search"></i>
+                    </div>
+                    <input
+                      type="text"
+                      className="sow-form-control"
+                      placeholder="Search by title or description..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="sow-form-group sow-col-3">
+                  <label className="sow-form-label">Type</label>
+                  <select
+                    className="sow-form-select"
+                    value={typeFilter}
+                    onChange={(e) => setTypeFilter(e.target.value)}
+                  >
+                    <option value="all">All Types</option>
+                    {scopeTypes.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sow-form-group sow-col-3">
+                  <label className="sow-form-label">Status</label>
+                  <select
+                    className="sow-form-select"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <option value="all">All Statuses</option>
+                    {statuses.map((status) => (
+                      <option key={status.value} value={status.value}>
+                        {status.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sow-form-group sow-col-2">
+                  <button
+                    type="button"
+                    className="sow-btn sow-btn-outline-secondary sow-w-100"
+                    onClick={() => {
+                      setSearchTerm("");
+                      setTypeFilter("all");
+                      setStatusFilter("all");
+                    }}
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
 
             {/* Scopes Table */}
             <div className="scope-table-container">
               <div className="scope-table-header">
                 <h5>Scope of Work Items</h5>
                 <div className="table-actions">
-                  <Badge bg="secondary">{filteredScopes.length} scopes</Badge>
-                  <Button
-                    className="scope-btn scope-btn-primary"
-                    onClick={() => setShowModal(true)}
-                    style={{ backgroundColor: "#FFA500", borderColor: "#FFA500", marginLeft: "1rem" }}
-                  >
-                    <i className="bi bi-plus-circle me-2"></i>New Scope
-                  </Button>
+                  <span className="sow-badge sow-badge-secondary">{filteredScopes.length} scopes</span>
+                    <button
+                      type="button"
+                      className="scope-btn scope-btn-primary"
+                      onClick={() => setShowModal(true)}
+                      style={{ marginLeft: "1rem" }}
+                    >
+                      <i className="bi bi-plus-circle me-2"></i>New Scope
+                    </button>
                 </div>
               </div>
 
@@ -387,67 +380,70 @@ const ScopeOfWorkPage = () => {
                       <td>
                         <strong>{scope.title}</strong>
                         <br />
-                        <small className="text-muted">
+                        <small className="sow-text-muted">
                           {new Date(scope.created_at).toLocaleDateString()}
                         </small>
                       </td>
                       <td>
-                        <Badge bg="info">
+                        <span className="sow-badge sow-badge-primary">
                           {scopeTypes.find((t) => t.value === scope.scope_type)?.label || scope.scope_type}
-                        </Badge>
+                        </span>
                       </td>
                       <td>
                         {projects.find((p) => p.id === scope.project_id)?.name || "Unassigned"}
                       </td>
                       <td>
-                        <Badge
-                          bg={
-                            scope.status === "approved" ? "success" :
-                            scope.status === "pending_approval" ? "warning" :
-                            scope.status === "completed" ? "primary" :
-                            scope.status === "cancelled" ? "danger" : "secondary"
-                          }
-                        >
+                        <span className={`sow-badge sow-badge-${scope.status === "approved" ? "success" :
+                                                     scope.status === "pending_approval" ? "warning" :
+                                                     scope.status === "completed" ? "primary" :
+                                                     scope.status === "cancelled" ? "danger" : "secondary"}`}>
                           {scope.status?.replace("_", " ")}
-                        </Badge>
+                        </span>
                       </td>
                       <td>
-                        <Badge
-                          bg={
-                            scope.priority === "critical" ? "danger" :
-                            scope.priority === "high" ? "warning" :
-                            scope.priority === "medium" ? "info" : "secondary"
-                          }
-                        >
+                        <span className={`sow-badge sow-badge-${scope.priority === "critical" ? "danger" :
+                                                     scope.priority === "high" ? "warning" :
+                                                     scope.priority === "medium" ? "info" : "secondary"}`}>
                           {scope.priority}
-                        </Badge>
+                        </span>
                       </td>
                       <td>
-                        <div className="d-flex gap-1">
-                          <Button
-                            size="sm"
-                            variant="outline-primary"
+                        <div className="sow-button-group">
+                          <button
+                            type="button"
+                            className="sow-btn sow-btn-sm sow-btn-outline-primary"
                             onClick={() => handleView(scope)}
                             title="View details"
                           >
                             <i className="bi bi-eye"></i>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline-secondary"
+                          </button>
+                          <button
+                            type="button"
+                            className="sow-btn sow-btn-sm sow-btn-outline-secondary"
                             onClick={() => handleEdit(scope)}
                             title="Edit scope"
                           >
                             <i className="bi bi-pencil"></i>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline-danger"
+                          </button>
+                          <button
+                            type="button"
+                            className="sow-btn sow-btn-sm sow-transfer-btn"
+                            onClick={() => {
+                              setTransferringScope(scope);
+                              setShowTransferModal(true);
+                            }}
+                            title="Transfer to HTML document"
+                          >
+                            <i className="bi bi-file-earmark-text"></i>
+                          </button>
+                          <button
+                            type="button"
+                            className="sow-btn sow-btn-sm sow-btn-outline-danger"
                             onClick={() => handleDelete(scope.id)}
                             title="Delete scope"
                           >
                             <i className="bi bi-trash"></i>
-                          </Button>
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -455,8 +451,8 @@ const ScopeOfWorkPage = () => {
                 </tbody>
               </table>
             </div>
-          </Tab>
-        </Tabs>
+          </div>
+        </div>
 
         {/* Scope of Work Modal */}
         <ScopeOfWorkModal
@@ -471,6 +467,23 @@ const ScopeOfWorkPage = () => {
           projects={projects}
           users={users}
         />
+
+        {/* SOW Transfer Modal */}
+        <SowTransferModal
+          show={showTransferModal}
+          onHide={() => {
+            setShowTransferModal(false);
+            setTransferringScope(null);
+          }}
+          sowData={transferringScope}
+        />
+
+        {/* Chatbot Integration */}
+        {createDocumentChatbot({
+          pageId: "01900-scope-of-work",
+          disciplineCode: "01900",
+          userId: "user123" // This should come from actual user context
+        })}
       </div>
 
 
