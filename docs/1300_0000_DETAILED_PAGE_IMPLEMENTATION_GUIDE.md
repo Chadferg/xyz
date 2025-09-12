@@ -3,6 +3,121 @@
 ## Overview
 This document provides a comprehensive guide for implementing pages accessed via main or sub-buttons on the accordion, as well as links such as timesheet, travel arrangements, all documents, email management, etc. It establishes detailed standards for consistent implementation across the ConstructAI system, using page 00435 as the sample reference for complex pages.
 
+## 🗃️ Database Operations in Page Implementation
+
+**When implementing pages that require new database tables or schema changes:**
+
+### 🎯 Use the Hybrid Database Methodology
+
+#### 1. **SQL Files for Schema Definition** (Required)
+- Create readable, auditable schema definitions in `.sql` files
+- Include table structures, indexes, constraints, and business logic
+- Version controlled and shareable with DBA teams
+
+**Example:** `sql/create_page_00435_tables.sql`
+```sql
+-- Page 00435: Contracts Post Award - Required Tables
+CREATE TABLE a_00435_contracts_data (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    project_id UUID REFERENCES projects(id),
+    contract_value DECIMAL(15,2),
+    approval_status TEXT DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_00435_contracts_project ON a_00435_contracts_data(project_id);
+CREATE INDEX idx_00435_contracts_status ON a_00435_contracts_data(approval_status);
+```
+
+#### 2. **CJS Files for Intelligent Execution** (Required)
+- Handle connection management, error recovery, and verification
+- Provide transactional safety with automatic rollback on failures
+- Include built-in validation and progress reporting
+
+**Example:** `sql/create_page_00435_tables.cjs`
+```javascript
+#!/usr/bin/env node
+const { Pool } = require('pg');
+require('dotenv').config();
+
+async function createPageTables() {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+  try {
+    await pool.query('BEGIN');
+
+    // Execute the SQL definition file
+    const fs = require('fs').promises;
+    const sqlContent = await fs.readFile('sql/create_page_00435_tables.sql', 'utf8');
+    await pool.query(sqlContent);
+
+    // Verify table creation
+    const check = await pool.query(`
+      SELECT EXISTS(SELECT 1 FROM information_schema.tables
+                    WHERE table_name = 'a_00435_contracts_data') as exists
+    `);
+
+    if (!check.rows[0].exists) throw new Error('Table creation failed');
+
+    await pool.query('COMMIT');
+    console.log('✅ Page 00435 tables created successfully');
+
+  } catch (error) {
+    await pool.query('ROLLBACK').catch(() => {});
+    console.error('❌ Table creation failed:', error.message);
+    process.exit(1);
+  }
+}
+
+createPageTables();
+```
+
+#### 3. **Standard Workflow for Page Implementation**
+1. **Design Schema** → `sql/create_page_[prefix]_tables.sql`
+2. **Create Executor** → `sql/create_page_[prefix]_tables.cjs`
+3. **Add Data Layer** → Service files for database operations
+4. **Implement UI** → Page components following standards
+5. **Verify Integration** → Test UI ↔ Database connection
+
+### 📋 Database Naming Conventions for Pages
+
+#### Table Prefix Convention
+- **Prefix:** `a_[page_4digit]_` (e.g., `a_00435_contracts_` for page 00435)
+- **Purpose:** Clear association of tables with specific pages
+- **Examples:**
+  - `a_00435_contracts_data` (page 00435 contracts)
+  - `a_03010_email_threads` (page 03010 email threads)
+  - `a_00900_doccontrol_documents` (page 00900 document control)
+
+#### Column Naming Standards
+- Use `snake_case` for all column names
+- Follow consistent data types across similar pages
+- Include appropriate constraints and defaults
+- Add comments for complex business logic fields
+
+#### Index Strategy
+- Primary key indexes are automatic
+- **Always add indexes for foreign keys:** `idx_[prefix]_fk_[referenced_table]`
+- **Add indexes for frequently queried columns:** `idx_[prefix]_[column_name]`
+- **Composite indexes for complex queries:** `idx_[prefix]_[col1]_[col2]`
+
+### 🔗 Data Integration Considerations
+
+#### Foreign Key Relationships
+- **Reference existing tables** when possible (organizations, projects, users)
+- **Create new tables** only when page-specific data is required
+- **Use UUIDs** for all primary and foreign keys for consistency
+
+#### Row-Level Security (RLS)
+- **Apply RLS policies** to protect sensitive data
+- **Test with different user roles** before production deployment
+- **Document security requirements** in page-specific README
+
+#### Performance Optimization
+- **Batch operations** for bulk data handling
+- **Connection pooling** for high-traffic pages
+- **Query optimization** for complex data retrieval
+
 ## Page Classification System
 
 ### 1. Complex Accordion Pages (00435-style)

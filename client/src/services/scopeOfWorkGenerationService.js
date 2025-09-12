@@ -4,8 +4,6 @@
  * Integrates with procurement categories and user templates
  */
 
-import { createClient } from '@supabase/supabase-js';
-
 // Use shared Supabase client instance
 import supabase from '../lib/supabaseClient.js';
 
@@ -28,10 +26,39 @@ class ScopeOfWorkGenerationService {
    * @param {string} params.targetCompletionDate - Target completion date
    * @param {string} params.template - Selected template name
    * @param {string} params.language - Generation language ('en' or 'fr')
+   * @param {Array} params.referenceUrls - Reference URLs for additional context
+   * @param {string} params.projectSpecifications - Technical specifications and requirements
+   * @param {string} params.complianceRequirements - Regulatory and compliance requirements
+   * @param {string} params.additionalContext - Additional context and background information
    * @returns {Promise<Object>} Generated SOW with sections and metadata
    */
   async generateScopeOfWork(params) {
-    console.log('🎯 Starting SOW generation with params:', params);
+    const startTime = Date.now();
+    console.log('🎯 Starting SOW generation with params:', {
+      title: params.title,
+      description: params.description?.substring(0, 100) + '...',
+      category: params.category,
+      categoryName: params.categoryName,
+      subcategory: params.subcategory,
+      scopeType: params.scopeType,
+      language: params.language,
+      hasReferenceUrls: params.referenceUrls?.length > 0,
+      hasProjectSpecs: !!params.projectSpecifications,
+      hasComplianceReqs: !!params.complianceRequirements,
+      hasAdditionalContext: !!params.additionalContext
+    });
+
+    // Validate required parameters
+    console.log('🔍 Step 1: Validating input parameters');
+    if (!params.title || !params.description) {
+      console.error('❌ Validation failed: Missing required parameters', {
+        hasTitle: !!params.title,
+        hasDescription: !!params.description,
+        errorTimestamp: new Date().toISOString()
+      });
+      throw new Error('Title and description are required for SOW generation');
+    }
+    console.log('✅ Validation passed: All required parameters present');
 
     const {
       title,
@@ -43,54 +70,164 @@ class ScopeOfWorkGenerationService {
       scopeType,
       targetCompletionDate,
       template,
-      language = 'en'
+      language = 'en',
+      referenceUrls = [],
+      projectSpecifications = '',
+      complianceRequirements = '',
+      additionalContext = ''
     } = params;
 
     // 1. Load category-specific context
+    console.log('🔍 Step 2: Loading category-specific context');
+    const categoryContextStart = Date.now();
     const categoryContext = await this._loadCategoryContext(category, subcategory, language);
-    console.log('📋 Category context loaded:', categoryContext);
+    const categoryContextTime = Date.now() - categoryContextStart;
+    console.log('📋 Category context loaded in', categoryContextTime, 'ms:', {
+      hasDetails: !!categoryContext.details,
+      hasRequirements: !!categoryContext.requirements,
+      hasBestPractices: !!categoryContext.bestPractices,
+      keywordsCount: categoryContext.keywords?.length || 0
+    });
 
     // 2. Get AI configuration
+    console.log('🔍 Step 3: Loading AI configuration');
+    const aiConfigStart = Date.now();
     const aiConfig = await this._loadAIConfiguration();
-    console.log('🤖 AI configuration loaded:', aiConfig);
+    const aiConfigTime = Date.now() - aiConfigStart;
+    console.log('🤖 AI configuration loaded in', aiConfigTime, 'ms:', {
+      provider: aiConfig.provider,
+      model: aiConfig.model,
+      hasApiKey: !!aiConfig.apiKey,
+      temperature: aiConfig.temperature
+    });
 
     // 3. Generate the comprehensive prompt
+    console.log('🔍 Step 4: Building comprehensive AI prompt');
+    const promptStart = Date.now();
     const prompt = this._buildGenerationPrompt({
       ...params,
       categoryContext
     });
-    console.log('📝 Generated prompt:', prompt.substring(0, 500) + '...');
+    const promptTime = Date.now() - promptStart;
+    console.log('📝 Generated comprehensive prompt in', promptTime, 'ms:', {
+      promptLength: prompt.length,
+      promptPreview: prompt.substring(0, 200) + '...',
+      hasCategoryContext: !!categoryContext,
+      language: language,
+      categoryName: params.category
+    });
 
     // 4. Generate SOW with retry logic
+    console.log('🔍 Step 5: Generating SOW with AI (retry logic enabled)');
     let attempt = 0;
     let generatedContent = null;
     let error = null;
+    let totalGenerationTime = 0;
 
     while (attempt <= this.maxRetries) {
+      const attemptStart = Date.now();
       try {
-        console.log(`🔄 Generation attempt ${attempt + 1}/${this.maxRetries + 1}`);
+        console.log(`🔄 Step 5a: Generation attempt ${attempt + 1}/${this.maxRetries + 1}`, {
+          attempt: attempt + 1,
+          maxRetries: this.maxRetries,
+          provider: aiConfig.provider,
+          model: aiConfig.model,
+          timeout: this.generationTimeout
+        });
+
         generatedContent = await this._generateWithAI(prompt, aiConfig, language);
+        const attemptTime = Date.now() - attemptStart;
+        totalGenerationTime += attemptTime;
+
+        console.log(`✅ Generation attempt ${attempt + 1} successful in`, attemptTime, 'ms:', {
+          contentLength: generatedContent?.length || 0,
+          hasContent: !!generatedContent,
+          provider: aiConfig.provider
+        });
         break;
       } catch (genError) {
-        console.warn(`❌ Generation attempt ${attempt + 1} failed:`, genError);
+        const attemptTime = Date.now() - attemptStart;
+        totalGenerationTime += attemptTime;
+
+        console.error(`❌ Generation attempt ${attempt + 1} failed in ${attemptTime} ms:`, {
+          error: genError.message,
+          errorType: genError.constructor.name,
+          attempt: attempt + 1,
+          maxRetries: this.maxRetries,
+          retryDelay: attempt * 1000,
+          errorCode: genError.response?.status,
+          provider: aiConfig.provider
+        });
         error = genError;
         attempt++;
 
         if (attempt > this.maxRetries) {
-          console.error('🚨 All generation attempts failed');
+          console.error('🚨 All generation attempts failed after', totalGenerationTime, 'ms total:', {
+            totalAttempts: this.maxRetries + 1,
+            finalError: error.message,
+            category: params.category,
+            provider: aiConfig.provider,
+            title: params.title
+          });
           throw new Error(`AI generation failed after ${this.maxRetries + 1} attempts: ${error.message}`);
         }
 
         // Wait before retry
+        console.log(`⏳ Step 5b: Waiting ${attempt * 1000}ms before retry attempt ${attempt + 1}`);
         await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
       }
     }
 
     // 5. Post-process and structure the content
+    console.log('🔍 Step 6: Processing and structuring generated content');
+    const contentProcessingStart = Date.now();
     const processedContent = await this._processGeneratedContent(generatedContent, params);
+    const contentProcessingTime = Date.now() - contentProcessingStart;
+
+    console.log('🗂️ Content processing completed in', contentProcessingTime, 'ms:', {
+      hasSuccess: processedContent?.success,
+      hasTitle: !!processedContent?.title,
+      hasContent: !!processedContent?.content,
+      sectionsCount: processedContent?.content?.sections?.length || 0,
+      wordCount: processedContent?.metadata?.wordCount || 0
+    });
 
     // 6. Save generation metadata
+    console.log('🔍 Step 7: Logging generation metadata');
+    const loggingStart = Date.now();
     await this._logGeneration(params, generatedContent, aiConfig);
+    const loggingTime = Date.now() - loggingStart;
+    console.log('📊 Generation metadata logged in', loggingTime, 'ms');
+
+    // Final performance summary
+    const totalTime = Date.now() - startTime;
+    console.log('🎉 Step 8: SOW generation completed successfully!', {
+      totalProcessingTime: totalTime,
+      performance: {
+        categoryContextLoading: categoryContextTime,
+        aiConfigLoading: aiConfigTime,
+        promptBuilding: promptTime,
+        aiGeneration: totalGenerationTime,
+        contentProcessing: contentProcessingTime,
+        metadataLogging: loggingTime,
+        remainingTime: totalTime - (categoryContextTime + aiConfigTime + promptTime + totalGenerationTime + contentProcessingTime + loggingTime)
+      },
+      result: {
+        title: params.title,
+        category: params.category,
+        language: params.language,
+        sectionsGenerated: processedContent?.content?.sections?.length || 0,
+        wordCount: processedContent?.metadata?.wordCount || 0,
+        aiProvider: aiConfig.provider,
+        aiModel: aiConfig.model
+      },
+      metrics: {
+        success: true,
+        warnings: [], // Could track warnings here
+        timestamp: new Date().toISOString(),
+        version: '2.0.0' // Service version for tracking
+      }
+    });
 
     return processedContent;
   }
@@ -131,34 +268,61 @@ class ScopeOfWorkGenerationService {
    * @param {string} language - Language code
    * @returns {Promise<Object>} Category details
    */
-  async _getCategoryDetails(category, language = 'en') {
+  async _getCategoryDetails(category = null, language = 'en') {
     try {
-      const { data, error } = await supabase
+      console.log('🔍 Looking for category details for:', category);
+
+      let query = supabase
         .from('procurement_categories')
         .select('*')
-        .eq('level1_code', category)
         .eq('is_active', true)
-        .orderby('display_order', { ascending: false });
+        .order('display_order', { ascending: true });
 
-      if (error) throw error;
+      if (category) {
+        // If category is specified, get that specific category and its subcategories
+        query = query.eq('level1_code', category);
+      } else {
+        // If no category specified, get only main categories (those without level2_code)
+        query = query.is('level2_code', null);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error('Database query error:', error);
+        throw error;
+      }
+
+      if (!data || data.length === 0) {
+        console.warn('No data found for category:', category);
+        return this._getFallbackCategoryDetails(category || 'Unknown', language);
+      }
+
+      console.log('✅ Found category data:', data.length, 'records');
 
       return data.reduce((details, record) => {
         if (record.level1_code) {
-          details.categoryName = language === 'fr' ? record.level1_name_fr || record.level1_name : record.level1_name;
+          // Use the main category name
+          if (!details.categoryName) {
+            details.categoryName = language === 'fr' ? (record.level1_name_fr || record.level1_name) : record.level1_name;
+            console.log('📋 Main category name:', details.categoryName);
+          }
         }
-        if (record.level2_code && record.level2_code.startsWith(category)) {
+
+        // Get subcategories (level2_code entries)
+        if (record.level2_code && record.level2_code.startsWith(category) && record.level1_code === category) {
           if (!details.subcategories) details.subcategories = [];
           details.subcategories.push({
             code: record.level2_code,
-            name: language === 'fr' ? record.level2_name_fr || record.level2_name : record.level2_name
+            name: language === 'fr' ? (record.level2_name_fr || record.level2_name) : record.level2_name
           });
         }
         return details;
       }, { subcategories: [] });
 
     } catch (error) {
-      console.warn('Failed to load category details:', error);
-      return this._getFallbackCategoryDetails(category, language);
+      console.error('Failed to load category details:', error);
+      return this._getFallbackCategoryDetails(category || 'Unknown', language);
     }
   }
 
@@ -179,7 +343,12 @@ class ScopeOfWorkGenerationService {
       targetCompletionDate,
       template,
       language,
-      categoryContext
+      categoryContext,
+      referenceUrls = [],
+      projectSpecifications = '',
+      complianceRequirements = '',
+      additionalContext = '',
+      referenceDocuments = []
     } = params;
 
     const isFrench = language === 'fr';
@@ -202,6 +371,8 @@ ${isFrench ? `CONTEXTE DE BASE:` : `BASIC CONTEXT:`}
 
 ${isFrench ? `EXIGENCES DE L'UTILISATEUR:` : `USER REQUIREMENTS:`}
 ${description || (isFrench ? 'Aucune description spécifique fournie' : 'No specific description provided')}
+
+${this._formatAdditionalContext(referenceUrls, projectSpecifications, complianceRequirements, additionalContext, referenceDocuments, isFrench)}
 
 ${isFrench ? `CONTEXTE PROCUREMENTS (INFORMATION DE CATÉGORIE):` : `PROCUREMENT CONTEXT (CATEGORY INFORMATION):`}
 ${this._formatCategoryContext(categoryContext, isFrench)}
@@ -921,13 +1092,22 @@ ${considerations}`;
    * @returns {Promise<Object>} Processed SOW with sections
    */
   async _processGeneratedContent(rawContent, params) {
+    console.log('🔧 Starting content processing:', {
+      rawContentLength: rawContent?.length || 0,
+      language: params.language
+    });
+
     // Parse the AI response and structure it
     const structuredContent = this._parseSOWContent(rawContent, params.language);
+    console.log('📄 Content parsed into sections:', structuredContent.sections?.length || 0);
 
     // Validate and enhance the content
     const enhancedContent = this._enhanceGeneratedContent(structuredContent, params);
+    console.log('✨ Content enhanced with sections:', enhancedContent.sections?.length || 0);
 
-    return {
+    // Return format expected by the modal: { success, content: { sections, summary } }
+    const result = {
+      success: true,
       title: params.title,
       content: enhancedContent,
       metadata: {
@@ -936,11 +1116,20 @@ ${considerations}`;
         templateType: params.template,
         generatedAt: new Date().toISOString(),
         language: params.language,
-        aiProvider: 'configured-provider', // Will be filled from actual generation
+        aiProvider: 'configured-provider',
         wordCount: this._calculateWordCount(enhancedContent),
         sectionsCount: enhancedContent.sections?.length || 1
       }
     };
+
+    console.log('✅ Content processing complete with format expected by modal:', {
+      hasSuccess: !!result.success,
+      hasContent: !!result.content,
+      hasSections: !!result.content?.sections,
+      sectionsCount: result.content?.sections?.length || 0
+    });
+
+    return result;
   }
 
   /**
@@ -951,54 +1140,84 @@ ${considerations}`;
    */
   _parseSOWContent(content, language) {
     const isFrench = language === 'fr';
+    console.log('🔧 Parsing SOW content:', { contentLength: content?.length || 0, language });
 
     // Try to extract sections from the generated content
     const sections = [];
 
-    // Basic section extraction - this can be enhanced
-    const sectionPatterns = isFrench ?
-      /^(##\s*|\d+\.\s*)(.*)/gm :
-      /^(##\s*|\d+\.\s*)(.*)/gm;
+    // More robust section extraction patterns
+    const sectionPatterns = [
+      /^##\s+(.+)$/gm,           // ## Section Title
+      /^\d+\.\s+(.+)$/gm,       // 1. Section Title  
+      /^#\s+(.+)$/gm,           // # Section Title
+      /^\*\*(.+)\*\*\s*$/gm     // **Section Title**
+    ];
 
-    const matches = [...content.matchAll(sectionPatterns)];
+    let lines = content.split('\n');
     let currentSection = null;
-    let currentContent = '';
+    let currentContent = [];
+    let foundSections = false;
 
-    for (let i = 0; i < content.split('\\n').length; i++) {
-      const line = content.split('\\n')[i];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      
+      // Check if this line is a section header
+      let isHeader = false;
+      let headerTitle = null;
+      
+      for (const pattern of sectionPatterns) {
+        pattern.lastIndex = 0; // Reset regex
+        const match = pattern.exec(line);
+        if (match) {
+          isHeader = true;
+          headerTitle = match[1].trim();
+          foundSections = true;
+          break;
+        }
+      }
 
-      if (line.match(sectionPatterns)) {
+      if (isHeader && headerTitle) {
         // Save previous section if exists
-        if (currentSection) {
+        if (currentSection && currentContent.length > 0) {
           sections.push({
             title: currentSection,
-            content: currentContent.trim()
+            content: currentContent.join('\n').trim()
           });
         }
 
         // Start new section
-        currentSection = line.replace(/^##\s*|\d+\.\s*/, '').trim();
-        currentContent = '';
-      } else if (currentSection) {
-        currentContent += line + '\\n';
+        currentSection = headerTitle;
+        currentContent = [];
+      } else if (currentSection && line) {
+        // Add content to current section
+        currentContent.push(line);
+      } else if (!currentSection && line && !foundSections) {
+        // If we haven't found any sections yet, treat everything as content
+        if (!currentSection) {
+          currentSection = isFrench ? 'Contenu principal' : 'Main Content';
+        }
+        currentContent.push(line);
       }
     }
 
     // Add final section
-    if (currentSection) {
+    if (currentSection && currentContent.length > 0) {
       sections.push({
         title: currentSection,
-        content: currentContent.trim()
+        content: currentContent.join('\n').trim()
       });
     }
 
-    // Fallback if no sections found
+    // Fallback if no sections found - but use the actual content
     if (sections.length === 0) {
+      console.log('⚠️ No sections found, creating single section with full content');
       sections.push({
-        title: isFrench ? 'Portée du travail' : 'Scope of Work',
-        content: content
+        title: isFrench ? 'Scope of Work' : 'Scope of Work',
+        content: content.trim()
       });
     }
+
+    console.log('✅ Parsed sections:', sections.map(s => ({ title: s.title, contentLength: s.content.length })));
 
     return {
       sections,
@@ -1063,19 +1282,25 @@ ${considerations}`;
    * @returns {Array} Complete sections
    */
   _addMissingSections(sections, isFrench) {
+    // Don't add placeholder sections if we have meaningful content already
+    if (sections.length > 0 && sections.some(s => s.content && s.content.length > 50)) {
+      console.log('✅ Skipping missing sections - we have substantial content already');
+      return sections;
+    }
+
     const requiredSections = isFrench ? [
       'Introduction',
-      'Portée du travail',
+      'Portée du travail', 
       'Livrables et résultats attendus',
       'Chronogramme et jalons',
       'Conditions contractuelles',
       'Critères d\'acceptation',
       'Responsabilités des parties',
-      'Annexe et documents de référence'
+      'Annexes et documents de référence'
     ] : [
       'Introduction',
       'Scope of Work',
-      'Deliverables and Expected Results',
+      'Deliverables and Expected Results', 
       'Timeline and Milestones',
       'Contract Terms',
       'Acceptance Criteria',
@@ -1084,19 +1309,29 @@ ${considerations}`;
     ];
 
     const existingTitles = sections.map(s => s.title.toLowerCase());
+    const missingSections = [];
 
     requiredSections.forEach(required => {
-      if (!existingTitles.includes(required.toLowerCase())) {
+      const isAlreadyPresent = existingTitles.some(existing => {
+        // More flexible matching
+        const requiredLower = required.toLowerCase();
+        return existing.includes(requiredLower.split(' ')[0]) || 
+               requiredLower.includes(existing.split(' ')[0]);
+      });
+
+      if (!isAlreadyPresent) {
         console.log(`Adding missing section: ${required}`);
-        sections.push({
+        missingSections.push({
           title: required,
-          content: isFrench ? `(Contenu à définir selon vos besoins spécifiques)` : `(Content to be defined according to your specific needs)`,
+          content: isFrench ? 
+            `Cette section sera complétée avec des détails spécifiques à votre projet et aux exigences de la catégorie ${required.toLowerCase()}.` : 
+            `This section will be completed with details specific to your project and ${required.toLowerCase()} requirements.`,
           isAutoGenerated: true
         });
       }
     });
 
-    return sections;
+    return [...sections, ...missingSections];
   }
 
   /**
@@ -1161,14 +1396,368 @@ ${considerations}`;
     }
   }
 
+  /**
+   * Get comprehensive Category Intelligence for user visibility
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Object} Complete category intelligence breakdown
+   */
+  getCategoryIntelligence(category, subcategory, language) {
+    const isFrench = language === 'fr';
+
+    return {
+      categoryCode: category,
+      subcategoryCode: subcategory,
+      categoryName: this._getCategoryName(category, language),
+      subcategoryName: this._getSubcategoryName(subcategory, language),
+
+      // Core intelligence components
+      appliedRules: this._getCategorySpecificGuidelinesFormatted(category, subcategory, language),
+      expectedDeliverables: this._getCategoryDeliverablesFormatted(category, subcategory, language),
+      contractualConsiderations: this._getCategoryContractualConsiderationsFormatted(category, subcategory, language),
+      technicalRequirements: this._getTechnicalRequirementsFormatted(category, subcategory, language),
+      industryBestPractices: this._getCategoryBestPracticesFormatted(category, subcategory, language),
+
+      // Metadata for display
+      ruleCount: this._getRuleCount(category, subcategory),
+      complexity: this._getComplexityLevel(category, subcategory),
+      specialization: this._getSpecializationType(category, subcategory),
+
+      // What the AI will focus on
+      aiPriorities: this._getAIPriorities(category, subcategory, language),
+
+      // Compliance and standards relevant to this category
+      regulatoryFocus: this._getRegulatoryFocus(category, subcategory, language)
+    };
+  }
+
+  /**
+   * Format category specific guidelines for display
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Array} Formatted guidelines list
+   */
+  _getCategorySpecificGuidelinesFormatted(category, subcategory, language) {
+    const guidelines = this._getCategorySpecificGuidelines(category, subcategory, language);
+
+    if (!guidelines || guidelines.length === 0) {
+      return [{
+        title: language === 'fr' ? 'Directives générales' : 'General Guidelines',
+        items: [
+          isFrench ? 'Procédures d’approbation standard' : 'Standard approval procedures',
+          isFrench ? 'Exigences de qualité de base' : 'Basic quality requirements',
+          isFrench ? 'Conditions contractuelles standard' : 'Standard contractual terms'
+        ]
+      }];
+    }
+
+    // Split guidelines into logical groups
+    const guidelineItems = guidelines.split('•').filter(item => item.trim());
+
+    return [{
+      title: language === 'fr' ?
+        `Directives spécifiques pour ${this._getCategoryName(category, language)}` :
+        `Specific guidelines for ${this._getCategoryName(category, language)}`,
+      items: guidelineItems.map(item => item.trim()).filter(item => item.length > 0)
+    }];
+  }
+
+  /**
+   * Format deliverables for display
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Array} Formatted deliverables
+   */
+  _getCategoryDeliverablesFormatted(category, subcategory, language) {
+    const deliverables = this._getCategoryDeliverables(category, subcategory, language);
+
+    if (!deliverables || deliverables.length === 0) {
+      return [
+        language === 'fr' ? 'Document de conformité' : 'Compliance document',
+        language === 'fr' ? 'Rapport de délivrance' : 'Delivery report',
+        language === 'fr' ? 'Documentation d\'utilisation' : 'Usage documentation'
+      ];
+    }
+
+    const delimiter = language === 'fr' ? '-' : '-';
+    return deliverables.split(delimiter)
+      .map(item => item.trim())
+      .filter(item => item.length > 0);
+  }
+
+  /**
+   * Format contractual considerations for display
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Array} Formatted considerations
+   */
+  _getCategoryContractualConsiderationsFormatted(category, subcategory, language) {
+    const considerations = this._getCategoryContractualconsiderations(category, subcategory, language);
+
+    if (!considerations || considerations.length === 0) {
+      return [
+        (language === 'fr' ? 'Conditions générales' : 'General terms and conditions'),
+        (language === 'fr' ? 'Modalités de paiement' : 'Payment terms'),
+        (language === 'fr' ? 'Responsabilités des parties' : 'Party responsibilities')
+      ];
+    }
+
+    // Remove bullet points and format for display
+    const delimiter = language === 'fr' ? '-' : '-';
+    return considerations.split(delimiter)
+      .map(item => item.trim())
+      .filter(item => item.length > 0);
+  }
+
+  /**
+   * Get technical requirements for category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Array} Technical requirements
+   */
+  _getTechnicalRequirementsFormatted(category, subcategory, language) {
+    // Based on the current guidelines in _getCategorySpecificGuidelines
+    if (category === 'B') { // Industrial Equipment
+      return [
+        (language === 'fr' ? 'Spécifications techniques détaillées' : 'Detailed technical specifications'),
+        (language === 'fr' ? 'Normes de performance' : 'Performance standards'),
+        (language === 'fr' ? 'Critères de conformité' : 'Compliance criteria')
+      ];
+    }
+
+    if (category === 'C' && subcategory?.startsWith('C06')) { // Lubricants
+      return [
+        (language === 'fr' ? 'Grades de produits spécifiques' : 'Specific product grades'),
+        (language === 'fr' ? 'Conditions de stockage' : 'Storage conditions'),
+        (language === 'fr' ? 'Paramètres de qualité' : 'Quality parameters')
+      ];
+    }
+
+    if (['J', 'K', 'L', 'M'].includes(category)) { // Engineering/Services
+      return [
+        (language === 'fr' ? 'Qualifications professionnelles' : 'Professional qualifications'),
+        (language === 'fr' ? 'Accréditations certifiées' : 'Certified accreditations'),
+        (language === 'fr' ? 'Normes de qualité spécialisées' : 'Specialized quality standards')
+      ];
+    }
+
+    return [
+      (language === 'fr' ? 'Spécifications techniques standard' : 'Standard technical specifications'),
+      (language === 'fr' ? 'Exigences de qualité générales' : 'General quality requirements')
+    ];
+  }
+
+  /**
+   * Get industry best practices for category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Array} Best practices
+   */
+  _getCategoryBestPracticesFormatted(category, subcategory, language) {
+    const bestPractices = this._getCategoryBestPractices(category, subcategory, language);
+
+    if (!bestPractices || bestPractices.length === 0) {
+      return [
+        (language === 'fr' ? 'Suivre les meilleures pratiques de l\'industrie' : 'Follow industry best practices'),
+        (language === 'fr' ? 'Maintenir la documentation complète' : 'Maintain complete documentation'),
+        (language === 'fr' ? 'S\'assurer de la conformité réglementaire' : 'Ensure regulatory compliance')
+      ];
+    }
+
+    return bestPractices;
+  }
+
+  /**
+   * Get count of intelligence rules applied
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @returns {number} Rule count
+   */
+  _getRuleCount(category, subcategory) {
+    let count = 1; // Base rules always apply
+
+    if (category === 'B' || category === 'C' || ['J', 'K', 'L', 'M'].includes(category)) {
+      count += 3; // Advanced categories have more rules
+    }
+
+    if (subcategory && subcategory.startsWith('C06')) { // Lubricants are specialized
+      count += 2;
+    }
+
+    return count;
+  }
+
+  /**
+   * Get complexity level of category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @returns {string} Complexity level
+   */
+  _getComplexityLevel(category, subcategory) {
+    if (['J', 'K', 'L', 'M'].includes(category)) return 'Advanced';
+    if (category === 'B' || (category === 'C' && subcategory?.startsWith('C06'))) return 'Intermediate';
+    if (category === 'A' || category === 'E') return 'Intermediate';
+    return 'Standard';
+  }
+
+  /**
+   * Get specialization type of category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @returns {string} Specialization description
+   */
+  _getSpecializationType(category, subcategory) {
+    switch (category) {
+      case 'B': return 'Industrial Equipment & Machinery';
+      case 'C': return subcategory?.startsWith('C06') ?
+        'Industrial Supplies & Lubricants' :
+        'Industrial Supplies & Materials';
+      case 'A': return 'Energy, Fuel & Fluid Systems';
+      case 'E': return 'Real Estate & Facility Management';
+      case 'J': return 'Engineering & Consultancy Services';
+      case 'K': return 'Construction Management';
+      case 'L': return 'Quality Assurance Services';
+      case 'M': return 'Project Management Services';
+      default: return 'General Procurement';
+    }
+  }
+
+  /**
+   * Get AI priorities for this category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Array} AI focus areas
+   */
+  _getAIPriorities(category, subcategory, language) {
+    const isFrench = language === 'fr';
+
+    if (category === 'B') { // Industrial Equipment
+      return [
+        (isFrench ? 'Mise en évidence des certifications de sécurité' : 'Emphasize safety certifications'),
+        (isFrench ? 'Détails des exigences de maintenance' : 'Details on maintenance requirements'),
+        (isFrench ? 'Spécifications techniques précises' : 'Precise technical specifications')
+      ];
+    }
+
+    if (category === 'C' && subcategory?.startsWith('C06')) { // Lubricants
+      return [
+        (isFrench ? 'Paramètres de qualité des produits' : 'Product quality parameters'),
+        (isFrench ? 'Conditions de stockage appropriées' : 'Appropriate storage conditions'),
+        (isFrench ? 'Procédures de formation du personnel' : 'Staff training procedures')
+      ];
+    }
+
+    if (['J', 'K', 'L', 'M'].includes(category)) { // Engineering/Services
+      return [
+        (isFrench ? 'Accréditations professionnelles' : 'Professional accreditations'),
+        (isFrench ? 'Clauses de performance' : 'Performance clauses'),
+        (isFrench ? 'Exigences de conformité réglementaire' : 'Regulatory compliance requirements')
+      ];
+    }
+
+    return [
+      (isFrench ? 'Mise en conformité avec les normes de l\'industrie' : 'Compliance with industry standards'),
+      (isFrench ? 'Documentation complète requise' : 'Complete required documentation'),
+      (isFrench ? 'Procédures de qualité établies' : 'Established quality procedures')
+    ];
+  }
+
+  /**
+   * Get regulatory focus areas for category
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {Array} Regulatory considerations
+   */
+  _getRegulatoryFocus(category, subcategory, language) {
+    const isFrench = language === 'fr';
+
+    if (['J', 'K', 'L', 'M'].includes(category)) {
+      return [
+        (isFrench ? 'Certifications professionnelles' : 'Professional certifications'),
+        (isFrench ? 'Normes sectorielles spécialisées' : 'Specialized industry standards'),
+        (isFrench ? 'Conformité aux réglementations' : 'Compliance with regulations')
+      ];
+    }
+
+    if (category === 'A') { // Energy/Fluid
+      return [
+        (isFrench ? 'Normes environnementales' : 'Environmental standards'),
+        (isFrench ? 'Certifications de sécurité' : 'Safety certifications'),
+        (isFrench ? 'Conformité réglementaire' : 'Regulatory compliance')
+      ];
+    }
+
+    if (category === 'E') { // Real Estate
+      return [
+        (isFrench ? 'Normes du bâtiment' : 'Building standards'),
+        (isFrench ? 'Conformité environnementale' : 'Environmental compliance'),
+        (isFrench ? 'Réglementations d\'occupation' : 'Occupancy regulations')
+      ];
+    }
+
+    return [
+      (isFrench ? 'Normes de qualité de l\'industrie' : 'Industry quality standards'),
+      (isFrench ? 'Exigences de sécurité de base' : 'Basic safety requirements')
+    ];
+  }
+
+  /**
+   * Get category name for display
+   * @param {string} category - Category code
+   * @param {string} language - Language code
+   * @returns {string} Display name
+   */
+  _getCategoryName(category, language) {
+    const categoryNames = {
+      'A': language === 'fr' ? 'Énergie & Fluides' : 'Energy & Fluids',
+      'B': language === 'fr' ? 'Équipement industriel' : 'Industrial Equipment',
+      'C': language === 'fr' ? 'Fournitures industrielles' : 'Industrial Supplies',
+      'E': language === 'fr' ? 'Immobilier' : 'Real Estate',
+      'J': language === 'fr' ? 'Services d\'ingénierie' : 'Engineering Services',
+      'K': language === 'fr' ? 'Gestion de la construction' : 'Construction Management',
+      'L': language === 'fr' ? 'Assurance qualité' : 'Quality Assurance',
+      'M': language === 'fr' ? 'Gestion de projet' : 'Project Management'
+    };
+
+    return categoryNames[category] || (language === 'fr' ? 'Procurement général' : 'General Procurement');
+  }
+
+  /**
+   * Get subcategory name for display
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @returns {string} Display name
+   */
+  _getSubcategoryName(subcategory, language) {
+    if (!subcategory) return '';
+
+    if (subcategory === 'C06') {
+      return language === 'fr' ? 'Lubrifiants' : 'Lubricants';
+    }
+    if (subcategory.startsWith('B01')) {
+      return language === 'fr' ? 'Équipement lourd' : 'Heavy Equipment';
+    }
+
+    return subcategory;
+  }
+
   // Helper methods for fallback data
   _getTypicalRequirements(category, subcategory, language) {
+    const isFrench = language === 'fr';
     if (category === 'C' && subcategory?.startsWith('C06')) {
-      return language === 'fr' ?
+      return isFrench ?
         ['Spécifications de lubrifiant', 'Quantités requises', 'Conditions de livraison', 'Certifications de qualité'] :
         ['Lubricant specifications', 'Required quantities', 'Delivery conditions', 'Quality certifications'];
     }
-    return language === 'fr' ?
+    return isFrench ?
       ['Spécifications techniques', 'Calendrier', 'Budgets', 'Exigences de qualité'] :
       ['Technical specifications', 'Schedule', 'Budget', 'Quality requirements'];
   }
@@ -1206,6 +1795,106 @@ ${considerations}`;
     return language === 'fr' ?
       ['procurement', 'contrat', 'livrables', 'qualité', 'respect des délais'] :
       ['procurement', 'contract', 'deliverables', 'quality', 'timeline'];
+  }
+
+  /**
+   * Format additional context information for prompt inclusion
+   * @param {Array} referenceUrls - Reference URLs
+   * @param {string} projectSpecifications - Project specifications
+   * @param {string} complianceRequirements - Compliance requirements
+   * @param {string} additionalContext - Additional context
+   * @param {Array} referenceDocuments - Uploaded reference documents
+   * @param {boolean} isFrench - Whether to use French
+   * @returns {string} Formatted additional context
+   */
+  _formatAdditionalContext(referenceUrls, projectSpecifications, complianceRequirements, additionalContext, referenceDocuments = [], isFrench) {
+    const hasAnyContext = 
+      (referenceUrls && referenceUrls.length > 0) ||
+      (referenceDocuments && referenceDocuments.length > 0) ||
+      projectSpecifications ||
+      complianceRequirements ||
+      additionalContext;
+
+    if (!hasAnyContext) {
+      return ''; // Return empty string if no additional context
+    }
+
+    let contextSection = isFrench ? 
+      `\n${isFrench ? 'CONTEXTE ADDITIONNEL FOURNI PAR L\'UTILISATEUR:' : 'ADDITIONAL CONTEXT PROVIDED BY USER:'}\n` :
+      `\nADDITIONAL CONTEXT PROVIDED BY USER:\n`;
+
+    // Include uploaded documents content
+    if (referenceDocuments && referenceDocuments.length > 0) {
+      contextSection += isFrench ? 
+        `\n${isFrench ? 'DOCUMENTS DE RÉFÉRENCE TÉLÉCHARGÉS:' : 'UPLOADED REFERENCE DOCUMENTS:'}\n` :
+        `\nUPLOADED REFERENCE DOCUMENTS:\n`;
+      
+      referenceDocuments.forEach((doc, index) => {
+        contextSection += isFrench ?
+          `\n${index + 1}. DOCUMENT: ${doc.name} (${doc.source.toUpperCase()})\n` :
+          `\n${index + 1}. DOCUMENT: ${doc.name} (${doc.source.toUpperCase()})\n`;
+        
+        if (doc.summary) {
+          contextSection += isFrench ?
+            `   RÉSUMÉ: ${doc.summary}\n` :
+            `   SUMMARY: ${doc.summary}\n`;
+        }
+        
+        if (doc.extractedText && doc.extractedText.length > 50) {
+          // Include key excerpts from document text
+          const textPreview = doc.extractedText.substring(0, 2000); // Limit to avoid token overflow
+          contextSection += isFrench ?
+            `   CONTENU PRINCIPAL:\n   ${textPreview}...\n` :
+            `   KEY CONTENT:\n   ${textPreview}...\n`;
+        }
+        
+        contextSection += `\n`;
+      });
+      
+      contextSection += isFrench ?
+        `\nIMPORTANT: Utilisez le contenu de ces documents téléchargés comme références principales pour comprendre les spécifications techniques, les standards, les exigences et les détails du projet. Intégrez ces informations dans les sections appropriées du SOW.\n` :
+        `\nIMPORTANT: Use the content from these uploaded documents as primary references to understand technical specifications, standards, requirements, and project details. Integrate this information into appropriate SOW sections.\n`;
+    }
+
+    if (referenceUrls && referenceUrls.length > 0) {
+      contextSection += isFrench ? 
+        `\n${isFrench ? 'URLS DE RÉFÉRENCE:' : 'REFERENCE URLS:'}\n` :
+        `\nREFERENCE URLS:\n`;
+      
+      referenceUrls.forEach((url, index) => {
+        if (url && url.trim()) {
+          contextSection += `${index + 1}. ${url.trim()}\n`;
+        }
+      });
+      
+      contextSection += isFrench ?
+        `\nIMPORTANT: Utilisez ces URLs comme références pour comprendre les spécifications techniques, les standards, et les exigences mentionnées. Intégrez ces informations dans les sections appropriées du SOW.\n` :
+        `\nIMPORTANT: Use these URLs as references to understand technical specifications, standards, and requirements mentioned. Integrate this information into appropriate SOW sections.\n`;
+    }
+
+    if (projectSpecifications) {
+      contextSection += isFrench ?
+        `\n${isFrench ? 'SPÉCIFICATIONS DU PROJET:' : 'PROJECT SPECIFICATIONS:'}\n${projectSpecifications}\n` :
+        `\nPROJECT SPECIFICATIONS:\n${projectSpecifications}\n`;
+    }
+
+    if (complianceRequirements) {
+      contextSection += isFrench ?
+        `\n${isFrench ? 'EXIGENCES DE CONFORMITÉ:' : 'COMPLIANCE REQUIREMENTS:'}\n${complianceRequirements}\n` :
+        `\nCOMPLIANCE REQUIREMENTS:\n${complianceRequirements}\n`;
+    }
+
+    if (additionalContext) {
+      contextSection += isFrench ?
+        `\n${isFrench ? 'CONTEXTE SUPPLÉMENTAIRE:' : 'ADDITIONAL CONTEXT:'}\n${additionalContext}\n` :
+        `\nADDITIONAL CONTEXT:\n${additionalContext}\n`;
+    }
+
+    contextSection += isFrench ?
+      `\nIMPORTANT: Intégrez TOUTES les informations contextuelles ci-dessus (y compris le contenu des documents téléchargés) dans le contenu SOW généré. Assurez-vous que les spécifications, les exigences de conformité, et le contexte supplémentaire sont reflétés dans les sections appropriées (portée du travail, livrables, conditions contractuelles, etc.).\n` :
+      `\nIMPORTANT: Integrate ALL the above contextual information (including uploaded document content) into the generated SOW content. Ensure that specifications, compliance requirements, and additional context are reflected in appropriate sections (scope of work, deliverables, contract terms, etc.).\n`;
+
+    return contextSection;
   }
 
   _getDefaultCategoryContext(category, subcategory, language) {

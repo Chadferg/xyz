@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Card,
   Button,
@@ -100,6 +100,28 @@ const FormCreationPage = () => {
 
   // Procurement Template Integration Component State
   const [showProcurementTemplates, setShowProcurementTemplates] = useState(false);
+
+  // Project Template Customization States
+  const [showProjectCustomization, setShowProjectCustomization] = useState(false);
+  const [showProjectSelection, setShowProjectSelection] = useState(false);
+  const [showTemplateDeployment, setShowTemplateDeployment] = useState(false);
+  const [availableProjects, setAvailableProjects] = useState([]);
+  const [selectedProjectTemplate, setSelectedProjectTemplate] = useState(null);
+  const [customizationData, setCustomizationData] = useState({});
+  const [customizationRules, setCustomizationRules] = useState([]);
+  const [deploymentStatus, setDeploymentStatus] = useState('idle');
+  const [selectedMasterTemplate, setSelectedMasterTemplate] = useState(null);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [customizationLoading, setCustomizationLoading] = useState(false);
+
+  // Project Template Workflow States
+  const [projectTemplateWorkflow, setProjectTemplateWorkflow] = useState({
+    step: 1, // 1: Select Master Template, 2: Choose Project, 3: Customize, 4: Deploy
+    selectedTemplate: null,
+    selectedProject: null,
+    customizations: {},
+    deployment: null
+  });
 
   // Procurement-specific templates with comprehensive coverage
   const procurementTemplates = [
@@ -929,6 +951,423 @@ const FormCreationPage = () => {
       [field]: value
     }));
   };
+
+  // Project Template Workflow Functions
+
+  // Step 1: Fetch available master templates
+  const fetchMasterTemplates = useCallback(async () => {
+    if (!supabaseClient) return;
+
+    try {
+      console.log('[FormCreation] Fetching master templates...');
+      const { data, error } = await supabaseClient
+        .from('master_templates')
+        .select('id, template_name, template_type, procurement_category, status, content, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      // Filter to approved templates only
+      const approvedTemplates = data.filter(template => template.status === 'approved');
+
+      console.log(`[FormCreation] Found ${approvedTemplates.length} approved master templates`);
+      return approvedTemplates;
+    } catch (error) {
+      console.error('[FormCreation] Error fetching master templates:', error);
+      addToast({
+        title: "Error",
+        message: "Failed to load master templates",
+        variant: "danger",
+      });
+      return [];
+    }
+  }, [supabaseClient]);
+
+  // Step 2: Fetch available projects (this would need a projects table)
+  const fetchAvailableProjects = useCallback(async () => {
+    if (!supabaseClient) return;
+
+    setProjectsLoading(true);
+    try {
+      console.log('[FormCreation] Fetching available projects...');
+
+      // For now, using mock data - replace with actual projects table query
+      const mockProjects = [
+        { id: '1', name: 'Downtown Office Complex', number: 'PROJ-2025-001', status: 'active' },
+        { id: '2', name: 'Industrial Park Development', number: 'PROJ-2025-002', status: 'active' },
+        { id: '3', name: 'Residential Tower A', number: 'PROJ-2025-003', status: 'planning' },
+        { id: '4', name: 'Highway Infrastructure Project', number: 'PROJ-2025-004', status: 'active' }
+      ];
+
+      // Uncomment when projects table is available:
+      // const { data, error } = await supabaseClient
+      //   .from('projects')
+      //   .select('id, name, number, status, site_location, delivery_date, start_date, completion_date, cost_center, budget_code')
+      //   .eq('status', 'active')
+      //   .order('name');
+
+      // if (error) throw error;
+
+      setAvailableProjects(mockProjects);
+      console.log(`[FormCreation] Found ${mockProjects.length} available projects`);
+    } catch (error) {
+      console.error('[FormCreation] Error fetching projects:', error);
+      addToast({
+        title: "Error",
+        message: "Failed to load available projects",
+        variant: "danger",
+      });
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, [supabaseClient]);
+
+  // Step 3: Get customization rules for a template
+  const getCustomizationRules = useCallback(async (templateType) => {
+    if (!supabaseClient) return [];
+
+    try {
+      console.log(`[FormCreation] Fetching customization rules for: ${templateType}`);
+      const { data, error } = await supabaseClient
+        .from('template_customization_rules')
+        .select('*')
+        .or(`template_category.eq.${templateType},template_category.eq.all_categories`)
+        .order('template_category', { ascending: true });
+
+      if (error) throw error;
+
+      console.log(`[FormCreation] Found ${data.length} customization rules`);
+      return data;
+    } catch (error) {
+      console.error('[FormCreation] Error fetching customization rules:', error);
+      // Return default rules if database error
+      return [];
+    }
+  }, [supabaseClient]);
+
+  // Step 4: Auto-populate customization fields
+  const autoPopulateCustomization = useCallback(async (templateType, projectData, userData) => {
+    if (!supabaseClient) return {};
+
+    try {
+      console.log(`[FormCreation] Auto-populating customization for: ${templateType}`);
+
+      const { data, error } = await supabaseClient
+        .rpc('auto_populate_template_fields', {
+          p_template_category: templateType,
+          p_project_data: projectData,
+          p_user_data: userData
+        });
+
+      if (error) throw error;
+
+      const populatedData = {};
+      data.forEach(field => {
+        if (field.field_value) {
+          populatedData[field.field_name] = field.field_value;
+        }
+      });
+
+      console.log('[FormCreation] Auto-populated fields:', populatedData);
+      return populatedData;
+    } catch (error) {
+      console.error('[FormCreation] Error auto-populating fields:', error);
+      return {};
+    }
+  }, [supabaseClient]);
+
+  // Step 5: Validate customization data
+  const validateCustomizationData = useCallback(async (templateType, customizationData) => {
+    if (!supabaseClient) {
+      // Basic client-side validation
+      const errors = {};
+      Object.entries(customizationData).forEach(([key, value]) => {
+        if (!value || (typeof value === 'string' && value.trim() === '')) {
+          if (key.toLowerCase().includes('name') || key.toLowerCase().includes('number')) {
+            errors[key] = 'This field is required';
+          }
+        }
+      });
+      return errors;
+    }
+
+    try {
+      const { data, error } = await supabaseClient
+        .rpc('validate_template_customization', {
+          p_template_category: templateType,
+          p_customization_data: customizationData
+        });
+
+      if (error) throw error;
+
+      const errors = {};
+      data.forEach(field => {
+        if (!field.is_valid) {
+          errors[field.field_name] = field.error_message;
+        }
+      });
+
+      return errors;
+    } catch (error) {
+      console.error('[FormCreation] Error validating customization:', error);
+      return {};
+    }
+  }, [supabaseClient]);
+
+  // Step 6: Create project template
+  const createProjectTemplate = useCallback(async (template, project, customizations) => {
+    if (!supabaseClient) return null;
+
+    try {
+      console.log('[FormCreation] Creating project template...');
+
+      const projectTemplateData = {
+        template_id: template.id,
+        project_id: project.id,
+        project_name: project.name,
+        project_number: project.number,
+        customized_content: customizations,
+        status: 'customized',
+        created_by: currentUser?.id,
+        updated_by: currentUser?.id
+      };
+
+      const { data, error } = await supabaseClient
+        .from('project_templates')
+        .insert([projectTemplateData])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      console.log('[FormCreation] Project template created successfully:', data);
+      return data;
+    } catch (error) {
+      console.error('[FormCreation] Error creating project template:', error);
+      throw error;
+    }
+  }, [supabaseClient, currentUser]);
+
+  // Step 7: Deploy to document control system
+  const deployToDocumentControl = useCallback(async (projectTemplateId) => {
+    if (!supabaseClient) return null;
+
+    try {
+      console.log(`[FormCreation] Deploying project template ${projectTemplateId} to document control...`);
+
+      // First, mark the project template as being deployed
+      const { error: updateError } = await supabaseClient
+        .from('project_templates')
+        .update({
+          status: 'deployed',
+          deployed_to_doc_control: true,
+          deployed_at: new Date().toISOString(),
+          deployed_by: currentUser?.id
+        })
+        .eq('id', projectTemplateId);
+
+      if (updateError) throw updateError;
+
+      // Create deployment record
+      const deploymentData = {
+        project_template_id: projectTemplateId,
+        deployment_type: 'to_doc_control',
+        source_system: '01300',
+        target_system: '00900',
+        source_record_id: projectTemplateId,
+        status: 'completed',
+        executed_by: currentUser?.id,
+        deployment_metadata: {
+          deployment_method: 'automatic',
+          timestamp: new Date().toISOString()
+        }
+      };
+
+      const { data, error } = await supabaseClient
+        .from('template_deployments')
+        .insert([deploymentData])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      console.log('[FormCreation] Template deployed successfully:', data);
+      return data;
+    } catch (error) {
+      console.error('[FormCreation] Error deploying to document control:', error);
+      throw error;
+    }
+  }, [supabaseClient, currentUser]);
+
+  // Workflow handlers
+  const handleStartProjectTemplateWorkflow = useCallback(async () => {
+    console.log('[FormCreation] Starting project template workflow...');
+    setProjectTemplateWorkflow(prev => ({
+      ...prev,
+      step: 1
+    }));
+    setShowProjectCustomization(true);
+  }, []);
+
+  const handleTemplateSelected = useCallback((template) => {
+    console.log('[FormCreation] Master template selected:', template);
+    setSelectedMasterTemplate(template);
+    setProjectTemplateWorkflow(prev => ({
+      ...prev,
+      step: 2,
+      selectedTemplate: template
+    }));
+  }, []);
+
+  const handleProjectSelected = useCallback(async (project) => {
+    console.log('[FormCreation] Project selected:', project);
+
+    if (!selectedMasterTemplate) {
+      addToast({
+        title: "Error",
+        message: "Please select a master template first",
+        variant: "warning",
+      });
+      return;
+    }
+
+    setProjectTemplateWorkflow(prev => ({
+      ...prev,
+      step: 3,
+      selectedProject: project
+    }));
+
+    // Load customization rules for this template type
+    setCustomizationLoading(true);
+    const rules = await getCustomizationRules(selectedMasterTemplate.template_type);
+    setCustomizationRules(rules);
+
+    // Auto-populate fields based on project and user data
+    const projectData = {
+      name: project.name,
+      number: project.number,
+      site_location: project.site_location || '',
+      delivery_date: project.delivery_date || '',
+      start_date: project.start_date || '',
+      completion_date: project.completion_date || '',
+      cost_center: project.cost_center || '',
+      budget_code: project.budget_code || ''
+    };
+
+    const userData = {
+      organization: currentUser?.user_metadata?.organization || 'Your Organization',
+      organization_address: currentUser?.user_metadata?.organization_address || 'Organization Address',
+      full_name: currentUser?.user_metadata?.full_name || 'Your Name',
+      position: currentUser?.user_metadata?.position || 'Your Position',
+      department: currentUser?.user_metadata?.department || 'Your Department'
+    };
+
+    const autoPopulatedData = await autoPopulateCustomization(
+      selectedMasterTemplate.template_type,
+      projectData,
+      userData
+    );
+
+    setCustomizationData(autoPopulatedData);
+    setCustomizationLoading(false);
+
+    addToast({
+      title: "Fields Auto-populated",
+      message: "Template fields have been automatically populated based on project and user information",
+      variant: "info",
+    });
+  }, [selectedMasterTemplate, getCustomizationRules, autoPopulateCustomization, currentUser]);
+
+  const handleCustomizationCompleted = useCallback(async () => {
+    if (!selectedMasterTemplate || !projectTemplateWorkflow.selectedProject) {
+      addToast({
+        title: "Error",
+        message: "Template and project must be selected",
+        variant: "warning",
+      });
+      return;
+    }
+
+    try {
+      console.log('[FormCreation] Validating customization data...');
+
+      // Validate customization data
+      const validationErrors = await validateCustomizationData(
+        selectedMasterTemplate.template_type,
+        customizationData
+      );
+
+      if (Object.keys(validationErrors).length > 0) {
+        const errorMessages = Object.values(validationErrors);
+        addToast({
+          title: "Validation Failed",
+          message: errorMessages.join('; '),
+          variant: "danger",
+        });
+        return;
+      }
+
+      console.log('[FormCreation] Creating project template...');
+
+      // Create the project template
+      const projectTemplate = await createProjectTemplate(
+        selectedMasterTemplate,
+        projectTemplateWorkflow.selectedProject,
+        customizationData
+      );
+
+      console.log('[FormCreation] Deploying to document control...');
+
+      // Deploy to document control
+      setDeploymentStatus('deploying');
+      await deployToDocumentControl(projectTemplate.id);
+
+      setDeploymentStatus('completed');
+
+      addToast({
+        title: "Success!",
+        message: `Template "${selectedMasterTemplate.template_name}" has been customized for project "${projectTemplateWorkflow.selectedProject.name}" and deployed to document control`,
+        variant: "success",
+      });
+
+      // Reset workflow
+      setProjectTemplateWorkflow({
+        step: 1,
+        selectedTemplate: null,
+        selectedProject: null,
+        customizations: {},
+        deployment: null
+      });
+
+      setShowProjectCustomization(false);
+      setSelectedMasterTemplate(null);
+      setCustomizationData({});
+      setCustomizationRules([]);
+
+    } catch (error) {
+      console.error('[FormCreation] Error in customization workflow:', error);
+      setDeploymentStatus('error');
+      addToast({
+        title: "Deployment Failed",
+        message: error.message || "Failed to complete the template workflow",
+        variant: "danger",
+      });
+    }
+  }, [
+    selectedMasterTemplate,
+    projectTemplateWorkflow,
+    customizationData,
+    validateCustomizationData,
+    createProjectTemplate,
+    deployToDocumentControl
+  ]);
+
+  const handleCustomizationFieldChange = useCallback((fieldName, value) => {
+    setCustomizationData(prev => ({
+      ...prev,
+      [fieldName]: value
+    }));
+  }, []);
 
   if (isLoading && forms.length === 0) {
     return (

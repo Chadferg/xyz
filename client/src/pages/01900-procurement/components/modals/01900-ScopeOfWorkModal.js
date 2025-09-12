@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal, Form, Button, Container, Row, Col, Alert, Spinner, Card, Badge, ProgressBar, InputGroup, Tabs, Tab, Accordion } from 'react-bootstrap';
-import { Wand2, FileText, Target, Calendar, User, Building, Tag, Search, Globe, Zap, Save, ArrowRight, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Wand2, FileText, Target, Calendar, User, Building, Tag, Search, Globe, Zap, Save, ArrowRight, ArrowLeft, CheckCircle, Copy, Download } from 'lucide-react';
 
 // Import custom CSS for Bootstrap overrides
 import './01900-ScopeOfWorkModal.css';
@@ -16,6 +16,12 @@ import scopeOfWorkGenerationService from '../../../../services/scopeOfWorkGenera
 
 // Import procurement template service for auto-population
 import ProcurementTemplateService from '../../../../services/procurementTemplateService.js';
+
+// Import document uploader component for AI context enhancement
+import DocumentUploader from '../../../../components/DocumentUploader/DocumentUploader.jsx';
+
+// Import Category Intelligence Panel
+import CategoryIntelligencePanel from './CategoryIntelligencePanel.jsx';
 
 // Use shared Supabase client instance
 import supabase from '../../../../lib/supabaseClient.js';
@@ -52,14 +58,22 @@ const ENHANCEMENT_TEMPLATES = {
  * 4. Final Review & Save
  */
 
-const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
+const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], users = [] }) => {
+  // ============================================================================
+  // VERBOSE LOGGING SETUP
+  // ============================================================================
+  console.log('🎯 [ScopeOfWorkModal] Component initialized with props:', { show, onHide, initialData, isEditMode: !!initialData });
+
   // ============================================================================
   // STATE MANAGEMENT
   // ============================================================================
 
+  // Edit mode detection
+  const isEditMode = Boolean(initialData);
+
   // Wizard Step Management
-  const [activeStep, setActiveStep] = useState('categories');
-  const [stepProgress, setStepProgress] = useState(20);
+  const [activeStep, setActiveStep] = useState(isEditMode ? 'edit' : 'categories');
+  const [stepProgress, setStepProgress] = useState(isEditMode ? 100 : 20);
 
   // Category & Template Selection
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -106,7 +120,13 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
     assigned_to: "",
     scope_type: "purchase_order",
     content: "",
-    draft_saved: false
+    draft_saved: false,
+    // Additional context fields for AI generation
+    reference_documents: [],
+    reference_urls: [],
+    additional_context: "",
+    project_specifications: "",
+    compliance_requirements: ""
   });
 
   // AI Generation Features
@@ -118,17 +138,21 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [copySuccess, setCopySuccess] = useState(null);
 
   // References
   const [scopes, setScopes] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [users, setUsers] = useState([]);
+  // Projects comes from props
+  // const [projects, setProjects] = useState([]);
+  // const [users, setUsers] = useState([]);
+  // Users comes from props
 
   // ============================================================================
   // STEP PROGRESS CONFIGURATION
   // ============================================================================
 
   const wizardSteps = {
+    edit: { progress: 100, title: 'Edit SOW', icon: <FileText size={20} />, color: 'primary' },
     categories: { progress: 25, title: 'Category Selection', icon: <Target size={20} />, color: 'primary' },
     templates: { progress: 40, title: 'Template Selection', icon: <FileText size={20} />, color: 'info' },
     draft: { progress: 55, title: 'Draft Creation', icon: <User size={20} />, color: 'secondary' },
@@ -165,70 +189,43 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
     }
   };
 
-  const loadProjects = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('id, name')
-        .order('name');
 
-      if (error) throw error;
-      setProjects(data || []);
-    } catch (error) {
-      console.error('Error loading projects:', error?.message || error?.details || 'Unknown error');
 
-      // Provide more specific error message based on error type
-      let errorMessage = 'Failed to load projects';
-      if (error?.message) {
-        errorMessage = `Error loading projects: ${error.message}`;
-      } else if (error?.details) {
-        errorMessage = `Database error: ${error.details}`;
-      } else if (error?.code) {
-        errorMessage = `Error (${error.code}): Please check your connection and try again`;
-      }
 
-      setError(errorMessage);
-    }
-  };
-
-  const loadUsers = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('personnel_records')
-        .select('user_id as id, full_name, email')
-        .order('full_name');
-
-      if (error) {
-        // Fallback to user_management table
-        const { data: fallbackData, error: fallbackError } = await supabase
-          .from('user_management')
-          .select('user_id as id, email')
-          .order('email');
-
-        if (!fallbackError) {
-          const usersWithNames = fallbackData.map(user => ({
-            ...user,
-            full_name: user.email.split('@')[0] || 'Unknown User'
-          }));
-          setUsers(usersWithNames || []);
-          return;
-        }
-      }
-
-      setUsers(data || []);
-    } catch (error) {
-      console.error('Error loading users:', error);
-    }
-  };
 
   useEffect(() => {
     if (show) {
-      loadProjects();
-      loadUsers();
       loadScopes();
       loadCategories();
+
+      // Initialize form data for edit mode
+      if (isEditMode && initialData) {
+        console.log('🔧 [ScopeOfWorkModal] Initializing edit mode with data:', initialData);
+        setFormData({
+          id: initialData.id,
+          title: initialData.title || "",
+          project_id: initialData.project_id || "",
+          description: initialData.description || "",
+          target_completion_date: initialData.target_completion_date || "",
+          assigned_to: initialData.assigned_to || "",
+          scope_type: initialData.scope_type || "purchase_order",
+          content: initialData.content || "",
+          status: initialData.status || "draft",
+          priority: initialData.priority || "medium",
+          category: initialData.category || "",
+          draft_saved: false,
+          reference_documents: [],
+          reference_urls: [],
+          additional_context: "",
+          project_specifications: "",
+          compliance_requirements: ""
+        });
+      } else {
+        // Reset form for new SOW creation
+        resetForm();
+      }
     }
-  }, [show]);
+  }, [show, isEditMode, initialData, projects]);
 
   // Load categories on component mount
   const loadCategories = async () => {
@@ -263,6 +260,40 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
     }));
   };
 
+  // Copy functionality
+  const handleCopyToClipboard = async (content, successMessage) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopySuccess(successMessage);
+      setTimeout(() => setCopySuccess(null), 3000);
+    } catch (error) {
+      console.error('Failed to copy to clipboard:', error);
+      setError('Failed to copy to clipboard. Please select and copy manually.');
+      setTimeout(() => setError(null), 3000);
+    }
+  };
+
+  // Download functionality
+  const handleDownloadContent = (content, filename) => {
+    try {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      setCopySuccess('Content downloaded successfully!');
+      setTimeout(() => setCopySuccess(null), 3000);
+    } catch (error) {
+      console.error('Failed to download content:', error);
+      setError('Failed to download content.');
+      setTimeout(() => setError(null), 3000);
+    }
+  };
+
   // Initialize procurement template service
   const [procurementTemplateService, setProcurementTemplateService] = useState(null);
 
@@ -284,15 +315,62 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
   }, [show]);
 
   const handleSubmit = async (e) => {
+    console.log('🔥 [SOW CREATE] handleSubmit function triggered', {
+      timestamp: new Date().toISOString(),
+      hasEvent: !!e,
+      eventDefaultPrevented: e?.defaultPrevented,
+      isLoadingState: isLoading,
+      hasFormData: !!formData,
+      formDataKeys: Object.keys(formData || {}),
+      selectedCategory: selectedCategory,
+      selectedSubCategory: selectedSubCategory,
+      selectedTemplate: selectedTemplate?.name || 'No template',
+      userAgent: navigator?.userAgent?.substring(0, 100)
+    });
+
     e.preventDefault();
     setIsLoading(true);
     setError(null);
     setSuccess(null);
 
+    console.log('🔥 [SOW CREATE] Step 1: Validation check start', {
+      formDataTitle: formData.title,
+      formDataDescription: formData.description?.substring(0, 100),
+      selectedCategory: selectedCategory,
+      selectedSubCategory: selectedSubCategory,
+      selectedTemplate: selectedTemplate?.name
+    });
+
+    // Validate required fields before attempting database operation
+    if (!formData.title || !formData.description) {
+      console.error('💥 [SOW CREATE] Validation failed: Missing required fields', {
+        hasTitle: !!formData.title,
+        hasDescription: !!formData.description,
+        validationTimestamp: new Date().toISOString()
+      });
+      setIsLoading(false);
+      return;
+    }
+
+    console.log('✅ [SOW CREATE] Validation passed, proceeding with data preparation');
+
     try {
+      console.log('🔥 [SOW CREATE] Step 2: Data preparation for database insertion', {
+        rawFormDataKeys: Object.keys(formData).length,
+        preparingScopeData: true,
+        timestamp: new Date().toISOString()
+      });
+
       // Sanitize form data to convert empty strings to null for UUID and date fields
+      // Remove computed/derived fields that should not be stored in database
+      const {
+        generatedSections, // This is a computed field from AI generation
+        lastGenerated,     // This is a timestamp from AI generation
+        ...formDataToStore
+      } = formData;
+
       const scopeData = {
-        ...formData,
+        ...formDataToStore,
         project_id: formData.project_id || null,
         assigned_to: formData.assigned_to || null,
         target_completion_date: formData.target_completion_date || null,
@@ -303,39 +381,185 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
         status: 'pending_approval' // Set status to indicate it needs approval
       };
 
+      console.log('🔥 [SOW CREATE] Filtered form data keys:', {
+        originalFormDataKeys: Object.keys(formData).sort(),
+        filteredFormDataKeys: Object.keys(formDataToStore).sort(),
+        removedFields: ['generatedSections', 'lastGenerated'].filter(field => formData[field])
+      });
+
+      console.log('🔥 [SOW CREATE] Step 3: Prepared scope data for insertion', {
+        scopeDataTitle: scopeData.title,
+        scopeDataDescriptionLength: scopeData.description?.length || 0,
+        scopeDataCategory: scopeData.category,
+        scopeDataStatus: scopeData.status,
+        scopeDataHasProject: !!scopeData.project_id,
+        scopeDataHasAssignee: !!scopeData.assigned_to,
+        scopeDataTargetDate: scopeData.target_completion_date,
+        scopeDataCreatedAt: scopeData.created_at,
+        scopeDataContentLength: scopeData.content?.length || 0,
+        scopeDataTotalFields: Object.keys(scopeData).length,
+        preparadoinTimestamp: new Date().toISOString()
+      });
+
+      console.log('🔥 [SOW CREATE] Step 4: Preparing database insertion', {
+        tableName: 'scope_of_work',
+        operationType: 'INSERT',
+        insertionTimestamp: new Date().toISOString(),
+        supabaseClientAvailable: !!supabase,
+        supabaseUrl: supabase?.supabaseUrl ? 'configured' : 'missing',
+        userAgent: navigator?.userAgent?.substring(0, 50)
+      });
+
       let sowResult;
+      console.log('🔥 [SOW CREATE] Step 5: Executing database insertion', {
+        insertionStartTime: new Date().toISOString(),
+        attemptingTable: 'scope_of_work',
+        dataPayloadSize: JSON.stringify([scopeData]).length,
+        dataFieldsCount: Object.keys(scopeData).length
+      });
+
+      console.log('🔥 [SOW CREATE] Step 5: Attempting database insertion with payload:', {
+        payloadSize: JSON.stringify([scopeData]).length,
+        scopeDataTitle: scopeData.title,
+        scopeDataKeys: Object.keys(scopeData).sort(),
+        hasRequiredFields: !!scopeData.title && !!scopeData.description
+      });
+
       const { data, error } = await supabase
         .from('scope_of_work')
         .insert([scopeData])
         .select()
         .single();
 
-      if (error) throw error;
+      console.log('🔥 [SOW CREATE] Step 6: Raw database response received', {
+        operationEndTime: new Date().toISOString(),
+        hasData: !!data,
+        hasError: !!error,
+        dataKeys: data ? Object.keys(data) : null,
+        errorKeys: error ? Object.keys(error) : null,
+        supabaseResponseStatus: data?.id ? 'SUCCESS' : error ? `ERROR:${error.code}` : 'UNKNOWN'
+      });
+
+      // CRITICAL: Check if we actually got an error, even if it's not thrown
+      if (error) {
+        console.error('💥 [SOW CREATE] Step 7a: Explicit database error detected', {
+          errorCode: error.code,
+          errorMessage: error.message,
+          errorDetails: error.details,
+          errorHint: error.hint,
+          supabaseError: error,
+          timestamp: new Date().toISOString(),
+          formDataState: {
+            title: formData.title,
+            hasDescription: !!formData.description,
+            descriptionLength: formData.description?.length || 0
+          },
+          preparedDataState: {
+            scopeDataTitle: scopeData.title,
+            scopeDataKeysCount: Object.keys(scopeData).length,
+            scopeDataProjectId: scopeData.project_id,
+            scopeDataCategory: scopeData.category
+          }
+        });
+
+        // Explicitly set error and prevent modal close
+        setError(`Database Error: ${error.message || 'Unable to save SOW'}`);
+        setIsLoading(false);
+        return; // CRITICAL: Exit immediately, don't proceed to success logic
+      }
+
+      // Also check if data is null or has error inside
+      if (!data || (data && !data.id)) {
+        console.error('💥 [SOW CREATE] Step 7b: Database returned null/empty data or error code', {
+          dataIsNull: !data,
+          dataIdMissing: data ? !data.id : true,
+          dataKeys: data ? Object.keys(data) : 'No data',
+          timestamp: new Date().toISOString()
+        });
+
+        setError('Database Error: Unable to save SOW - no data returned');
+        setIsLoading(false);
+        return; // CRITICAL: Exit immediately, don't proceed to success logic
+      }
+
+      console.log('✅ [SOW CREATE] Step 7: Database insertion successful', {
+        insertedRecordId: data?.id,
+        insertedRecordTitle: data?.title,
+        insertedRecordStatus: data?.status,
+        createdAtTimestamp: data?.created_at,
+        updatedAtTimestamp: data?.updated_at,
+        successTimestamp: new Date().toISOString()
+      });
+
       sowResult = data;
       setSuccess("Scope of work created successfully - submitted for approval");
 
       // Create project templates if this is a new SOW with a project
+      console.log('🔥 [SOW CREATE] Step 8: Checking for project template creation', {
+        hasProjectId: !!scopeData.project_id,
+        hasProcurementTemplateService: !!procurementTemplateService,
+        projectIdValue: scopeData.project_id,
+        sowResultId: sowResult?.id
+      });
+
       if (scopeData.project_id && procurementTemplateService) {
-        console.log('[ScopeOfWorkModal] Creating project templates for new SOW');
+        console.log('🌟 [SOW CREATE] Creating project templates for new SOW', {
+          sowId: sowResult?.id,
+          projectId: scopeData.project_id,
+          templateCreationStartTime: new Date().toISOString()
+        });
         await procurementTemplateService.createProjectTemplates(scopeData.project_id);
+        console.log('✅ [SOW CREATE] Project templates created successfully');
       }
+
+      console.log('🔥 [SOW CREATE] Step 9: Refreshing scopes list and resetting form', {
+        refreshScopesStartTime: new Date().toISOString(),
+        willResetForm: true
+      });
 
       await loadScopes();
       resetForm();
+
+      console.log('🎉 [SOW CREATE] COMPLETE SUCCESS!', {
+        finalTimestamp: new Date().toISOString(),
+        totalProcessDuration: 'completed',
+        sowCreatedWithId: sowResult?.id,
+        sowTitle: sowResult?.title,
+        modalWillClose: 'auto-close in 1.5 seconds'
+      });
     } catch (error) {
-      console.error('Error saving scope:', error?.message || error?.details || 'Unknown error');
+      console.error('💥 [SOW CREATE] CRITICAL: handleSubmit error caught by outer catch block:', {
+        error: error.message,
+        errorCode: error.code,
+        errorDetails: error.details,
+        errorHint: error.hint,
+        timestamp: new Date().toISOString(),
+        stackTrace: error.stack?.substring(0, 500)
+      });
 
       // Provide more specific error message based on error type
       let errorMessage = 'Failed to save scope of work';
       if (error?.message) {
-        errorMessage = `Error saving scope: ${error.message}`;
+        errorMessage = `Database error: ${error.message}`;
+        console.log('🔍 [SOW CREATE] Using error.message:', error.message);
       } else if (error?.details) {
         errorMessage = `Database error: ${error.details}`;
+        console.log('🔍 [SOW CREATE] Using error.details:', error.details);
       } else if (error?.code) {
         errorMessage = `Error (${error.code}): Please check your connection and try again`;
+        console.log('🔍 [SOW CREATE] Using error.code:', error.code);
       }
 
+      console.log('🚨 [SOW CREATE] About to set error:', errorMessage);
       setError(errorMessage);
+
+      // CRITICAL: Clear any success state that might have been set
+      setSuccess(null);
+      console.log('🧹 [SOW CREATE] Cleared success state, error should now be visible');
+
+      // Set loading to false
+      setIsLoading(false);
+      console.log('🔚 [SOW CREATE] Error handling complete, modal should stay open with error');
     } finally {
       setIsLoading(false);
     }
@@ -449,10 +673,56 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
         </div>
 
         <Container className="p-4">
+          {copySuccess && <Alert variant="info" className="mb-3">{copySuccess}</Alert>}
           {error && <Alert variant="danger" className="mb-3">{error}</Alert>}
           {success && <Alert variant="success" className="mb-3">{success}</Alert>}
 
           {/* Step Content */}
+          {activeStep === 'edit' && (
+            <EditSOWStep
+              formData={formData}
+              onFormDataChange={setFormData}
+              projects={projects}
+              users={users}
+              onSubmit={async () => {
+                setIsLoading(true);
+                setError(null);
+                setSuccess(null);
+
+                try {
+                  const { data, error } = await supabase
+                    .from('scope_of_work')
+                    .update({
+                      title: formData.title,
+                      description: formData.description,
+                      content: formData.content,
+                      scope_type: formData.scope_type,
+                      status: formData.status,
+                      priority: formData.priority,
+                      target_completion_date: formData.target_completion_date || null,
+                      project_id: formData.project_id || null,
+                      assigned_to: formData.assigned_to || null,
+                      updated_at: new Date().toISOString()
+                    })
+                    .eq('id', formData.id)
+                    .select()
+                    .single();
+
+                  if (error) throw error;
+
+                  setSuccess("Scope of work updated successfully!");
+                  setTimeout(() => onHide(), 1500);
+                } catch (error) {
+                  console.error('Error updating SOW:', error);
+                  setError(`Failed to update: ${error.message}`);
+                } finally {
+                  setIsLoading(false);
+                }
+              }}
+              isLoading={isLoading}
+            />
+          )}
+
           {activeStep === 'categories' && (
             <CategorySelectionStep
               selectedCategory={selectedCategory}
@@ -463,6 +733,7 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
               onSearchChange={setSearchTerm}
               categoriesHierarchy={categoriesHierarchy}
               isLoading={!categoriesLoaded}
+              currentLanguage={currentLanguage}
             />
           )}
 
@@ -520,21 +791,47 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
                     // Add additional context for better AI results
                     priority: formData.priority || 'medium',
                     // Include any existing draft content as context
-                    existingContent: formData.content?.startsWith('**') ? null : formData.content
+                    existingContent: formData.content?.startsWith('**') ? null : formData.content,
+                    // Enhanced contextual information including uploaded documents
+                    referenceUrls: formData.reference_urls || [],
+                    referenceDocuments: formData.reference_documents || [],
+                    projectSpecifications: formData.project_specifications || '',
+                    complianceRequirements: formData.compliance_requirements || '',
+                    additionalContext: formData.additional_context || ''
                   };
 
                   console.log('🚀 [AI Generation] Calling service with params:', generationParams);
 
                   // Call the AI generation service
+                  console.log('🚀 [AI Generation] Calling scopeOfWorkGenerationService.generateScopeOfWork with params:', generationParams);
+
                   const generatedSOW = await scopeOfWorkGenerationService.generateScopeOfWork(generationParams);
+
+                  console.log('📥 [AI Generation] Received response from AI service:', {
+                    success: generatedSOW?.success,
+                    hasContent: !!generatedSOW?.content,
+                    hasSections: !!generatedSOW?.content?.sections,
+                    sectionsCount: generatedSOW?.content?.sections?.length || 0,
+                    metadata: generatedSOW?.metadata,
+                    error: generatedSOW?.error
+                  });
 
                   if (generatedSOW?.success && generatedSOW?.content?.sections) {
                     const generatedSections = generatedSOW.content.sections;
+
+                    console.log('🔧 [AI Generation] Processing sections for display:', {
+                      sections: generatedSections.map(s => ({ title: s.title, contentLength: s.content?.length || 0 }))
+                    });
 
                     // Format the content immediately for display
                     const formattedContent = generatedSections
                       .map(section => `## ${section.title}\n\n${section.content}`)
                       .join('\n\n');
+
+                    console.log('📝 [AI Generation] Formatted content:', {
+                      formattedContentLength: formattedContent.length,
+                      sectionsFormatted: generatedSections.length
+                    });
 
                     // Update form data with the new content - this triggers immediate re-render
                     const updatedFormData = {
@@ -544,6 +841,7 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
                       lastGenerated: new Date().toISOString()
                     };
 
+                    console.log('💾 [AI Generation] Updating form data with generated content');
                     setFormData(updatedFormData);
 
                     // Update state for review step access
@@ -560,6 +858,12 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
                     });
 
                   } else {
+                    console.error('❌ [AI Generation] Invalid response format:', {
+                      response: generatedSOW,
+                      success: generatedSOW?.success,
+                      content: generatedSOW?.content,
+                      sections: generatedSOW?.content?.sections
+                    });
                     throw new Error('Invalid AI generation response format');
                   }
 
@@ -653,18 +957,52 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null }) => {
             onClick={async () => {
               if (activeStep === 'review') {
                 try {
-                  // Handle final SOW creation
-                  console.log('Creating SOW with data:', { formData, selectedCategory, selectedTemplate });
-                  setSuccess('Scope of Work created successfully!');
+                  console.log('🔥 [SOW CREATE] Final Create SOW button clicked! Ready to submit', {
+                    timestamp: new Date().toISOString(),
+                    userAgent: navigator?.userAgent?.substring(0, 100),
+                    url: window.location.href,
+                    formHasTitle: !!formData.title,
+                    formHasDescription: !!formData.description,
+                    selectedCategory: selectedCategory,
+                    selectedSubCategory: selectedSubCategory,
+                    selectedTemplate: selectedTemplate?.name,
+                    contentLength: formData.content?.length || 0,
+                    hasReferenceDocuments: !!formData.reference_documents?.length,
+                    hasProjectSpecs: !!formData.project_specifications,
+                    hasComplianceReqs: !!formData.compliance_requirements,
+                    hasAdditionalContext: !!formData.additional_context,
+                    scope_type: formData.scope_type,
+                    target_completion_date: formData.target_completion_date,
+                    priority: formData.priority
+                  });
 
-                  // Actually create the SOW
+                  // Actually create the SOW - no premature success state
                   await handleSubmit({ preventDefault: () => {} });
 
-                  // Close modal after success
+                  // Only reach here if handleSubmit succeeded
+                  console.log('✅ [SOW CREATE] SOW submission completed successfully, closing modal');
+                  setSuccess('Scope of Work created successfully!');
                   setTimeout(() => onHide(), 1500);
                 } catch (error) {
-                  console.error('SOW creation failed:', error);
-                  setError('Failed to create Scope of Work. Please try again.');
+                  console.error('💥 [SOW CREATE] SOW creation failed during final button click:', {
+                    error: error.message,
+                    errorStack: error.stack,
+                    timestamp: new Date().toISOString(),
+                    stepState: {
+                      activeStep,
+                      currentStep,
+                      selectedCategory,
+                      selectedSubCategory,
+                      selectedTemplate: selectedTemplate?.name
+                    },
+                    formState: {
+                      title: formData.title,
+                      descriptionLength: formData.description?.length || 0,
+                      scope_type: formData.scope_type
+                    }
+                  });
+                  // Let handleSubmit handle the error message
+                  setError('Database error occurred. Please check the details above and try again.');
                 }
                 return;
               }
@@ -722,7 +1060,8 @@ const CategorySelectionStep = ({
   searchTerm,
   onSearchChange,
   categoriesHierarchy = {},
-  isLoading = false
+  isLoading = false,
+  currentLanguage = 'en'
 }) => {
   const [filteredCategories, setFilteredCategories] = useState([]);
 
@@ -901,6 +1240,17 @@ const CategorySelectionStep = ({
           <small className="text-muted">Ready to proceed to template selection.</small>
         </Alert>
       )}
+
+      {/* Category Intelligence Panel - Shows contextual intelligence */}
+      <CategoryIntelligencePanel
+        category={selectedCategory}
+        subcategory={selectedSubCategory}
+        language={currentLanguage}
+        isVisible={selectedCategory && selectedSubCategory}
+        onClose={() => {
+          // Optional: Hide panel or navigate somewhere
+        }}
+      />
 
       {selectedCategory && !selectedSubCategory && (
         <Alert variant="info" className="mt-4">
@@ -1147,17 +1497,89 @@ This description will provide context for AI enhancement in the next step."
 /**
  * Step 4: Content Generation - AI-powered content creation with magic wand
  */
+/**
+ * Step 4: Content Generation - AI-powered content creation with magic wand
+ */
 function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, isGenerating, onGenerate }) {
+  // ============================================================================
+  // VERBOSE LOGGING FOR COMPONENT INITIALIZATION
+  // ============================================================================
+  console.log('🔧 [ContentGenerationStep] Component initialized with props:', {
+    selectedTemplate: selectedTemplate ? selectedTemplate.name : 'No template',
+    isGenerating,
+    formDataTitle: formData.title || 'No title',
+    formDataDescriptionLength: formData.description ? formData.description.length : 0
+  });
+
   const [activeSection, setActiveSection] = useState('details');
+  const [copySuccess, setCopySuccess] = useState(null);
 
   const handleInputChange = (e) => {
+    console.log('📝 [ContentGenerationStep] Input change detected:', {
+      field: e.target.name,
+      valueLength: e.target.value.length
+    });
     const { name, value } = e.target;
     onFormDataChange(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Copy functionality
+  const handleCopyToClipboard = async (content, successMessage) => {
+    try {
+      console.log('📋 [Copy] Attempting to copy content to clipboard...');
+      await navigator.clipboard.writeText(content);
+      setCopySuccess(successMessage);
+      setTimeout(() => setCopySuccess(null), 3000);
+      console.log('✅ [Copy] Content successfully copied to clipboard');
+    } catch (error) {
+      console.error('❌ [Copy] Failed to copy to clipboard:', error);
+      // Fallback method for older browsers
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = content;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        setCopySuccess(successMessage);
+        setTimeout(() => setCopySuccess(null), 3000);
+        console.log('✅ [Copy] Content successfully copied using fallback method');
+      } catch (fallbackError) {
+        console.error('❌ [Copy] Fallback copy method also failed:', fallbackError);
+        setCopySuccess('Failed to copy to clipboard. Please select and copy manually.');
+        setTimeout(() => setCopySuccess(null), 5000);
+      }
+    }
+  };
+
+  // Download functionality
+  const handleDownloadContent = (content, filename) => {
+    try {
+      console.log('📥 [Download] Attempting to download content...');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.style.display = 'none'; // Hide the link
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      setCopySuccess('Content downloaded successfully!');
+      setTimeout(() => setCopySuccess(null), 3000);
+      console.log('✅ [Download] Content successfully downloaded');
+    } catch (error) {
+      console.error('❌ [Download] Failed to download content:', error);
+      setCopySuccess('Failed to download content.');
+      setTimeout(() => setCopySuccess(null), 3000);
+    }
   };
 
   const sections = [
     { id: 'details', label: 'Basic Details', icon: <User size={16} /> },
     { id: 'requirements', label: 'Requirements', icon: <Building size={16} /> },
+    { id: 'context', label: 'Context & References', icon: <FileText size={16} /> },
     { id: 'schedule', label: 'Schedule & Timeline', icon: <Calendar size={16} /> }
   ];
 
@@ -1251,6 +1673,165 @@ function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, i
                   </Form.Group>
                 )}
 
+                {section.id === 'context' && (
+                  <>
+                    <Alert variant="info" className="mb-4">
+                      <FileText size={16} className="me-2" />
+                      <strong>Enhanced Context for AI Generation</strong>
+                      <p className="mb-0 mt-2 small">
+                        Upload reference documents from local drive, SharePoint, OneDrive, or Google Drive, and provide additional context to help the AI generate more accurate and comprehensive SOW content.
+                        This information will be used to enhance the AI's understanding of your specific requirements.
+                      </p>
+                    </Alert>
+
+                    {/* Document Uploader Component */}
+                    <DocumentUploader
+                      onDocumentsChange={(documents) => {
+                        onFormDataChange(prev => ({ 
+                          ...prev, 
+                          reference_documents: documents 
+                        }));
+                      }}
+                      existingDocuments={formData.reference_documents || []}
+                      maxFileSize={25}
+                      allowedTypes={['pdf', 'docx', 'doc', 'txt', 'md', 'rtf', 'xlsx', 'pptx']}
+                      maxFiles={8}
+                      className="mb-4"
+                    />
+
+                    <Row className="g-3">
+                      <Col md={12}>
+                        <Form.Group>
+                          <Form.Label>Reference URLs</Form.Label>
+                          <Form.Control
+                            as="textarea"
+                            rows={3}
+                            name="reference_urls"
+                            value={Array.isArray(formData.reference_urls) ? formData.reference_urls.join('\n') : formData.reference_urls}
+                            onChange={(e) => {
+                              const urls = e.target.value.split('\n').filter(url => url.trim());
+                              handleInputChange({ target: { name: 'reference_urls', value: urls } });
+                            }}
+                            placeholder="Enter reference URLs (one per line):&#10;https://example.com/product-specs&#10;https://vendor.com/technical-documentation&#10;https://compliance-guide.com/regulations"
+                          />
+                          <Form.Text className="text-muted">
+                            Add URLs to product specifications, technical documentation, compliance guides, or vendor information that should inform the SOW generation.
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+
+                      <Col md={12}>
+                        <Form.Group>
+                          <Form.Label>Project Specifications</Form.Label>
+                          <Form.Control
+                            as="textarea"
+                            rows={4}
+                            name="project_specifications"
+                            value={formData.project_specifications}
+                            onChange={handleInputChange}
+                            placeholder="Enter specific technical requirements, standards, or project-specific details:&#10;&#10;• Equipment must meet ISO 9001 standards&#10;• Compatible with existing infrastructure&#10;• Energy efficiency requirements&#10;• Capacity and performance specifications&#10;• Installation and commissioning requirements"
+                          />
+                          <Form.Text className="text-muted">
+                            Detailed technical specifications, standards, and project-specific requirements that should be included in the SOW.
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+
+                      <Col md={12}>
+                        <Form.Group>
+                          <Form.Label>Compliance Requirements</Form.Label>
+                          <Form.Control
+                            as="textarea"
+                            rows={3}
+                            name="compliance_requirements"
+                            value={formData.compliance_requirements}
+                            onChange={handleInputChange}
+                            placeholder="Enter compliance, regulatory, or safety requirements:&#10;&#10;• OSHA safety compliance&#10;• Local building codes and permits&#10;• Environmental regulations&#10;• Industry-specific certifications&#10;• Quality assurance standards"
+                          />
+                          <Form.Text className="text-muted">
+                            Regulatory, safety, environmental, and compliance requirements that must be addressed in the SOW.
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+
+                      <Col md={12}>
+                        <Form.Group>
+                          <Form.Label>Additional Context</Form.Label>
+                          <Form.Control
+                            as="textarea"
+                            rows={4}
+                            name="additional_context"
+                            value={formData.additional_context}
+                            onChange={handleInputChange}
+                            placeholder="Provide any additional context, constraints, or important information:&#10;&#10;• Budget constraints or cost considerations&#10;• Timeline constraints or critical deadlines&#10;• Stakeholder requirements&#10;• Risk factors or mitigation needs&#10;• Integration with existing systems&#10;• Training and support requirements"
+                          />
+                          <Form.Text className="text-muted">
+                            Any additional context, constraints, background information, or special considerations that should inform the SOW generation.
+                          </Form.Text>
+                        </Form.Group>
+                      </Col>
+                    </Row>
+
+                    {/* Enhanced Context Summary */}
+                    {((formData.reference_documents && formData.reference_documents.length > 0) || 
+                      formData.reference_urls?.length > 0 || 
+                      formData.project_specifications || 
+                      formData.compliance_requirements || 
+                      formData.additional_context) && (
+                      <Card className="mt-4 border-success">
+                        <Card.Header>
+                          <h6 className="mb-0 text-success">
+                            <CheckCircle size={16} className="me-2" />
+                            Enhanced Context Summary
+                          </h6>
+                        </Card.Header>
+                        <Card.Body>
+                          <Row className="g-2">
+                            {formData.reference_documents && formData.reference_documents.length > 0 && (
+                              <Col md={6}>
+                                <Badge bg="success" className="me-2">
+                                  {formData.reference_documents.length} Document{formData.reference_documents.length !== 1 ? 's' : ''} Uploaded
+                                </Badge>
+                              </Col>
+                            )}
+                            {formData.reference_urls && formData.reference_urls.length > 0 && (
+                              <Col md={6}>
+                                <Badge bg="info" className="me-2">
+                                  {formData.reference_urls.length} Reference URL{formData.reference_urls.length !== 1 ? 's' : ''}
+                                </Badge>
+                              </Col>
+                            )}
+                            {formData.project_specifications && (
+                              <Col md={6}>
+                                <Badge bg="primary" className="me-2">
+                                  Project Specifications Added
+                                </Badge>
+                              </Col>
+                            )}
+                            {formData.compliance_requirements && (
+                              <Col md={6}>
+                                <Badge bg="warning" className="me-2">
+                                  Compliance Requirements Added
+                                </Badge>
+                              </Col>
+                            )}
+                            {formData.additional_context && (
+                              <Col md={6}>
+                                <Badge bg="secondary" className="me-2">
+                                  Additional Context Added
+                                </Badge>
+                              </Col>
+                            )}
+                          </Row>
+                          <div className="mt-3 text-muted small">
+                            This enhanced contextual information (including uploaded documents) will be used to generate more accurate, comprehensive SOW content tailored to your specific requirements.
+                          </div>
+                        </Card.Body>
+                      </Card>
+                    )}
+                  </>
+                )}
+
                 {section.id === 'schedule' && (
                   <Alert variant="info">
                     <Globe size={16} className="me-2" />
@@ -1340,10 +1921,35 @@ function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, i
                 </div>
               ))}
             </div>
-            <div className="text-end mt-3">
-              <small className="text-muted">
-                Click "Next Step" to proceed to final review, or regenerate content as needed.
-              </small>
+            <div className="text-start mt-3 border-top pt-3">
+              <div className="d-flex align-items-center justify-content-between">
+                <small className="text-muted">
+                  Click "Next Step" to proceed to final review, or regenerate content as needed.
+                </small>
+                <div className="d-flex gap-2">
+                  <Button
+                    variant="outline-primary"
+                    size="sm"
+                    onClick={() => handleCopyToClipboard(formData.content, "Content copied to clipboard successfully!")}
+                    disabled={!formData.content}
+                  >
+                    <Copy size={14} className="me-1" />
+                    Copy Content
+                  </Button>
+                  <Button
+                    variant="outline-success"
+                    size="sm"
+                    onClick={() => {
+                      const filename = `${formData.title || 'Scope-of-Work'}.txt`;
+                      handleDownloadContent(formData.content, filename);
+                    }}
+                    disabled={!formData.content}
+                  >
+                    <Download size={14} className="me-1" />
+                    Download
+                  </Button>
+                </div>
+              </div>
             </div>
           </Card.Body>
         </Card>
@@ -1457,6 +2063,225 @@ const ReviewStep = ({ formData, selectedCategory, selectedTemplate, projects, us
         <CheckCircle size={16} className="me-2" />
         <strong>All set!</strong> Your Scope of Work is ready to create. Click "Create SOW" to complete the process.
       </Alert>
+    </div>
+  );
+};
+
+/**
+ * Edit SOW Step - Simple form for editing existing SOW
+ */
+const EditSOWStep = ({ formData, onFormDataChange, projects, users, onSubmit, isLoading }) => {
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    onFormDataChange(prev => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <div>
+      <div className="mb-4">
+        <h4 className="mb-3">
+          <FileText size={24} className="text-primary me-2" />
+          Edit Scope of Work
+        </h4>
+        <p className="text-muted">
+          Edit the purchase order text and details. Changes will be saved directly to the database.
+        </p>
+      </div>
+
+      <Card className="border-primary">
+        <Card.Header>
+          <h6 className="mb-0 text-primary">
+            <FileText size={16} className="me-2" />
+            SOW Details
+          </h6>
+        </Card.Header>
+        <Card.Body className="p-4">
+          <Row className="g-3">
+            <Col md={8}>
+              <Form.Group>
+                <Form.Label>Title *</Form.Label>
+                <Form.Control
+                  type="text"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  placeholder="Enter SOW title"
+                  size="lg"
+                />
+              </Form.Group>
+            </Col>
+            <Col md={4}>
+              <Form.Group>
+                <Form.Label>Type</Form.Label>
+                <Form.Select
+                  name="scope_type"
+                  value={formData.scope_type}
+                  onChange={handleInputChange}
+                  size="lg"
+                >
+                  <option value="purchase_order">Purchase Order</option>
+                  <option value="work_order">Work Order</option>
+                  <option value="service_order">Service Order</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col md={4}>
+              <Form.Group>
+                <Form.Label>Status</Form.Label>
+                <Form.Select
+                  name="status"
+                  value={formData.status}
+                  onChange={handleInputChange}
+                  size="lg"
+                >
+                  <option value="draft">Draft</option>
+                  <option value="pending_approval">Pending Approval</option>
+                  <option value="approved">Approved</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col md={4}>
+              <Form.Group>
+                <Form.Label>Priority</Form.Label>
+                <Form.Select
+                  name="priority"
+                  value={formData.priority}
+                  onChange={handleInputChange}
+                  size="lg"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col md={4}>
+              <Form.Group>
+                <Form.Label>Target Completion Date</Form.Label>
+                <Form.Control
+                  type="date"
+                  name="target_completion_date"
+                  value={formData.target_completion_date}
+                  onChange={handleInputChange}
+                  size="lg"
+                />
+              </Form.Group>
+            </Col>
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label>Project</Form.Label>
+                <Form.Select
+                  name="project_id"
+                  value={formData.project_id || ""}
+                  onChange={handleInputChange}
+                  size="lg"
+                >
+                  <option value="">No Project</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.name}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label>Assigned To</Form.Label>
+                <Form.Select
+                  name="assigned_to"
+                  value={formData.assigned_to || ""}
+                  onChange={handleInputChange}
+                  size="lg"
+                >
+                  <option value="">Unassigned</option>
+                  {users.map((user) => (
+                    <option key={user.id} value={user.id}>
+                      {user.full_name}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col md={12}>
+              <Form.Group>
+                <Form.Label>Description *</Form.Label>
+                <Form.Control
+                  as="textarea"
+                  rows={4}
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  placeholder="Enter SOW description and requirements"
+                  className="form-control-lg"
+                />
+              </Form.Group>
+            </Col>
+            <Col md={12}>
+              <Form.Group>
+                <Form.Label>Purchase Order Text / Content</Form.Label>
+                <Form.Control
+                  as="textarea"
+                  rows={12}
+                  name="content"
+                  value={formData.content}
+                  onChange={handleInputChange}
+                  placeholder="Enter the detailed purchase order content, terms, conditions, and specifications..."
+                  className="form-control-lg"
+                  style={{ fontFamily: 'monospace', fontSize: '14px' }}
+                />
+                <Form.Text className="text-muted">
+                  Edit the purchase order text directly. This is the main content that will be included in the SOW.
+                </Form.Text>
+              </Form.Group>
+            </Col>
+          </Row>
+        </Card.Body>
+      </Card>
+
+      {/* Action Buttons */}
+      <div className="d-flex justify-content-between mt-4">
+        <div>
+          <Badge bg="info" className="me-2">
+            <Calendar size={12} className="me-1" />
+            Last Updated: {formData.updated_at ? new Date(formData.updated_at).toLocaleDateString() : 'Never'}
+          </Badge>
+          <Badge bg="secondary">
+            <Tag size={12} className="me-1" />
+            Category: {formData.category || 'None'}
+          </Badge>
+        </div>
+        <Button
+          variant="success"
+          size="lg"
+          onClick={onSubmit}
+          disabled={isLoading || !formData.title || !formData.description}
+          className="px-4"
+        >
+          {isLoading ? (
+            <>
+              <Spinner animation="border" size="sm" className="me-2" />
+              Updating...
+            </>
+          ) : (
+            <>
+              <Save size={16} className="me-2" />
+              Update SOW
+            </>
+          )}
+        </Button>
+      </div>
+
+      {/* Validation Alert */}
+      {(!formData.title || !formData.description) && (
+        <Alert variant="warning" className="mt-3">
+          <strong>Required Fields:</strong> Please fill in both the title and description before saving.
+        </Alert>
+      )}
     </div>
   );
 };

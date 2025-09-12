@@ -21,22 +21,13 @@ import {
   Tab,
 } from "react-bootstrap";
 
-// MANDATORY: Core imports for ALL pages
-import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
-import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
-import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
-import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
-
 // Page-specific imports
 import ScopeOfWorkModal from "./modals/01900-ScopeOfWorkModal.js";
-import ScopeOfWorkChatbot from "./chatbots/01900-scope-work-chatbot.js";
+import supabase from "../../../lib/supabaseClient.js";
 import "./css/01900-scope-of-work.css";
 
 const ScopeOfWorkPage = () => {
-  // MANDATORY: Settings manager state
-  const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-
-  // Page-specific state (simplified following Stock Management pattern)
+  // Page state
   const [scopes, setScopes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -45,7 +36,8 @@ const ScopeOfWorkPage = () => {
   const [editingId, setEditingId] = useState(null);
   const [projects, setProjects] = useState([]);
   const [users, setUsers] = useState([]);
-  const [supabaseClient, setSupabaseClient] = useState(null);
+
+
 
   // Search and filter states
   const [searchTerm, setSearchTerm] = useState("");
@@ -53,105 +45,54 @@ const ScopeOfWorkPage = () => {
   const [typeFilter, setTypeFilter] = useState("all");
   const [activeTab, setActiveTab] = useState("all-scopes");
 
-  // MANDATORY: Settings manager initialization
+  // Initialize component
   useEffect(() => {
-    console.log("[ScopeOfWorkPage] Component mounting - setting title and initializing settings");
+    console.log("[ScopeOfWorkPage] Component mounting");
     document.title = "Scope of Work Management - Procurement";
 
-    // Set page name for Accordion system
-    window.pageName = "01900-scope-of-work";
-
-    const initSettings = async () => {
-      try {
-        console.log("[ScopeOfWorkPage] Initializing settings manager...");
-        if (!settingsManager) {
-          console.warn("[ScopeOfWorkPage] Settings manager is not available");
-          setIsSettingsInitialized(true);
-          return;
-        }
-        await settingsManager.initialize();
-        console.log("[ScopeOfWorkPage] Settings manager initialized");
-        try {
-          await settingsManager.applySettings();
-          console.log("[ScopeOfWorkPage] Settings applied successfully");
-        } catch (applyError) {
-          console.warn(
-            "[ScopeOfWorkPage] Could not apply settings, using defaults:",
-            applyError
-          );
-        }
-        setIsSettingsInitialized(true);
-      } catch (err) {
-        console.error("[ScopeOfWorkPage] Error initializing settings:", {
-          message: err.message,
-          stack: err.stack,
-          name: err.name,
-        });
-        setIsSettingsInitialized(true);
-      }
-    };
-
-    initSettings();
+    // Load data using centralized Supabase client
+    console.log("[ScopeOfWorkPage] Starting data loading with centralized Supabase client");
+    fetchScopes();
+    fetchProjects();
+    fetchUsers();
 
     // Cleanup function
     return () => {
       console.log("[ScopeOfWorkPage] Component unmounting");
-      window.pageName = null;
     };
   }, []);
 
-  // Simplified data loading (following Stock Management pattern)
-  useEffect(() => {
-    if (isSettingsInitialized) {
-      initializeSupabase();
-      fetchScopes();
-      fetchProjects();
-      fetchUsers();
-    }
-  }, [isSettingsInitialized]);
-
-  const initializeSupabase = async () => {
-    try {
-      const isDevelopment = window.location.hostname === 'localhost' ||
-                          window.location.hostname === '127.0.0.1' ||
-                          window.location.hostname.startsWith('192.168.') ||
-                          window.location.hostname.startsWith('10.') ||
-                          window.location.hostname.includes('.local');
-
-      if (isDevelopment) {
-        console.log("[ScopeOfWorkPage] Development mode - initializing Supabase");
-        const client = await supabaseClientModule.getSupabase();
-        if (client) {
-          setSupabaseClient(client);
-        }
-      } else {
-        const client = await supabaseClientModule.getSupabase();
-        setSupabaseClient(client);
-      }
-    } catch (error) {
-      console.error("[ScopeOfWorkPage] Error initializing Supabase:", error);
-    }
-  };
-
   const fetchScopes = async () => {
+    if (!supabase) {
+      console.error("[ScopeOfWorkPage] Supabase client not available");
+      setError("Database connection not available. Cannot load scopes.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch('/api/scope-of-work', {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
+      console.log("[ScopeOfWorkPage] Fetching scopes from Supabase...");
+      const { data, error } = await supabase
+        .from('scope_of_work')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (error) {
+        console.error("[ScopeOfWorkPage] Supabase error fetching scopes:", error);
+        throw new Error(`Database error: ${error.message}`);
       }
 
-      const data = await response.json();
+      console.log("[ScopeOfWorkPage] Successfully fetched", data?.length || 0, "scopes");
       setScopes(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error("[ScopeOfWorkPage] Error fetching scopes:", error);
-      setError("Failed to load scope of work records");
+      console.error("[ScopeOfWorkPage] Error fetching scopes:", {
+        error: error.message,
+        stack: error.stack,
+        timestamp: new Date().toISOString()
+      });
+      setError(`Failed to load scope of work records: ${error.message}`);
       setScopes([]);
     } finally {
       setLoading(false);
@@ -159,18 +100,26 @@ const ScopeOfWorkPage = () => {
   };
 
   const fetchProjects = async () => {
-    try {
-      const response = await fetch('/api/projects', {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
+    if (!supabase) {
+      console.error("[ScopeOfWorkPage] Supabase client not available for projects");
+      setProjects([]);
+      return;
+    }
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+    try {
+      console.log("[ScopeOfWorkPage] Fetching projects...");
+      const { data, error } = await supabase
+        .from('projects')
+        .select('id, name')
+        .order('name');
+
+      if (error) {
+        console.error("[ScopeOfWorkPage] Supabase error fetching projects:", error);
+        throw new Error(`Database error: ${error.message}`);
       }
 
-      const data = await response.json();
       setProjects(Array.isArray(data) ? data : []);
+      console.log("[ScopeOfWorkPage] Successfully loaded", data?.length || 0, "projects");
     } catch (error) {
       console.error("[ScopeOfWorkPage] Error fetching projects:", error);
       setProjects([]);
@@ -178,16 +127,16 @@ const ScopeOfWorkPage = () => {
   };
 
   const fetchUsers = async () => {
-    if (!supabaseClient) return;
+    if (!supabase) return;
 
     try {
-      const { data: personnelData, error: personnelError } = await supabaseClient
+      const { data: personnelData, error: personnelError } = await supabase
         .from("personnel_records")
         .select("user_id, full_name, email")
         .order("full_name");
 
       if (personnelError) {
-        const { data: userData, error: userError } = await supabaseClient
+        const { data: userData, error: userError } = await supabase
           .from("user_management")
           .select("user_id, email")
           .order("email");
@@ -220,20 +169,28 @@ const ScopeOfWorkPage = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this scope of work?")) return;
 
+    if (!supabase) {
+      setError("Database connection not available. Cannot delete scope.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`/api/scope-of-work/${id}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-      });
+      console.log("[ScopeOfWorkPage] Deleting scope:", id);
+      const { error } = await supabase
+        .from('scope_of_work')
+        .delete()
+        .eq('id', id);
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (error) {
+        console.error("[ScopeOfWorkPage] Supabase error deleting scope:", error);
+        throw new Error(`Database error: ${error.message}`);
       }
 
       setSuccess("Scope of work deleted successfully");
+      console.log("[ScopeOfWorkPage] Scope deleted successfully");
       fetchScopes();
     } catch (error) {
       console.error("[ScopeOfWorkPage] Error deleting scope:", error);
@@ -507,37 +464,16 @@ const ScopeOfWorkPage = () => {
           onHide={() => {
             setShowModal(false);
             setEditingId(null);
+            // Refresh the scopes list to show any new/updated SOWs
+            fetchScopes();
           }}
+          initialData={editingId ? scopes.find(scope => scope.id === editingId) : null}
+          projects={projects}
+          users={users}
         />
       </div>
 
-      {/* MANDATORY: Accordion Integration */}
-      {isSettingsInitialized ? (
-        <AccordionProvider>
-          <AccordionComponent settingsManager={settingsManager} />
-        </AccordionProvider>
-      ) : (
-        <p>Loading Accordion...</p>
-      )}
 
-      {/* Scope of Work Chatbot - Using 00435 Design */}
-      {isSettingsInitialized && (
-        <ScopeOfWorkChatbot
-          pageId="01900"
-          disciplineCode="Scope of Work"
-          userId="current-user-id"
-          title="Scope of Work Assistant"
-          welcomeTitle="Document Management Support"
-          welcomeMessage="I'm here to help you manage scope of work documents, contracts, and project deliverables."
-          exampleQueries={[
-            "Show me pending approvals",
-            "Find critical priority scopes",
-            "Summarize draft documents",
-            "Track project progress",
-          ]}
-          themeColor="#FF8C00"
-        />
-      )}
 
       {/* MANDATORY: Logout Button */}
       <button
