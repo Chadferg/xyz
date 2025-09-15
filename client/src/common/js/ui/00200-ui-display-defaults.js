@@ -58,5 +58,17 @@ export const defaultMockSettings = [
 
 // Add error event listener to catch any unhandled errors
 window.addEventListener("error", (event) => {
-    console.error("🚨 Unhandled UI defaults error:", event.error);
+    // Check if event and event.error exist to prevent null reference errors
+    if (event && event.error !== null && event.error !== undefined) {
+        console.error("🚨 Unhandled UI defaults error:", event.error);
+    } else if (event) {
+        console.error("🚨 Unhandled UI defaults error: Unknown error occurred", {
+            message: event.message || 'No message',
+            filename: event.filename || 'Unknown file',
+            lineno: event.lineno || 0,
+            colno: event.colno || 0
+        });
+    } else {
+        console.error("🚨 Unhandled UI defaults error: Event object is null or undefined");
+    }
 });

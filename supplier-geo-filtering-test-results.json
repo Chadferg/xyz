@@ -1,0 +1,102 @@
+{
+  "timestamp": "2025-09-11T10:11:38.637Z",
+  "totalTests": 16,
+  "summary": [
+    {
+      "prompt": "Original Generic",
+      "scenario": "Basic Country Filter - Guinea",
+      "score": 0,
+      "evaluationLength": 264
+    },
+    {
+      "prompt": "Basic Geo-Filtering",
+      "scenario": "Basic Country Filter - Guinea",
+      "score": 2.5,
+      "evaluationLength": 476
+    },
+    {
+      "prompt": "Advanced Geo-Filtering with Examples",
+      "scenario": "Basic Country Filter - Guinea",
+      "score": 4.5,
+      "evaluationLength": 549
+    },
+    {
+      "prompt": "Country-Specific Analysis Framework",
+      "scenario": "Basic Country Filter - Guinea",
+      "score": 4.5,
+      "evaluationLength": 642
+    },
+    {
+      "prompt": "Original Generic",
+      "scenario": "Regional Country - South Africa",
+      "score": 0,
+      "evaluationLength": 270
+    },
+    {
+      "prompt": "Basic Geo-Filtering",
+      "scenario": "Regional Country - South Africa",
+      "score": 5,
+      "evaluationLength": 488
+    },
+    {
+      "prompt": "Advanced Geo-Filtering with Examples",
+      "scenario": "Regional Country - South Africa",
+      "score": 7,
+      "evaluationLength": 567
+    },
+    {
+      "prompt": "Country-Specific Analysis Framework",
+      "scenario": "Regional Country - South Africa",
+      "score": 7,
+      "evaluationLength": 660
+    },
+    {
+      "prompt": "Original Generic",
+      "scenario": "Country Name Substring Issue",
+      "score": 0,
+      "evaluationLength": 265
+    },
+    {
+      "prompt": "Basic Geo-Filtering",
+      "scenario": "Country Name Substring Issue",
+      "score": 5,
+      "evaluationLength": 478
+    },
+    {
+      "prompt": "Advanced Geo-Filtering with Examples",
+      "scenario": "Country Name Substring Issue",
+      "score": 7,
+      "evaluationLength": 552
+    },
+    {
+      "prompt": "Country-Specific Analysis Framework",
+      "scenario": "Country Name Substring Issue",
+      "score": 7,
+      "evaluationLength": 645
+    },
+    {
+      "prompt": "Original Generic",
+      "scenario": "Country vs Region - China",
+      "score": 0,
+      "evaluationLength": 263
+    },
+    {
+      "prompt": "Basic Geo-Filtering",
+      "scenario": "Country vs Region - China",
+      "score": 5,
+      "evaluationLength": 474
+    },
+    {
+      "prompt": "Advanced Geo-Filtering with Examples",
+      "scenario": "Country vs Region - China",
+      "score": 7,
+      "evaluationLength": 546
+    },
+    {
+      "prompt": "Country-Specific Analysis Framework",
+      "scenario": "Country vs Region - China",
+      "score": 7,
+      "evaluationLength": 639
+    }
+  ]
+}

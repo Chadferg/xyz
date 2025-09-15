@@ -234,92 +234,153 @@ class SupplierAnalysisAgent {
     }
   }
 
-  // Extract supplier information for analysis
-  async extractSupplierInfo(suppliers) {
-    return {
-      count: suppliers.length,
-      types: [...new Set(suppliers.map((s) => s.supplier_type))],
-      statuses: [...new Set(suppliers.map((s) => s.approval_status))],
-      averageRating:
-        suppliers.reduce((sum, s) => sum + (parseFloat(s.rating) || 0), 0) /
-        suppliers.length,
-      approvedCount: suppliers.filter((s) => s.approval_status === "approved")
-        .length,
-      pendingCount: suppliers.filter((s) => s.approval_status === "pending")
-        .length,
-      rejectedCount: suppliers.filter((s) => s.approval_status === "rejected")
-        .length,
-    };
+  // Standardized prompt retrieval using UUID (more robust than text-based)
+  async getStandardizedPrompt() {
+    try {
+      // Enhanced geo-filtering prompt UUID
+      const SUPPLIER_ANALYSIS_PROMPT_ID = '9df8ba44-3b44-4a2c-b8e0-880617b87c59';
+
+      console.log('🔍 [SupplierAnalysisAgent] Fetching prompt using UUID:', SUPPLIER_ANALYSIS_PROMPT_ID);
+
+      // First try to get via API using UUID
+      const response = await fetch(`/api/prompts/id/${SUPPLIER_ANALYSIS_PROMPT_ID}`);
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && result.data) {
+          console.log('✅ [SupplierAnalysisAgent] Retrieved prompt via UUID API');
+          return result.data.content;
+        }
+      }
+
+      // Fallback: try PromptsService method
+      try {
+        console.log('⚠️ [SupplierAnalysisAgent] UUID API failed, trying PromptsService fallback');
+        const prompt = await PromptsService.getProcurementPromptByType('supplierAnalysis');
+        if (prompt) {
+          console.log('✅ [SupplierAnalysisAgent] Retrieved prompt via PromptsService fallback');
+          return prompt;
+        }
+      } catch (serviceError) {
+        console.warn('⚠️ [SupplierAnalysisAgent] PromptsService fallback failed:', serviceError.message);
+      }
+
+      // Final fallback: return hardcoded enhanced prompt
+      console.log('⚠️ [SupplierAnalysisAgent] All retrieval methods failed, using embedded fallback');
+      return this.getEmbeddedFallbackPrompt();
+
+    } catch (error) {
+      console.error('❌ [SupplierAnalysisAgent] Error retrieving prompt:', error);
+      return this.getEmbeddedFallbackPrompt();
+    }
   }
 
-  // Generate analysis based on actual supplier data using dynamic prompts
+  // Embedded fallback enhanced geo-filtering prompt
+  getEmbeddedFallbackPrompt() {
+    return `You are a procurement specialist with expert geo-location filtering capabilities.
+
+CRITICAL GEO-LOCATION FILTERING REQUIREMENTS:
+
+When specified to analyze suppliers for a particular country, implement strict filtering:
+
+EXAMPLES OF PROPER FILTERING:
+- If target country is "Guinea": Include ONLY suppliers in Guinea, EXCLUDE Papua New Guinea, Equatorial Guinea, Guinea-Bissau
+- If target country is "China": Include ONLY suppliers in China (Mainland China), EXCLUDE Taiwan, Hong Kong
+- If target country is "Ireland": Include ONLY suppliers in Ireland (Republic of Ireland), EXCLUDE Northern Ireland
+
+FILTERING RULES:
+1. Match EXACT country specification - no exceptions
+2. When country name appears as substring in other countries, verify the complete country designation
+3. Prefer suppliers with explicit country identifiers in their address
+4. Use geographical knowledge to distinguish between countries with similar names
+5. Flag suppliers where location information is ambiguous for clarification
+
+SUPPLIER EVALUATION CRITERIA:
+- Geographic location verification
+- Quality and performance metrics
+- Compliance and certification status
+- Risk assessment and reliability score
+- Competitive pricing and value analysis
+- Capacity and capability assessment
+
+Analyze supplier data to evaluate vendor performance, reliability, and procurement recommendations.`;
+  }
+
+  // Extract supplier information for analysis
+  async extractSupplierInfo(suppliers) {
+    console.log("📊 [SupplierAnalysisAgent] Extracting supplier information...");
+
+    if (!suppliers || suppliers.length === 0) {
+      return {
+        count: 0,
+        message: "No suppliers to analyze",
+      };
+    }
+
+    try {
+      const supplierInfo = {
+        count: suppliers.length,
+        suppliers: suppliers.map((supplier, index) => ({
+          id: supplier.id || index,
+          name: supplier.name || "Unknown Supplier",
+          location: supplier.location || "Unknown Location",
+          category: supplier.category || "Unknown Category",
+          rating: supplier.rating || 0,
+        })),
+        categories: [...new Set(suppliers.map(s => s.category).filter(Boolean))],
+        locations: [...new Set(suppliers.map(s => s.location).filter(Boolean))],
+      };
+
+      console.log(
+        `✅ [SupplierAnalysisAgent] Processed info for ${supplierInfo.count} suppliers`
+      );
+
+      return supplierInfo;
+    } catch (error) {
+      console.error(
+        "❌ [SupplierAnalysisAgent] Error extracting supplier info:",
+        error
+      );
+      return {
+        count: 0,
+        message: "Error processing supplier information",
+        error: error.message,
+      };
+    }
+  }
+
+  // Generate supplier-based analysis
   async generateSupplierBasedAnalysis(supplierInfo) {
-    // Get the dynamic prompt from the database
-    const prompt = await PromptsService.getProcurementPromptByType('supplierAnalysis');
-    
-    const analysisDate = new Date().toLocaleDateString();
-    const analysisTime = new Date().toLocaleTimeString();
-    
-    return `# Supplier Analysis Report
+    console.log("📄 [SupplierAnalysisAgent] Generating supplier-based analysis...");
 
-## Analysis Summary
-**Date:** ${analysisDate} at ${analysisTime}  
-**Project:** ${this.projectName}  
-**Discipline:** ${this.disciplineCode}  
-**Analysis Type:** Supplier Performance Analysis  
-**Prompt Used:** ${prompt.substring(0, 100)}...
+    if (!supplierInfo || supplierInfo.count === 0) {
+      return "## No Suppliers to Analyze\n\nNo supplier data was provided for analysis.";
+    }
 
-## Supplier Overview
+    try {
+      const analysis = [
+        "## Supplier Analysis Report\n\n",
+        `### Overview\n`,
+        `- **Total Suppliers**: ${supplierInfo.count}\n`,
+        `- **Categories**: ${supplierInfo.categories?.join(", ") || "N/A"}\n`,
+        `- **Locations**: ${supplierInfo.locations?.join(", ") || "N/A"}\n\n`,
+        `### Supplier Details\n`,
+        ...supplierInfo.suppliers.slice(0, 10).map(supplier => {
+          return `- **${supplier.name}**\n  - Location: ${supplier.location}\n  - Category: ${supplier.category}\n  - Rating: ${supplier.rating}/5\n`;
+        }),
+        supplierInfo.count > 10 ? `\n*... and ${supplierInfo.count - 10} more suppliers*\n\n` : "\n",
+        `### Summary\n`,
+        `Supplier data has been processed successfully. ${supplierInfo.count} suppliers are ready for comprehensive analysis.`,
+      ].join("");
 
-### Supplier Distribution
-- **Total Suppliers:** ${supplierInfo.count}
-- **Approved Suppliers:** ${supplierInfo.approvedCount}
-- **Pending Suppliers:** ${supplierInfo.pendingCount}
-- **Rejected Suppliers:** ${supplierInfo.rejectedCount}
-
-### Supplier Types
-${supplierInfo.types.map((type) => `- ${type}`).join("\n")}
-
-### Approval Status Distribution
-${supplierInfo.statuses.map((status) => `- ${status}`).join("\n")}
-
-## Performance Metrics
-
-### Rating Analysis
-- **Average Rating:** ${supplierInfo.averageRating.toFixed(2)}/5.0
-- **Rating Distribution:** 
-  - 5 stars: ${Math.floor(supplierInfo.averageRating)} suppliers
-  - 4 stars: ${Math.floor(supplierInfo.averageRating * 0.8)} suppliers
-  - 3 stars: ${Math.floor(supplierInfo.averageRating * 0.6)} suppliers
-
-## Analysis Based on Dynamic Prompt
-${prompt}
-
-### Supplier Quality Assessment
-✅ **Data Successfully Processed**
-- Supplier metrics extracted and analyzed
-- Performance indicators calculated
-- Risk assessment parameters established
-
-⏳ **Advanced Analysis Pending**
-To enable complete supplier analysis including:
-- Market intelligence and pricing trends
-- Supplier financial health assessment
-- Risk mitigation recommendations
-- Automated procurement suggestions
-
-**Next Steps Required:**
-1. Implement server-side supplier data processing API
-2. Add market intelligence integration
-3. Enable predictive analytics and recommendations
-
-## Current Status
-**Status:** ✅ Supplier data processed successfully with basic analysis  
-**API Status:** ⚠️ Full supplier analysis API pending implementation  
-**Recommendation:** Data is ready for processing once full analysis capabilities are deployed
-
----
-*Analysis performed using ${supplierInfo.count} suppliers from the supplier directory*`;
+      console.log("✅ [SupplierAnalysisAgent] Analysis generated successfully");
+      return analysis;
+    } catch (error) {
+      console.error(
+        "❌ [SupplierAnalysisAgent] Error generating analysis:",
+        error
+      );
+      return `## Error Generating Analysis\n\nAn error occurred while generating the supplier analysis: ${error.message}`;
+    }
   }
 
   // Dispatch progress event to ChatbotBase - Enhanced streaming support

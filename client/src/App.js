@@ -23,6 +23,8 @@ import GovernancePage from "./pages/01300-governance/components/01300-governance
 import DocumentApprovalPage from "./pages/01300-governance/01300-document-approval-page.js";
 import ApprovalMatrixPage from "./pages/01300-governance/01300-approval-matrix-page.js";
 import ApprovalWorkflowBuilderPage from "./pages/01300-governance/processes/approval-workflow-builder/01300-approval-workflow-builder-page.js";
+import FormCreationPage from "./pages/01300-governance/01300-form-creation-index.js";
+import FormManagementPage from "./pages/01300-governance/01300-form-management-page.js";
 import HealthPage from "./pages/01400-health/components/01400-health-page.js";
 import InspectionsPage from "./pages/02400-safety/02400-inspections/index.js";
 import ContractorVettingPage from "./pages/02400-safety/02400-contractor-vetting/index.js";
@@ -229,6 +231,10 @@ function App() {
               <Route path="/ethics" element={<EthicsPage />} />
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/governance" element={<GovernancePage />} />
+              <Route path="/form-creation" element={<FormCreationPage />} />
+              <Route path="/01300-form-creation" element={<FormCreationPage />} />
+              <Route path="/form-management" element={<FormManagementPage />} />
+              <Route path="/01300-form-management" element={<FormManagementPage />} />
               <Route path="/01300-document-approval" element={<DocumentApprovalPage />} />
               <Route path="/01300-approval-matrix" element={<ApprovalMatrixPage />} />
               <Route path="/01300-approval-workflow-builder" element={<ApprovalWorkflowBuilderPage />} />

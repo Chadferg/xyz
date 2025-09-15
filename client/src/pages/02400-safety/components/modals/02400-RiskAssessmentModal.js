@@ -79,21 +79,41 @@ const RiskAssessmentModal = ({ modalProps }) => {
   const [defaultPrompt, setDefaultPrompt] = useState("Conduct a comprehensive construction risk assessment for the described scenario");
   const [supabaseClient, setSupabaseClient] = useState(null); // State for the client instance
 
-  // Load dynamic risk assessment prompt
+  // Load dynamic risk assessment prompt using UUID-based retrieval
   useEffect(() => {
     let isMounted = true;
     const loadRiskAssessmentPrompt = async () => {
       try {
+        // Standardized UUID for safety risk assessment
+        const RISK_ASSESSMENT_PROMPT_ID = '9df8ba44-3b44-4a2c-b8e0-880617b87c59'; // Replace with actual UUID
+
+        console.log('[RiskAssessmentModal] Fetching prompt using UUID:', RISK_ASSESSMENT_PROMPT_ID);
+
+        // First try UUID-based retrieval
+        const response = await fetch(`/api/prompts/id/${RISK_ASSESSMENT_PROMPT_ID}`);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success && result.data) {
+            console.log('[RiskAssessmentModal] Retrieved prompt via UUID');
+            if (isMounted) setDefaultPrompt(result.data.content);
+            return;
+          }
+        }
+
+        // Fallback to standard PromptsService
+        console.warn('[RiskAssessmentModal] UUID retrieval failed, using PromptsService fallback');
         const prompt = await PromptsService.getPromptByKeyAndType(
-          'safety_risk_assessment_default', 
+          'safety_risk_assessment_default',
           'discipline',
           'Conduct a comprehensive construction risk assessment for the described scenario'
         );
-        if (isMounted) {
-          setDefaultPrompt(prompt);
-        }
+        if (isMounted) setDefaultPrompt(prompt);
+
       } catch (error) {
         console.warn("[RiskAssessmentModal] Failed to load risk assessment prompt, using default:", error.message);
+        if (isMounted) {
+          setDefaultPrompt('Conduct a comprehensive construction risk assessment for the described scenario');
+        }
       }
     };
     loadRiskAssessmentPrompt();

@@ -9,7 +9,7 @@
  * - Connection management and cleanup
  */
 
-import { createClient } from "@supabase/supabase-js";
+import supabaseClient from "../../../lib/supabaseClient.js";
 import authConfig from "../auth/00175-auth-config.js";
 import { environment } from "../config/00200-environment.js";
 
@@ -30,81 +30,93 @@ class DatabaseContextManager {
    */
   initializeDefaultContext() {
     console.log('🔄 [DatabaseContextManager] Initializing default context');
-    
+
     // Start with the default Supabase configuration
     const defaultConfig = {
       url: environment.supabase.url,
       anonKey: environment.supabase.anonKey,
       serviceKey: environment.supabase.serviceKey
     };
-    
+
     this.currentContext = {
       type: 'default',
       config: defaultConfig,
       organizationId: null,
       isCollaboration: false
     };
-    
-    this.createClientFromConfig(defaultConfig);
+
+    this.setClientContext(defaultConfig);
     console.log('✅ [DatabaseContextManager] Default context initialized');
   }
 
   /**
-   * Create Supabase client from configuration
+   * Set context for centralized Supabase client
    * @param {Object} config - Database configuration
    */
-  createClientFromConfig(config) {
-    console.log('🔄 [DatabaseContextManager] Creating client from config:', {
+  setClientContext(config) {
+    console.log('🔄 [DatabaseContextManager] Setting context for centralized client:', {
       url: config.url,
       hasAnonKey: !!config.anonKey,
-      hasServiceKey: !!config.serviceKey
+      hasServiceKey: !!config.serviceKey,
+      orgId: config.organizationId || 'default'
     });
-    
+
     try {
-      // Clean up existing client if it exists
+      // Use our centralized client instead of creating new ones
+      this.currentClient = supabaseClient;
+
+      // Add context information to client's global headers
       if (this.currentClient) {
-        this.cleanupClient();
+        // The centralized client already has proper configuration
+        // Just update context tracking for our reference
+        this.updateClientHeaders();
+        console.log('✅ [DatabaseContextManager] Centralized client context set successfully');
       }
-      
-      // Create new client with provided configuration
-      const clientConfig = {
-        auth: {
-          autoRefreshToken: true,
-          persistSession: true,
-          detectSessionInUrl: true,
-          storage: localStorage,
-          storageKey: "supabase.auth.token",
-          site_url: window.location.origin,
-          redirectTo: authConfig.getRedirectUrl(),
-          debug: authConfig.isLocal,
-        },
-        global: {
-          headers: {
-            "X-Client-Info": "construct-ai",
-            "X-Client-Origin": window.location.origin,
-            "X-Database-Context": this.currentContext?.type || 'default'
-          },
-        },
-      };
-      
-      this.currentClient = createClient(
-        config.url,
-        config.anonKey || config.serviceKey,
-        clientConfig
-      );
-      
-      console.log('✅ [DatabaseContextManager] New client created successfully');
-      
+
       // Notify listeners of context change
       this.notifyListeners('contextChanged', {
         context: this.currentContext,
         client: this.currentClient
       });
-      
+
     } catch (error) {
-      console.error('❌ [DatabaseContextManager] Error creating client:', error);
-      throw new Error(`Failed to create database client: ${error.message}`);
+      console.error('❌ [DatabaseContextManager] Error setting client context:', error);
+      throw new Error(`Failed to set database client context: ${error.message}`);
     }
+  }
+
+  /**
+   * Update client headers with current context
+   */
+  updateClientHeaders() {
+    if (!this.currentClient) return;
+
+    try {
+      const contextHeaders = {
+        "X-Client-Info": "construct-ai",
+        "X-Client-Origin": window.location.origin,
+        "X-Database-Context": this.currentContext?.type || 'default',
+        "X-Organization-Id": this.currentContext?.organizationId || 'global',
+        "X-Collaboration-Context": this.currentContext?.isCollaboration ? 'true' : 'false'
+      };
+
+      // Note: Headers would be set per request since we're using centralized client
+      // This maintains the context for logging and coordination purposes
+      console.log('📋 [DatabaseContextManager] Context headers prepared:', contextHeaders);
+
+    } catch (error) {
+      console.warn('⚠️ [DatabaseContextManager] Could not update context headers:', error);
+    }
+  }
+
+  /**
+   * Legacy method for backward compatibility - now uses centralized client
+   * @param {Object} config - Database configuration
+   * @deprecated Use setClientContext instead
+   */
+  createClientFromConfig(config) {
+    console.log('🔄 [DatabaseContextManager] Legacy createClientFromConfig called - forwarding to setClientContext');
+    return this.setClientContext(config);
   }
 
   /**
@@ -117,37 +129,37 @@ class DatabaseContextManager {
    */
   async switchContext(newContext) {
     console.log('🔄 [DatabaseContextManager] Switching context:', newContext);
-    
+
     try {
       // Validate new context
       if (!newContext || !newContext.config) {
         throw new Error('Invalid context configuration');
       }
-      
+
       // Check if context is actually changing
       if (this.isSameContext(this.currentContext, newContext)) {
         console.log('ℹ️ [DatabaseContextManager] Context unchanged, skipping switch');
         return this.currentClient;
       }
-      
+
       // Save current context to history
       this.saveContextToHistory(this.currentContext);
-      
+
       // Update current context
       this.currentContext = { ...newContext };
-      
-      // Create new client with new configuration
-      this.createClientFromConfig(newContext.config);
-      
+
+      // Set context for the centralized client
+      this.setClientContext(newContext.config);
+
       console.log('✅ [DatabaseContextManager] Context switched successfully');
       return this.currentClient;
-      
+
     } catch (error) {
       console.error('❌ [DatabaseContextManager] Error switching context:', error);
-      
+
       // Attempt to restore previous context if available
       await this.restorePreviousContext();
-      
+
       throw new Error(`Failed to switch database context: ${error.message}`);
     }
   }

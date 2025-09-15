@@ -239,20 +239,20 @@ const QualityControlPageComponent = () => {
 
       {/* Conditionally Render Chatbots based on state */}
       <div className="chatbot-container">
-        {currentState === "workspace" && createWorkspaceChatbot({ 
-          pageId: "02250-quality-control", 
-          disciplineCode: "02250", 
-          userId: "user123" // This should come from actual user context
+        {currentState === "workspace" && createWorkspaceChatbot({
+          pageId: "02250-quality-control",
+          disciplineCode: "02250",
+          userId: "user123" // Should be replaced with actual user context, e.g. currentUser?.id
         })}
-        {currentState === "upsert" && createUpsertChatbot({ 
-          pageId: "02250-quality-control", 
-          disciplineCode: "02250", 
-          userId: "user123" // This should come from actual user context
+        {currentState === "upsert" && createUpsertChatbot({
+          pageId: "02250-quality-control",
+          disciplineCode: "02250",
+          userId: "user123" // Should be replaced with actual user context, e.g. currentUser?.id
         })}
-        {currentState === "agents" && createAgentChatbot({ 
-          pageId: "02250-quality-control", 
-          disciplineCode: "02250", 
-          userId: "user123" // This should come from actual user context
+        {currentState === "agents" && createAgentChatbot({
+          pageId: "02250-quality-control",
+          disciplineCode: "02250",
+          userId: "user123" // Should be replaced with actual user context, e.g. currentUser?.id
         })}
       </div>
 

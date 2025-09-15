@@ -4,6 +4,68 @@
 
 The database schema is designed to support multi-tenant architecture with comprehensive company management, role-based access control, and customizable UI settings. This document outlines the core database structures and their relationships.
 
+## 🗃️ Database Development Workflow
+
+**For creating and amending Supabase tables, use the standardized hybrid approach:**
+
+### 📝 SQL Files (Schema Definition)
+**Use for:** Business logic, table definitions, indexes, constraints, and data migration
+**Benefits:** Readable, portable, auditable, version-controlled
+**Examples:**
+- Schema definitions (`CREATE TABLE`, `ALTER TABLE`)
+- Foreign key constraints (`ADD CONSTRAINT`)
+- Indexes (`CREATE INDEX`)
+- Data migration statements
+
+**Example:** `sql/create_feature_tables.sql`
+```sql
+CREATE TABLE feature_table (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+ALTER TABLE existing_table ADD COLUMN new_field TEXT DEFAULT '';
+CREATE INDEX idx_feature_name ON feature_table(name);
+```
+
+### 🚀 CJS Files (Intelligent Execution)
+**Use for:** Connection management, transaction safety, verification, and automated execution
+**Benefits:** Error handling, rollback capability, environment detection, performance optimization
+**Examples:**
+- Environment-specific execution
+- Transaction management (BEGIN/COMMIT/ROLLBACK)
+- Schema verification and reporting
+- Batch processing with progress tracking
+
+**Example:** `sql/create_feature_tables.cjs`
+```javascript
+#!/usr/bin/env node
+const { Pool } = require('pg');
+require('dotenv').config();
+
+// Intelligent execution with error handling
+async function createFeatureTables() {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+  await pool.query('BEGIN'); // Transaction safety
+  await pool.query('CREATE TABLE...');
+  await pool.query('COMMIT'); // Atomic operations
+
+  // Verification
+  const result = await pool.query('SELECT COUNT(*) FROM feature_table');
+  console.log(`✅ Created with ${result.rows[0].count} records`);
+}
+```
+
+### 📋 Standard Workflow
+1. **Define Schema** (`sql/create_feature.sql`) - Business logic in SQL
+2. **Create Executor** (`sql/create_feature.cjs`) - Intelligent execution
+3. **Verify Results** (`sql/verify_feature.cjs`) - Automated checks
+4. **Update Docs** (`docs/0007_DATABASE_SCHEMA_REFERENCE.md`) - Schema documentation
+
+**🎯 Result:** Best of both worlds - auditable definitions with automated, safe execution!
+
 ## Core Tables
 
 ### Companies

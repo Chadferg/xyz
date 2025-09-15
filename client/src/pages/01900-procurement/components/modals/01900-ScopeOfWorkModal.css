@@ -1,0 +1,174 @@
+/* Clean, Minimal CSS Overrides for SOW Creation Wizard */
+/* No colors - everything is black or neutral */
+
+.sow-wizard-modal {
+  /* Clean modal styling */
+}
+
+/* Remove all colored backgrounds and borders */
+.sow-wizard-modal .modal-header {
+  background: transparent !important;
+  border-bottom: 1px solid #dee2e6 !important;
+}
+
+/* Remove progress bar colors */
+.sow-wizard-modal .progress-bar {
+  background-color: #6c757d !important;
+}
+
+/* Make badge backgrounds transparent but keep grey borders */
+.sow-wizard-modal .badge {
+  background-color: transparent !important;
+  border-color: #6c757d !important;
+}
+
+/* Remove button colors */
+.sow-wizard-modal .btn-primary {
+  background-color: transparent !important;
+  border-color: #6c757d !important;
+  color: black !important;
+}
+
+.sow-wizard-modal .btn-outline-primary,
+.sow-wizard-modal .btn-outline-secondary {
+  background-color: transparent !important;
+  border-color: #6c757d !important;
+  color: black !important;
+}
+
+.sow-wizard-modal .btn-success {
+  background-color: #6c757d !important;
+  border-color: #6c757d !important;
+  color: white !important;
+}
+
+/* Force ALL text to be black - EXTENDED LIST */
+.sow-wizard-modal,
+.sow-wizard-modal *,
+.sow-wizard-modal .modal-title,
+.sow-wizard-modal h1,
+.sow-wizard-modal h2,
+.sow-wizard-modal h3,
+.sow-wizard-modal h4,
+.sow-wizard-modal h5,
+.sow-wizard-modal h6,
+.sow-wizard-modal p,
+.sow-wizard-modal label,
+.sow-wizard-modal span,
+.sow-wizard-modal div,
+.sow-wizard-modal input,
+.sow-wizard-modal textarea,
+.sow-wizard-modal button,
+.sow-wizard-modal .form-control,
+.sow-wizard-modal .card-title,
+.sow-wizard-modal .card-text,
+.sow-wizard-modal .alert,
+.sow-wizard-modal .step-label,
+.sow-wizard-modal strong,
+.sow-wizard-modal b,
+.sow-wizard-modal strong,
+.sow-wizard-modal em,
+.sow-wizard-modal i,
+.sow-wizard-modal u,
+.sow-wizard-modal a,
+.sow-wizard-modal a:hover,
+.sow-wizard-modal a:visited,
+/* Specific Bootstrap classes causing orange text */
+.sow-wizard-modal .text-warning,
+.sow-wizard-modal .text-info,
+.sow-wizard-modal .text-primary,
+.sow-wizard-modal .text-secondary,
+.sow-wizard-modal .text-success,
+.sow-wizard-modal .text-danger,
+.sow-wizard-modal .text-muted {
+  color: black !important;
+}
+
+/* Force black text on specific elements mentioned */
+.sow-wizard-modal .row,
+.sow-wizard-modal .col-md-6,
+.sow-wizard-modal .card-body strong,
+.sow-wizard-modal .card-body span,
+.sow-wizard-modal .step-indicator,
+.sow-wizard-modal .badge-primary,
+.sow-wizard-modal .badge-secondary {
+  color: black !important;
+}
+
+/* Override any Bootstrap background colors */
+.sow-wizard-modal .bg-primary,
+.sow-wizard-modal .bg-info,
+.sow-wizard-modal .bg-success,
+.sow-wizard-modal .bg-warning,
+.sow-wizard-modal .bg-danger,
+.sow-wizard-modal .bg-secondary {
+  background-color: transparent !important;
+}
+
+/* Neutral backgrounds for cards */
+.sow-wizard-modal .card {
+  background-color: white !important;
+  border: 1px solid #dee2e6 !important;
+}
+
+/* Ensure links are black */
+.sow-wizard-modal a,
+.sow-wizard-modal a:hover,
+.sow-wizard-modal a:visited {
+  color: black !important;
+  text-decoration: none !important;
+}
+
+/* Step navigation - lighter neutral colors */
+.step-navigation {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #e9ecef !important;
+}
+
+/* Modal footer - lighter neutral background */
+.sow-wizard-modal .modal-footer {
+  background-color: #ffffff !important;
+  border-top: 1px solid #e9ecef !important;
+}
+
+/* Remove any remaining colored borders */
+.sow-wizard-modal .border-primary,
+.sow-wizard-modal .border-info,
+.sow-wizard-modal .border-success,
+.sow-wizard-modal .border-warning,
+.sow-wizard-modal .border-danger {
+  border-color: #dee2e6 !important;
+}
+
+/* Ensure close button is visible but not colored */
+.sow-wizard-modal .btn-close {
+  filter: none !important;
+}
+
+/* ULTIMATE BLACK TEXT OVERRIDE - catches everything Bootstrap might miss */
+.sow-wizard-modal * {
+  color: black !important;
+  border-color: #dee2e6 !important;
+}
+
+/* Specific universal override for any escaped Bootstrap colors */
+.sow-wizard-modal [class*="text"] {
+  color: black !important;
+}
+
+.sow-wizard-modal [class*="bg"] {
+  background-color: transparent !important;
+}
+
+/* Force black text on all card elements */
+.sow-wizard-modal .card strong,
+.sow-wizard-modal .card span,
+.sow-wizard-modal .card p,
+.sow-wizard-modal .card div {
+  color: black !important;
+}
+
+/* Main category cards - normal size (scaling removed) */
+.sow-wizard-modal .main-category-card {
+  /* No scaling applied - cards are now normal size */
+}
