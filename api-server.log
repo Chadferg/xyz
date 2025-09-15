@@ -11,7 +11,7 @@ Resolved path exists: true
 [server/src/index.js] Environment loaded - ANTHROPIC_API_KEY: SET
 [server/src/index.js] Environment loaded - OPENAI_API_KEY: SET
 [server/src/index.js] DEV MODE BYPASS: NODE_ENV=development, BYPASS_AUTH=undefined
-[2025-09-15T05:09:34.702Z] Starting server initialization...
+[2025-09-15T11:53:46.971Z] Starting server initialization...
 [ROUTING_CONTROLLER] Initializing Supabase client...
 [ROUTING_CONTROLLER] Supabase URL: SET
 [ROUTING_CONTROLLER] Service Key: SET
@@ -130,10 +130,10 @@ Supabase client successfully loaded in pages-routes
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
 [WebSocketServer] WebSocket server initialized on /api/ws/streaming
-[2025-09-15T05:09:36.058Z] WebSocket streaming server initialized
-[2025-09-15T05:09:36.155Z] Server running on port 3060
-[2025-09-15T05:09:36.155Z] All routes loaded from app.js
-[2025-09-15T05:09:36.155Z] WebSocket streaming available at /api/ws/streaming
+[2025-09-15T11:53:48.234Z] WebSocket streaming server initialized
+[2025-09-15T11:53:48.319Z] Server running on port 3060
+[2025-09-15T11:53:48.319Z] All routes loaded from app.js
+[2025-09-15T11:53:48.319Z] WebSocket streaming available at /api/ws/streaming
 Warning: Indexing all PDF objects
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
@@ -141,7 +141,7 @@ Warning: Indexing all PDF objects
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:09:39.246Z] GET /api/organizations
+[2025-09-15T11:53:51.797Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -161,11 +161,11 @@ Warning: Indexing all PDF objects
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:09:59.144Z] GET /
-[2025-09-15T05:09:59.167Z] GET /main.6e6bb54933ff8d221f24.css
-[2025-09-15T05:09:59.171Z] GET /3948.648c836781c621b8945d.js
-[2025-09-15T05:09:59.172Z] GET /main.8afb6cf50aa71a47442b.js
-[2025-09-15T05:09:59.283Z] GET /api/organizations
+[2025-09-15T11:55:47.785Z] GET /
+[2025-09-15T11:55:47.804Z] GET /main.6e6bb54933ff8d221f24.css
+[2025-09-15T11:55:47.807Z] GET /3948.648c836781c621b8945d.js
+[2025-09-15T11:55:47.808Z] GET /main.8afb6cf50aa71a47442b.js
+[2025-09-15T11:55:47.916Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -184,8 +184,8 @@ Warning: Indexing all PDF objects
 [supabaseClient] Creating client with service key...
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
-[2025-09-15T05:09:59.326Z] GET /assets/default/00100.png
-[2025-09-15T05:09:59.358Z] GET /api/organizations
+[2025-09-15T11:55:47.960Z] GET /assets/default/00100.png
+[2025-09-15T11:55:47.989Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -204,7 +204,7 @@ Warning: Indexing all PDF objects
 [supabaseClient] Creating client with service key...
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
-[2025-09-15T05:09:59.372Z] GET /api/organizations
+[2025-09-15T11:55:48.000Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -223,7 +223,7 @@ Warning: Indexing all PDF objects
 [supabaseClient] Creating client with service key...
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
-[2025-09-15T05:09:59.379Z] GET /api/organizations
+[2025-09-15T11:55:48.006Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -242,7 +242,7 @@ Warning: Indexing all PDF objects
 [supabaseClient] Creating client with service key...
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
-[2025-09-15T05:09:59.387Z] GET /api/organizations
+[2025-09-15T11:55:48.012Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -261,7 +261,7 @@ Warning: Indexing all PDF objects
 [supabaseClient] Creating client with service key...
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
-[2025-09-15T05:09:59.396Z] GET /api/organizations
+[2025-09-15T11:55:48.023Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -281,13 +281,12 @@ Warning: Indexing all PDF objects
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:09:59.557Z] GET /favicon.ico
+[2025-09-15T11:55:48.469Z] GET /favicon.ico
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:09:59.660Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T11:55:48.513Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -350,7 +349,71 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:09:59.985Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T11:55:48.769Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T11:55:49.024Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -413,7 +476,7 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:00.235Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T11:55:49.283Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -476,7 +539,273 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:00.474Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T11:55:55.760Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[2025-09-15T11:55:56.776Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T11:55:56.780Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T11:55:56.792Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T11:55:56.798Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T11:55:56.804Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T11:55:56.814Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[2025-09-15T11:55:57.016Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T11:55:57.251Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T11:55:57.491Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -539,210 +868,7 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:10.227Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:10:11.261Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[2025-09-15T05:10:11.264Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[2025-09-15T05:10:11.271Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[2025-09-15T05:10:11.283Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[2025-09-15T05:10:11.289Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[2025-09-15T05:10:11.294Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:10:11.504Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
-🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
-🔍 [ACCORDION_TEMPLATE] Query params: {
-  sector: 'Global',
-  organization_id: 'org-default-uuid',
-  organization_name: 'Default Organization',
-  active_only: 'true'
-}
-🔍 [ACCORDION_TEMPLATE] Organization info: {
-  id: 'org-default-uuid',
-  name: 'Default Organization',
-  headerId: 'org-default-uuid',
-  headerName: 'Default Organization'
-}
-🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
-  'Organizations - EPCM',
-  '90cd635a-380f-4586-a3b7-a09103b6df94',
-  'Default Organization',
-  'org-default-uuid',
-  'Organizations - Shared',
-  '02477804-5d5b-416f-9068-33db504807b9',
-  'Organizations - Contractors',
-  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
-  'Organizations - Judicial',
-  '02477804-5d5b-416f-9068-33db504807b8'
-]
-🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
-🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
-🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
-  organizationId: 'org-default-uuid',
-  organizationName: 'Default Organization'
-}
-🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
-🔍 [ACCORDION_TEMPLATE] Using template: master
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-📋 [ACCORDION_TEMPLATE] Sections being returned:
-   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
-   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
-   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
-   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
-   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
-   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
-   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
-   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
-   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
-   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
-   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
-   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
-   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
-   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
-   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
-   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
-   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
-   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
-   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
-   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
-   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
-   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
-   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
-   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
-   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
-   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
-   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
-   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:11.739Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T11:55:57.733Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -805,7 +931,7 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:11.977Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T11:55:57.970Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -868,7 +994,7 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:12.214Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T11:55:58.210Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -931,7 +1057,196 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:12.459Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T13:59:14.910Z] GET /
+[2025-09-15T13:59:14.947Z] GET /main.6e6bb54933ff8d221f24.css
+[2025-09-15T13:59:14.952Z] GET /3948.648c836781c621b8945d.js
+[2025-09-15T13:59:14.956Z] GET /main.8afb6cf50aa71a47442b.js
+[2025-09-15T13:59:15.067Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T13:59:15.112Z] GET /assets/default/00100.png
+[2025-09-15T13:59:15.144Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T13:59:15.153Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T13:59:15.162Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T13:59:15.171Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T13:59:15.180Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T13:59:16.113Z] GET /favicon.ico
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[2025-09-15T13:59:16.241Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T13:59:16.543Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -994,7 +1309,7 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:12.695Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+[2025-09-15T13:59:16.797Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
 🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
 🔍 [ACCORDION_TEMPLATE] Query params: {
   sector: 'Global',
@@ -1057,117 +1372,70 @@ Warning: Indexing all PDF objects
    26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
    27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
    28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
-[2025-09-15T05:10:34.588Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
+[2025-09-15T13:59:17.105Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
 }
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
 }
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[2025-09-15T05:10:34.594Z] GET /api/sectors
-[SECTORS API] GET /api/sectors - Request received
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
 }
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[SECTORS API] Supabase client obtained successfully
-[SECTORS API] Executing select query...
-[2025-09-15T05:10:34.600Z] GET /api/prompts?page=1&limit=10
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:10:34.859Z] GET /api/organizations
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[SECTORS API] Query executed - Data: 57 records, Error: null
-[SECTORS API] Success! Returning data...
-[2025-09-15T05:10:34.901Z] GET /api/sectors
-[SECTORS API] GET /api/sectors - Request received
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
-[SECTORS API] Supabase client obtained successfully
-[SECTORS API] Executing select query...
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[SECTORS API] Query executed - Data: 57 records, Error: null
-[SECTORS API] Success! Returning data...
-[supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:10:35.354Z] GET /api/prompts?page=1&limit=10
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T14:00:24.201Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -1187,7 +1455,102 @@ Warning: Indexing all PDF objects
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:10:44.799Z] GET /api/prompts?page=1&limit=10&role_type=user
+[2025-09-15T14:00:25.233Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T14:00:25.235Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T14:00:25.243Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T14:00:25.249Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T14:00:25.255Z] GET /api/organizations
+[supabaseClient] Environment variables: {
+  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
+  SUPABASE_SERVICE_ROLE_KEY: 'SET',
+  SUPABASE_ANON_KEY: 'SET',
+  DEV_UI_ONLY_BYPASS: undefined
+}
+[supabaseClient] Attempting to create client with: {
+  url: 'https://mseizswoiwyewsidknta.s...',
+  serviceKeyPresent: true,
+  anonKeyPresent: true,
+  serviceKeyLength: 219,
+  anonKeyLength: 208
+}
+[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
+[supabaseClient] Creating client with service key...
+[supabaseClient] Client created successfully with service key
+[supabaseClient] Testing connection with simple query...
+[2025-09-15T14:00:25.262Z] GET /api/organizations
 [supabaseClient] Environment variables: {
   SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
   SUPABASE_SERVICE_ROLE_KEY: 'SET',
@@ -1207,23 +1570,395 @@ Warning: Indexing all PDF objects
 [supabaseClient] Client created successfully with service key
 [supabaseClient] Testing connection with simple query...
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
-[2025-09-15T05:10:49.902Z] GET /api/prompts?page=1&limit=10
-[supabaseClient] Environment variables: {
-  SUPABASE_URL: 'https://mseizswoiwyewsidknta.s...',
-  SUPABASE_SERVICE_ROLE_KEY: 'SET',
-  SUPABASE_ANON_KEY: 'SET',
-  DEV_UI_ONLY_BYPASS: undefined
-}
-[supabaseClient] Attempting to create client with: {
-  url: 'https://mseizswoiwyewsidknta.s...',
-  serviceKeyPresent: true,
-  anonKeyPresent: true,
-  serviceKeyLength: 219,
-  anonKeyLength: 208
-}
-[supabaseClient] Service key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Anon key prefix: eyJhbGciOiJIUzI1NiIs...
-[supabaseClient] Creating client with service key...
-[supabaseClient] Client created successfully with service key
-[supabaseClient] Testing connection with simple query...
 [supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[2025-09-15T14:00:25.539Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T14:00:25.783Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+[supabaseClient] Connection test successful - got data: { recordCount: 1 }
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T14:00:26.022Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T14:00:26.380Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T14:00:26.643Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T14:00:26.889Z] GET /api/accordion-sections?sector=Global&organization_id=org-default-uuid&organization_name=Default+Organization&active_only=true
+🔍 [ACCORDION_TEMPLATE] GET /api/accordion-sections called - using template structure with collaboration
+🔍 [ACCORDION_TEMPLATE] Query params: {
+  sector: 'Global',
+  organization_id: 'org-default-uuid',
+  organization_name: 'Default Organization',
+  active_only: 'true'
+}
+🔍 [ACCORDION_TEMPLATE] Organization info: {
+  id: 'org-default-uuid',
+  name: 'Default Organization',
+  headerId: 'org-default-uuid',
+  headerName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_DIAG] Known mapping keys: [
+  'Organizations - EPCM',
+  '90cd635a-380f-4586-a3b7-a09103b6df94',
+  'Default Organization',
+  'org-default-uuid',
+  'Organizations - Shared',
+  '02477804-5d5b-416f-9068-33db504807b9',
+  'Organizations - Contractors',
+  '8965e2e0-47b3-47c4-b6a4-1157508430e1',
+  'Organizations - Judicial',
+  '02477804-5d5b-416f-9068-33db504807b8'
+]
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct ID mapping exists? true
+🧭 [ACCORDION_TEMPLATE_DIAG] Direct Name mapping exists? true
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Resolving template for: {
+  organizationId: 'org-default-uuid',
+  organizationName: 'Default Organization'
+}
+🧭 [ACCORDION_TEMPLATE_RESOLVER] Matched by ID: org-default-uuid -> master
+🔍 [ACCORDION_TEMPLATE] Using template: master
+📋 [ACCORDION_TEMPLATE] Sections being returned:
+   1. Home (global) - Key: accordion-button-00100 - Order: 100 - Links: 1
+   2. Administration (global) - Key: accordion-button-00102 - Order: 102 - Links: 5
+   3. Construction (global) - Key: accordion-button-00300 - Order: 300 - Links: 3
+   4. Contracts (global) - Key: accordion-button-00400 - Order: 400 - Links: 3
+   5. Design (global) - Key: accordion-button-00800 - Order: 800 - Links: 3
+   6. Developer (global) - Key: accordion-button-00872 - Order: 872 - Links: 3
+   7. Directors (global) - Key: accordion-button-00876 - Order: 876 - Links: 0
+   8. Document Control (global) - Key: accordion-button-00900 - Order: 900 - Links: 5
+   9. Environmental (global) - Key: accordion-button-01000 - Order: 1000 - Links: 3
+   10. Ethics (global) - Key: accordion-button-01100 - Order: 1100 - Links: 3
+   11. Finance (global) - Key: accordion-button-01200 - Order: 1200 - Links: 6
+   12. Governance (global) - Key: accordion-button-01300 - Order: 1300 - Links: 5
+   13. Health (global) - Key: accordion-button-01400 - Order: 1400 - Links: 3
+   14. Human Resources (global) - Key: accordion-button-01500 - Order: 1500 - Links: 5
+   15. Information Technology (global) - Key: accordion-button-02050 - Order: 1550 - Links: 3
+   16. Inspection (global) - Key: accordion-button-02075 - Order: 1575 - Links: 3
+   17. Landscaping (global) - Key: accordion-button-03000 - Order: 1585 - Links: 3
+   18. Local Content (global) - Key: accordion-button-01600 - Order: 1600 - Links: 3
+   19. Logistics (global) - Key: accordion-button-01700 - Order: 1700 - Links: 4
+   20. Operations (global) - Key: accordion-button-01800 - Order: 1800 - Links: 6
+   21. Other Parties (global) - Key: accordion-button-01850 - Order: 1850 - Links: 3
+   22. Procurement (global) - Key: accordion-button-01900 - Order: 1900 - Links: 6
+   23. Project Controls (global) - Key: accordion-button-02000 - Order: 2000 - Links: 3
+   24. Public Relations (global) - Key: accordion-button-02100 - Order: 2100 - Links: 3
+   25. Quality Assurance (global) - Key: accordion-button-02200 - Order: 2200 - Links: 3
+   26. Quality Control (global) - Key: accordion-button-02250 - Order: 2250 - Links: 3
+   27. Safety (global) - Key: accordion-button-02400 - Order: 2400 - Links: 5
+   28. Security (global) - Key: accordion-button-02500 - Order: 2500 - Links: 3
+[2025-09-15T14:04:45.444Z] GET /api/chat/document/accessible/01900?userId=user123
+✅ LangChain Document Chat Service initialized
+📄 Found 0 documents for user user123 in discipline 01900
+[2025-09-15T14:04:46.158Z] GET /api/chat/document/accessible/01900?userId=user123
+📄 Found 0 documents for user user123 in discipline 01900
+[2025-09-15T14:04:46.460Z] GET /api/chat/document/accessible/01900?userId=user123
+📄 Found 0 documents for user user123 in discipline 01900
+[2025-09-15T14:04:46.716Z] GET /api/chat/document/accessible/01900?userId=user123
+📄 Found 0 documents for user user123 in discipline 01900

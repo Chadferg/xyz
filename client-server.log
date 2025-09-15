@@ -10,7 +10,7 @@
 <i> [webpack-dev-server] Content not from webpack is served from '/Users/alistairtennant/Downloads/construct_ai-1/client/public' directory
 <i> [webpack-dev-server] 404s will fallback to '/index.html'
 assets by chunk 22.9 MiB (id hint: vendors)
-  asset vendors-node_modules_ant-design_icons_es_icons_DeleteOutlined_js-node_modules_ant-design_icon-01ee79.js 18.4 MiB [emitted] (id hint: vendors)
+  asset vendors-node_modules_ant-design_icons_es_icons_DeleteOutlined_js-node_modules_ant-design_icon-74caf5.js 18.4 MiB [emitted] (id hint: vendors)
   asset vendors-node_modules_mui_material_Box_Box_js-node_modules_mui_material_Button_Button_js-node_-278742.js 1.05 MiB [emitted] (id hint: vendors)
   asset vendors-node_modules_openai_index_mjs.js 938 KiB [emitted] (id hint: vendors)
   asset vendors-node_modules_mui_material_TextField_TextField_js.js 699 KiB [emitted] (id hint: vendors)
@@ -24,18 +24,18 @@ assets by chunk 22.9 MiB (id hint: vendors)
   asset vendors-node_modules_mui_material_Chip_Chip_js.js 73 KiB [emitted] (id hint: vendors)
   asset vendors-node_modules_cross-fetch_dist_browser-ponyfill_js.js 51.4 KiB [emitted] (id hint: vendors)
 + 45 assets
-Entrypoint main 53.1 MiB = vendors-node_modules_ant-design_icons_es_icons_DeleteOutlined_js-node_modules_ant-design_icon-01ee79.js 18.4 MiB main.js 34.6 MiB
-orphan modules 6.06 MiB [orphan] 4145 modules
+Entrypoint main 53 MiB = vendors-node_modules_ant-design_icons_es_icons_DeleteOutlined_js-node_modules_ant-design_icon-74caf5.js 18.4 MiB main.js 34.6 MiB
+orphan modules 6.06 MiB [orphan] 4147 modules
 runtime modules 32.6 KiB 19 modules
 cacheable modules 19 MiB
-  modules by path ./node_modules/ 6.78 MiB 1643 modules
-  modules by path ./src/ 11.8 MiB 462 modules
+  modules by path ./node_modules/ 6.78 MiB 1641 modules
+  modules by path ./src/ 11.8 MiB 461 modules
   modules by path ../ 455 KiB
     modules by path ../node_modules/openai/ 300 KiB 78 modules
     modules by path ../node_modules/@anthropic-ai/sdk/ 126 KiB 19 modules
     ../test/test-data/email-and-docs-test-data.js 22.9 KiB [optional] [built] [code generated]
     ../node_modules/process/browser.js 5.29 KiB [built] [code generated]
   ./common/js/hooks/useLocalAgentTesting.js 971 bytes [built] [code generated]
-webpack 5.101.3 compiled successfully in 25819 ms
-(node:6041) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+webpack 5.101.3 compiled successfully in 24248 ms
+(node:28869) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
