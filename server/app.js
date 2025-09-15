@@ -46,7 +46,11 @@ const app = express();
 
 // Request logging middleware
 app.use((req, res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
+  console.log(`[${new Date().toISOString()}] 🔗 REQUEST: ${req.method} ${req.originalUrl}`);
+  console.log(`[${new Date().toISOString()}] 📡 HOSTNAME: ${req.hostname}:${process.env.PORT || 3060}`);
+  console.log(`[${new Date().toISOString()}] 🌐 USER AGENT: ${req.get('User-Agent')}`);
+  console.log(`[${new Date().toISOString()}] 📍 FULL URL: ${req.protocol}://${req.get('host')}${req.originalUrl}`);
+  console.log(`[${new Date().toISOString()}] ===========================`);
   next();
 });
 

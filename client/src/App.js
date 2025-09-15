@@ -44,7 +44,7 @@ import QualityAssurancePage from "./pages/02200-quality-assurance/components/022
 import QualityControlPage from "./pages/02250-quality-control/components/02250-quality-control-page.js";
 import SecurityPage from "./pages/02500-security/components/02500-security-page.js";
 import LandscapingPage from "./pages/03000-landscaping/components/03000-landscaping-page.js";
-import QuantitySurveyingPage from "./pages/02025-quantity-surveying/components/02025-quantity-surveying-page.js";
+import DrawingMeasurementPage from "./pages/02025-quantity-surveying/02025-index.js";
 import SchedulingPage from "./pages/02035-scheduling/components/02035-scheduling-page.js";
 
 // Import engineering discipline pages
@@ -348,7 +348,11 @@ function App() {
               />
               <Route
                 path="/quantity-surveying"
-                element={<QuantitySurveyingPage />}
+                element={<DrawingMeasurementPage />}
+              />
+              <Route
+                path="/drawing-measurements"
+                element={<DrawingMeasurementPage />}
               />
               <Route path="/scheduling" element={<SchedulingPage />} />
 

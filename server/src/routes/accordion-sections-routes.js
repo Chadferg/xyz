@@ -742,6 +742,7 @@ const MASTER_TEMPLATE = [
         title: 'Quantity Surveying',
         links: [
           { title: 'Quantity Surveying', url: '/quantity-surveying' },
+          { title: 'Drawing Management', url: '/drawing-measurements' },
           { title: 'Documents', url: '/all-documents' },
           { title: 'Email Management', url: '/email-management' }
         ]
