@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect } from "react";
+import { Card, Button, Row, Col, Form, Alert, Badge, Table } from "react-bootstrap";
 
 // MANDATORY: Core imports for ALL pages
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
@@ -199,68 +200,68 @@ const DrawingMeasurementPage = () => {
       {/* Dashboard Cards - Template A Style */}
       <div className="dashboard-section">
         <div className="dashboard-grid">
-          <div className="dashboard-card">
-            <div className="card-body">
+          <Card className="dashboard-card">
+            <Card.Body>
               <div className="card-icon">📊</div>
               <div className="card-content">
                 <h3>{stats.totalDrawings}</h3>
                 <p>Total Drawings</p>
               </div>
-            </div>
-          </div>
+            </Card.Body>
+          </Card>
 
-          <div className="dashboard-card">
-            <div className="card-body">
+          <Card className="dashboard-card">
+            <Card.Body>
               <div className="card-icon">📏</div>
               <div className="card-content">
                 <h3>{stats.totalMeasurements}</h3>
                 <p>Total Measurements</p>
               </div>
-            </div>
-          </div>
+            </Card.Body>
+          </Card>
 
-          <div className="dashboard-card">
-            <div className="card-body">
+          <Card className="dashboard-card">
+            <Card.Body>
               <div className="card-icon">✅</div>
               <div className="card-content">
                 <h3>{stats.completedMeasurements}</h3>
                 <p>Verified Measurements</p>
               </div>
-            </div>
-          </div>
+            </Card.Body>
+          </Card>
 
-          <div className="dashboard-card">
-            <div className="card-body">
+          <Card className="dashboard-card">
+            <Card.Body>
               <div className="card-icon">⏳</div>
               <div className="card-content">
                 <h3>{stats.pendingReviews}</h3>
                 <p>Pending Reviews</p>
               </div>
-            </div>
-          </div>
+            </Card.Body>
+          </Card>
         </div>
       </div>
 
       {/* Search Functions Section */}
       <div className="search-section">
-        <div className="search-card">
-          <div className="card-body">
-            <div className="search-row">
-              <div className="search-col">
-                <input
+        <Card className="search-card">
+          <Card.Body>
+            <Row>
+              <Col md={6}>
+                <Form.Control
                   type="text"
                   placeholder="Search drawings or measurements..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="search-input"
                 />
-              </div>
-              <div className="search-col">
+              </Col>
+              <Col md={6}>
                 <div className="search-buttons">
-                  <button className="template-a-button-primary">
+                  <Button className="template-a-button-primary">
                     🔍 Search
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     className="template-a-button-secondary"
                     onClick={() => {
                       setSearchTerm("");
@@ -268,233 +269,202 @@ const DrawingMeasurementPage = () => {
                     }}
                   >
                     🔄 Clear
-                  </button>
+                  </Button>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
+              </Col>
+            </Row>
+          </Card.Body>
+        </Card>
       </div>
 
       {/* Main Content Tabs */}
       <div className="content-section">
-        <div className="content-tabs">
-          <div className="tab-navigation">
-            <button 
-              className={`tab-button ${currentTab === 'overview' ? 'active' : ''}`}
-              onClick={() => setCurrentTab('overview')}
-            >
-              Overview
-            </button>
-            <button 
-              className={`tab-button ${currentTab === 'drawings' ? 'active' : ''}`}
-              onClick={() => setCurrentTab('drawings')}
-            >
-              Drawings
-            </button>
-            <button 
-              className={`tab-button ${currentTab === 'measurements' ? 'active' : ''}`}
-              onClick={() => setCurrentTab('measurements')}
-            >
-              Measurements
-            </button>
-            <button 
-              className={`tab-button ${currentTab === 'reports' ? 'active' : ''}`}
-              onClick={() => setCurrentTab('reports')}
-            >
-              Reports
-            </button>
-          </div>
-          
-          <div className="tab-content">
-            {currentTab === 'overview' && (
-              <div className="tab-pane">
-                <div className="overview-grid">
-                  <div className="overview-col">
-                    <div className="content-card">
-                      <div className="card-header">
-                        <h4>Recent Drawings</h4>
-                      </div>
-                      <div className="card-body">
-                        {loading ? (
-                          <p>Loading drawings...</p>
-                        ) : drawings.length === 0 ? (
-                          <p>No drawings found</p>
-                        ) : (
-                          <table className="content-table">
-                            <thead>
-                              <tr>
-                                <th>Name</th>
-                                <th>Status</th>
-                                <th>Measurements</th>
-                                <th>Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {drawings.slice(0, 5).map((drawing) => (
-                                <tr key={drawing.id}>
-                                  <td>{drawing.name}</td>
-                                  <td>
-                                    <span className={`badge ${
-                                      drawing.status === 'Completed' ? 'badge-success' :
-                                      drawing.status === 'In Progress' ? 'badge-warning' : 'badge-secondary'
-                                    }`}>
-                                      {drawing.status}
-                                    </span>
-                                  </td>
-                                  <td>{drawing.measurements}</td>
-                                  <td>
-                                    <button
-                                      className="template-a-button-small"
-                                      onClick={() => handleEdit(drawing, 'drawing')}
-                                    >
-                                      ✏️
-                                    </button>
-                                    <button
-                                      className="template-a-button-small danger"
-                                      onClick={() => handleDelete(drawing.id, 'drawing')}
-                                    >
-                                      🗑️
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        )}
-                      </div>
-                      <div className="card-footer">
-                        <button
-                          className="template-a-button-primary"
-                          onClick={() => handleCreateNew('drawing')}
-                        >
-                          + Add New Drawing
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+        <Tabs activeKey={currentTab} onSelect={(tab) => setCurrentTab(tab)} className="content-tabs">
+          <Tab eventKey="overview" title="Overview">
+            <Row className="overview-grid">
+              <Col md={6}>
+                <Card className="content-card">
+                  <Card.Header>
+                    <h4>Recent Drawings</h4>
+                  </Card.Header>
+                  <Card.Body>
+                    {loading ? (
+                      <p>Loading drawings...</p>
+                    ) : drawings.length === 0 ? (
+                      <p>No drawings found</p>
+                    ) : (
+                      <Table striped className="content-table">
+                        <thead>
+                          <tr>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Measurements</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {drawings.slice(0, 5).map((drawing) => (
+                            <tr key={drawing.id}>
+                              <td>{drawing.name}</td>
+                              <td>
+                                <Badge
+                                  variant={
+                                    drawing.status === 'Completed' ? 'success' :
+                                    drawing.status === 'In Progress' ? 'warning' : 'secondary'
+                                  }
+                                >
+                                  {drawing.status}
+                                </Badge>
+                              </td>
+                              <td>{drawing.measurements}</td>
+                              <td>
+                                <Button
+                                  size="sm"
+                                  className="template-a-button-small"
+                                  onClick={() => handleEdit(drawing, 'drawing')}
+                                >
+                                  ✏️
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline-danger"
+                                  onClick={() => handleDelete(drawing.id, 'drawing')}
+                                >
+                                  🗑️
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Card.Body>
+                  <Card.Footer>
+                    <Button
+                      className="template-a-button-primary"
+                      onClick={() => handleCreateNew('drawing')}
+                    >
+                      + Add New Drawing
+                    </Button>
+                  </Card.Footer>
+                </Card>
+              </Col>
 
-                  <div className="overview-col">
-                    <div className="content-card">
-                      <div className="card-header">
-                        <h4>Recent Measurements</h4>
-                      </div>
-                      <div className="card-body">
-                        {loading ? (
-                          <p>Loading measurements...</p>
-                        ) : measurements.length === 0 ? (
-                          <p>No measurements found</p>
-                        ) : (
-                          <table className="content-table">
-                            <thead>
-                              <tr>
-                                <th>Type</th>
-                                <th>Value</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {measurements.slice(0, 5).map((measurement) => (
-                                <tr key={measurement.id}>
-                                  <td>{measurement.type}</td>
-                                  <td>{measurement.value}</td>
-                                  <td>
-                                    <span className={`badge ${
-                                      measurement.status === 'Verified' ? 'badge-success' : 'badge-secondary'
-                                    }`}>
-                                      {measurement.status}
-                                    </span>
-                                  </td>
-                                  <td>
-                                    <button
-                                      className="template-a-button-small"
-                                      onClick={() => handleEdit(measurement, 'measurement')}
-                                    >
-                                      ✏️
-                                    </button>
-                                    <button
-                                      className="template-a-button-small danger"
-                                      onClick={() => handleDelete(measurement.id, 'measurement')}
-                                    >
-                                      🗑️
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        )}
-                      </div>
-                      <div className="card-footer">
-                        <button
-                          className="template-a-button-primary"
-                          onClick={() => handleCreateNew('measurement')}
-                        >
-                          + Add New Measurement
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+              <Col md={6}>
+                <Card className="content-card">
+                  <Card.Header>
+                    <h4>Recent Measurements</h4>
+                  </Card.Header>
+                  <Card.Body>
+                    {loading ? (
+                      <p>Loading measurements...</p>
+                    ) : measurements.length === 0 ? (
+                      <p>No measurements found</p>
+                    ) : (
+                      <Table striped className="content-table">
+                        <thead>
+                          <tr>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {measurements.slice(0, 5).map((measurement) => (
+                            <tr key={measurement.id}>
+                              <td>{measurement.type}</td>
+                              <td>{measurement.value}</td>
+                              <td>
+                                <Badge
+                                  variant={measurement.status === 'Verified' ? 'success' : 'secondary'}
+                                >
+                                  {measurement.status}
+                                </Badge>
+                              </td>
+                              <td>
+                                <Button
+                                  size="sm"
+                                  className="template-a-button-small"
+                                  onClick={() => handleEdit(measurement, 'measurement')}
+                                >
+                                  ✏️
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline-danger"
+                                  onClick={() => handleDelete(measurement.id, 'measurement')}
+                                >
+                                  🗑️
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    )}
+                  </Card.Body>
+                  <Card.Footer>
+                    <Button
+                      className="template-a-button-primary"
+                      onClick={() => handleCreateNew('measurement')}
+                    >
+                      + Add New Measurement
+                    </Button>
+                  </Card.Footer>
+                </Card>
+              </Col>
+            </Row>
+          </Tab>
 
-            {currentTab === 'drawings' && (
-              <div className="tab-pane">
-                <div className="content-card">
-                  <div className="card-header">
-                    <h4>All Drawings</h4>
-                  </div>
-                  <div className="card-body">
-                    {/* Full drawings table would go here */}
-                    <div className="alert alert-info">
-                      <strong>Feature:</strong> Full drawings management interface
-                      <br />
-                      <em>Integrates with Supabase for CRUD operations</em>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+          <Tab eventKey="drawings" title="Drawings">
+            <Card className="content-card">
+              <Card.Header>
+                <h4>All Drawings</h4>
+              </Card.Header>
+              <Card.Body>
+                {/* Full drawings table would go here */}
+                <Alert variant="info">
+                  <strong>Feature:</strong> Full drawings management interface
+                  <br />
+                  <em>Integrates with Supabase for CRUD operations</em>
+                </Alert>
+              </Card.Body>
+            </Card>
+          </Tab>
 
-            {currentTab === 'measurements' && (
-              <div className="tab-pane">
-                <div className="content-card">
-                  <div className="card-header">
-                    <h4>All Measurements</h4>
-                  </div>
-                  <div className="card-body">
-                    {/* Full measurements table would go here */}
-                    <div className="alert alert-info">
-                      <strong>Feature:</strong> Full measurements management interface
-                      <br />
-                      <em>Integrated measurement tools and validation</em>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+          <Tab eventKey="measurements" title="Measurements">
+            <Card className="content-card">
+              <Card.Header>
+                <h4>All Measurements</h4>
+              </Card.Header>
+              <Card.Body>
+                {/* Full measurements table would go here */}
+                <Alert variant="info">
+                  <strong>Feature:</strong> Full measurements management interface
+                  <br />
+                  <em>Integrated measurement tools and validation</em>
+                </Alert>
+              </Card.Body>
+            </Card>
+          </Tab>
 
-            {currentTab === 'reports' && (
-              <div className="tab-pane">
-                <div className="content-card">
-                  <div className="card-header">
-                    <h4>Measurement Reports</h4>
-                  </div>
-                  <div className="card-body">
-                    {/* Reports and export functionality */}
-                    <div className="alert alert-info">
-                      <strong>Feature:</strong> Generate reports and export data
-                      <br />
-                      <em>PDF reports, CSV exports, measurement summaries</em>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+          <Tab eventKey="reports" title="Reports">
+            <Card className="content-card">
+              <Card.Header>
+                <h4>Measurement Reports</h4>
+              </Card.Header>
+              <Card.Body>
+                {/* Reports and export functionality */}
+                <Alert variant="info">
+                  <strong>Feature:</strong> Generate reports and export data
+                  <br />
+                  <em>PDF reports, CSV exports, measurement summaries</em>
+                </Alert>
+              </Card.Body>
+            </Card>
+          </Tab>
+        </Tabs>
       </div>
 
       {/* MANDATORY: Accordion Integration */}
