@@ -5,10 +5,7 @@
  */
 
 import React, { useState, useEffect, useRef } from "react";
-import "../../css/02025-drawing-measurement-style.css";
-
-// Import chatbot styling
-import "../../../00900-document-control/components/css/00900-document-control-chatbot.css";
+import "../css/02025-drawing-measurement-style.css";
 
 const DrawingMeasurementChatbot = () => {
   const [isOpen, setIsOpen] = useState(false);

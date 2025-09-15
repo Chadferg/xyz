@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect } from "react";
-import { Card, Button, Row, Col, Form, Alert, Badge, Table } from "react-bootstrap";
+import { Card, Button, Row, Col, Form, Alert, Badge, Table, Tabs, Tab } from "react-bootstrap";
 
 // MANDATORY: Core imports for ALL pages
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
