@@ -251,7 +251,32 @@ export const masterTemplate = [
       { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' }
     ],
-    subsections: {}
+    subsections: {
+      'subsection-02051': {
+        id: 'subsection-02051',
+        title: 'Developer settings',
+        links: [
+          { title: 'Chatbot management', url: '/chatbot-management' },
+          { title: 'Contributor hub', url: '/contributor-hub' },
+          { title: 'UI settings', url: '/ui-settings' },
+          { title: 'Modal Management', url: '/modal-management' },
+          { title: 'Accordion Management', url: '/accordion-management' },
+          { title: 'Prompts Management', url: '/information-technology/prompts-management' },
+          { title: 'Voice Call Management', url: '/information-technology/voice-call-management' },
+          { title: 'Pages Management', url: '/pages/02050-page-management' }
+        ]
+      },
+      'subsection-02052': {
+        id: 'subsection-02052',
+        title: 'User settings',
+        links: [
+          { title: 'Password reset', url: '/password-reset' },
+          { title: 'Pages', url: '/pages' },
+          { title: 'UserManagement', url: '/user-management' },
+          { title: 'User signup', url: '/user-signup' }
+        ]
+      }
+    }
   },
   {
     id: 'accordion-button-02400',

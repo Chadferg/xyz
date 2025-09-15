@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Call Management - Information Technology</title>
+    
+    <!-- Base CSS -->
+    <link rel="stylesheet" href="../../../src/common/css/base/0200-all-base.css">
+    <link rel="stylesheet" href="../../../src/common/css/base/0210-all-accordion.css">
+    
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet" href="../../../src/common/css/pages/02050-information-technology/02050-pages-style.css">
+    <link rel="stylesheet" href="../../../src/common/css/pages/02050-information-technology/02050-voice-call-management.css">
+    
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.9.0/dist/reset.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        #voice-call-management-root {
+            width: 100%;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="voice-call-management-root">
+        <!-- React app will be mounted here -->
+        <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5;">
+            <div style="text-align: center;">
+                <div class="spinner-border" role="status" style="width: 3rem; height: 3rem; color: #1890ff;">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <p style="margin-top: 1rem; color: #666;">Loading Voice Call Management...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main bundle -->
+    <script type="module" src="../../../dist2/pages/02050-information-technology/voice-call-management-index.js"></script>
+    
+    <!-- Fallback for older browsers -->
+    <script nomodule>
+        document.getElementById('voice-call-management-root').innerHTML = 
+            '<div style="text-align: center; padding: 2rem; color: #666;">' +
+            '<h3>Browser Not Supported</h3>' +
+            '<p>Please use a modern browser that supports ES6 modules.</p>' +
+            '</div>';
+    </script>
+</body>
+</html>

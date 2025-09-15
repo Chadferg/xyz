@@ -26,6 +26,7 @@ import ApprovalWorkflowBuilderPage from "./pages/01300-governance/processes/appr
 import HealthPage from "./pages/01400-health/components/01400-health-page.js";
 import InspectionsPage from "./pages/02400-safety/02400-inspections/index.js";
 import ContractorVettingPage from "./pages/02400-safety/02400-contractor-vetting/index.js";
+import FormCompletionPage from "./pages/02400-safety/02400-form-completion/index.js";
 import HumanResourcesPage from "./pages/01500-human-resources/components/01500-human-resources-page.js";
 import CVProcessingPage from "./pages/01500-human-resources/components/01500-cv-processing-page.js";
 import LocalContentPage from "./pages/01600-local-content/components/01600-local-content-page.js";
@@ -123,6 +124,9 @@ import PromptsManagementComponent from "./pages/02050-information-technology/com
 
 // Import External API Settings component
 import ExternalApiSettings from "./pages/02050-information-technology/components/DevSettings/ExternalApiSettings.jsx";
+
+// Import Voice Call Management component
+import VoiceCallManagement from "./pages/02050-information-technology/components/DevSettings/VoiceCallManagement.jsx";
 
 // Fallback component for pages that don't exist yet
 const PlaceholderPage = ({ pageName }) => (
@@ -263,6 +267,7 @@ function App() {
               />
               <Route path="/quality-control" element={<QualityControlPage />} />
               <Route path="/safety" element={<SafetyPage />} />
+              <Route path="/form-completion" element={<FormCompletionPage />} />
               <Route path="/contractor-vetting" element={<ContractorVettingPage />} />
               <Route path="/security" element={<SecurityPage />} />
               <Route path="/landscaping" element={<LandscapingPage />} />
@@ -417,6 +422,10 @@ function App() {
               <Route
                 path="/information-technology/external-api-settings"
                 element={<ExternalApiSettings />}
+              />
+              <Route
+                path="/information-technology/voice-call-management"
+                element={<VoiceCallManagement />}
               />
               <Route
                 path="/supplier-directory"

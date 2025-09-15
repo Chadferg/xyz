@@ -1,0 +1,140 @@
+.voice-call-management-page {
+  width: 100%;
+  height: 100%;
+}
+
+.voice-call-management-container {
+  padding: 20px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.voice-call-management-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.voice-call-management-header {
+  margin-bottom: 24px;
+}
+
+.voice-call-content-wrapper {
+  width: 100%;
+}
+
+.voice-call-controls-bar {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+}
+
+.voice-call-table-wrapper {
+  overflow-x: auto;
+}
+
+.voice-call-loading-state {
+  text-align: center;
+  padding: 40px;
+}
+
+.voice-call-empty-state {
+  text-align: center;
+  padding: 40px;
+}
+
+/* Status-specific row styling */
+.call-status-pending {
+  background-color: #fffbe6;
+}
+
+.call-status-initiated {
+  background-color: #e6f7ff;
+}
+
+.call-status-completed {
+  background-color: #f6ffed;
+}
+
+.call-status-failed {
+  background-color: #fff2f0;
+}
+
+.call-status-cancelled {
+  background-color: #fffbe6;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .voice-call-management-container {
+    padding: 10px;
+  }
+  
+  .voice-call-controls-bar {
+    padding: 12px;
+  }
+  
+  .voice-call-controls-bar .ant-space {
+    flex-wrap: wrap;
+  }
+  
+  .voice-call-controls-bar .ant-input,
+  .voice-call-controls-bar .ant-select {
+    margin-bottom: 8px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .voice-call-management-card {
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+  }
+  
+  .voice-call-controls-bar {
+    background: #262626;
+    border-color: #434343;
+  }
+  
+  .call-status-pending {
+    background-color: #302200;
+  }
+  
+  .call-status-initiated {
+    background-color: #002140;
+  }
+  
+  .call-status-completed {
+    background-color: #162300;
+  }
+  
+  .call-status-failed {
+    background-color: #2c0000;
+  }
+  
+  .call-status-cancelled {
+    background-color: #302200;
+  }
+}
+
+/* Print styles */
+@media print {
+  .voice-call-controls-bar {
+    display: none;
+  }
+  
+  .voice-call-management-card {
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+  
+  .ant-table {
+    font-size: 12px;
+  }
+  
+  .ant-tag {
+    font-size: 10px;
+    padding: 0 4px;
+  }
+}

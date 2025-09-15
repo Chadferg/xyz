@@ -4,10 +4,12 @@ import {
   SettingOutlined, 
   DatabaseOutlined, 
   ApiOutlined,
-  HomeOutlined 
+  HomeOutlined,
+  PhoneOutlined
 } from '@ant-design/icons';
 import PromptsManagement from './PromptsManagement';
 import ExternalApiSettings from './ExternalApiSettings';
+import VoiceCallManagement from './VoiceCallManagement';
 
 const { Title, Text } = Typography;
 
@@ -20,6 +22,8 @@ const DevSettingsIndex = () => {
         return <PromptsManagement />;
       case 'external-apis':
         return <ExternalApiSettings />;
+      case 'voice-calls':
+        return <VoiceCallManagement />;
       default:
         return (
           <div style={{ padding: '20px', textAlign: 'center' }}>
@@ -49,6 +53,17 @@ const DevSettingsIndex = () => {
                   <ApiOutlined style={{ fontSize: '32px', color: '#52c41a', marginBottom: '12px' }} />
                   <Title level={5}>External APIs</Title>
                   <Text type="secondary">Configure external API connections</Text>
+                </Card>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <Card 
+                  hoverable
+                  onClick={() => setActiveSection('voice-calls')}
+                  style={{ textAlign: 'center', height: '150px' }}
+                >
+                  <PhoneOutlined style={{ fontSize: '32px', color: '#722ed1', marginBottom: '12px' }} />
+                  <Title level={5}>Voice Call Management</Title>
+                  <Text type="secondary">Manage supplier voice call records</Text>
                 </Card>
               </Col>
             </Row>
@@ -82,6 +97,13 @@ const DevSettingsIndex = () => {
             onClick={() => setActiveSection('external-apis')}
           >
             External APIs
+          </Button>
+          <Button 
+            type={activeSection === 'voice-calls' ? 'primary' : 'default'}
+            icon={<PhoneOutlined />}
+            onClick={() => setActiveSection('voice-calls')}
+          >
+            Voice Calls
           </Button>
         </Button.Group>
       </div>
