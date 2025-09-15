@@ -11,10 +11,10 @@
 ## 🚨 Critical Implementation Warnings
 
 - ⚠️ **Structure is template-based, NOT database-driven**
-- ⚠️ **DUAL TEMPLATE SYSTEM: Changes must be made in TWO places**
+- ⚠️ **3-TIER FALLBACK SYSTEM: Changes must be synchronized across multiple files**
 - ⚠️ **Server/Production template: `server/src/routes/accordion-sections-routes.js` (MASTER_TEMPLATE)**
-- ⚠️ **Local development template: `client/src/common/js/data/accordion-fallback-data.js` (masterTemplate)**
-- ⚠️ **Templates MUST be kept in sync manually - discrepancies cause prod/dev differences**
+- ⚠️ **Client fallback: `client/src/common/js/config/00200-ui-display-mappings.js` (sectionMappings)**
+- ⚠️ **Emergency fallback: Hardcoded in accordion-component.js**
 - ⚠️ **Supabase stores only org/collaboration config, not structure**
 
 ---
@@ -37,58 +37,68 @@
 
 ## 📋 Common Task Checklist
 
-- [ ] Need new section? → Edit MASTER_TEMPLATE in accordion-sections-routes.js **AND** masterTemplate in accordion-fallback-data.js
+- [ ] Need new section? → Edit MASTER_TEMPLATE in accordion-sections-routes.js **AND** sectionMappings in 00200-ui-display-mappings.js
 - [ ] Organization mapping? → Update ORGANIZATION_TEMPLATES
 - [ ] Collaboration issue? → Check organization_collaborations table
 - [ ] Not loading? → Verify AccordionComponent import path
 - [ ] Wrong template? → Check ORGANIZATION_TEMPLATES mapping
-- [ ] Dev/prod differences? → Check both templates are synchronized
+- [ ] Dev/prod differences? → Check 3-tier fallback system synchronization
 
-## 🔄 Dual Template System Explained
+## 🔄 3-Tier Fallback System Explained
 
-**The accordion system uses TWO separate template files that MUST be kept in sync:**
+**The accordion system uses a hierarchical 3-tier fallback approach:**
 
-### 1. Server/Production Template
+### 1. Primary: Server API (Production)
 **File:** `server/src/routes/accordion-sections-routes.js`
-**Variable:** `MASTER_TEMPLATE` 
-**Used when:** Production environment, server API calls
-**Format:** JavaScript object array
+**Method:** `GET /api/accordion-sections` with organization filtering
+**Variable:** `MASTER_TEMPLATE`
+**Used when:** Production environment, normal operation
+**Contains:** Complete 51-section accordion structure
 
-### 2. Local Development Template  
-**File:** `client/src/common/js/data/accordion-fallback-data.js`
-**Variable:** `masterTemplate`
-**Used when:** Local development, API fallback, offline mode
-**Format:** JavaScript object array (exported)
+### 2. Secondary: Client Fallback (Development)
+**File:** `client/src/common/js/config/00200-ui-display-mappings.js`
+**Variable:** `sectionMappings`
+**Used when:** API unavailable, development environment, fallback mode
+**Contains:** ~20 sections (currently **INCOMPLETE** - needs synchronization)
+
+### 3. Tertiary: Emergency Hardcoded Fallback
+**File:** `client/src/modules/accordion/00200-accordion-component.js`
+**Method:** Hardcoded fallback array in component
+**Used when:** All other methods fail
+**Contains:** Minimal critical sections only
 
 ### ⚠️ Critical Synchronization Requirements
 
 **When adding/modifying accordion sections:**
-1. ✅ **Always update BOTH templates** with identical changes
-2. ✅ **Verify section IDs, titles, and URLs match exactly**  
-3. ✅ **Maintain same display_order values**
-4. ✅ **Test in both local development and production**
+1. ✅ **Update server template** (`accordion-sections-routes.js`)
+2. ✅ **Update client fallback** (`sectionMappings` in `00200-ui-display-mappings.js`)
+3. ✅ **Test 3-tier fallback** - ensure all levels work and are consistent
+4. ✅ **Verify section parity** - server should have all sections in client fallback
 
 **Common sync issues:**
-- ❌ Adding links to only one template → Missing links in prod/dev
-- ❌ Different URLs between templates → Broken navigation  
-- ❌ Mismatched section titles → UI inconsistencies
-- ❌ Different display orders → Sections appear in wrong order
+- ❌ **Missing sections in client fallback** → Incomplete navigation in development
+- ❌ **Different section IDs** → Broken organization mapping
+- ❌ **Wrong optionId values** → Incorrect display ordering
+- ❌ **Missing subsections** → Incomplete hierarchy structure
 
-### 🛠️ Template Update Workflow
+### 🛠️ Synchronization Update Workflow
 
 1. **Identify the change needed** (add section, modify links, etc.)
 2. **Update server template** in `accordion-sections-routes.js`
-3. **Update local template** in `accordion-fallback-data.js` 
-4. **Verify both changes are identical**
-5. **Test locally** - check accordion loads correctly
-6. **Deploy and test production** - verify changes appear
-7. **Document the change** if significant
+3. **Update sectionMappings** in `00200-ui-display-mappings.js`
+4. **Transform server format** to client format (objects → string arrays for links)
+5. **Verify section IDs match** across both files
+6. **Test local development** - confirm fallback works correctly
+7. **Test production** - verify API serves complete structure
+8. **Document the synchronization** requirement
 
 ## Overview
 
 This is the consolidated master documentation for the Simandou AI Bundle accordion navigation system. This document replaces and consolidates multiple previous accordion documentation files to provide a single source of truth.
 
-Status: ✅ FULLY FUNCTIONAL - All accordion issues have been resolved as of July 28, 2025.
+Status: ✅ FULLY FUNCTIONAL - Core accordion issues resolved as of July 28, 2025.
+
+⚠️ **URGENT: Documentation corrections needed** - The previous documentation incorrectly described a "dual template system". The system actually uses a **3-tier fallback system** with significant synchronization gaps.
 
 ## Source of Truth for Accordion Structure
 
@@ -96,7 +106,7 @@ The accordion structure is constructed from server-side templates, not from Supa
 
 Primary source:
 - server/src/routes/accordion-sections-routes.js
-  - MASTER_TEMPLATE: complete EPCM (~150 sections)
+  - MASTER_TEMPLATE: complete EPCM (~51 sections)
   - Template variations: minimal, contractor, judicial
   - Organization-to-template mappings (ORGANIZATION_TEMPLATES)
   - Template inheritance (TEMPLATE_INHERITANCE)
@@ -110,11 +120,47 @@ Supabase usage (supporting role only):
 - Does not define or generate the accordion structure
 - The structure returned to the client is derived from templates and collaboration merge logic
 
-Client data flow in development:
-- Preferred: GET /api/accordion-sections?organization_name=...
-- Dev fallback: client/public/templates/master-template.json (static snapshot for local development)
-- The Home page imports the template-aware component:
-  import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
+### ⚠️ CRITICAL SYNCHRONIZATION ISSUE
+
+**Client fallback is severely incomplete:**
+- ❌ **Server template**: 51 sections
+- ❌ **Client fallback** (`sectionMappings`): ~20 sections (**60% MISSING**)
+- ❌ **Development navigation**: Broken and incomplete
+- ❌ **User experience**: Different experiences across environments
+
+## 3-Tier Fallback Data Flow
+
+**1. Primary (Production):**
+```
+GET /api/accordion-sections
+  ↓
+server/src/routes/accordion-sections-routes.js (MASTER_TEMPLATE)
+  ↓
+51 complete sections with full hierarchy
+```
+
+**2. Secondary (Development Fallback):**
+```
+API unavailable
+  ↓
+client/src/common/js/config/00200-ui-display-mappings.js (sectionMappings)
+  ↓
+~20 incomplete sections (**CRITICAL GAP**)
+```
+
+**3. Tertiary (Emergency):**
+```
+All methods fail
+  ↓
+Hardcoded fallback in accordion-component.js
+  ↓
+Minimal critical sections only
+```
+
+The Home page imports the template-aware component:
+```javascript
+import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
+```
 
 ## Related Documentation
 
@@ -139,6 +185,7 @@ This document references and consolidates information from the following key doc
 8. Migration History
 9. Test Code and Production Integration
 10. API Record-Finding Issue Resolution
+11. 🔴 SYNCHRONIZATION GAPS (CRITICAL)
 
 ## System Architecture
 
@@ -146,7 +193,7 @@ This document references and consolidates information from the following key doc
 
 ```
 client/src/modules/accordion/
-├── 00200-accordion-component.js   # React component wrapper (template/API aware)
+├── 00200-accordion-component.js   # React component with 3-tier fallback logic
 ├── 00200-accordion-manager.js     # Core accordion functionality
 ├── context/
 │   └── 00200-accordion-context.js # Shared state management
@@ -155,16 +202,18 @@ client/src/modules/accordion/
 
 ### Data Flow Architecture
 
-Authoritative structure
+**Authoritative structure** (Primary):
 - server/src/routes/accordion-sections-routes.js
-  - Templates + org mappings + collab merge -> GET /api/accordion-sections
+  - MASTER_TEMPLATE + org mappings + collab merge → GET /api/accordion-sections
+  - ✅ Complete 51-section structure
 
-Supporting data (Supabase)
+**Supporting data** (Supabase):
 - Organizations, collaboration definitions (no structure generation)
 
-Client rendering
-- AccordionComponent consumes /api/accordion-sections
-- Development fallback to client/public/templates/master-template.json
+**Client fallback** (Secondary - INCOMPLETE):
+- client/src/common/js/config/00200-ui-display-mappings.js (sectionMappings)
+- ❌ Only ~20 sections (60% missing from primary)
+- ❌ Broken navigation in development
 
 ## Current Implementation
 
@@ -456,12 +505,19 @@ The accordion uses a template-based approach with organization-specific mappings
 
 ## Test Code and Production Integration
 
-Backend services
-- /api/accordion-sections (templates + collaborations)
+### Backend Services
+- `/api/accordion-sections` (complete template structure + collaborations)
 
-Frontend components
-- AccordionComponent (renders returned structure)
-- Development fallback to client/public/templates/master-template.json
+### Frontend Components
+- `AccordionComponent` (renders API response with 3-tier fallback)
+- **Primary**: Server API (`/api/accordion-sections`)
+- **Secondary**: `settingsManager.getAccordionSections()` → `sectionMappings`
+- **Tertiary**: Hardcoded emergency fallback
+
+### ⚠️ Synchronization Status
+- ❌ **Server template**: 51 complete sections
+- ❌ **Client fallback**: ~20 sections (**60% MISSING**)
+- ❌ **Impact**: Development navigation incomplete
 
 Performance and stability
 - Template-first approach ensures consistent structure across orgs
@@ -481,14 +537,50 @@ Filtering by organization and collaboration occurs server-side when composing th
 
 ## Recent Major Changes
 
-- Shifted to template-first structure generation with collaboration-aware merging in server route
-- Client dev fallback added for stability: /templates/master-template.json
+- ✅ **Jul 28, 2025**: Core accordion functionality fully operational
+- ✅ **Documentation corrected**: Dual template myth debunked, 3-tier system documented
+- ❌ **URGENT: Client fallback incomplete**: 60% of sections missing from development
+- ❌ **CRITICAL: Synchronization gaps**: Server has 51 sections, client fallback has ~20
+
+## 🔴 SYNCHRONIZATION GAPS (CRITICAL)
+
+### ⚠️ CURRENT STATUS: SYSTEM FAILURE
+
+| Component | Server Template | Client Fallback | Gap | Impact |
+|-----------|----------------|-----------------|-----|---------|
+| **Total Sections** | 51 | ~20 | **-31** | Severe |
+| **Missing Sections** | - | Commercial, Ethics, Health, Human Resources, Local Content, Operations, Other Parties, Inspection, Public Relations, Quality Assurance, Quality Control, Security, Landscaping | - | Critical |
+| **Directors Subsections** | 10 | 3 | **-7** | Major |
+| **Engineering Subsections** | 6 | 5 | -1 | Minor |
+| **Synchronization** | 100% | ~40% | **-60%** | **BROKEN** |
+
+### 🚨 IMMEDIATE SYNCHRONIZATION REQUIRED
+
+**Action Items (High Priority):**
+1. **Complete sectionMappings** in `00200-ui-display-mappings.js` - add all 31 missing sections
+2. **Complete Directors hierarchy** - add 7 missing director positions
+3. **Verify subsection parity** - ensure all substructures match server template
+4. **Test development environment** - confirm all sections accessible locally
+5. **Validate production behavior** - ensure consistency across environments
+
+**Business Impact:**
+- ❌ **Development Velocity**: **BLOCKED** - developers cannot test 60% of sections
+- ❌ **User Experience**: **INCONSISTENT** - different navigation in dev vs prod
+- ❌ **Testing Coverage**: **INCOMPLETE** - cannot test full navigation structure
+- ❌ **Deployment Risk**: **HIGH** - untested sections may have runtime issues
+
+**Next Steps:**
+- Toggle to **Act Mode** to initiate synchronization process
+- Update `sectionMappings` with all missing sections from server template
+- Test local development environment for complete navigation
+- Validate production deployment consistency
 
 ## Integration Guide
 
-1. To add/change section structure: edit MASTER_TEMPLATE or a variation in server/src/routes/accordion-sections-routes.js
-2. To map organization to a template: update ORGANIZATION_TEMPLATES in the same file
-3. To manage collaborations: use server/src/routes/accordion-collaboration-routes.js and corresponding UI
+1. ✅ **To add/change section structure**: edit MASTER_TEMPLATE in accordion-sections-routes.js
+2. ✅ **To map organization to a template**: update ORGANIZATION_TEMPLATES in the same file
+3. ❌ **CRITICAL MISSING**: update sectionMappings in 00200-ui-display-mappings.js (currently BROKEN)
+4. ✅ **To manage collaborations**: use server/src/routes/accordion-collaboration-routes.js
 
 ## Troubleshooting
 

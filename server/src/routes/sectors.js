@@ -1,6 +1,6 @@
 import express from 'express';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
-import { getCustomerConfig, getCustomerId } from '../../app.js';
+// Removed unused imports: getCustomerConfig, getCustomerId from '../../app.js'
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,22 +41,43 @@ const generatePageComponentName = (pageName) => {
 router.get('/', async (req, res) => {
     let client;
     try {
+        console.log('[SECTORS API] GET /api/sectors - Request received');
         client = getSupabase(req);
-        
+        console.log('[SECTORS API] Supabase client obtained successfully');
+
+        console.log('[SECTORS API] Executing select query...');
         const { data, error } = await client
             .from('sectors')
             .select('*')
             .order('sector_name');
 
+        console.log(`[SECTORS API] Query executed - Data: ${data ? data.length : 0} records, Error:`, error);
+
         if (error) {
-            console.error('Error fetching sectors:', error);
-            return res.status(500).json({ error: 'Failed to fetch sectors' });
+            console.error('[SECTORS API] Supabase query error:', {
+                message: error.message,
+                code: error.code,
+                hint: error.hint,
+                details: error.details
+            });
+            return res.status(500).json({
+                error: 'Failed to fetch sectors',
+                details: error.message,
+                code: error.code
+            });
         }
 
+        console.log('[SECTORS API] Success! Returning data...');
         res.json({ sectors: data || [] });
     } catch (error) {
-        console.error('Error in GET /api/sectors:', error);
-        res.status(500).json({ error: error.message });
+        console.error('[SECTORS API] Unexpected error:', {
+            message: error.message,
+            stack: error.stack
+        });
+        res.status(500).json({
+            error: error.message,
+            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+        });
     }
 });
 

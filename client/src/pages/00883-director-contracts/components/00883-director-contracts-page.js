@@ -10,6 +10,9 @@ import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
 // Import the default background image directly using a relative path for director contracts page
 // Background image is now referenced directly via public path, no import needed
 // Import Chatbots
+import DirectorContractsWorkspaceChatbot from './0883-DirectorContractsWorkspaceChatbot.js';
+import DirectorContractsUpsertChatbot from './0883-DirectorContractsUpsertChatbot.js';
+import DirectorContractsAgentChatbot from './0883-DirectorContractsAgentChatbot.js';
 // Import CSS
 import "../../../common/css/pages/00883-director-contracts/00883-pages-style.css";
 // TODO: Import 0883-director-contracts specific modal handlers/system if needed

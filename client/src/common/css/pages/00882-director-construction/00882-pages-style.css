@@ -42,25 +42,44 @@ body {
   padding: 20px;
 }
 
+/* 00435-style content wrapper for centering */
+.content-wrapper-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Use exact navigation classes from 00435 */
 .A-0882-navigation-container { /* Updated class name */
   position: fixed;
   left: 50%;
   bottom: 10px;
   transform: translateX(-50%);
   text-align: center;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  z-index: 2000; /* Match 00435 exactly */
+  background: transparent;
+  pointer-events: none;
+}
+
+.A-0882-navigation-container > * {
+  pointer-events: auto !important;
 }
 
 .A-0882-nav-row { /* Updated class name */
   position: fixed;
   left: 50%;
-  bottom: calc(
-    10px + 1.5em + 10px
-  ); /* 10px from bottom + title height + 10px spacing */
+  bottom: calc(10px + 1.5em + 10px);
   transform: translateX(-50%);
   display: flex;
   gap: 10px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+  z-index: 2001; /* Match 00435 exactly */
+  pointer-events: auto !important;
+}
+
+.A-0882-nav-row > * {
+  pointer-events: auto !important;
 }
 
 .state-button {
@@ -89,35 +108,70 @@ body {
   font-size: 1.2em;
 }
 
-.A-0882-button-container { /* Updated class name */
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  padding: 20px;
-  z-index: 200; /* Navigation elements should be z-index: 200 */
+/* Remove all specific container positioning - let common CSS handle it */
+
+/* Visible State - Make buttons interactive when shown */
+.modal-button-container.visible,
+.A-0882-button-container.visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
-.A-0882-modal-trigger-button { /* Updated class name */
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
-  font-size: 0.9rem; /* Reduced font size */
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
+/* Force proper 2-column layout with exact 3px spacing between buttons */
+@media (min-width: 769px) {
+  .modal-button-container,
+  .A-0882-button-container {
+    grid-template-columns: repeat(2, minmax(200px, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(60px, auto)) !important;
+    max-width: 600px !important;
+    gap: 3px !important; /* Exact 3px gap between buttons */
+    padding: 25px !important; /* More padding for breathing room */
+  }
 }
 
-.A-0882-modal-trigger-button:hover { /* Updated class name */
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+/* Force 2-columns on medium screens with exact 3px spacing */
+@media (max-width: 768px) {
+  .modal-button-container,
+  .A-0882-button-container {
+    grid-template-columns: repeat(2, minmax(180px, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(60px, auto)) !important;
+    max-width: 500px !important;
+    padding: 20px; /* More padding on medium screens */
+    gap: 3px !important; /* Exact 3px gap between buttons */
+  }
+}
+
+/* Single column on small screens with exact 3px spacing */
+@media (max-width: 480px) {
+  .modal-button-container,
+  .A-0882-button-container {
+    grid-template-columns: 1fr !important;
+    padding: 15px; /* Appropriate padding for small screens */
+    gap: 3px !important; /* Exact 3px gap between buttons */
+  }
+}
+
+.A-0882-modal-trigger-button,
+.modal-trigger-button { /* Match 00435 button styling exactly */
+  background: white !important; /* White background - OVERRIDE */
+  border: 1px solid #ffa500 !important; /* Orange border - OVERRIDE */
+  border-radius: 20px !important; /* Rounded corners - OVERRIDE */
+  padding: 12px 24px !important; /* Consistent padding - OVERRIDE */
+  cursor: pointer !important; /* Indicates clickable - OVERRIDE */
+  font-size: 0.9rem !important; /* Reduced font size - OVERRIDE */
+  color: black !important; /* BLACK TEXT - OVERRIDE */
+  transition: all 0.2s !important; /* Smooth transition - OVERRIDE */
+  min-width: 200px !important; /* Minimum width - OVERRIDE */
+  text-align: center !important; /* Center text - OVERRIDE */
+  box-sizing: border-box !important; /* Ensure padding is consistent */
+}
+
+.A-0882-modal-trigger-button:hover,
+.modal-trigger-button:hover { /* Match 00435 hover styling exactly */
+  background: #ffa500; /* Orange background on hover */
+  color: white; /* White text on hover */
+  transform: translateY(-2px); /* Lift effect */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
 /* Logout button styles are expected to be in a common file (e.g., 0200-all-button-styles.css) */

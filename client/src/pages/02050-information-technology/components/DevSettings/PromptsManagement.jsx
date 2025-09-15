@@ -46,6 +46,8 @@ const PromptsManagement = () => {
   const [editingPrompt, setEditingPrompt] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [form] = Form.useForm();
+
+  // Form instance created with useForm hook
   const [organizations, setOrganizations] = useState([]);
   const [sectors, setSectors] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -57,8 +59,11 @@ const PromptsManagement = () => {
     organization_id: null,
     sector_id: null,
     is_active: null,
-    discipline_category: null
+    discipline_category: null,
+    role_type: null // Add role_type filter for RBAC
   });
+  const [userRole, setUserRole] = useState('user');
+  const [isDevMode, setIsDevMode] = useState(false);
 
   const promptTypes = [
     { value: 'coding', label: 'Coding', color: 'blue' },
@@ -329,13 +334,17 @@ const PromptsManagement = () => {
 
   // Fetch sectors from API
   const fetchSectors = async () => {
+    console.log('[CLIENT] fetchSectors called - about to fetch /api/sectors');
     try {
+      console.log('[CLIENT] Making fetch request to /api/sectors...');
       const response = await fetch('/api/sectors');
+      console.log('[CLIENT] Fetch response received, status:', response.status);
       if (!response.ok) {
         console.warn(`Sectors API response not ok: ${response.status}`);
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const result = await response.json();
+      console.log('[CLIENT] API response parsed:', result);
       if (result.sectors && Array.isArray(result.sectors)) {
         setSectors(result.sectors);
         console.log('Sectors loaded successfully:', result.sectors.length);
@@ -404,12 +413,19 @@ const PromptsManagement = () => {
     fetchPrompts();
   }, []);
 
+  // Ensure form is only rendered when modal is visible to prevent useForm warning
+  useEffect(() => {
+    if (form && modalVisible) {
+      form.validateFields().catch(() => {}); // Prevent useForm warning
+    }
+  }, [form, modalVisible]);
+
   // Refresh organizations periodically to ensure data is up to date
   useEffect(() => {
     const interval = setInterval(() => {
       fetchOrganizations();
     }, 300000); // Refresh every 5 minutes
-    
+
     return () => clearInterval(interval);
   }, []);
 
@@ -686,6 +702,21 @@ const PromptsManagement = () => {
                   ))}
                 </Select>
                 <Select
+                  placeholder="Prompt Role"
+                  style={{ width: 130 }}
+                  allowClear
+                  onChange={(value) => handleFilterChange('role_type', value)}
+                  value={filters.role_type}
+                >
+                  <Option value="all">All</Option>
+                  <Option value="system">
+                    <Tag color="red">System</Tag>
+                  </Option>
+                  <Option value="user">
+                    <Tag color="blue">User</Tag>
+                  </Option>
+                </Select>
+                <Select
                   placeholder="Status"
                   style={{ width: 120 }}
                   allowClear
@@ -774,6 +805,21 @@ const PromptsManagement = () => {
                       <Tag color="processing">
                         {getCategoryLabel(text)}
                       </Tag>
+                    )}
+                  />
+                  <Table.Column
+                    title="Role"
+                    dataIndex="role_type"
+                    key="role_type"
+                    width={100}
+                    render={(roleType) => (
+                      roleType === 'system' ? (
+                        <Tag color="red">System</Tag>
+                      ) : roleType === 'user' ? (
+                        <Tag color="blue">User</Tag>
+                      ) : (
+                        <Tag>Unknown</Tag>
+                      )
                     )}
                   />
                   <Table.Column
@@ -903,17 +949,18 @@ const PromptsManagement = () => {
         }}
         footer={null}
         width={900}
-        destroyOnClose
+        destroyOnHidden
       >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSave}
-          initialValues={{
-            is_active: true,
-            metadata: '{}'
-          }}
-        >
+        {modalVisible && (
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleSave}
+            initialValues={{
+              is_active: true,
+              metadata: '{}'
+            }}
+          >
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -1074,8 +1121,8 @@ const PromptsManagement = () => {
               <Button type="primary" htmlType="submit" icon={<SaveOutlined />}>
                 {editingPrompt ? "Update Prompt" : "Create Prompt"}
               </Button>
-              <Button 
-                icon={<CloseOutlined />} 
+              <Button
+                icon={<CloseOutlined />}
                 onClick={() => {
                   setModalVisible(false);
                   form.resetFields();
@@ -1086,6 +1133,7 @@ const PromptsManagement = () => {
             </Space>
           </Form.Item>
         </Form>
+        )}
       </Modal>
     </div>
   );

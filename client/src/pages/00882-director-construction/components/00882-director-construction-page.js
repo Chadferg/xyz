@@ -7,6 +7,7 @@ import { AccordionComponent } from "@modules/accordion/00200-accordion-component
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getThemedImagePath } from "@common/js/ui/00210-image-theme-helper.js";
+import { useModal } from '@components/modal/hooks/00170-useModal.js';
 // Import the default background image directly using a relative path for director construction page
 // Background image is now referenced directly via public path, no import needed
 // Import ChatbotBase
@@ -20,7 +21,9 @@ const DirectorConstructionPageComponent = () => { // Updated component name
   const [isButtonContainerVisible, setIsButtonContainerVisible] =
     useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
-  // TODO: Add state for modal management if needed
+
+  // Initialize useModal hook for grid system integration
+  const { openModal } = useModal();
 
   // Effect for initialization
   useEffect(() => {
@@ -76,13 +79,25 @@ const DirectorConstructionPageComponent = () => { // Updated component name
   }, [currentState]);
 
   const handleStateChange = (newState) => {
-    setCurrentState(newState);
+    console.log('[DirectorConstructionPage] State change requested:', newState);
+    console.log('[DirectorConstructionPage] Previous state:', currentState);
+
+    if (newState === currentState) {
+      console.log('[DirectorConstructionPage] Same state clicked, clearing state');
+      setCurrentState(null);
+    } else {
+      console.log('[DirectorConstructionPage] Different state clicked, updating to:', newState);
+      setCurrentState(newState);
+    }
+
+    console.log('[DirectorConstructionPage] State change completed');
   };
 
-  // Placeholder for modal click handler
-  const handleModalClick = (modalTarget) => {
-    console.log("TODO: Open 0882 Director Construction modal:", modalTarget); // Updated log
-    // Add logic to handle 0882 modals later
+  // Modal handlers using the useModal hook for grid system integration
+  const handleOpenModal = (modalId, modalProps = {}) => {
+    console.log(`[DirectorConstructionPage] Attempting to open modal: ${modalId}`);
+    console.log(`[DirectorConstructionPage] Modal Props:`, modalProps);
+    openModal(modalId, modalProps);
   };
 
   // Logout handler using the global function (assuming it's available)
@@ -151,79 +166,124 @@ const DirectorConstructionPageComponent = () => { // Updated component name
             <button className="nav-button primary">Director Construction</button>
           </div>
 
-          {/* Button container */}
-          <div
-            className={`A-0882-button-container ${isButtonContainerVisible ? "visible" : ""}`}
-          >
-            {/* Action buttons */}
-            {currentState === "upsert" && (
+          {/* Modal Button Container - Exactly matching 00435 structure */}
+          <div className="content-wrapper-centered">
+            <div
+              className={`A-0882-button-container ${isButtonContainerVisible ? "visible" : ""}`}
+            >
+            {/* Action Buttons based on state - Exact copy of 00435 structure */}
+            {currentState === "agents" && (
               <>
+                {/* --- Meeting Minutes Button --- */}
                 <button
                   type="button"
-                  className="A-0882-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-0882-01-01-modal-upsert-url")
-                  }
-                  data-modal-target="A-0882-01-01-modal-upsert-url"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('MeetingMinutesModal', {
+                    modalTitle: "Meeting Minutes Processing",
+                    triggerPage: "0882-director-construction"
+                  })}
                 >
-                  To be customised {/* Updated title */}
+                  📝 Meeting Minutes
                 </button>
+                {/* --- Correspondence Reply Button --- */}
                 <button
                   type="button"
-                  className="A-0882-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-0882-01-02-modal-upsert-pdf")
-                  }
-                  data-modal-target="A-0882-01-02-modal-upsert-pdf"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('CorrespondenceReplyModal', {
+                    modalTitle: "Correspondence Reply",
+                    triggerPage: "0882-director-construction"
+                  })}
                 >
-                  To be customised {/* Updated title */}
+                  ✉️ Correspondence Reply
                 </button>
               </>
             )}
-            {currentState === "agents" && (
+            {currentState === "upsert" && (
               <>
+                {/* --- Upload Files Button --- */}
                 <button
                   type="button"
-                  className="A-0882-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-0882-03-01-modal-minutes-compile")
-                  }
-                  data-modal-target="A-0882-03-01-modal-minutes-compile"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertFileModal', {
+                    modalTitle: "Upload Files",
+                    triggerPage: "0882-director-construction"
+                  })}
                 >
-                  To be customised {/* Updated title */}
+                  📄 Upload Files
                 </button>
+                {/* --- Import from URL Button --- */}
                 <button
                   type="button"
-                  className="A-0882-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-0882-03-02-modal-method-statmt")
-                  }
-                  data-modal-target="A-0882-03-02-modal-method-statmt"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertUrlModal', {
+                    modalTitle: "Import from URL",
+                    triggerPage: "0882-director-construction"
+                  })}
                 >
-                  To be customised {/* Updated title */}
+                  🌐 Import from URL
                 </button>
+                {/* --- Cloud Import Button --- */}
                 <button
                   type="button"
-                  className="A-0882-modal-trigger-button"
-                  onClick={() =>
-                    handleModalClick("A-0882-03-03-modal-risk-assess")
-                  }
-                  data-modal-target="A-0882-03-03-modal-risk-assess"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertCloudModal', {
+                    modalTitle: "Cloud Import",
+                    triggerPage: "0882-director-construction"
+                  })}
                 >
-                  To be customised {/* Updated title */}
+                  ☁️ Cloud Import
+                </button>
+                {/* --- Advanced/Bulk Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('UpsertUnstructuredModal', {
+                    modalTitle: "Advanced/Bulk Processing",
+                    triggerPage: "0882-director-construction"
+                  })}
+                >
+                  ⚙️ Advanced/Bulk
                 </button>
               </>
             )}
             {currentState === "workspace" && (
-              <button
-                type="button"
-                className="A-0882-modal-trigger-button"
-                onClick={() => handleModalClick("developmentModal")}
-                data-modal-target="developmentModal"
-              >
-                To be customised {/* Updated title */}
-              </button>
+              <>
+                {/* --- Contractor Details Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('ContractorDetailsModal', {
+                    modalTitle: "Contractor Details",
+                    triggerPage: "0882-director-construction"
+                  })}
+                >
+                  👷 Contractor Details
+                </button>
+                {/* --- Building Permits Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('BuildingPermitsModal', {
+                    modalTitle: "Building Permits",
+                    triggerPage: "0882-director-construction"
+                  })}
+                >
+                  📋 Building Permits
+                </button>
+                {/* --- Safety Compliance Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() => handleOpenModal('SafetyComplianceModal', {
+                    modalTitle: "Safety Compliance",
+                    triggerPage: "0882-director-construction"
+                  })}
+                >
+                  🛡️ Safety Compliance
+                </button>
+              </>
             )}
+            </div>
           </div>
         </div>
       </div>
@@ -235,14 +295,14 @@ const DirectorConstructionPageComponent = () => { // Updated component name
       ) : (
         <p>Loading Accordion...</p>
       )}
-      {/* Logout Button */}
+      {/* Logout Button - using standard logout class */}
       <button
         id="logout-button"
         onClick={handleLogout}
-        className="A-0882-logout-button"
+        className="logout-button"
       >
         <svg
-          className="icon"
+          className="logout-icon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

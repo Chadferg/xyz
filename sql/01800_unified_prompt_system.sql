@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS public.prompts (
     tags TEXT[] DEFAULT '{}', -- Array of tags
     is_active BOOLEAN DEFAULT true,
     metadata JSONB DEFAULT '{}', -- Additional metadata as JSON
+
+    -- RBAC Fields for role-based access control
+    role_type TEXT DEFAULT 'user' CHECK (role_type IN ('system', 'user')),
+    access_permissions JSONB DEFAULT '{}', -- JSON object defining permissions: { "dev_can_access": boolean, "user_can_edit": boolean, "user_can_create": boolean }
+    created_by TEXT, -- User ID of prompt creator
+
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -41,6 +47,10 @@ CREATE INDEX IF NOT EXISTS idx_prompts_category ON public.prompts(category);
 CREATE INDEX IF NOT EXISTS idx_prompts_is_active ON public.prompts(is_active);
 CREATE INDEX IF NOT EXISTS idx_prompts_created_at ON public.prompts(created_at);
 
+-- RBAC indexes for role-based access control
+CREATE INDEX IF NOT EXISTS idx_prompts_role_type ON public.prompts(role_type);
+CREATE INDEX IF NOT EXISTS idx_prompts_created_by ON public.prompts(created_by);
+
 -- Create a GIN index for tags array for better search performance
 CREATE INDEX IF NOT EXISTS idx_prompts_tags ON public.prompts USING GIN(tags);
 
@@ -50,6 +60,8 @@ CREATE INDEX IF NOT EXISTS idx_prompts_fulltext ON public.prompts USING GIN(
 );
 
 -- Create updated_at trigger
+DROP TRIGGER IF EXISTS update_prompts_updated_at ON public.prompts;
+
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -58,9 +70,9 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
-CREATE TRIGGER update_prompts_updated_at 
-    BEFORE UPDATE ON public.prompts 
-    FOR EACH ROW 
+CREATE TRIGGER update_prompts_updated_at
+    BEFORE UPDATE ON public.prompts
+    FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 
 -- Equipment table
