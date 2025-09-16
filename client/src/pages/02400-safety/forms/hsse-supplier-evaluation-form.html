@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSSE Supplier/Contractor Evaluation Form - Safety</title>
+    <style>
+        /* Equipment & Plant Maintenance Management System Styles */
+        :root {
+            --light-orange: #FFDAB9;
+            --dark-orange: #FFA500;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --border-color: #ddd;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --primary-gradient: linear-gradient(135deg, #2c3e50, #34495e);
+            --black-text: #000000;
+        }
+
+        /* Global Styles */
+        body {
+            background-color: #f8f9fa;
+            color: var(--black-text);
+            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: white;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            color: var(--dark-gray);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-orange);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            color: var(--black-text);
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--dark-orange);
+            box-shadow: 0 0 0 2px rgba(255, 165, 0, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Question Styles */
+        .question-group {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            flex: 1;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--dark-orange);
+            margin-right: 10px;
+        }
+
+        .question-keyword {
+            font-size: 0.85rem;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .response-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .document-section {
+            margin-top: 10px;
+        }
+
+        /* File Upload Styles */
+        .file-upload {
+            margin-top: 10px;
+        }
+
+        .file-upload input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+
+        .file-upload label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .btn-primary {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-orange);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--black-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-danger {
+            background-color: #f8d7da;
+            color: var(--black-text);
+        }
+
+        .btn-danger:hover {
+            background-color: #f5c6cb;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row, .response-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+            }
+            
+            .question-header {
+                flex-direction: column;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .header,
+            .form-actions,
+            .btn {
+                display: none;
+            }
+            
+            .form-container {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .question-group {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>HSSE Supplier/Contractor Evaluation Form</h1>
+            <div>
+                <p style="color: white; margin: 0; font-size: 0.9rem;">Safety Department</p>
+                <p style="color: white; margin: 5px 0 0 0; font-size: 0.8rem;">Form ID: SAF-006</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-container">
+            <form id="hsseEvaluationForm">
+                <!-- General Information -->
+                <div class="form-section">
+                    <h2>General Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="supplierName">Supplier / Contractor Name *</label>
+                            <input type="text" id="supplierName" name="supplierName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="evaluationDate">Date of Assessment *</label>
+                            <input type="date" id="evaluationDate" name="evaluationDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="evaluatorName">Evaluation By *</label>
+                            <input type="text" id="evaluatorName" name="evaluatorName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="evaluationId">Evaluation ID</label>
+                            <input type="text" id="evaluationId" name="evaluationId">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">General Notes</label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="General observations about the supplier/contractor"></textarea>
+                    </div>
+                </div>
+
+                <!-- Section 1: HSSE Management and Culture -->
+                <div class="form-section">
+                    <h2>1. HSSE Management and Culture</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">1.1</div>
+                            <div class="question-title">Involvement in HSE aspects through management</div>
+                        </div>
+                        <div class="question-keyword">Involvement envers les aspects HSE par le biais du management</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q1_1a">a) What is the personal involvement of senior managers in HSE management, for example in determining and monitoring objectives? *</label>
+                                <textarea id="q1_1a" name="q1_1a" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q1_1b">b) Provide signs of involvement at all levels of the company? *</label>
+                                <textarea id="q1_1b" name="q1_1b" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q1_1c">c) How do you promote a positive culture of HSE? *</label>
+                            <textarea id="q1_1c" name="q1_1c" rows="3" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: HSSE Policy and Strategic Objectives -->
+                <div class="form-section">
+                    <h2>2. HSSE Policy and Strategic Objectives</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">2.1</div>
+                            <div class="question-title">HSE policy documents</div>
+                        </div>
+                        <div class="question-keyword">Documents relatifs à la politique HSE</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q2_1a">a) Does your company have documentation relating to the HSE policy? If yes, attach a copy. *</label>
+                                <select id="q2_1a" name="q2_1a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                                <div class="file-upload" id="q2_1a_upload" style="display: none; margin-top: 10px;">
+                                    <label for="q2_1a_file">Attach HSE Policy Document:</label>
+                                    <input type="file" id="q2_1a_file" name="q2_1a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="q2_1b">b) Does this policy take into account the requirements of the mine and the quarry? *</label>
+                                <select id="q2_1b" name="q2_1b" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                    <option value="na">Not Applicable</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q2_1c">c) Who is the most senior person in the company responsible for communicating this policy on the premises and on the site where employees work? Indicate its name and title. *</label>
+                                <input type="text" id="q2_1c" name="q2_1c" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="q2_1d">d) Detail the methods you used to bring the policy statement to the attention of all your employees. *</label>
+                                <textarea id="q2_1d" name="q2_1d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q2_1e">e) What are your arrangements for notifying employees of policy changes? *</label>
+                            <textarea id="q2_1e" name="q2_1e" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">2.2</div>
+                            <div class="question-title">Strategic objectives of the HSE contract</div>
+                        </div>
+                        <div class="question-keyword">Objectifs stratégiques du contrat HSE</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q2_2a">a) Has your company defined strategic HSE objectives? If yes, attach a copy. *</label>
+                                <select id="q2_2a" name="q2_2a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                                <div class="file-upload" id="q2_2a_upload" style="display: none; margin-top: 10px;">
+                                    <label for="q2_2a_file">Attach Strategic HSE Objectives Document:</label>
+                                    <input type="file" id="q2_2a_file" name="q2_2a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="q2_2b">b) Detail the methods you use to communicate your strategic HSE goals to all your employees. *</label>
+                                <textarea id="q2_2b" name="q2_2b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Company, Responsibilities, Resources, Standards and Documentation -->
+                <div class="form-section">
+                    <h2>3. Company, Responsibilities, Resources, Standards and Documentation</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">3.1</div>
+                            <div class="question-title">Organisational structure for HSE management</div>
+                        </div>
+                        <div class="question-keyword">Structure organisationnelle pour la gestion HSE</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_1a">a) What is the structure of your company for effective HSE management and communication? *</label>
+                                <textarea id="q3_1a" name="q3_1a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_1b">b) Do HSE meetings promote HSE awareness? *</label>
+                                <select id="q3_1b" name="q3_1b" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_1c">c) Do customers and entrepreneurs meet regularly to discuss interaction situations and act accordingly? *</label>
+                                <select id="q3_1c" name="q3_1c" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                    <option value="na">Not Applicable</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_1d">d) What are your company's arrangements for HSE communication meetings? Provide an organizational chart. *</label>
+                                <textarea id="q3_1d" name="q3_1d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">3.2</div>
+                            <div class="question-title">HSE training for managers, supervisors and critical HSE positions</div>
+                        </div>
+                        <div class="question-keyword">Formation HSE des responsables, des superviseurs et des postes HSE critiques</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_2a">a) Have managers and supervisors at all levels in charge of planning, controlling, supervising and executing work received formal HSE training on their responsibilities with regard to compliance with HSE standards when performing work? *</label>
+                                <select id="q3_2a" name="q3_2a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_2b">b) If so, elaborate. If the training is given in-house, describe its content and the duration of the courses. Provide a sample training matrix. *</label>
+                                <textarea id="q3_2b" name="q3_2b" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_2c">c) How did you determine the types of activities in your company that require specialized training (training on health risks such as radiation, asbestos and chemicals, for example)? *</label>
+                                <textarea id="q3_2c" name="q3_2c" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_2d">d) What specialized HSE resources does your company have? *</label>
+                                <textarea id="q3_2d" name="q3_2d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q3_2e">e) How does your company go about providing specialized HSE training for HSE staff? *</label>
+                            <textarea id="q3_2e" name="q3_2e" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">3.3</div>
+                            <div class="question-title">General HSE training</div>
+                        </div>
+                        <div class="question-keyword">Formation HSE générale</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_3a">a) In your company, what arrangements are in place to ensure that new employees are aware of basic industry HSE standards and to ensure that this knowledge remains up to date? Induction Health, Safety, Mining and Quarrying *</label>
+                                <textarea id="q3_3a" name="q3_3a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_3b">b) In your company, what arrangements are in place to ensure that new employees are also aware of the company's HSE practices, requirements and policies? *</label>
+                                <textarea id="q3_3b" name="q3_3b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_3c">c) In your company, does the training plan cover the aspects of road safety and defensive driving code of conduct? *</label>
+                                <select id="q3_3c" name="q3_3c" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_3d">d) In your company, the training covers such aspects of firefighting, hazardous products and transport outside Gabari? *</label>
+                                <select id="q3_3d" name="q3_3d" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q3_3e">e) In your company, what arrangements are in place to ensure that new employees have been instructed and informed about the specific risks inherent in the nature of the business? *</label>
+                            <textarea id="q3_3e" name="q3_3e" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">3.4</div>
+                            <div class="question-title">Guarantee of skills</div>
+                        </div>
+                        <div class="question-keyword">Garantie des compétences</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_4a">a) Is there a skills system in your company? If yes, describe the scope and content of your competency system. *</label>
+                                <select id="q3_4a" name="q3_4a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_4b">b) What arrangements are in place in your company to ensure that the existing HSE knowledge of staff is up to date? *</label>
+                                <textarea id="q3_4b" name="q3_4b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">3.5</div>
+                            <div class="question-title">Contractor Management Process</div>
+                        </div>
+                        <div class="question-keyword">Processus de gestion des entrepreneurs</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_5a">a) Is there a contractor management system or process in place in your business? If so, describe this process. *</label>
+                                <select id="q3_5a" name="q3_5a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                                <div class="form-group" id="q3_5a_description" style="display: none; margin-top: 15px;">
+                                    <label for="q3_5a_process">Describe the contractor management process:</label>
+                                    <textarea id="q3_5a_process" name="q3_5a_process" rows="4" placeholder="Please describe your contractor management system or process in detail..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_5b">b) How do you evaluate entrepreneurs, HSE skills or HSE performance? *</label>
+                                <textarea id="q3_5b" name="q3_5b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_5c">c) Where do you set the company standards that your contractors must meet? *</label>
+                                <textarea id="q3_5c" name="q3_5c" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_5d">d) How do you ensure that these standards are met and verified? *</label>
+                                <textarea id="q3_5d" name="q3_5d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">3.6</div>
+                            <div class="question-title">Tracking management</div>
+                        </div>
+                        <div class="question-keyword">Gestion de tracking</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q3_6a">a) How do you manage your machines remotely? Do you have an applicable escort procedure? *</label>
+                                <textarea id="q3_6a" name="q3_6a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q3_6b">b) Do you have a GPS tracking system? Camera? *</label>
+                                <select id="q3_6b" name="q3_6b" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q3_6c">c) If YES in b does the system take into account the following indicators (speeding, fuel management, sudden swelling, sudden acceleration, limitation of driving hours)? *</label>
+                            <textarea id="q3_6c" name="q3_6c" rows="2" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Risk Management -->
+                <div class="form-section">
+                    <h2>4. Risk Management</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">4.1</div>
+                            <div class="question-title">Risk assessment and control</div>
+                        </div>
+                        <div class="question-keyword">Évaluation et contrôle des risques</div>
+                        <div class="form-group">
+                            <label for="q4_1a">a) How does your company identify hazards, assess risks, control and mitigate consequences, at a level that is as low as humanly reasonable? *</label>
+                            <textarea id="q4_1a" name="q4_1a" rows="3" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">4.2</div>
+                            <div class="question-title">Health risks</div>
+                        </div>
+                        <div class="question-keyword">Risques pour la santé</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q4_2a">a) Are specific policies and programs in place for specific health risks, e.g., drug abuse, blood-borne diseases, malaria, pandemics, etc.? *</label>
+                                <select id="q4_2a" name="q4_2a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="q4_2b">b) What types of health risks (chemicals, vibrations, noise, radiation, etc.) are associated with the scope of your services? Explain how you identify, assess and control occupational health risks. *</label>
+                                <textarea id="q4_2b" name="q4_2b" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q4_2c">c) What systems are in place to control these risks and monitor the effectiveness of these controls? Is regular monitoring of worker exposure integrated into these systems? *</label>
+                            <textarea id="q4_2c" name="q4_2c" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">4.3</div>
+                            <div class="question-title">Security Risks</div>
+                        </div>
+                        <div class="question-keyword">Risques en matière de sécurité</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q4_3a">a) What types of safety risks (mechanical protection, working at height, lifting and winching, confined space entry, explosive atmospheres, etc.) are associated with the scope of your services? *</label>
+                                <textarea id="q4_3a" name="q4_3a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q4_3b">b) What systems are in place to control these risks and monitor the effectiveness of these controls? *</label>
+                                <textarea id="q4_3b" name="q4_3b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">4.4</div>
+                            <div class="question-title">Logistical risks</div>
+                        </div>
+                        <div class="question-keyword">Risques logistiques</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q4_4a">a) What types of logistics risks (land transport, air transport, sea transport, material handling, etc.) are associated with the scope of your services? *</label>
+                                <textarea id="q4_4a" name="q4_4a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q4_4b">b) What systems are in place to control these risks and monitor the effectiveness of these controls? *</label>
+                                <textarea id="q4_4b" name="q4_4b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">4.5</div>
+                            <div class="question-title">Environmental risks</div>
+                        </div>
+                        <div class="question-keyword">Risques pour l'environnement</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q4_5a">a) What types of environmental risks (chemical spills, air emissions, waste disposal, etc.) are associated with the scope of your services? *</label>
+                                <textarea id="q4_5a" name="q4_5a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q4_5b">b) What systems are in place to control these risks and monitor the effectiveness of these controls? *</label>
+                                <textarea id="q4_5b" name="q4_5b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">4.6</div>
+                            <div class="question-title">Security Risks</div>
+                        </div>
+                        <div class="question-keyword">Risques de sécurité</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q4_6a">a) What types of security risks (terrorism, hostage-taking, robbery, hostile local population, etc.) are associated with the scope of your services? *</label>
+                                <textarea id="q4_6a" name="q4_6a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q4_6b">b) What systems are in place to control these risks and monitor the effectiveness of these controls? *</label>
+                                <textarea id="q4_6b" name="q4_6b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">4.7</div>
+                            <div class="question-title">Community Liability Risks</div>
+                        </div>
+                        <div class="question-keyword">Risques en termes de responsabilité envers la collectivité</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q4_7a">a) What types of social risks are associated with the scope of your services? *</label>
+                                <textarea id="q4_7a" name="q4_7a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q4_7b">b) What systems are in place to control these risks and their impact and to monitor the effectiveness of these controls? *</label>
+                                <textarea id="q4_7b" name="q4_7b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Planning and procedures -->
+                <div class="form-section">
+                    <h2>5. Planning and procedures</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">5.1</div>
+                            <div class="question-title">HSE Operations Manual</div>
+                        </div>
+                        <div class="question-keyword">Manuel d'exploitation HSE</div>
+                        <div class="form-group">
+                            <label for="q5_1a">a) Do you have a corporate HSE-MS manual (or an operations manual with built-in HSE requirements) that details your company's approved HSE business practices related to your business activities? If yes, attach a copy of an index and appropriate related documentation. *</label>
+                            <select id="q5_1a" name="q5_1a" required>
+                                <option value="">Select</option>
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                            </select>
+                            <div class="file-upload" id="q5_1a_upload" style="display: none; margin-top: 10px;">
+                                <label for="q5_1a_file">Attach HSE Operations Manual:</label>
+                                <input type="file" id="q5_1a_file" name="q5_1a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">5.2</div>
+                            <div class="question-title">Infrastructure and Equipment Integrity</div>
+                        </div>
+                        <div class="question-keyword">Intégrité des infrastructures et de l'équipement</div>
+                        <div class="form-group">
+                            <label for="q5_2a">a) How do you ensure that the infrastructure, premises and equipment used in your operations (your own premises, a customer's site or any other location) are properly certified, registered, controlled and managed in safe working conditions? *</label>
+                            <textarea id="q5_2a" name="q5_2a" rows="3" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">5.3</div>
+                            <div class="question-title">Change management</div>
+                        </div>
+                        <div class="question-keyword">Gestion du changement</div>
+                        <div class="form-group">
+                            <label for="q5_3a">a) How do you manage change and assess the associated risks (e.g., people, equipment, processes, documentation)? *</label>
+                            <textarea id="q5_3a" name="q5_3a" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">5.4</div>
+                            <div class="question-title">Emergency Planning and Response</div>
+                        </div>
+                        <div class="question-keyword">Planification des situations d'urgence et intervention d'urgence</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q5_4a">a) What arrangements are in place in your company for emergency planning and response? *</label>
+                                <textarea id="q5_4a" name="q5_4a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q5_4b">b) What emergency situations are included? *</label>
+                                <textarea id="q5_4b" name="q5_4b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 6: Implementation and performance monitoring -->
+                <div class="form-section">
+                    <h2>6. Implementation and performance monitoring</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">6.1</div>
+                            <div class="question-title">HSE-MS Implementation and Active Performance Monitoring for Business Activities</div>
+                        </div>
+                        <div class="question-keyword">Contrôle de la mise en œuvre HSE-MS et des performances actives pour les activités professionnelles</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_1a">a) What arrangements are in place in your company to monitor the implementation of your HSE-MS procedure? *</label>
+                                <textarea id="q6_1a" name="q6_1a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_1b">b) How does your company ensure the implementation of professional procedures in your field activities (e.g., compliance with procedures, informal safety discussions, supervision, job observations)? *</label>
+                                <textarea id="q6_1b" name="q6_1b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_1c">c) How do you monitor employees' HSE performance (e.g., risk identification systems, HSE participation)? *</label>
+                                <textarea id="q6_1c" name="q6_1c" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_1d">d) What active HSE control is carried out (i.e. when no incidents have occurred)? *</label>
+                                <textarea id="q6_1d" name="q6_1d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_1e">e) How do you report and correct identified deficiencies? *</label>
+                                <textarea id="q6_1e" name="q6_1e" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_1f">f) How do you communicate the results of active performance monitoring to the relevant personnel? *</label>
+                                <textarea id="q6_1f" name="q6_1f" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">6.2</div>
+                            <div class="question-title">Security Performance Indicators</div>
+                        </div>
+                        <div class="question-keyword">Indicateurs de performances de sécurité</div>
+                        <div class="form-group">
+                            <label for="q6_2a">a) See the individual sheet called Key Performance Indicators for the evaluation of entrepreneurs. *</label>
+                            <textarea id="q6_2a" name="q6_2a" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">6.3</div>
+                            <div class="question-title">HSE Performance Monitoring</div>
+                        </div>
+                        <div class="question-keyword">Contrôle des performances HSE</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_3a">a) How is hygiene performance monitored and recorded? *</label>
+                                <textarea id="q6_3a" name="q6_3a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_3b">b) How is environmental performance monitored and recorded? *</label>
+                                <textarea id="q6_3b" name="q6_3b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_3c">c) How is safety performance monitored and recorded? *</label>
+                                <textarea id="q6_3c" name="q6_3c" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_3d">d) How are near misses reported and what are they? *</label>
+                                <textarea id="q6_3d" name="q6_3d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_3e">e) How often is HSE performance monitored? By who? *</label>
+                                <textarea id="q6_3e" name="q6_3e" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_3f">f) How is logistics performance monitored and recorded? *</label>
+                                <textarea id="q6_3f" name="q6_3f" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q6_3g">g) How do you record vehicle incidents? *</label>
+                            <textarea id="q6_3g" name="q6_3g" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">6.4</div>
+                            <div class="question-title">Follow-up of incidents and HSE investigations</div>
+                        </div>
+                        <div class="question-keyword">Suivi des incidents et des enquêtes HSE</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_4a">a) What types of HSE incidents are investigated? *</label>
+                                <textarea id="q6_4a" name="q6_4a" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_4b">b) What process is used to investigate HSE incidents? *</label>
+                                <textarea id="q6_4b" name="q6_4b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q6_4c">c) Who leads HSE incident investigations? *</label>
+                                <input type="text" id="q6_4c" name="q6_4c" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="q6_4d">d) What follow-up are the findings of an investigation following an incident to effectively prevent its recurrence? *</label>
+                                <textarea id="q6_4d" name="q6_4d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q6_4e">e) How are lessons learned from incidents communicated to all relevant staff? *</label>
+                            <textarea id="q6_4e" name="q6_4e" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">6.5</div>
+                            <div class="question-title">Reportable incidents or notices of non-compliance</div>
+                        </div>
+                        <div class="question-keyword">Incidents à déclaration obligatoire ou avis de non-conformité</div>
+                        <div class="form-group">
+                            <label for="q6_5a">a) In the last five years, have there been any reportable incidents in your company (safety, occupational health and environment)? Detailed responses including dates, country and location, incident summary, and follow-up preventive actions taken. *</label>
+                            <textarea id="q6_5a" name="q6_5a" rows="4" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 7: HSE audits and management review -->
+                <div class="form-section">
+                    <h2>7. HSE audits and management review of the HSE-MS procedure</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">7.1</div>
+                            <div class="question-title">Audits</div>
+                        </div>
+                        <div class="question-keyword">Audits</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q7_1a">a) Is there a written HSE audit procedure in place? If yes, attach a copy. *</label>
+                                <select id="q7_1a" name="q7_1a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                                <div class="file-upload" id="q7_1a_upload" style="display: none; margin-top: 10px;">
+                                    <label for="q7_1a_file">Attach HSE Audit Procedure:</label>
+                                    <input type="file" id="q7_1a_file" name="q7_1a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="q7_1b">b) Who is involved in conducting HSE audits? How are audit team members selected to ensure their expertise and independence from the activities being audited? What are the qualifications required for inspectors? *</label>
+                                <textarea id="q7_1b" name="q7_1b" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q7_1c">c) How is the HSE audit planned by your company and what is the scope of the audit? (e.g., implementation of an HSE management system, internal, regulatory compliance, supplier/contractor). *</label>
+                                <textarea id="q7_1c" name="q7_1c" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="q7_1d">d) How does management follow up on audit findings and ensure the effectiveness of the actions taken? *</label>
+                                <textarea id="q7_1d" name="q7_1d" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">7.2</div>
+                            <div class="question-title">Management review and follow-up</div>
+                        </div>
+                        <div class="question-keyword">Révision par la direction et suivi</div>
+                        <div class="response-section">
+                            <div class="form-group">
+                                <label for="q7_2a">a) Is there a written procedure for management to review HSE-MS processes? If yes, attach a copy. *</label>
+                                <select id="q7_2a" name="q7_2a" required>
+                                    <option value="">Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                                <div class="file-upload" id="q7_2a_upload" style="display: none; margin-top: 10px;">
+                                    <label for="q7_2a_file">Attach Management Review Procedure:</label>
+                                    <input type="file" id="q7_2a_file" name="q7_2a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="q7_2b">b) How often are HSE-MS reviews conducted and who is involved in the process? *</label>
+                                <textarea id="q7_2b" name="q7_2b" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="q7_2c">c) How are the measures and improvement efforts identified for effective execution recorded and tracked? *</label>
+                            <textarea id="q7_2c" name="q7_2c" rows="2" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 8: HSE Management - Additional Functions -->
+                <div class="form-section">
+                    <h2>8. HSE Management - Additional Functions</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">8.1</div>
+                            <div class="question-title">Certification of your HSE-MS procedure</div>
+                        </div>
+                        <div class="question-keyword">Certification de votre procédure HSE-MS</div>
+                        <div class="form-group">
+                            <label for="q8_1">Provide information about the certifications you have received from the certification bodies. *</label>
+                            <textarea id="q8_1" name="q8_1" rows="3" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">8.2</div>
+                            <div class="question-title">Membership in associations</div>
+                        </div>
+                        <div class="question-keyword">Adhésion à des associations</div>
+                        <div class="form-group">
+                            <label for="q8_2">Describe the nature and extent of your company's involvement in industry, trade and government organizations. *</label>
+                            <textarea id="q8_2" name="q8_2" rows="3" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <div class="question-header">
+                            <div class="question-number">8.3</div>
+                            <div class="question-title">Additional functions of your HSE-MS procedure</div>
+                        </div>
+                        <div class="question-keyword">Fonctions supplémentaires de votre procédure HSE-MS</div>
+                        <div class="form-group">
+                            <label for="q8_3">Are there any HSE functions or arrangements for your company (globally, regionally or locally) that are not described elsewhere in your questionnaire responses? *</label>
+                            <textarea id="q8_3" name="q8_3" rows="3" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 9: Company-specific information -->
+                <div class="form-section">
+                    <h2>9. Company-specific information</h2>
+                    
+                    <div class="form-group">
+                        <label for="additionalInfo">Additional Company Information</label>
+                        <textarea id="additionalInfo" name="additionalInfo" rows="4" placeholder="Any additional information about the company that may be relevant to the HSSE evaluation"></textarea>
+                    </div>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="form-section">
+                    <h2>Approval and Sign-off</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preparedBy">Prepared By *</label>
+                            <input type="text" id="preparedBy" name="preparedBy" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="preparedDate">Date Prepared *</label>
+                            <input type="date" id="preparedDate" name="preparedDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reviewedBy">Reviewed By (Safety Manager)</label>
+                            <input type="text" id="reviewedBy" name="reviewedBy">
+                        </div>
+                        <div class="form-group">
+                            <label for="reviewedDate">Date Reviewed</label>
+                            <input type="date" id="reviewedDate" name="reviewedDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="approvedBy">Approved By (Site Manager)</label>
+                            <input type="text" id="approvedBy" name="approvedBy">
+                        </div>
+                        <div class="form-group">
+                            <label for="approvedDate">Date Approved</label>
+                            <input type="date" id="approvedDate" name="approvedDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="distributionList">Distribution List</label>
+                        <textarea id="distributionList" name="distributionList" rows="2" placeholder="List of individuals/departments who should receive this report"></textarea>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">Print Form</button>
+                    <button type="reset" class="btn btn-danger">Reset Form</button>
+                    <button type="submit" class="btn btn-primary">Submit Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('evaluationDate').value = today;
+            document.getElementById('preparedDate').value = today;
+        });
+
+        // Form submission handling
+        document.getElementById('hsseEvaluationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Basic validation - check if required fields are filled
+            const requiredFields = document.querySelectorAll('[required]');
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(field.name || field.id);
+                    field.style.borderColor = '#f44336';
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fill in all required fields. Missing: ' + missingFields.join(', '));
+                return;
+            }
+            
+            // Form is valid - you can add your submission logic here
+            alert('HSSE Supplier/Contractor Evaluation Form submitted successfully!');
+        });
+
+        // Show/hide file upload fields based on selections
+        document.getElementById('q2_1a').addEventListener('change', function() {
+            const uploadDiv = document.getElementById('q2_1a_upload');
+            if (this.value === 'yes') {
+                uploadDiv.style.display = 'block';
+            } else {
+                uploadDiv.style.display = 'none';
+            }
+        });
+
+        document.getElementById('q2_2a').addEventListener('change', function() {
+            // Add file upload field for question 2.2a
+            let uploadDiv = document.getElementById('q2_2a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q2_2a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q2_2a_file">Attach Strategic HSE Objectives Document:</label><input type="file" id="q2_2a_file" name="q2_2a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        document.getElementById('q5_1a').addEventListener('change', function() {
+            // Add file upload field for question 5.1a
+            let uploadDiv = document.getElementById('q5_1a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q5_1a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q5_1a_file">Attach HSE Operations Manual:</label><input type="file" id="q5_1a_file" name="q5_1a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        document.getElementById('q7_1a').addEventListener('change', function() {
+            // Add file upload field for question 7.1a
+            let uploadDiv = document.getElementById('q7_1a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q7_1a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q7_1a_file">Attach HSE Audit Procedure:</label><input type="file" id="q7_1a_file" name="q7_1a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        document.getElementById('q7_2a').addEventListener('change', function() {
+            // Add file upload field for question 7.2a
+            let uploadDiv = document.getElementById('q7_2a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q7_2a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q7_2a_file">Attach Management Review Procedure:</label><input type="file" id="q7_2a_file" name="q7_2a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        // Show/hide file upload fields based on selections
+        document.getElementById('q2_1a').addEventListener('change', function() {
+            const uploadDiv = document.getElementById('q2_1a_upload');
+            if (this.value === 'yes') {
+                uploadDiv.style.display = 'block';
+            } else {
+                uploadDiv.style.display = 'none';
+            }
+        });
+
+        document.getElementById('q2_2a').addEventListener('change', function() {
+            // Add file upload field for question 2.2a
+            let uploadDiv = document.getElementById('q2_2a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q2_2a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q2_2a_file">Attach Strategic HSE Objectives Document:</label><input type="file" id="q2_2a_file" name="q2_2a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        document.getElementById('q3_5a').addEventListener('change', function() {
+            const descriptionDiv = document.getElementById('q3_5a_description');
+            if (this.value === 'yes') {
+                descriptionDiv.style.display = 'block';
+            } else {
+                descriptionDiv.style.display = 'none';
+            }
+        });
+
+        document.getElementById('q5_1a').addEventListener('change', function() {
+            // Add file upload field for question 5.1a
+            let uploadDiv = document.getElementById('q5_1a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q5_1a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q5_1a_file">Attach HSE Operations Manual:</label><input type="file" id="q5_1a_file" name="q5_1a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        document.getElementById('q7_1a').addEventListener('change', function() {
+            // Add file upload field for question 7.1a
+            let uploadDiv = document.getElementById('q7_1a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q7_1a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q7_1a_file">Attach HSE Audit Procedure:</label><input type="file" id="q7_1a_file" name="q7_1a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        document.getElementById('q7_2a').addEventListener('change', function() {
+            // Add file upload field for question 7.2a
+            let uploadDiv = document.getElementById('q7_2a_upload');
+            if (!uploadDiv) {
+                uploadDiv = document.createElement('div');
+                uploadDiv.className = 'file-upload';
+                uploadDiv.id = 'q7_2a_upload';
+                uploadDiv.style.marginTop = '10px';
+                uploadDiv.innerHTML = '<label for="q7_2a_file">Attach Management Review Procedure:</label><input type="file" id="q7_2a_file" name="q7_2a_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">';
+                this.parentElement.appendChild(uploadDiv);
+            }
+            uploadDiv.style.display = this.value === 'yes' ? 'block' : 'none';
+        });
+
+        // Reset form styling when user starts typing
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            element.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

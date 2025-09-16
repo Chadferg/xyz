@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Training Registration Form - Safety</title>
+    <style>
+        /* Equipment & Plant Maintenance Management System Styles */
+        :root {
+            --light-orange: #FFDAB9;
+            --dark-orange: #FFA500;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --border-color: #ddd;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --primary-gradient: linear-gradient(135deg, #2c3e50, #34495e);
+            --black-text: #000000;
+        }
+
+        /* Global Styles */
+        body {
+            background-color: #f8f9fa;
+            color: var(--black-text);
+            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: white;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            color: var(--dark-gray);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-orange);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            color: var(--black-text);
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--dark-orange);
+            box-shadow: 0 0 0 2px rgba(255, 165, 0, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .btn-primary {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-orange);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--black-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-danger {
+            background-color: #f8d7da;
+            color: var(--black-text);
+        }
+
+        .btn-danger:hover {
+            background-color: #f5c6cb;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .header,
+            .form-actions,
+            .btn {
+                display: none;
+            }
+            
+            .form-container {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>Safety Training Registration Form</h1>
+            <div>
+                <p style="color: white; margin: 0; font-size: 0.9rem;">Safety Department</p>
+                <p style="color: white; margin: 5px 0 0 0; font-size: 0.8rem;">Form ID: SAF-002</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-container">
+            <form id="safetyTrainingRegistrationForm">
+                <!-- Training Information Section -->
+                <div class="form-section">
+                    <h2>Training Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trainingId">Training ID *</label>
+                            <input type="text" id="trainingId" name="trainingId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="trainingName">Training Name *</label>
+                            <input type="text" id="trainingName" name="trainingName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trainingDate">Training Date *</label>
+                            <input type="date" id="trainingDate" name="trainingDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="trainingTime">Training Time *</label>
+                            <input type="time" id="trainingTime" name="trainingTime" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="duration">Duration (hours) *</label>
+                            <input type="number" id="duration" name="duration" step="0.25" min="0.25" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Training Location *</label>
+                            <input type="text" id="location" name="location" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="trainingType">Training Type *</label>
+                        <select id="trainingType" name="trainingType" required>
+                            <option value="">Select Training Type</option>
+                            <option value="induction">New Employee Safety Induction</option>
+                            <option value="refresher">Annual Refresher Training</option>
+                            <option value="specialized">Specialized Safety Training</option>
+                            <option value="hazard">Hazard-Specific Training</option>
+                            <option value="emergency">Emergency Response Training</option>
+                            <option value="certification">Certification Training</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="trainer">Trainer/Facilitator *</label>
+                        <input type="text" id="trainer" name="trainer" required>
+                    </div>
+                </div>
+
+                <!-- Participant Information Section -->
+                <div class="form-section">
+                    <h2>Participant Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="employeeId">Employee ID *</label>
+                            <input type="text" id="employeeId" name="employeeId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="employeeName">Full Name *</label>
+                            <input type="text" id="employeeName" name="employeeName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="department">Department *</label>
+                            <input type="text" id="department" name="department" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="position">Position *</label>
+                            <input type="text" id="position" name="position" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="supervisor">Supervisor/Manager *</label>
+                        <input type="text" id="supervisor" name="supervisor" required>
+                    </div>
+                </div>
+
+                <!-- Training Requirements Section -->
+                <div class="form-section">
+                    <h2>Training Requirements</h2>
+                    <div class="form-group">
+                        <label for="trainingObjectives">Training Objectives *</label>
+                        <textarea id="trainingObjectives" name="trainingObjectives" rows="3" placeholder="List the key learning objectives for this training" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="prerequisites">Prerequisites (if any)</label>
+                        <textarea id="prerequisites" name="prerequisites" rows="2" placeholder="List any prerequisites or prior training required"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="requiredEquipment">Required Equipment/Tools</label>
+                        <textarea id="requiredEquipment" name="requiredEquipment" rows="2" placeholder="List any equipment or tools participants need to bring"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialAccommodations">Special Accommodations Needed</label>
+                        <textarea id="specialAccommodations" name="specialAccommodations" rows="2" placeholder="Any special accommodations required for participants"></textarea>
+                    </div>
+                </div>
+
+                <!-- Safety Topics Section -->
+                <div class="form-section">
+                    <h2>Safety Topics Covered</h2>
+                    <div class="form-group">
+                        <label for="safetyTopics">Safety Topics *</label>
+                        <textarea id="safetyTopics" name="safetyTopics" rows="4" placeholder="List all safety topics that will be covered in this training" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="hazardsAddressed">Hazards Addressed *</label>
+                        <textarea id="hazardsAddressed" name="hazardsAddressed" rows="3" placeholder="List specific workplace hazards this training addresses" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="regulationsCovered">Regulations/Standards Covered</label>
+                        <textarea id="regulationsCovered" name="regulationsCovered" rows="2" placeholder="List applicable safety regulations or standards covered"></textarea>
+                    </div>
+                </div>
+
+                <!-- Assessment and Certification Section -->
+                <div class="form-section">
+                    <h2>Assessment and Certification</h2>
+                    <div class="form-group">
+                        <label for="assessmentMethod">Assessment Method *</label>
+                        <select id="assessmentMethod" name="assessmentMethod" required>
+                            <option value="">Select Assessment Method</option>
+                            <option value="written">Written Test</option>
+                            <option value="practical">Practical Demonstration</option>
+                            <option value="both">Both Written and Practical</option>
+                            <option value="observation">Observation/Participation</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="passingScore">Passing Score/Standard</label>
+                        <input type="text" id="passingScore" name="passingScore" placeholder="e.g., 80%, Competent, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label for="certificationIssued">Certification Issued</label>
+                        <input type="text" id="certificationIssued" name="certificationIssued" placeholder="Type of certificate or qualification awarded">
+                    </div>
+                    <div class="form-group">
+                        <label for="recertificationPeriod">Recertification Period</label>
+                        <select id="recertificationPeriod" name="recertificationPeriod">
+                            <option value="">Select Period</option>
+                            <option value="6months">6 Months</option>
+                            <option value="1year">1 Year</option>
+                            <option value="2years">2 Years</option>
+                            <option value="3years">3 Years</option>
+                            <option value="none">No Recertification Required</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Registration Details Section -->
+                <div class="form-section">
+                    <h2>Registration Details</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="registrationDate">Registration Date *</label>
+                            <input type="date" id="registrationDate" name="registrationDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registrationStatus">Registration Status *</label>
+                            <select id="registrationStatus" name="registrationStatus" required>
+                                <option value="">Select Status</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="pending">Pending Confirmation</option>
+                                <option value="waitlist">Waitlisted</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="attendanceStatus">Attendance Status</label>
+                        <select id="attendanceStatus" name="attendanceStatus">
+                            <option value="">Select Status</option>
+                            <option value="attended">Attended</option>
+                            <option value="absent">Absent</option>
+                            <option value="late">Late Arrival</option>
+                            <option value="early">Early Departure</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="completionStatus">Completion Status</label>
+                        <select id="completionStatus" name="completionStatus">
+                            <option value="">Select Status</option>
+                            <option value="completed">Completed Successfully</option>
+                            <option value="failed">Failed to Complete</option>
+                            <option value="incomplete">Partially Completed</option>
+                            <option value="pending">Pending Completion</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="form-section">
+                    <h2>Approval and Sign-off</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preparedBy">Prepared By *</label>
+                            <input type="text" id="preparedBy" name="preparedBy" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="preparedDate">Date Prepared *</label>
+                            <input type="date" id="preparedDate" name="preparedDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="supervisorApproval">Supervisor Approval</label>
+                            <input type="text" id="supervisorApproval" name="supervisorApproval" placeholder="Supervisor name">
+                        </div>
+                        <div class="form-group">
+                            <label for="supervisorApprovalDate">Supervisor Approval Date</label>
+                            <input type="date" id="supervisorApprovalDate" name="supervisorApprovalDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="safetyManagerApproval">Safety Manager Approval</label>
+                            <input type="text" id="safetyManagerApproval" name="safetyManagerApproval" placeholder="Safety Manager name">
+                        </div>
+                        <div class="form-group">
+                            <label for="safetyManagerApprovalDate">Safety Manager Approval Date</label>
+                            <input type="date" id="safetyManagerApprovalDate" name="safetyManagerApprovalDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="trainingCoordinator">Training Coordinator</label>
+                        <input type="text" id="trainingCoordinator" name="trainingCoordinator" placeholder="Training Coordinator name">
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">Print Form</button>
+                    <button type="reset" class="btn btn-danger">Reset Form</button>
+                    <button type="submit" class="btn btn-primary">Submit Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('registrationDate').value = today;
+            document.getElementById('preparedDate').value = today;
+        });
+
+        // Form submission handling
+        document.getElementById('safetyTrainingRegistrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Basic validation
+            const requiredFields = [
+                'trainingId', 'trainingName', 'trainingDate', 'trainingTime', 
+                'duration', 'location', 'trainingType', 'trainer',
+                'employeeId', 'employeeName', 'department', 'position', 
+                'email', 'supervisor', 'trainingObjectives', 'hazardsAddressed',
+                'assessmentMethod', 'registrationDate', 'registrationStatus',
+                'preparedBy', 'preparedDate'
+            ];
+            
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(fieldId.replace(/([A-Z])/g, ' $1').toLowerCase());
+                    field.style.borderColor = '#f44336';
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fill in all required fields: ' + missingFields.join(', '));
+                return;
+            }
+            
+            // Form is valid - you can add your submission logic here
+            alert('Safety Training Registration submitted successfully!');
+        });
+
+        // Reset form styling when user starts typing
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            element.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

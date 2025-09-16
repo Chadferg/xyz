@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concept Approval Form - Design</title>
+    <style>
+        /* Equipment & Plant Maintenance Management System Styles */
+        :root {
+            --light-orange: #FFDAB9;
+            --dark-orange: #FFA500;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --border-color: #ddd;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --primary-gradient: linear-gradient(135deg, #2c3e50, #34495e);
+            --black-text: #000000;
+        }
+
+        /* Global Styles */
+        body {
+            background-color: #f8f9fa;
+            color: var(--black-text);
+            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: white;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            color: var(--dark-gray);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-orange);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            color: var(--black-text);
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--dark-orange);
+            box-shadow: 0 0 0 2px rgba(255, 165, 0, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .btn-primary {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-orange);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--black-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-danger {
+            background-color: #f8d7da;
+            color: var(--black-text);
+        }
+
+        .btn-danger:hover {
+            background-color: #f5c6cb;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .header,
+            .form-actions,
+            .btn {
+                display: none;
+            }
+            
+            .form-container {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>Concept Approval Form</h1>
+            <div>
+                <p style="color: white; margin: 0; font-size: 0.9rem;">Design Department</p>
+                <p style="color: white; margin: 5px 0 0 0; font-size: 0.8rem;">Form ID: DES-003</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-container">
+            <form id="conceptApprovalForm">
+                <!-- Project Information Section -->
+                <div class="form-section">
+                    <h2>Project Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="projectName">Project Name *</label>
+                            <input type="text" id="projectName" name="projectName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="projectCode">Project Code</label>
+                            <input type="text" id="projectCode" name="projectCode">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="conceptId">Concept ID *</label>
+                            <input type="text" id="conceptId" name="conceptId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="conceptDate">Concept Date *</label>
+                            <input type="date" id="conceptDate" name="conceptDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preparedBy">Prepared By *</label>
+                            <input type="text" id="preparedBy" name="preparedBy" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reviewedBy">Reviewed By</label>
+                            <input type="text" id="reviewedBy" name="reviewedBy">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectDescription">Project Description *</label>
+                        <textarea id="projectDescription" name="projectDescription" rows="3" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Concept Description Section -->
+                <div class="form-section">
+                    <h2>Concept Description</h2>
+                    <div class="form-group">
+                        <label for="conceptTitle">Concept Title *</label>
+                        <input type="text" id="conceptTitle" name="conceptTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="conceptOverview">Concept Overview *</label>
+                        <textarea id="conceptOverview" name="conceptOverview" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="designPrinciples">Design Principles *</label>
+                        <textarea id="designPrinciples" name="designPrinciples" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="keyFeatures">Key Features *</label>
+                        <textarea id="keyFeatures" name="keyFeatures" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="technicalApproach">Technical Approach *</label>
+                        <textarea id="technicalApproach" name="technicalApproach" rows="3" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Design Criteria Section -->
+                <div class="form-section">
+                    <h2>Design Criteria</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="designStandards">Applicable Standards</label>
+                            <input type="text" id="designStandards" name="designStandards">
+                        </div>
+                        <div class="form-group">
+                            <label for="designCodes">Applicable Codes</label>
+                            <input type="text" id="designCodes" name="designCodes">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="performanceRequirements">Performance Requirements</label>
+                            <input type="text" id="performanceRequirements" name="performanceRequirements">
+                        </div>
+                        <div class="form-group">
+                            <label for="safetyRequirements">Safety Requirements</label>
+                            <input type="text" id="safetyRequirements" name="safetyRequirements">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="environmentalConsiderations">Environmental Considerations</label>
+                        <textarea id="environmentalConsiderations" name="environmentalConsiderations" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="regulatoryRequirements">Regulatory Requirements</label>
+                        <textarea id="regulatoryRequirements" name="regulatoryRequirements" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Concept Evaluation Section -->
+                <div class="form-section">
+                    <h2>Concept Evaluation</h2>
+                    <div class="form-group">
+                        <label for="feasibilityAssessment">Feasibility Assessment *</label>
+                        <textarea id="feasibilityAssessment" name="feasibilityAssessment" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="costEstimate">Estimated Cost Range</label>
+                            <input type="text" id="costEstimate" name="costEstimate" placeholder="e.g., $500K - $750K">
+                        </div>
+                        <div class="form-group">
+                            <label for="scheduleEstimate">Estimated Schedule</label>
+                            <input type="text" id="scheduleEstimate" name="scheduleEstimate" placeholder="e.g., 12-18 months">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="riskLevel">Risk Level</label>
+                            <select id="riskLevel" name="riskLevel">
+                                <option value="">Select Risk Level</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="complexityLevel">Complexity Level</label>
+                            <select id="complexityLevel" name="complexityLevel">
+                                <option value="">Select Complexity</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="alternativesConsidered">Alternatives Considered</label>
+                        <textarea id="alternativesConsidered" name="alternativesConsidered" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="recommendation">Recommendation *</label>
+                        <textarea id="recommendation" name="recommendation" rows="2" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Supporting Documentation Section -->
+                <div class="form-section">
+                    <h2>Supporting Documentation</h2>
+                    <div class="form-group">
+                        <label for="conceptualDrawings">Conceptual Drawings/Sketches</label>
+                        <textarea id="conceptualDrawings" name="conceptualDrawings" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="calculations">Preliminary Calculations</label>
+                        <textarea id="calculations" name="calculations" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="references">References/Research</label>
+                        <textarea id="references" name="references" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="additionalDocs">Additional Supporting Documents</label>
+                        <textarea id="additionalDocs" name="additionalDocs" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="form-section">
+                    <h2>Approval</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preparedDate">Date Prepared *</label>
+                            <input type="date" id="preparedDate" name="preparedDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reviewedDate">Date Reviewed</label>
+                            <input type="date" id="reviewedDate" name="reviewedDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="approvedBy">Approved By (Design Manager)</label>
+                            <input type="text" id="approvedBy" name="approvedBy">
+                        </div>
+                        <div class="form-group">
+                            <label for="approvedDate">Date Approved</label>
+                            <input type="date" id="approvedDate" name="approvedDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="approvalStatus">Approval Status *</label>
+                        <select id="approvalStatus" name="approvalStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="conditional">Approved with Conditions</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="conditions">Conditions (if applicable)</label>
+                        <textarea id="conditions" name="conditions" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="comments">Comments/Notes</label>
+                        <textarea id="comments" name="comments" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">Print Form</button>
+                    <button type="reset" class="btn btn-danger">Reset Form</button>
+                    <button type="submit" class="btn btn-primary">Submit Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('conceptDate').value = today;
+            document.getElementById('preparedDate').value = today;
+        });
+
+        // Form submission handling
+        document.getElementById('conceptApprovalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Basic validation
+            const requiredFields = [
+                'projectName', 'conceptId', 'conceptDate', 'preparedBy', 
+                'projectDescription', 'conceptTitle', 'conceptOverview', 
+                'designPrinciples', 'keyFeatures', 'technicalApproach', 
+                'feasibilityAssessment', 'recommendation', 'approvalStatus'
+            ];
+            
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(fieldId.replace(/([A-Z])/g, ' $1').toLowerCase());
+                    field.style.borderColor = '#f44336';
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fill in all required fields: ' + missingFields.join(', '));
+                return;
+            }
+            
+            // Form is valid - you can add your submission logic here
+            alert('Concept Approval Form submitted successfully!');
+        });
+
+        // Reset form styling when user starts typing
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            element.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
