@@ -19,8 +19,9 @@ import "../css/02025-drawing-measurement-style.css";
 // Supabase client
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
 
-// Custom chatbot import
+// Custom components
 import DrawingMeasurementChatbot from "../chatbots/02025-drawing-measurement-chatbot.js";
+import DrawingAnalysisUpload from "./02025-drawing-analysis-upload.js";
 
 const DrawingMeasurementPage = () => {
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
@@ -38,6 +39,14 @@ const DrawingMeasurementPage = () => {
     totalMeasurements: 0,
     completedMeasurements: 0,
     pendingReviews: 0
+  });
+
+  // Drawing analysis state
+  const [analysisData, setAnalysisData] = useState({
+    drawings: [],
+    specifications: [],
+    projectInfo: {},
+    measurementPrompt: "Quantity surveying BOQ"
   });
 
   // Effect for Supabase client initialization
@@ -169,6 +178,94 @@ const DrawingMeasurementPage = () => {
   const handleCreateNew = (type) => {
     setSelectedDrawing({ type, isNew: true });
     console.log(`[DrawingMeasurementPage] Creating new ${type}`);
+  };
+
+  // Drawing analysis functions
+  const canStartAnalysis = () => {
+    return analysisData.drawings.length > 0;
+  };
+
+  const handleStartAnalysis = async () => {
+    console.log("🔘 [DrawingMeasurementPage] BOQ Analysis button clicked");
+
+    if (!canStartAnalysis()) {
+      const errorMsg = "Please upload at least one drawing before starting analysis";
+      console.error("❌ [DrawingMeasurementPage] " + errorMsg);
+      alert(errorMsg);
+      return;
+    }
+
+    console.log("✅ [DrawingMeasurementPage] Analysis validation passed");
+    console.log("📊 [DrawingMeasurementPage] Current analysisData:", analysisData);
+
+    try {
+      console.log("🏷️ [DrawingMeasurementPage] Starting BOQ analysis workflow...");
+
+      // Send initial processing message to chatbot
+      const initialMessage = `## 📏 BOQ Measurement Analysis Request\n\n**Files Uploaded:**\n` +
+        analysisData.drawings.map((file, index) =>
+          `• Drawing ${index + 1}: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)\n`
+        ).join('') +
+        (analysisData.specifications.length > 0 ?
+          `**Specifications:**\n` +
+          analysisData.specifications.map((file, index) =>
+            `• Spec ${index + 1}: ${file.name}\n`
+          ).join('') : '') +
+        `\n**Project Info:**\n` +
+        (analysisData.projectInfo?.name ? `• Name: ${analysisData.projectInfo.name}\n` : '') +
+        (analysisData.projectInfo?.type ? `• Type: ${analysisData.projectInfo.type}\n` : '') +
+        `\n**Status:** Initializing BOQ measurement workflow...\n` +
+        `**Prompt:** ${analysisData.measurementPrompt}\n` +
+        `**Currency:** ${analysisData.currency || 'ZAR'}\n\n` +
+        `Please wait while the analysis processes your drawings...\n\n` +
+        `🔄 Loading BOQ measurement prompt from system...`;
+
+      console.log("📝 [DrawingMeasurementPage] Generated initial message:", initialMessage.substring(0, 200) + "...");
+
+      // Send initial message to chatbot to auto-open it
+      const chatEvent = new CustomEvent("chatbotMessage", {
+        detail: {
+          message: initialMessage,
+          type: "user",
+          source: "DrawingMeasurementPage",
+          autoOpen: true,
+          analysisData: analysisData, // Include full analysis data for chatbot
+        },
+        bubbles: true,
+      });
+
+      console.log("📡 [DrawingMeasurementPage] Dispatching custom event to chatbot:", chatEvent.detail.source);
+      document.dispatchEvent(chatEvent);
+
+      // Switch to drawing analysis tab to show progress
+      setCurrentTab("drawing-analysis");
+      console.log("🔄 [DrawingMeasurementPage] Switched to drawing-analysis tab");
+
+      // Add listener for chatbot response (for debugging)
+      const handleChatResponse = (event) => {
+        console.log("📨 [DrawingMeasurementPage] Chatbot response received:", event.detail);
+        document.removeEventListener("chatbotResponse", handleChatResponse);
+      };
+
+      document.addEventListener("chatbotResponse", handleChatResponse);
+      console.log("👂 [DrawingMeasurementPage] Listening for chatbot responses...");
+
+      // Remove listener after 30 seconds
+      setTimeout(() => {
+        document.removeEventListener("chatbotResponse", handleChatResponse);
+        console.log("🔇 [DrawingMeasurementPage] Stopped listening for responses");
+      }, 30000);
+
+      console.log("✅ [DrawingMeasurementPage] BOQ Analysis request sent successfully");
+    } catch (error) {
+      console.error("❌ [DrawingMeasurementPage] Error starting analysis:", error);
+      console.error("❌ [DrawingMeasurementPage] Error details:", {
+        message: error.message,
+        stack: error.stack,
+        analysisData: analysisData
+      });
+      alert("Error starting analysis: " + error.message);
+    }
   };
 
   // Logout handler
@@ -449,6 +546,26 @@ const DrawingMeasurementPage = () => {
             </Card>
           </Tab>
 
+          <Tab eventKey="drawing-analysis" title="Drawing Analysis">
+            <Card className="content-card">
+              <Card.Header>
+                <h4>Drawing Upload & BOQ Analysis</h4>
+              </Card.Header>
+              <Card.Body>
+                <DrawingAnalysisUpload setAnalysisData={setAnalysisData} />
+              </Card.Body>
+              <Card.Footer>
+                <Button
+                  className="template-a-button-primary"
+                  onClick={() => handleStartAnalysis()}
+                  disabled={!canStartAnalysis()}
+                >
+                  📏 Start BOQ Measurement Analysis
+                </Button>
+              </Card.Footer>
+            </Card>
+          </Tab>
+
           <Tab eventKey="reports" title="Reports">
             <Card className="content-card">
               <Card.Header>
@@ -498,7 +615,11 @@ const DrawingMeasurementPage = () => {
       </button>
 
       {/* Custom Chatbot Integration */}
-      <DrawingMeasurementChatbot />
+      <DrawingMeasurementChatbot
+        pageId="02025-drawing-measurement"
+        disciplineCode="quantity-surveying"
+        userId="d80b5d38-7edf-40eb-8037-ad65b0621b8f" // Mock userId for development - in production this would come from auth
+      />
     </div>
   );
 };

@@ -57,16 +57,7 @@
   box-shadow: 0 6px 20px rgba(255, 165, 0, 0.3);
 }
 
-.template-a-header::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-}
+/* Remove the backdrop-filter blur that causes text to appear blurry */
 
 .header-content {
   position: relative;
@@ -92,7 +83,9 @@
   font-weight: 700;
   margin-bottom: 0.5rem;
   color: var(--drawing-measurement-text);
-  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.3);
+  /* Removed text-shadow to avoid any blur effects */
+  font-style: normal;
+  text-rendering: optimizeLegibility;
 }
 
 .page-subtitle {
@@ -101,6 +94,8 @@
   opacity: 0.9;
   color: var(--drawing-measurement-text);
   line-height: 1.4;
+  font-style: normal;
+  text-rendering: optimizeLegibility;
 }
 
 /* ========================================
@@ -280,6 +275,7 @@
   position: relative;
 }
 
+/* Removed backdrop-filter to prevent text blur */
 .content-card .card-header::before {
   content: '';
   position: absolute;
@@ -287,8 +283,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .content-card .card-header h4 {

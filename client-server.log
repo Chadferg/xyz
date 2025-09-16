@@ -9,6 +9,8 @@
 <i> [webpack-dev-server] On Your Network (IPv4): http://192.168.10.179:3001/
 <i> [webpack-dev-server] Content not from webpack is served from '/Users/alistairtennant/Downloads/construct_ai-1/client/public' directory
 <i> [webpack-dev-server] 404s will fallback to '/index.html'
+<i> [webpack-dev-middleware] wait until bundle finished: /
+<i> [webpack-dev-middleware] wait until bundle finished: /
 assets by chunk 22.9 MiB (id hint: vendors)
   asset vendors-node_modules_ant-design_icons_es_icons_DeleteOutlined_js-node_modules_ant-design_icon-74caf5.js 18.4 MiB [emitted] (id hint: vendors)
   asset vendors-node_modules_mui_material_Box_Box_js-node_modules_mui_material_Button_Button_js-node_-278742.js 1.05 MiB [emitted] (id hint: vendors)
@@ -29,13 +31,13 @@ orphan modules 6.06 MiB [orphan] 4147 modules
 runtime modules 32.6 KiB 19 modules
 cacheable modules 19 MiB
   modules by path ./node_modules/ 6.78 MiB 1641 modules
-  modules by path ./src/ 11.8 MiB 461 modules
+  modules by path ./src/ 11.8 MiB 466 modules
   modules by path ../ 455 KiB
     modules by path ../node_modules/openai/ 300 KiB 78 modules
     modules by path ../node_modules/@anthropic-ai/sdk/ 126 KiB 19 modules
     ../test/test-data/email-and-docs-test-data.js 22.9 KiB [optional] [built] [code generated]
     ../node_modules/process/browser.js 5.29 KiB [built] [code generated]
   ./common/js/hooks/useLocalAgentTesting.js 971 bytes [built] [code generated]
-webpack 5.101.3 compiled successfully in 24248 ms
-(node:28869) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+webpack 5.101.3 compiled successfully in 25676 ms
+(node:93383) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)

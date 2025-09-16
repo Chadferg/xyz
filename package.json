@@ -11,6 +11,11 @@
     "test": "jest",
     "test:llm": "./test/run-llm-configuration-tests.sh",
     "test:view": "node test-view-endpoint.js",
+    "test:qa": "npm run test:syntax && npm run test:imports && npm run test:startup",
+    "test:syntax": "./scripts/validate-syntax.sh",
+    "test:imports": "node scripts/validate-imports.js",
+    "test:startup": "node scripts/test-server-startup.js",
+    "setup:qa": "./scripts/setup-qa-hooks.sh",
     "ports": "echo 'Port Status:' && netstat -an | grep LISTEN | grep -E '(3060|3001)'"
   },
   "dependencies": {

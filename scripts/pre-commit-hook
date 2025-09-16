@@ -1,0 +1,20 @@
+#!/bin/bash
+# Git Pre-commit Hook for ES Module Quality Assurance
+# Place this in .git/hooks/pre-commit and make executable
+
+echo "🔍 Running Pre-commit Quality Checks..."
+
+# Run syntax validation
+if ! ./scripts/validate-syntax.sh; then
+    echo "❌ Syntax validation failed! Fix errors before committing."
+    exit 1
+fi
+
+# Run import validation
+if ! node scripts/validate-imports.js; then
+    echo "❌ Import validation failed! Fix import paths before committing."
+    exit 1
+fi
+
+echo "✅ All pre-commit checks passed!"
+exit 0

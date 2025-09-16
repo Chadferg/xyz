@@ -705,6 +705,9 @@ This section provides a **complete reference** of all PostgreSQL tables in the s
 - [1375_FLOWISE_VECTOR_SEARCH.md](1375_FLOWISE_VECTOR_SEARCH.md) - Flowise Vector Search Integration
 - [1380_UNIFIED_FILE_UPLOADER_LANGCHAIN_INTEGRATION.md](1380_UNIFIED_FILE_UPLOADER_LANGCHAIN_INTEGRATION.md) - Unified File Uploader with LangChain Integration
 
+### 1365-1399 Range - ES Module Quality Assurance
+- **[1365_ES_MODULE_QUALITY_ASSURANCE.md](1365_ES_MODULE_QUALITY_ASSURANCE.md)** - **ES Module Quality Assurance System** - Automated validation and prevention of connectivity errors caused by syntax mistakes, import path issues, and ES module failures. Includes git hooks, validation scripts, and troubleshooting guides for preventing `ERR_CONNECTION_REFUSED` errors.
+
 ### 1400-1499 Range - CSS Architecture
 - [1400_CSS_ARCHITECTURE.md](1400_CSS_ARCHITECTURE.md) - CSS Architecture
 
