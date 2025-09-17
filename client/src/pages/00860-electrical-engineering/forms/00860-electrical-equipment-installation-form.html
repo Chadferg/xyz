@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electrical Equipment Installation Form - Electrical Engineering Department</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1c40f;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .safety-alert {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .safety-alert::before {
+            content: "⚡";
+            font-size: 1.5em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+
+        .form-section.electrical {
+            border-color: #f1c40f;
+            background: #fdfcf7;
+        }
+
+        .form-section h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdc3c7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section h2::before {
+            content: "🔌";
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #f1c40f;
+            box-shadow: 0 0 0 2px rgba(241, 196, 15, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-row-four {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .equipment-specs {
+            background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .equipment-specs h3 {
+            margin: 0 0 15px 0;
+            color: white;
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .spec-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .spec-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            margin: 8px 0;
+        }
+
+        .electrical-checklist {
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .checklist-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-left: 4px solid #f1c40f;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .checklist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .checkmark-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #f1c40f;
+            transform: scale(1.2);
+            margin-right: 5px;
+        }
+
+        .status-good {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .status-issue {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .status-na {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .testing-results {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .testing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .test-result {
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: white;
+            text-align: center;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f1c40f 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+
+        .documentation-section {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .documentation-section:hover {
+            border-color: #f1c40f;
+            background: #fffdf5;
+        }
+
+        .documentation-section input[type="file"] {
+            display: none;
+        }
+
+        .documentation-label {
+            cursor: pointer;
+            color: #f1c40f;
+            font-weight: 500;
+        }
+
+        .file-display {
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .file-item .remove-file {
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-row, .form-row-four {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .spec-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .testing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .form-actions .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
+
+            .checklist-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+
+        .status-indicator {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .voltage-indicator {
+            position: relative;
+            height: 20px;
+            background: linear-gradient(90deg, #27ae60 0%, #f39c12 50%, #e74c3c 100%);
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Electrical Equipment Installation</h1>
+            <p class="subtitle">Installation verification and compliance documentation for electrical equipment</p>
+        </div>
+
+        <div class="safety-alert">
+            <strong>ELECTRICAL SAFETY CRITICAL:</strong> All electrical installations must be performed by qualified electricians with proper lock-out/tag-out procedures. Ensure all equipment is de-energized before installation.
+        </div>
+
+        <div id="statusMessage" class="status-indicator"></div>
+
+        <form id="electricalInstallationForm">
+            <!-- Project Information -->
+            <div class="form-section fade-in">
+                <h2>Installation Project Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="projectName">Project Name *</label>
+                        <input type="text" id="projectName" name="projectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectNumber">Project Number *</label>
+                        <input type="text" id="projectNumber" name="projectNumber" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contractorName">Installation Contractor *</label>
+                        <input type="text" id="contractorName" name="contractorName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="supervisorName">Electrical Supervisor *</label>
+                        <input type="text" id="supervisorName" name="supervisorName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="installationDate">Installation Date *</label>
+                        <input type="date" id="installationDate" name="installationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="completionDate">Expected Completion</label>
+                        <input type="date" id="completionDate" name="completionDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="installationLocation">Installation Location *</label>
+                    <textarea id="installationLocation" name="installationLocation" rows="2" required placeholder="Describe the specific location where equipment is being installed"></textarea>
+                </div>
+            </div>
+
+            <!-- Equipment Information -->
+            <div class="form-section electrical fade-in">
+                <h2>Equipment Specifications</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="equipmentType">Equipment Type *</label>
+                        <select id="equipmentType" name="equipmentType" required>
+                            <option value="">Select Equipment Type</option>
+                            <option value="transformer">Transformer</option>
+                            <option value="switchgear">Switchgear/LV Panel</option>
+                            <option value="mcc">Motor Control Center</option>
+                            <option value="generator">Generator</option>
+                            <option value="ups">UPS System</option>
+                            <option value="lighting">Lighting System</option>
+                            <option value="cable">Cabling System</option>
+                            <option value="grounding">Grounding System</option>
+                            <option value="metering">Metering Equipment</option>
+                            <option value="other">Other Equipment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="equipmentMake">Manufacturer *</label>
+                        <input type="text" id="equipmentMake" name="equipmentMake" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="equipmentModel">Model Number *</label>
+                        <input type="text" id="equipmentModel" name="equipmentModel" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="serialNumber">Serial Number</label>
+                        <input type="text" id="serialNumber" name="serialNumber">
+                    </div>
+                </div>
+                <div class="form-row-four">
+                    <div class="form-group">
+                        <label for="voltageRating">Voltage Rating</label>
+                        <input type="text" id="voltageRating" name="voltageRating" placeholder="e.g., 400V">
+                    </div>
+                    <div class="form-group">
+                        <label for="currentRating">Current Rating</label>
+                        <input type="text" id="currentRating" name="currentRating" placeholder="e.g., 100A">
+                    </div>
+                    <div class="form-group">
+                        <label for="powerRating">Power Rating</label>
+                        <input type="text" id="powerRating" name="powerRating" placeholder="e.g., 50kVA">
+                    </div>
+                    <div class="form-group">
+                        <label for="frequency">Frequency</label>
+                        <select id="frequency" name="frequency">
+                            <option value="50">50 Hz</option>
+                            <option value="60">60 Hz</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Electrical Specifications -->
+            <div class="equipment-specs">
+                <h3>🔌 Electrical System Parameters</h3>
+                <div class="spec-grid">
+                    <div class="spec-item">
+                        <div>Phase System</div>
+                        <select id="phaseSystem" name="phaseSystem" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;">
+                            <option value="single">Single Phase</option>
+                            <option value="three">Three Phase</option>
+                        </select>
+                    </div>
+                    <div class="spec-item">
+                        <div>Protection Class</div>
+                        <select id="protectionClass" name="protectionClass" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;">
+                            <option value="IP20">IP20</option>
+                            <option value="IP21">IP21</option>
+                            <option value="IP54">IP54</option>
+                            <option value="IP65">IP65</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="spec-item">
+                        <div>Temperature Range</div>
+                        <input type="text" id="tempRange" name="tempRange" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;" placeholder="-10°C to +40°C">
+                    </div>
+                    <div class="spec-item">
+                        <div>Standards Compliance</div>
+                        <select id="standards" name="standards" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;">
+                            <option value="iec">IEC</option>
+                            <option value="ieee">IEEE</option>
+                            <option value="local">Local Standards</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Installation Checklist -->
+            <div class="form-section fade-in">
+                <h2>Pre-Installation Checklist</h2>
+                <div class="electrical-checklist">
+                    <!-- Foundation and Mounting -->
+                    <div class="checklist-item">
+                        <div class="checklist-header">
+                            <span>Foundation and Structural Support</span>
+                            <div class="checkmark-status">
+                                <select name="foundation_check">
+                                    <option value="na">N/A</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="completed">✓ Completed</option>
+                                    <option value="issue">⚠ Issue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="foundation_notes" rows="2" placeholder="Describe foundation inspection results, structural adequacy, leveling, and anchoring requirements"></textarea>
+                    </div>
+
+                    <!-- Power Supply -->
+                    <div class="checklist-item">
+                        <div class="checklist-header">
+                            <span>Power Supply Verification</span>
+                            <div class="checkmark-status">
+                                <select name="power_check">
+                                    <option value="na">N/A</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="completed">✓ Completed</option>
+                                    <option value="issue">⚠ Issue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="power_notes" rows="2" placeholder="Verify voltage, phase, frequency, and capacity meet equipment requirements"></textarea>
+                    </div>
+
+                    <!-- Grounding -->
+                    <div class="checklist-item">
+                        <div class="checklist-header">
+                            <span>Grounding System</span>
+                            <div class="checkmark-status">
+                                <select name="grounding_check">
+                                    <option value="na">N/A</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="completed">✓ Completed</option>
+                                    <option value="issue">⚠ Issue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="grounding_notes" rows="2" placeholder="Check earth resistance, ground rod installation, and system continuity"></textarea>
+                    </div>
+
+                    <!-- Cable Installation -->
+                    <div class="checklist-item">
+                        <div class="checklist-header">
+                            <span>Cable Routing and Termination</span>
+                            <div class="checkmark-status">
+                                <select name="cable_check">
+                                    <option value="na">N/A</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="completed">✓ Completed</option>
+                                    <option value="issue">⚠ Issue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="cable_notes" rows="2" placeholder="Verify cable sizes, termination quality, labeling, and installation standards"></textarea>
+                    </div>
+
+                    <!-- Protection Devices -->
+                    <div class="checklist-item">
+                        <div class="checklist-header">
+                            <span>Protection Devices</span>
+                            <div class="checkmark-status">
+                                <select name="protection_check">
+                                    <option value="na">N/A</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="completed">✓ Completed</option>
+                                    <option value="issue">⚠ Issue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="protection_notes" rows="2" placeholder="Check fuses, circuit breakers, relays, and coordination settings"></textarea>
+                    </div>
+
+                    <!-- Documentation -->
+                    <div class="checklist-item">
+                        <div class="checklist-header">
+                            <span>Documentation Review</span>
+                            <div class="checkmark-status">
+                                <select name="documentation_check">
+                                    <option value="na">N/A</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="completed">✓ Completed</option>
+                                    <option value="issue">⚠ Issue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="documentation_notes" rows="2" placeholder="Verify installation manuals, schematics, and compliance documentation are available"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commissioning Testing -->
+            <div class="form-section fade-in">
+                <h2>Commissioning Test Results</h2>
+                <div class="testing-results">
+                    <h3>Electrical Testing Parameters</h3>
+                    <div class="testing-grid">
+                        <div class="test-result">
+                            <div>Continuity Test</div>
+                            <select name="continuity_test" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;">
+                                <option value="na">N/A</option>
+                                <option value="passed">✓ Passed</option>
+                                <option value="failed">✗ Failed</option>
+                            </select>
+                            <input type="text" name="continuity_value" placeholder="Resistance (Ω)" style="color: black; margin-top: 5px;">
+                        </div>
+                        <div class="test-result">
+                            <div>Insulation Test</div>
+                            <select name="insulation_test" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;">
+                                <option value="na">N/A</option>
+                                <option value="passed">✓ Passed</option>
+                                <option value="failed">✗ Failed</option>
+                            </select>
+                            <input type="text" name="insulation_value" placeholder="Resistance (MΩ)" style="color: black; margin-top: 5px;">
+                        </div>
+                        <div class="test-result">
+                            <div>Earth Resistance</div>
+                            <select name="earth_test" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;">
+                                <option value="na">N/A</option>
+                                <option value="passed">✓ Passed</option>
+                                <option value="failed">✗ Failed</option>
+                            </select>
+                            <input type="text" name="earth_value" placeholder="Resistance (Ω)" style="color: black; margin-top: 5px;">
+                        </div>
+                        <div class="test-result">
+                            <div>Voltage Balance</div>
+                            <select name="voltage_test" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 120px;">
+                                <option value="na">N/A</option>
+                                <option value="passed">✓ Passed</option>
+                                <option value="failed">✗ Failed</option>
+                            </select>
+                            <input type="text" name="voltage_value" placeholder="Volts (V)" style="color: black; margin-top: 5px;">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label for="testNotes">Test Procedure Notes</label>
+                        <textarea id="testNotes" name="testNotes" rows="3" placeholder="Describe test equipment used, procedures followed, and any special conditions or adjustments made"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documentation -->
+            <div class="form-section fade-in">
+                <h2>Installation Documentation</h2>
+                <div class="documentation-section">
+                    <input type="file" id="installationDocs" name="installationDocs" multiple accept=".pdf,.doc,.docx,.jpg,.png,.xls,.xlsx">
+                    <label for="installationDocs" class="documentation-label">
+                        <i class="file-icon">📋</i>
+                        <br>
+                        <strong>Click to upload documentation</strong>
+                        <br>
+                        <small>Installation manuals, test reports, certificates, photos (Max 20MB total)</small>
+                    </label>
+                </div>
+                <div class="file-display" id="docFileList"></div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="specialConsiderations">Special Installation Considerations</label>
+                    <textarea id="specialConsiderations" name="specialConsiderations" rows="3" placeholder="Any special conditions, modifications, or unusual circumstances encountered during installation"></textarea>
+                </div>
+            </div>
+
+            <!-- Approval and Sign-off -->
+            <div class="form-section fade-in">
+                <h2>Installation Verification & Approval</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inspectorName">Installation Inspector *</label>
+                        <input type="text" id="inspectorName" name="inspectorName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inspectionDate">Inspection Date</label>
+                        <input type="date" id="inspectionDate" name="inspectionDate">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="approvalStatus">Installation Status *</label>
+                        <select id="approvalStatus" name="approvalStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="pending">Pending Review</option>
+                            <option value="approved">✓ Approved for Operation</option>
+                            <option value="conditional">Conditional Approval</option>
+                            <option value="rejected">Rejected - Modifications Required</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="approvedBy">Approved By</label>
+                        <input type="text" id="approvedBy" name="approvedBy" placeholder="Electrical Engineering Lead">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="approvalComments">Approval Comments *</label>
+                    <textarea id="approvalComments" name="approvalComments" rows="3" required placeholder="Describe any issues found, corrective actions taken, and final approval conditions"></textarea>
+                </div>
+            </div>
+
+            <!-- Safety Compliance -->
+            <div class="form-section fade-in">
+                <h2>Safety & Regulatory Compliance</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="safetyInspections">Safety Inspections Completed</label>
+                        <select id="safetyInspections" name="safetyInspections">
+                            <option value="yes">Yes - All Safety Checks Passed</option>
+                            <option value="no">No - Issues Identified</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="regulatoryCompliance">Regulatory Compliance</label>
+                        <select id="regulatoryCompliance" name="regulatoryCompliance">
+                            <option value="pending">Pending Verification</option>
+                            <option value="compliant">Compliant</option>
+                            <option value="variances">Variances Approved</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="lockoutProcedure">Lock-out/Tag-out Procedure *</label>
+                    <textarea id="lockoutProcedure" name="lockoutProcedure" rows="2" required placeholder="Describe LOTO procedures followed and verification that equipment was safely de-energized"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="safetyComments">Safety Observations</label>
+                    <textarea id="safetyComments" name="safetyComments" rows="2" placeholder="Any safety concerns

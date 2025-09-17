@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Survey Data Collection Form - Civil Engineering Department</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .survey-alert {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .survey-alert::before {
+            content: "📐";
+            font-size: 1.5em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+
+        .form-section h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdc3c7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section h2::before {
+            content: "📍";
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-row-three {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 15px;
+        }
+
+        .coordinates-section {
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .coordinates-section h4 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .coordinates-section h4::before {
+            content: "📌";
+        }
+
+        .equipment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .equipment-table th,
+        .equipment-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .equipment-table th {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .soil-samples h4 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .measurement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .measurement-item {
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: #f8f9fa;
+            text-align: center;
+        }
+
+        .measurement-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #3498db;
+            margin: 10px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+
+        .photography-section {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .photography-section:hover {
+            border-color: #27ae60;
+            background: #f1f8f1;
+        }
+
+        .photography-section input[type="file"] {
+            display: none;
+        }
+
+        .photography-label {
+            cursor: pointer;
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .photo-item {
+            position: relative;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            background: white;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .photo-item .photo-info {
+            margin-top: 8px;
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-row, .form-row-three {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .measurement-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .equipment-table {
+                font-size: 0.9em;
+            }
+
+            .form-actions .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
+        }
+
+        .status-indicator {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .weather-conditions {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .terrain-classification {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .terrain-classification h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+        .radio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: white;
+        }
+
+        .radio-item input[type="radio"] {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Site Survey Data Collection</h1>
+            <p class="subtitle">Comprehensive field survey data collection for civil engineering projects</p>
+        </div>
+
+        <div class="survey-alert">
+            <strong>Field Survey Protocol:</strong> Ensure all measurements are taken using calibrated equipment and follow standard surveying procedures. Three independent readings recommended for critical measurements.
+        </div>
+
+        <div id="statusMessage" class="status-indicator"></div>
+
+        <form id="surveyCollectionForm">
+            <!-- Project Information -->
+            <div class="form-section fade-in">
+                <h2>Project Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="projectName">Project Name *</label>
+                        <input type="text" id="projectName" name="projectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectNumber">Project Number *</label>
+                        <input type="text" id="projectNumber" name="projectNumber" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="surveyDate">Survey Date *</label>
+                        <input type="date" id="surveyDate" name="surveyDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="surveyTime">Survey Time *</label>
+                        <input type="time" id="surveyTime" name="surveyTime" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="surveyorName">Surveyor Name *</label>
+                        <input type="text" id="surveyorName" name="surveyorName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="weatherConditions">Weather Conditions</label>
+                        <select id="weatherConditions" name="weatherConditions">
+                            <option value="">Select Conditions</option>
+                            <option value="clear">Clear/Sunny</option>
+                            <option value="partly-cloudy">Partly Cloudy</option>
+                            <option value="overcast">Overcast</option>
+                            <option value="light-rain">Light Rain</option>
+                            <option value="heavy-rain">Heavy Rain</option>
+                            <option value="windy">Windy</option>
+                            <option value="foggy">Foggy/Mist</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="siteDescription">Site Description *</label>
+                    <textarea id="siteDescription" name="siteDescription" rows="3" required placeholder="Describe the survey site location, boundaries, and notable features"></textarea>
+                </div>
+            </div>
+
+            <!-- Weather and Environmental Conditions -->
+            <div class="weather-conditions">
+                <h3>📊 Environmental Conditions</h3>
+                <div class="form-row-three">
+                    <div class="measurement-item">
+                        <div>Temperature</div>
+                        <input type="number" id="temperature" name="temperature" step="0.1" placeholder="°C">
+                        <div class="measurement-value" id="tempDisplay">0°C</div>
+                    </div>
+                    <div class="measurement-item">
+                        <div>Humidity</div>
+                        <input type="number" id="humidity" name="humidity" min="0" max="100" step="1" placeholder="%">
+                        <div class="measurement-value" id="humidityDisplay">0%</div>
+                    </div>
+                    <div class="measurement-item">
+                        <div>Wind Speed</div>
+                        <input type="number" id="windSpeed" name="windSpeed" step="0.1" placeholder="km/h">
+                        <div class="measurement-value" id="windDisplay">0 km/h</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Survey Stations and Measurements -->
+            <div class="form-section fade-in">
+                <h2>Survey Stations & Control Points</h2>
+                <div class="coordinates-section">
+                    <h4>Control Point Coordinates</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="controlPoint">Control Point Reference *</label>
+                            <input type="text" id="controlPoint" name="controlPoint" required placeholder="e.g., CP-001, BM-1">
+                        </div>
+                        <div class="form-group">
+                            <label for="coordinateSystem">Coordinate System *</label>
+                            <select id="coordinateSystem" name="coordinateSystem" required>
+                                <option value="">Select System</option>
+                                <option value="utm">UTM (Universal Transverse Mercator)</option>
+                                <option value="wgs84">WGS84 (GPS Coordinates)</option>
+                                <option value="local">Local Grid System</option>
+                                <option value="cassini">Cassini Grid</option>
+                                <option value="transverse">Transverse Mercator</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row-three">
+                        <div class="form-group">
+                            <label for="easting">Easting (X) *</label>
+                            <input type="number" id="easting" name="easting" step="0.001" required placeholder="X coordinate">
+                        </div>
+                        <div class="form-group">
+                            <label for="northing">Northing (Y) *</label>
+                            <input type="number" id="northing" name="northing" step="0.001" required placeholder="Y coordinate">
+                        </div>
+                        <div class="form-group">
+                            <label for="elevation">Elevation (Z) *</label>
+                            <input type="number" id="elevation" name="elevation" step="0.01" required placeholder="Height above datum">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coordinates-section">
+                    <h4>Measurement Equipment Used</h4>
+                    <table class="equipment-table">
+                        <thead>
+                            <tr>
+                                <th>Equipment Type</th>
+                                <th>Make/Model</th>
+                                <th>Serial Number</th>
+                                <th>Calibration Due</th>
+                            </tr>
+                        </thead>
+                        <tbody id="equipmentTableBody">
+                            <tr>
+                                <td>
+                                    <select name="equipment[0][type]">
+                                        <option value="">Select Type</option>
+                                        <option value="total-station">Total Station</option>
+                                        <option value="gps">GPS Receiver</option>
+                                        <option value="level">Leveling Equipment</option>
+                                        <option value="theodolite">Theodolite</option>
+                                        <option value="measuring-tape">Measuring Tape</option>
+                                        <option value="laser">Laser Distance Meter</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="equipment[0][model]" placeholder="Brand/Model"></td>
+                                <td><input type="text" name="equipment[0][serial]" placeholder="Serial #"></td>
+                                <td><input type="date" name="equipment[0][calibration]"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn btn-secondary" onclick="addEquipmentRow()" style="margin-top: 10px;">Add Equipment</button>
+                </div>
+            </div>
+
+            <!-- Terrain and Topography -->
+            <div class="form-section fade-in">
+                <h2>Terrain Analysis & Topography</h2>
+                <div class="terrain-classification">
+                    <h4>Terrain Classification</h4>
+                    <div class="radio-grid">
+                        <div class="radio-item">
+                            <input type="radio" id="flat" name="terrainType" value="flat">
+                            <label for="flat">Flat/Open Terrain</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="rolling" name="terrainType" value="rolling">
+                            <label for="rolling">Rolling Hills</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="mountainous" name="terrainType" value="mountainous">
+                            <label for="mountainous">Mountainous</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="urban" name="terrainType" value="urban">
+                            <label for="urban">Urban/Developed</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="forest" name="terrainType" value="forest">
+                            <label for="forest">Forested</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="wetland" name="terrainType" value="wetland">
+                            <label for="wetland">Wetland/Marsh</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="surfaceType">Surface Type *</label>
+                        <select id="surfaceType" name="surfaceType" required>
+                            <option value="">Select Surface</option>
+                            <option value="soil">Natural Soil</option>
+                            <option value="rock">Bedrock/Rock</option>
+                            <option value="gravel">Gravel/Sand</option>
+                            <option value="concrete">Concrete</option>
+                            <option value="asphalt">Asphalt</option>
+                            <option value="vegetation">Dense Vegetation</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="slopeCategory">Slope Category</label>
+                        <select id="slopeCategory" name="slopeCategory">
+                            <option value="">Select Category</option>
+                            <option value="flat">Flat (0-5°)</option>
+                            <option value="gentle">Gentle (5-15°)</option>
+                            <option value="moderate">Moderate (15-30°)</option>
+                            <option value="steep">Steep (30-45°)</option>
+                            <option value="severe">Severe (>45°)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="topographyNotes">Topography Observations</label>
+                    <textarea id="topographyNotes" name="topographyNotes" rows="4" placeholder="Describe terrain features, drainage patterns, natural features, obstacles, etc."></textarea>
+                </div>
+            </div>
+
+            <!-- Soil Investigation -->
+            <div class="form-section fade-in">
+                <h2>Soil Investigation & Samples</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="soilSampling">Soil Sampling Method *</label>
+                        <select id="soilSampling" name="soilSampling" required>
+                            <option value="">Select Method</option>
+                            <option value="hand-auger">Hand Auger</option>
+                            <option value="power-auger">Power Auger</option>
+                            <option value="drill-rig">Drill Rig/Coring</option>
+                            <option value="test-pit">Test Pit/Exacvation</option>
+                            <option value="cone-penetration">Cone Penetration Testing</option>
+                            <option value="dynamic-probe">Dynamic Probing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="samplingDepth">Sampling Depth (m) *</label>
+                        <input type="number" id="samplingDepth" name="samplingDepth" step="0.1" required placeholder="Depth in meters">
+                    </div>
+                </div>
+
+                <div class="soil-samples">
+                    <h4>Soil Classification</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sampleId">Sample ID</label>
+                            <input type="text" id="sampleId" name="sampleId" placeholder="e.g., BH-1, TP-1">
+                        </div>
+                        <div class="form-group">
+                            <label for="uscClassification">USCS Classification</label>
+                            <select id="uscClassification" name="uscClassification">
+                                <option value="">Select Classification</option>
+                                <option value="gw">GW - Well-graded Gravel</option>
+                                <option value="gp">GP - Poorly-graded Gravel</option>
+                                <option value="gm">GM - Silty Gravel</option>
+                                <option value="gc">GC - Clayey Gravel</option>
+                                <option value="sw">SW - Well-graded Sand</option>
+                                <option value="sp">SP - Poorly-graded Sand</option>
+                                <option value="sm">SM - Silty Sand</option>
+                                <option value="sc">SC - Clayey Sand</option>
+                                <option value="ml">ML - Sandy Silt</option>
+                                <option value="cl">CL - Lean Clay</option>
+                                <option value="ol">OL - Organic Silt</option>
+                                <option value="mh">MH - Elastic Silt</option>
+                                <option value="ch">CH - Fat Clay</option>
+                                <option value="oh">OH - Organic Clay</option>
+                                <option value="pt">PT - Peat</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="coordinates-section">
+                        <h4>Groundwater Observations</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="waterTableDepth">Water Table Depth (m)</label>
+                                <input type="number" id="waterTableDepth" name="waterTableDepth" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="groundwaterCondition">Groundwater Condition</label>
+                                <select id="groundwaterCondition" name="groundwaterCondition">
+                                    <option value="">Select Condition</option>
+                                    <option value="dry">Dry - No groundwater</option>
+                                    <option value="moist">Moist</option>
+                                    <option value="wet">Wet/Saturated</option>
+                                    <option value="flowing">Flowing Water</option>
+                                    <option value="artesian">Artesian Pressure</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="soilObservations">Soil Investigation Notes</label>
+                    <textarea id="soilObservations" name="soilObservations" rows="4" placeholder="Describe soil conditions, color, moisture content, odor, inclusions, and other observations"></textarea>
+                </div>
+            </div>
+
+            <!-- Photographic Documentation -->
+            <div class="form-section fade-in">
+                <h2>Photographic Documentation</h2>
+                <div class="photography-section">
+                    <input type="file" id="surveyPhotos" name="surveyPhotos" multiple accept="image/*">
+                    <label for="surveyPhotos" class="photography-label">
+                        <i class="photo-icon">📷</i>
+                        <br>
+                        <strong>Click to add photos</strong>
+                        <br>
+                        <small>Supported formats: JPG, PNG, GIF (Max 10 photos, 5MB each)</small>
+                    </label>
+                </div>
+                <div class="photo-grid" id="photoGrid"></div>
+
+                <div class="form-group">
+                    <label for="photoDescription">Photo Descriptions</label>
+                    <textarea id="photoDescription" name="photoDescription" rows="3" placeholder="Describe what each photo shows (e.g., 'North view of site', 'Close-up of soil sample', etc.)"></textarea>
+                </div>
+            </div>
+
+            <!-- Quality Control -->
+            <div class="form-section fade-in">
+                <h2>Quality Control & Verification</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="accuracyRequired">Required Accuracy</label>
+                        <select id="accuracyRequired" name="accuracyRequired">
+                            <option value="">Select Accuracy Level</option>
+                            <option value="survey">Survey Grade (±1mm)</option>
+                            <option value="engineering">Engineering Grade (±5mm)</option>
+                            <option value="preliminary">Preliminary (±25mm)</option>
+                            <option value="reconnaissance">Reconnaissance (±100mm)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="controlPoints">Control Points Used</label>
+                        <input type="text" id="controlPoints" name="controlPoints" placeholder="Reference control points">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="benchmarkEstablished">Benchmark Established</label>
+                        <select id="benchmarkEstablished" name="benchmarkEstablished">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="redundantMeasurements">Redundant Measurements Taken</label>
+                        <select id="redundantMeasurements" name="redundantMeasurements">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="qualityNotes">Quality Control Notes</label>
+                    <textarea id="qualityNotes" name="qualityNotes" rows="3" placeholder="Notes about measurement accuracy, calibration checks, and quality procedures followed"></textarea>
+                </div>
+            </div>
+
+            <!-- Summary and Recommendations -->
+            <div class="form-section fade-in">
+                <h2>Survey Summary & Recommendations</h2>
+                <div class="form-group">
+                    <label for="surveyObjectives">Survey Objectives Achievement</label>
+                    <textarea id="surveyObjectives" name="surveyObjectives" rows="3" required placeholder="Describe how well the survey objectives were met and any limiting factors"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="additionalSurvey">Additional Survey Requirements</label>
+                    <textarea id="additionalSurvey" name="additionalSurvey" rows="3" placeholder="Any additional surveying or investigation work required"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dataProcessing">Data Processing Requirements</label>
+                        <textarea id="dataProcessing" name="dataProcessing" rows="2" placeholder="Any special processing or analysis required"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="followUpDate">Follow-up Survey Date</label>
+                        <input type="date" id="followUpDate" name="followUpDate">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="overallComments">Overall Comments</label>
+                    <textarea id="overallComments" name="overallComments" rows="3" placeholder="Any additional comments or observations about the survey"></textarea>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Submit Survey Data</span>
+                </button>
+                <button type="button" class="btn btn-success" onclick="exportSurvey()">
+                    Export Survey Report
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                    Clear Form
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="printForm()">
+                    Print Survey
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('surveyDate').value = today;
+
+            const currentUser = localStorage.getItem('currentUser') || 'Surveyor';
+            document.getElementById('surveyorName').value = currentUser;
+
+            // Set default time if not set
+            const now = new Date();
+            const timeString = now.toTimeString().substring(0, 5);
+            if (!document.getElementById('surveyTime').value) {
+                document.getElementById('surveyTime').value = timeString;
+            }
+
+            // Measurement value updates
+            document.getElementById('temperature').addEventListener('input', function() {
+                document.getElementById('tempDisplay').textContent = this.value ? this.value + '°C' : '0°C';
+            });
+
+            document.getElementById('humidity').addEventListener('input', function() {
+                document.getElementById('humidityDisplay').textContent = this.value ? this.value + '%' : '0%';
+            });
+
+            document.getElementById('windSpeed').addEventListener('input', function() {
+                document.getElementById('windDisplay').textContent = this.value ? this.value + ' km/h' : '0 km/h';
+            });
+        });
+
+        // Add equipment row function
+        function addEquipmentRow() {
+            const tbody = document.getElementById('equipmentTableBody');
+            const rowCount = tbody.children.length;
+            const newRow = document.createElement('tr');
+
+            newRow.innerHTML = `
+                <td>
+                    <select name="equipment[${rowCount}][type]">
+                        <option value="">Select Type</option>
+                        <option value="total-station">Total Station</option>
+                        <option value="gps">GPS Receiver</option>
+                        <option value="level">Leveling Equipment</option>
+                        <option value="theodolite">Theodolite</option>
+                        <option value="measuring-tape">Measuring Tape</option>
+                        <option value="laser">Laser Distance Meter</option>
+                    </select>
+                </td>
+                <td><input type="text" name="equipment[${rowCount}][model]" placeholder="Brand/Model"></td>
+                <td><input type="text" name="equipment[${rowCount}][serial]" placeholder="Serial #"></td>
+                <td><input type="date" name="equipment[${rowCount}][calibration]"></td>
+            `;
+
+            tbody.appendChild(newRow);
+        }
+
+        // Photo upload handler
+        document.getElementById('surveyPhotos').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            const photoGrid = document.getElementById('photoGrid');
+
+            // Clear previous photos
+            photoGrid.innerHTML = '';
+
+            // Validate file count and sizes
+            const maxFiles = 10;
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            if (files.length > maxFiles) {
+                showStatus(`Maximum ${maxFiles} photos allowed`, 'error');
+                e.target.value = '';
+                return;
+            }
+
+            const oversizedFiles = files.filter(file => file.size > maxSize);
+            if (oversizedFiles.length > 0) {
+                showStatus('Some files exceed 5MB limit. Please choose smaller files.', 'error');
+                return;
+            }
+
+            // Display photos
+            files.forEach((file, index) => {
+                const photoItem = document.createElement('div');
+                photoItem.className = 'photo-item';
+                photoItem.innerHTML = `
+                    <img src="${URL.createObjectURL(file)}" alt="Survey photo ${index + 1}">
+                    <div class="photo-info">
+                        <div><strong>${file.name}</strong></div>
+                        <div>${(file.size / 1024 / 1024).toFixed(1)} MB</div>
+                    </div>
+                `;
+                photoGrid.appendChild(photoItem);
+            });
+        });
+
+        document.getElementById('surveyCollectionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+            let missingFields = [];
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(field.name || field.id);
+                    field.style.borderColor = '#e74c3c';
+                } else {
+                    field.style.borderColor = '#bdc3c7';
+                }
+            });
+
+            if (!isValid) {
+                showStatus(`Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                return;
+            }
+
+            const submitBtn = document.querySelector('#submitText');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting Survey Data...';
+
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                showStatus('Survey data submitted successfully!', 'success');
+
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('photoGrid').innerHTML = '';
+                    document.getElementById('statusMessage').style.display = 'none';
+                    // Reset measurement displays
+                    document.getElementById('tempDisplay').textContent = '0°C';
+                    document.getElementById('humidityDisplay').textContent = '0%';
+                    document.getElementById('windDisplay').textContent = '0 km/h';
+                }, 2000);
+            }, 2000);
+        });
+
+        function exportSurvey() {
+            const formData = new FormData(document.getElementById('surveyCollectionForm'));
+            let report = 'SITE SURVEY DATA COLLECTION REPORT\n\n';
+
+            report += 'PROJECT INFORMATION:\n';
+            report += `Project Name: ${formData.get('projectName') || 'N/A'}\n`;
+            report += `Project Number: ${formData.get('projectNumber') || 'N/A'}\n`;
+            report += `Survey Date: ${formData.get('surveyDate') || 'N/A'}\n`;
+            report += `Surveyor: ${formData.get('surveyorName') || 'N/A'}\n\n`;
+
+            report += 'COORDINATION DATA:\n';
+            report += `Control Point: ${formData.get('controlPoint') || 'N/A'}\n`;
+            report += `Easting: ${formData.get('easting') || 'N/A'}\n`;
+            report += `Northing: ${formData.get('northing') || 'N/A'}\n`;
+            report += `Elevation: ${formData.get('elevation') || 'N/A'}\n\n`;
+
+            report += 'SURVEY OBSERVATIONS:\n';
+            report += `Terrain Type: ${formData.get('terrainType') || 'N/A'}\n`;
+            report += `Surface Type: ${formData.get('surfaceType') || 'N/A'}\n`;
+            report += `Weather: ${formData.get('weatherConditions') || 'N/A'}\n`;
+
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `survey-report-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showStatus('Survey report exported successfully!', 'success');
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the form? All data will be lost.')) {
+                document.getElementById('surveyCollectionForm').reset();
+                document.getElementById('photoGrid').innerHTML = '';
+                document.getElementById('statusMessage').style.display = 'none';
+                // Reset measurement displays
+                document.getElementById('tempDisplay').textContent = '0°C';
+                document.getElementById('humidityDisplay').textContent = '0%';
+                document.getElementById('windDisplay').textContent = '0 km/h';
+            }
+        }
+
+        function printForm() {
+            window.print();
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-indicator ${type}`;
+            statusDiv.style.display = 'block';
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

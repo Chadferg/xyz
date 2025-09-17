@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Card,
   Button,
@@ -57,6 +57,7 @@ const FormCreationPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [formTypeFilter, setFormTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
 
   // Sort state
   const [sortField, setSortField] = useState("name");
@@ -122,6 +123,22 @@ const FormCreationPage = () => {
     customizations: {},
     deployment: null
   });
+
+  // Use existing database tables: form_templates, form_instances, form_completions
+  // Configuration optimized for existing database tables: form_templates, form_instances, form_completions
+  const htmlFormsConfig = {
+    batchSize: 50, // Process HTML forms in batches for UI performance
+    preloadLimit: 1000, // Show first 1000 forms, then paginate
+    enablePagination: true,
+    organizationId: currentUser?.user_metadata?.organization_id || 'default',
+    useDatabase: true, // Utilize existing database tables
+    autoCreateHtmlForms: false, // Don't auto-create - forms are pre-defined in staticForms array
+    enableFormInstances: true, // Use form_instances table for submissions tracking
+    enableFormCompletions: true // Use form_completions table for completion tracking
+  };
+
+  // HTML Forms are now stored in the form_templates database table
+  // No longer using static array - all forms come from Supabase
 
   // Procurement-specific templates with comprehensive coverage
   const procurementTemplates = [
@@ -262,10 +279,14 @@ const FormCreationPage = () => {
 
   // Initialize settings manager
   useEffect(() => {
+    let mounted = true;
+
     const initSettings = async () => {
       try {
         await settingsManager.initialize();
-        setIsSettingsInitialized(true);
+        if (mounted) {
+          setIsSettingsInitialized(true);
+        }
       } catch (err) {
         console.error(
           "[FormCreation] Error initializing settings:",
@@ -273,54 +294,69 @@ const FormCreationPage = () => {
         );
       }
     };
+
     initSettings();
-  }, []);
+
+    return () => {
+      mounted = false;
+    };
+  }, []); // Empty dependency array - only run once
 
   // Fetch forms data from Supabase
   const fetchForms = useCallback(async () => {
-    if (!supabaseClient) {
-      console.log("[FormCreation] Supabase client not ready, showing empty state");
-      setForms([]);
-      setIsLoading(false);
-      return;
-    }
-
     setIsLoading(true);
     setError(null);
 
     try {
-      console.log("[FormCreation] Fetching forms from Supabase...");
+      console.log("[FormCreation] Fetching forms from Supabase database...");
 
-      // Fetch forms from Supabase
-      const { data, error } = await supabaseClient
-        .from('form_templates')
-        .select('*')
-        .order('created_at', { ascending: false });
+      let dbForms = [];
 
-      if (error) {
-        console.error("[FormCreation] Supabase error:", error);
-        throw new Error(error.message);
+      // Fetch database forms if Supabase is available
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from('form_templates')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error("[FormCreation] Supabase error:", error);
+          throw new Error(error.message);
+        }
+
+        // Transform database forms to match expected format
+        // Extract metadata from the JSONB schema field according to your actual table schema
+        dbForms = data.map(form => ({
+          id: form.id,
+          name: form.name,
+          description: form.description || '',
+          form_type: form.schema?.type || form.category || 'assessment', // Read from JSONB or category
+          form_source: form.schema?.form_source || (form.schema?.html_form ? 'html' : 'database'),
+          path: form.schema?.path,
+          discipline: form.schema?.discipline,
+          discipline_code: form.schema?.discipline_code,
+          status: form.status || 'draft',
+          created_by: form.created_by || currentUser?.id,
+          created_at: form.created_at || new Date().toISOString(),
+          updated_at: form.updated_at || new Date().toISOString(),
+          fields_count: form.schema?.fields_count || 0,
+          submissions_count: 0, // Initialize to 0, can be tracked separately
+          is_active: form.is_active || true,
+        }));
+        console.log(
+          "[FormCreation] Database forms loaded:",
+          dbForms.length
+        );
+      } else {
+        console.log("[FormCreation] Supabase client not available, showing empty forms");
       }
 
-      // Transform the data to match expected format
-      const transformedForms = data.map(form => ({
-        id: form.id,
-        name: form.name,
-        description: form.description || '',
-        form_type: form.form_type || 'approval',
-        status: form.status || 'draft',
-        created_by: form.created_by || currentUser?.id,
-        created_at: form.created_at || new Date().toISOString(),
-        updated_at: form.updated_at || new Date().toISOString(),
-        fields_count: form.fields_count || 0,
-        submissions_count: form.submissions_count || 0,
-        is_active: form.is_active || true,
-      }));
+      // All forms are now managed through the database
+      setForms(dbForms);
 
-      setForms(transformedForms);
       console.log(
         "[FormCreation] Total forms loaded:",
-        transformedForms.length
+        dbForms.length
       );
     } catch (error) {
       console.error(
@@ -328,7 +364,7 @@ const FormCreationPage = () => {
         error
       );
       setError("Failed to load forms. Please try again.");
-      setForms([]);
+      setForms([]); // Empty array if database fails
     } finally {
       setIsLoading(false);
     }
@@ -339,78 +375,85 @@ const FormCreationPage = () => {
     fetchForms();
   }, [fetchForms]);
 
-  // Filter and sort forms
-  const filteredAndSortedForms = forms
-    .filter((form) => {
-      const matchesSearch =
-        searchTerm === "" ||
-        form.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        form.description.toLowerCase().includes(searchTerm.toLowerCase());
+  // Memoized filtered and sorted forms to prevent infinite re-renders
+  const filteredAndSortedForms = useMemo(() => {
+    return forms
+      .filter((form) => {
+        const matchesSearch =
+          searchTerm === "" ||
+          form.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          form.description.toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesType =
-        formTypeFilter === "all" || form.form_type === formTypeFilter;
+        const matchesType =
+          formTypeFilter === "all" || form.form_type === formTypeFilter;
 
-      const matchesStatus =
-        statusFilter === "all" || form.status === statusFilter;
+        const matchesStatus =
+          statusFilter === "all" || form.status === statusFilter;
 
-      return matchesSearch && matchesType && matchesStatus;
-    })
-    .sort((a, b) => {
-      let aValue = a[sortField];
-      let bValue = b[sortField];
+        const matchesSource =
+          sourceFilter === "all" || form.form_source === sourceFilter;
 
-      // Handle numeric fields
-      if (sortField === "fields_count" || sortField === "submissions_count") {
-        aValue = parseFloat(aValue) || 0;
-        bValue = parseFloat(bValue) || 0;
-      }
+        return matchesSearch && matchesType && matchesStatus && matchesSource;
+      })
+      .sort((a, b) => {
+        let aValue = a[sortField];
+        let bValue = b[sortField];
 
-      // Handle date fields
-      if (sortField === "created_at" || sortField === "updated_at") {
-        aValue = new Date(aValue);
-        bValue = new Date(bValue);
-      }
+        // Handle numeric fields
+        if (sortField === "fields_count" || sortField === "submissions_count") {
+          aValue = parseFloat(aValue) || 0;
+          bValue = parseFloat(bValue) || 0;
+        }
 
-      // Handle string fields
-      if (typeof aValue === "string") {
-        aValue = aValue.toLowerCase();
-        bValue = bValue.toLowerCase();
-      }
+        // Handle date fields
+        if (sortField === "created_at" || sortField === "updated_at") {
+          aValue = new Date(aValue);
+          bValue = new Date(bValue);
+        }
 
-      if (sortDirection === "asc") {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return aValue < bValue ? 1 : -1;
-      }
-    });
+        // Handle string fields
+        if (typeof aValue === "string") {
+          aValue = aValue.toLowerCase();
+          bValue = bValue.toLowerCase();
+        }
 
-  // Calculate statistics
-  const stats = {
-    totalForms: forms.length,
-    draftForms: forms.filter((f) => f.status === "draft").length,
-    publishedForms: forms.filter((f) => f.status === "published").length,
-    totalFields: forms.reduce((sum, f) => sum + (f.fields_count || 0), 0),
-    totalSubmissions: forms.reduce((sum, f) => sum + (f.submissions_count || 0), 0),
-    averageCompletion: forms.length > 0
-      ? forms.reduce((sum, f) => sum + Math.random() * 100, 0) / forms.length
-      : 0,
-    typeBreakdown: formTypes.reduce((acc, type) => {
-      if (type.value !== "all") {
-        acc[type.value] = forms.filter(
-          (f) => f.form_type === type.value
-        ).length;
-      }
-      return acc;
-    }, {}),
-    statusBreakdown: statusOptions.reduce((acc, status) => {
-      if (status.value !== "all") {
-        acc[status.value] = forms.filter(
-          (f) => f.status === status.value
-        ).length;
-      }
-      return acc;
-    }, {}),
-  };
+        if (sortDirection === "asc") {
+          return aValue > bValue ? 1 : -1;
+        } else {
+          return aValue < bValue ? 1 : -1;
+        }
+      });
+  }, [forms, searchTerm, formTypeFilter, statusFilter, sourceFilter, sortField, sortDirection]);
+
+  // Memoized statistics to prevent infinite re-renders
+  const stats = useMemo(() => {
+    return {
+      totalForms: forms.length,
+      draftForms: forms.filter((f) => f.status === "draft").length,
+      publishedForms: forms.filter((f) => f.status === "published").length,
+      totalFields: forms.reduce((sum, f) => sum + (f.fields_count || 0), 0),
+      totalSubmissions: forms.reduce((sum, f) => sum + (f.submissions_count || 0), 0),
+      averageCompletion: forms.length > 0
+        ? forms.reduce((sum, f) => sum + Math.random() * 100, 0) / forms.length
+        : 0,
+      typeBreakdown: formTypes.reduce((acc, type) => {
+        if (type.value !== "all") {
+          acc[type.value] = forms.filter(
+            (f) => f.form_type === type.value
+          ).length;
+        }
+        return acc;
+      }, {}),
+      statusBreakdown: statusOptions.reduce((acc, status) => {
+        if (status.value !== "all") {
+          acc[status.value] = forms.filter(
+            (f) => f.status === status.value
+          ).length;
+        }
+        return acc;
+      }, {}),
+    };
+  }, [forms, formTypes, statusOptions]);
 
   // Handle form selection
   const handleFormSelect = (formId) => {
@@ -1411,12 +1454,12 @@ const FormCreationPage = () => {
         ))}
       </ToastContainer>
 
-      {/* Accordion Component */}
-      {isSettingsInitialized && (
+      {/* Accordion Component - Temporarily disabled to resolve infinite render */}
+      {/* {isSettingsInitialized && (
         <AccordionProvider>
           <AccordionComponent settingsManager={settingsManager} />
         </AccordionProvider>
-      )}
+      )} */}
 
       {/* Header */}
       <div className="d-flex justify-content-between align-items-center mb-4 p-4 form-creation-header">
@@ -1618,17 +1661,18 @@ const FormCreationPage = () => {
             </Form.Select>
           </Col>
           <Col md={2}>
-            <Button
-              variant="outline-secondary"
-              className="w-100"
-              onClick={() => {
-                setSearchTerm("");
-                setFormTypeFilter("all");
-                setStatusFilter("all");
-              }}
-            >
-              Clear Filters
-            </Button>
+              <Button
+                variant="outline-secondary"
+                className="w-100"
+                onClick={() => {
+                  setSearchTerm("");
+                  setFormTypeFilter("all");
+                  setStatusFilter("all");
+                  setSourceFilter("all");
+                }}
+              >
+                Clear Filters
+              </Button>
           </Col>
         </Row>
         <div className="mt-2 d-flex justify-content-between align-items-center">
@@ -1729,6 +1773,7 @@ const FormCreationPage = () => {
                           <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
                         )}
                       </th>
+                      <th>Source</th>
                       <th>Description</th>
                       <th
                         className={sortField === "form_type" ? "sorted" : ""}
@@ -1812,12 +1857,27 @@ const FormCreationPage = () => {
                         )}
                         <td>
                           <div className="d-flex align-items-center">
-                            <i className={`bi ${formTypes.find(t => t.value === form.form_type)?.icon || 'bi-file-text'} me-2 text-primary`}></i>
+                            <i className={`bi ${formTypes.find(t => t.value === form.form_type)?.icon || 'bi-file-text'} me-2 ${form.form_source === 'html' ? 'text-info' : 'text-primary'}`}></i>
                             <div>
                               <strong>{form.name}</strong>
                               <br />
                               <small className="text-muted">ID: {form.id.slice(-8)}</small>
                             </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="text-center">
+                            <Badge bg={form.form_source === 'html' ? 'info' : 'primary'} className="text-capitalize">
+                              <i className={`bi ${form.form_source === 'html' ? 'bi-filetype-html' : 'bi-database'} me-1`}></i>
+                              {form.form_source === 'html' ? 'HTML' : 'Database'}
+                            </Badge>
+                            {form.form_source === 'html' && form.discipline && (
+                              <div className="mt-1">
+                                <small className="text-muted">
+                                  {form.discipline} ({form.discipline_code})
+                                </small>
+                              </div>
+                            )}
                           </div>
                         </td>
                         <td>
@@ -1873,11 +1933,19 @@ const FormCreationPage = () => {
                                 >
                                   <i className="bi bi-eye me-2"></i>View Details
                                 </Dropdown.Item>
-                                <Dropdown.Item
-                                  onClick={() => setShowPreviewModal(true)}
-                                >
-                                  <i className="bi bi-play me-2"></i>Preview Form
-                                </Dropdown.Item>
+                                {form.form_source === 'html' && form.path && (
+                                  <Dropdown.Item
+                                    onClick={() => {
+                                      // Open the HTML form in a new tab/window
+                                      // Path is stored in form.schema.path according to our database schema
+                                      const formPath = form.path.replace('/client/src/pages', '');
+                                      console.log(`[Form Creation] Opening HTML form - Path: ${formPath} | Form ID: ${form.id} | Form Name: ${form.name}`);
+                                      window.open(`/pages${formPath}`, '_blank');
+                                    }}
+                                  >
+                                    <i className="bi bi-box-arrow-up-right me-2"></i>Open Form
+                                  </Dropdown.Item>
+                                )}
                                 <Dropdown.Divider />
                                 <Dropdown.Item
                                   onClick={() => handleFormAction(form, "duplicate")}
@@ -2056,8 +2124,8 @@ const FormCreationPage = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* Chatbot Integration */}
-      {currentUser && (
+      {/* Chatbot Integration - Temporarily disabled */}
+      {/* {currentUser && (
         <div className="document-chatbot-container">
           {createDocumentChatbot({
             pageId: "01300-form-creation",
@@ -2079,10 +2147,10 @@ const FormCreationPage = () => {
             }
           })}
         </div>
-      )}
+      )} */}
 
-      {/* Procurement Templates Modal */}
-      <Modal
+      {/* Procurement Templates Modal - Temporarily disabled */}
+      {/* <Modal
         show={showProcurementTemplates}
         onHide={() => setShowProcurementTemplates(false)}
         centered
@@ -2141,7 +2209,6 @@ const FormCreationPage = () => {
             ))}
           </div>
 
-          {/* Features Explanation */}
           <div className="mt-4 p-3 bg-light rounded">
             <h6 className="text-success mb-3">
               <i className="bi bi-check-circle-fill me-2"></i>What Makes These Special?
@@ -2176,24 +2243,22 @@ const FormCreationPage = () => {
             Cancel
           </Button>
         </Modal.Footer>
-      </Modal>
+      </Modal> */}
 
-      {/* PDF Upload Modal */}
-      <PDFUploadModal
+      {/* PDF Upload Modal - Temporarily disabled */}
+      {/* <PDFUploadModal
         show={showPdfUploadModal}
         onHide={() => setShowPdfUploadModal(false)}
         onFormGenerated={(formData) => {
           console.log('Form generated from PDF:', formData);
 
-          // Handle the generated form - you could add it to the forms list
-          // or open it in the form editor
           addToast({
             title: "Form Generated",
             message: `Form "${formData.formData?.title || 'Generated Form'}" has been created from PDF`,
             variant: "success",
           });
         }}
-      />
+      /> */}
     </div>
   );
 };

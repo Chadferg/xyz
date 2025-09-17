@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architectural Drawing Submission Form - Architectural Department</title>
+    <style>
+        /* Form container and layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        /* Form sections */
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+
+        .form-section h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        /* Form groups */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Two-column layout */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+
+        /* File upload styling */
+        .file-upload-section {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease;
+        }
+
+        .file-upload-section:hover {
+            border-color: #3498db;
+        }
+
+        .file-upload-section input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-label {
+            cursor: pointer;
+            color: #3498db;
+            font-weight: 500;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .form-actions .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
+        }
+
+        /* Status indicators */
+        .status-indicator {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        /* Animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Architectural Drawing Submission</h1>
+            <p class="subtitle">Submit your architectural drawings for review and approval</p>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusMessage" class="status-indicator"></div>
+
+        <form id="architecturalForm">
+            <!-- Project Information -->
+            <div class="form-section fade-in">
+                <h2>Project Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="projectName">Project Name *</label>
+                        <input type="text" id="projectName" name="projectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectNumber">Project Number</label>
+                        <input type="text" id="projectNumber" name="projectNumber">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="clientName">Client Name *</label>
+                        <input type="text" id="clientName" name="clientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="siteLocation">Site Location</label>
+                        <input type="text" id="siteLocation" name="siteLocation">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drawing Information -->
+            <div class="form-section fade-in">
+                <h2>Drawing Details</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="drawingTitle">Drawing Title *</label>
+                        <input type="text" id="drawingTitle" name="drawingTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="drawingNumber">Drawing Number *</label>
+                        <input type="text" id="drawingNumber" name="drawingNumber" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="drawingType">Drawing Type *</label>
+                        <select id="drawingType" name="drawingType" required>
+                            <option value="">Select Type</option>
+                            <option value="floor">Floor Plan</option>
+                            <option value="elevation">Elevations</option>
+                            <option value="section">Cross Sections</option>
+                            <option value="detail">Construction Details</option>
+                            <option value="site-plan">Site Plan</option>
+                            <option value="ceiling">Reflected Ceiling Plan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="drawingLevel">Level/Floor</label>
+                        <select id="drawingLevel" name="drawingLevel">
+                            <option value="">Select Level</option>
+                            <option value="basement">Basement</option>
+                            <option value="ground">Ground Floor</option>
+                            <option value="first">First Floor</option>
+                            <option value="second">Second Floor</option>
+                            <option value="third">Third Floor</option>
+                            <option value="roof">Roof Plan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="scale">Drawing Scale *</label>
+                        <select id="scale" name="scale" required>
+                            <option value="">Select Scale</option>
+                            <option value="1:1">1:1 (Full Scale)</option>
+                            <option value="1:5">1:5</option>
+                            <option value="1:10">1:10</option>
+                            <option value="1:20">1:20</option>
+                            <option value="1:50">1:50</option>
+                            <option value="1:100">1:100</option>
+                            <option value="1:200">1:200</option>
+                            <option value="1:500">1:500</option>
+                            <option value="1:1000">1:1000</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="paperSize">Paper Size *</label>
+                        <select id="paperSize" name="paperSize" required>
+                            <option value="">Select Paper Size</option>
+                            <option value="A4">A4</option>
+                            <option value="A3">A3</option>
+                            <option value="A2">A2</option>
+                            <option value="A1">A1</option>
+                            <option value="A0">A0</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="form-section fade-in">
+                <h2>Drawing Files</h2>
+                <div class="file-upload-section">
+                    <input type="file" id="drawingFile" name="drawingFile" accept=".pdf,.dwg,.dxf,.plt,.jpg,.png" required>
+                    <label for="drawingFile" class="file-upload-label">
+                        <i class="file-icon">📄</i>
+                        <br>
+                        <strong>Click to upload drawing file</strong>
+                        <br>
+                        <small>Supported formats: PDF, DWG, DXF, PLT, JPG, PNG</small>
+                    </label>
+                </div>
+                <div id="fileInfo" class="file-info"></div>
+            </div>
+
+            <!-- Approval and Review -->
+            <div class="form-section fade-in">
+                <h2>Approval & Review</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reviewer">Primary Reviewer *</label>
+                        <input type="text" id="reviewer" name="reviewer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reviewDeadline">Review Deadline</label>
+                        <input type="date" id="reviewDeadline" name="reviewDeadline">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="urgency">Urgency Level</label>
+                        <select id="urgency" name="urgency">
+                            <option value="normal">Normal</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="distribution">Distribution List</label>
+                        <input type="text" id="distribution" name="distribution" placeholder="Additional recipients">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submission Details -->
+            <div class="form-section fade-in">
+                <h2>Submission Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="submittedBy">Submitted By *</label>
+                        <input type="text" id="submittedBy" name="submittedBy" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="submissionDate">Submission Date *</label>
+                        <input type="date" id="submissionDate" name="submissionDate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="comments">Comments or Special Instructions</label>
+                    <textarea id="comments" name="comments" rows="4" placeholder="Any additional information or special requirements..."></textarea>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Submit Drawing</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                    Clear Form
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="printForm()">
+                    Print Preview
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // DOM Content Loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default values
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('submissionDate').value = today;
+
+            // Set default reviewer if available
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                document.getElementById('submittedBy').value = currentUser;
+            }
+        });
+
+        // File upload handling
+        document.getElementById('drawingFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const fileInfo = document.getElementById('fileInfo');
+
+            if (file) {
+                // Check file size (max 50MB)
+                const maxSize = 50 * 1024 * 1024; // 50MB
+                if (file.size > maxSize) {
+                    showStatus('File size exceeds 50MB limit. Please choose a smaller file.', 'error');
+                    e.target.value = '';
+                    return;
+                }
+
+                // Display file information
+                const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                fileInfo.innerHTML = `
+                    <strong>File Selected:</strong> ${file.name}<br>
+                    <strong>Size:</strong> ${fileSizeMB} MB<br>
+                    <strong>Type:</strong> ${file.type || 'Unknown'}
+                `;
+
+                // Update upload area appearance
+                const uploadSection = document.querySelector('.file-upload-section');
+                uploadSection.style.borderColor = '#28a745';
+                uploadSection.style.background = '#f8fff9';
+            } else {
+                fileInfo.innerHTML = '';
+                const uploadSection = document.querySelector('.file-upload-section');
+                uploadSection.style.borderColor = '#bdc3c7';
+                uploadSection.style.background = '#f8f9fa';
+            }
+        });
+
+        // Form submission
+        document.getElementById('architecturalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Validate required fields
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+            let missingFields = [];
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(field.name || field.id);
+                    field.style.borderColor = '#e74c3c';
+                } else {
+                    field.style.borderColor = '#bdc3c7';
+                }
+            });
+
+            if (!isValid) {
+                showStatus(`Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.querySelector('#submitText');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting...';
+
+            // Simulate form submission (replace with actual submission logic)
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+
+                // Show success message
+                showStatus('Architectural drawing submitted successfully for review!', 'success');
+
+                // Reset form
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('fileInfo').innerHTML = '';
+                    const uploadSection = document.querySelector('.file-upload-section');
+                    uploadSection.style.borderColor = '#bdc3c7';
+                    uploadSection.style.background = '#f8f9fa';
+                }, 2000);
+            }, 2000);
+        });
+
+        // Clear form function
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the form? All data will be lost.')) {
+                document.getElementById('architecturalForm').reset();
+                document.getElementById('fileInfo').innerHTML = '';
+                const uploadSection = document.querySelector('.file-upload-section');
+                uploadSection.style.borderColor = '#bdc3c7';
+                uploadSection.style.background = '#f8f9fa';
+                document.getElementById('statusMessage').style.display = 'none';
+            }
+        }
+
+        // Print form function
+        function printForm() {
+            window.print();
+        }
+
+        // Status message function
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-indicator ${type}`;
+            statusDiv.style.display = 'block';
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Auto-save functionality (optional)
+        let autoSaveTimer;
+        document.querySelectorAll('input, select, textarea').forEach(field => {
+            field.addEventListener('input', function() {
+                clearTimeout(autoSaveTimer);
+                // Auto-save draft (you can implement this)
+                autoSaveTimer = setTimeout(() => {
+                    console.log('Auto-saving form data...');
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

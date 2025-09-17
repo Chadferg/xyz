@@ -294,9 +294,15 @@
     <div class="header">
         <div class="header-content">
             <h1>HSSE Supplier/Contractor Evaluation Form</h1>
-            <div>
-                <p style="color: white; margin: 0; font-size: 0.9rem;">Safety Department</p>
-                <p style="color: white; margin: 5px 0 0 0; font-size: 0.8rem;">Form ID: SAF-006</p>
+            <div class="header-buttons">
+                <button id="openHSSSupplierModalBtn" class="btn btn-secondary" style="position: absolute; top: 20px; right: 20px;">
+                    <i class="icon-edit" style="margin-right: 8px;"></i>
+                    Fill Form
+                </button>
+                <div>
+                    <p style="color: white; margin: 0; font-size: 0.9rem;">Safety Department</p>
+                    <p style="color: white; margin: 5px 0 0 0; font-size: 0.8rem;">Form ID: SAF-006</p>
+                </div>
             </div>
         </div>
     </div>
@@ -1335,6 +1341,35 @@
                 }
             });
         });
+
+        // Handle the "Fill Form" button click to open modal
+        document.getElementById('openHSSSupplierModalBtn').addEventListener('click', function() {
+            // For now, we'll simulate opening a modal with a simple alert
+            // In a real implementation, this would integrate with React/React Router
+            alert('HSSE Supplier Evaluation Modal will open here...\n\n' +
+                  'To implement this fully, this HTML form would need to be converted to a React component\n' +
+                  'and integrated into the React application with proper modal routing.\n\n' +
+                  'For development purposes, you can:\n' +
+                  '1. Import the HSSESupplierEvaluationModal component\n' +
+                  '2. Add a modal provider to the application\n' +
+                  '3. Handle modal opening/closing through the modal provider\n\n' +
+                  'The modal component is available at:\n' +
+                  'client/src/pages/02400-safety/components/modals/02400-HSSESupplierEvaluationModal.js');
+        });
+
+        // Simulate modal behavior for development
+        let isDevMode = true; // Set to false in production
+        if (isDevMode) {
+            console.log('HSSE Supplier Evaluation Form - Development Mode');
+            console.log('Available features:');
+            console.log('- Fill in form with validation');
+            console.log('- Copy form data');
+            console.log('- Print form');
+            console.log('- Download form data');
+            console.log('- PDF generation placeholder');
+            console.log('- localStorage for temporary data persistence');
+            console.log('- Comprehensive form validation');
+        }
     </script>
 </body>
 </html>
