@@ -108,11 +108,12 @@ const SowTransferModal = ({ show, onHide, sowData }) => {
     return generateSowHtml(validatedSow, documentId);
   };
 
-  const parseLubricantMarkdownTable = (markdownContent) => {
+  const parseLineItemsMarkdownTable = (markdownContent) => {
     const lines = markdownContent.split('\n');
-    const lubricants = [];
+    const lineItems = [];
+    const processedItems = new Set(); // Track processed items for deduplication
 
-    console.log('🧪 [Parse] Starting lubricant table parsing with content length:', markdownContent.length);
+    console.log('📋 [Parse] Starting line items table parsing with content length:', markdownContent.length);
 
     // Find table section - look for markdown table data
     let inTable = false;
@@ -195,77 +196,54 @@ const SowTransferModal = ({ show, onHide, sowData }) => {
           }
 
           if (productName && productName !== tableColumns[0] && quantity > 0) {
-            console.log('🧪 [Parse] Processing item:', productName.substring(0, 30), 'Qty:', quantity);
+            console.log('📋 [Parse] Processing item:', productName.substring(0, 30), 'Qty:', quantity);
 
-            // Enhanced pricing based on category with more mappings
-            const basePrices = {
-              // Engine and Powertrain
-              'Engines': 850, 'Engine': 850, 'Engine Oil': 850, 'Motor Oil': 820,
-              'Transmissions': 1200, 'Transmission': 1200, 'Gear Oil': 1250,
-              'Hydraulics': 950, 'Hydraulic': 950, 'Hydraulic Fluid': 950, 'Hydraulic Oil': 950,
-              'Axles': 1100, 'Axle': 1100, 'Differential': 1150,
-
-              // Cooling and System Fluids
-              'Cooling Systems': 450, 'Cooling System': 450, 'Coolant': 450, 'Antifreeze': 450,
-
-              // Chassis and Mechanical
-              'Chassis/Bearings': 780, 'Chassis': 780, 'Bearings': 780, 'Grease': 780,
-              'Final Drives': 1050, 'Final Drive': 1050,
-              'Pins/Bushings': 620, 'Pins': 620, 'Bushings': 620,
-
-              // Other categories
-              'General': 750, 'Construction': 760, 'Industrial': 800
-            };
-
-            // Clean category for matching
+            // Create deduplication key based on essential properties
             const cleanCategory = category.replace(/['"\*]+/g, '').trim();
-            const baseRate = basePrices[cleanCategory] || basePrices['General'];
+            const deduplicationKey = `${productName.toLowerCase().trim()}_${(specification || '').toLowerCase().trim()}_${cleanCategory.toLowerCase().trim()}`;
 
-            // Volume-based discounting
-            const volumeDiscount = quantity < 500 ? 1.0 :
-                                 quantity < 1000 ? 0.95 :
-                                 quantity < 1500 ? 0.90 :
-                                 quantity < 2000 ? 0.85 :
-                                 quantity < 3000 ? 0.80 : 0.75;
+            // Check if this item has already been processed
+            if (processedItems.has(deduplicationKey)) {
+              console.log('⚠️ [Parse] Duplicate item detected, skipping:', productName.substring(0, 30));
+            } else {
+              // Mark this item as processed
+              processedItems.add(deduplicationKey);
 
-            const unitPrice = Math.round((baseRate * volumeDiscount));
+              // Create item without pricing data
+              const lineItem = {
+                itemNo: lineItems.length + 1,
+                productName: productName.replace(/'/g, '\`').replace(/"/g, ''), // Escape quotes
+                specification: specification || 'Various Grades',
+                category: cleanCategory,
+                typicalUse: typicalUse || 'Construction Equipment',
+                unit: unit.toLowerCase().replace(/[^\w]/g, '').trim() || 'liters',
+                monthlyQty: quantity
+              };
 
-            lubricants.push({
-              itemNo: lubricants.length + 1,
-              productName: productName.replace(/'/g, '\`').replace(/"/g, ''), // Escape quotes
-              specification: specification || 'Various Grades',
-              category: cleanCategory,
-              typicalUse: typicalUse || 'Construction Equipment',
-              unit: unit.toLowerCase().replace(/[^\w]/g, '').trim() || 'liters',
-              monthlyQty: quantity,
-              unitPrice: unitPrice,
-              lineTotal: quantity * unitPrice
-            });
-
-            console.log('🧪 [Parse] Added item:', lubricants[lubricants.length-1].productName.substring(0, 30), '- Qty:', quantity, '- Price:', unitPrice);
+              lineItems.push(lineItem);
+              console.log('✅ [Parse] Added item:', lineItem.productName.substring(0, 30), '- Qty:', quantity);
+            }
           }
         }
       }
 
       // Check if we've reached the end of the table
-      if (!line.trim() && inTable && lubricants.length > 0) {
-        console.log('🧪 [Parse] End of table detected, breaking');
+      if (!line.trim() && inTable && lineItems.length > 0) {
+        console.log('📋 [Parse] End of table detected, breaking');
         break;
       }
     }
 
-    console.log('🧪 [Parse] Completed lubricant parsing. Found items:', lubricants.length);
-    if (lubricants.length > 0) {
-      console.log('🧪 [Parse] Sample items:', lubricants.slice(0, 3).map(l => ({
+    console.log('📋 [Parse] Completed line items parsing. Found items:', lineItems.length);
+    if (lineItems.length > 0) {
+      console.log('📋 [Parse] Sample items:', lineItems.slice(0, 3).map(l => ({
         name: l.productName.substring(0, 25),
         qty: l.monthlyQty,
-        unit: l.unit,
-        price: l.unitPrice,
-        total: l.lineTotal
+        unit: l.unit
       })));
     }
 
-    return lubricants;
+    return lineItems;
   };
 
   const parseAISectionsFromContent = (markdownContent) => {

@@ -201,7 +201,27 @@ const DrawingMeasurementPage = () => {
     try {
       console.log("🏷️ [DrawingMeasurementPage] Starting BOQ analysis workflow...");
 
-      // Send initial processing message to chatbot
+      // Convert File objects to serializable format for chatbot
+      const serializableAnalysisData = {
+        drawings: analysisData.drawings.map(file => ({
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          lastModified: file.lastModified
+        })),
+        specifications: analysisData.specifications.map(file => ({
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          lastModified: file.lastModified
+        })),
+        projectInfo: analysisData.projectInfo,
+        measurementPrompt: analysisData.measurementPrompt,
+        currency: analysisData.currency,
+        additionalInstructions: analysisData.additionalInstructions
+      };
+
+      // Send initial processing message to chatbot with progress markers
       const initialMessage = `## 📏 BOQ Measurement Analysis Request\n\n**Files Uploaded:**\n` +
         analysisData.drawings.map((file, index) =>
           `• Drawing ${index + 1}: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)\n`
@@ -214,11 +234,18 @@ const DrawingMeasurementPage = () => {
         `\n**Project Info:**\n` +
         (analysisData.projectInfo?.name ? `• Name: ${analysisData.projectInfo.name}\n` : '') +
         (analysisData.projectInfo?.type ? `• Type: ${analysisData.projectInfo.type}\n` : '') +
-        `\n**Status:** Initializing BOQ measurement workflow...\n` +
+        `\n**📋 Analysis Progress Status:**\n` +
+        `✅ Step 1/6: File validation - COMPLETED\n` +
+        `🔄 Step 2/6: Prompt detection - IN PROGRESS\n` +
+        `⏳ Step 3/6: AI analysis initialization - PENDING\n` +
+        `⏳ Step 4/6: Drawing processing - PENDING\n` +
+        `⏳ Step 5/6: Measurements calculation - PENDING\n` +
+        `⏳ Step 6/6: Report generation - PENDING\n\n` +
         `**Prompt:** ${analysisData.measurementPrompt}\n` +
-        `**Currency:** ${analysisData.currency || 'ZAR'}\n\n` +
-        `Please wait while the analysis processes your drawings...\n\n` +
-        `🔄 Loading BOQ measurement prompt from system...`;
+        `**Currency:** ${analysisData.currency || 'ZAR'}\n` +
+        `**BOQ Detection:** ${analysisData.measurementPrompt?.toLowerCase().includes('boq') || analysisData.measurementPrompt?.toLowerCase().includes('quantity surveying') ? '✅ Detected' : '❌ Not detected'}\n\n` +
+        `🔄 Loading BOQ measurement prompt from system...\n` +
+        `⏱️ Analysis will be completed in approximately 2-3 minutes.`;
 
       console.log("📝 [DrawingMeasurementPage] Generated initial message:", initialMessage.substring(0, 200) + "...");
 
@@ -229,7 +256,7 @@ const DrawingMeasurementPage = () => {
           type: "user",
           source: "DrawingMeasurementPage",
           autoOpen: true,
-          analysisData: analysisData, // Include full analysis data for chatbot
+          analysisData: analysisData, // Include actual File objects for chatbot
         },
         bubbles: true,
       });

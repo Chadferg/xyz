@@ -143,6 +143,19 @@ const InspectionPageComponent = () => { // Renamed component
             <button className="nav-button primary">Inspection</button>
           </div>
 
+          {/* Page Header */}
+          <div className="inspection-header">
+            <div className="inspection-header-content">
+              <div className="inspection-header-icon">
+                <i className="bi bi-clipboard-check"></i>
+              </div>
+              <div className="inspection-header-text">
+                <h1 style={{ color: "black" }}>Safety Inspections</h1>
+                <p style={{ color: "black" }}>Comprehensive safety inspection management and tracking system</p>
+              </div>
+            </div>
+          </div>
+
           {/* Button container */}
           <div
             className={buttonContainerClasses} // Use the variable here

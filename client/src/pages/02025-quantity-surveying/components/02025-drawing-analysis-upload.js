@@ -25,15 +25,15 @@ const DrawingAnalysisUpload = ({ setAnalysisData }) => {
   const handleDrawingUpload = (e) => {
     const files = Array.from(e.target.files);
     const validFiles = files.filter(file => {
-      const validTypes = ['application/pdf', 'application/acad', 'application/dwg'];
-      const validExtensions = ['.pdf', '.dwg', '.dwf'];
+      const validTypes = ['application/pdf', 'application/acad', 'application/dwg', 'image/png', 'image/jpeg'];
+      const validExtensions = ['.pdf', '.dwg', '.dwf', '.png', '.jpg', '.jpeg'];
       const fileName = file.name.toLowerCase();
       return validTypes.includes(file.type) ||
              validExtensions.some(ext => fileName.endsWith(ext));
     });
 
     if (validFiles.length !== files.length) {
-      alert("Some files were skipped. Only PDF and DWG files are allowed.");
+      alert("Some files were skipped. Only PDF, DWG, DWF, PNG, and JPG files are allowed.");
     }
 
     const newDrawings = [...drawings, ...validFiles];
@@ -50,7 +50,15 @@ const DrawingAnalysisUpload = ({ setAnalysisData }) => {
   // Handle specification uploads
   const handleSpecUpload = (e) => {
     const files = Array.from(e.target.files);
-    const newSpecs = [...specifications, ...files];
+    const validFiles = files.filter(file => {
+      const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      const validExtensions = ['.pdf', '.doc', '.docx'];
+      const fileName = file.name.toLowerCase();
+      return validTypes.includes(file.type) ||
+             validExtensions.some(ext => fileName.endsWith(ext));
+    });
+
+    const newSpecs = [...specifications, ...validFiles];
     setSpecifications(newSpecs);
 
     // Update parent component
@@ -190,7 +198,7 @@ const DrawingAnalysisUpload = ({ setAnalysisData }) => {
               ref={drawingInputRef}
               type="file"
               multiple
-              accept=".pdf,.dwg,.dwf"
+              accept=".pdf,.dwg,.dwf,.png,.jpg,.jpeg"
               onChange={handleDrawingUpload}
               style={{ display: 'none' }}
             />
@@ -201,7 +209,7 @@ const DrawingAnalysisUpload = ({ setAnalysisData }) => {
             >
               📤 Upload Drawings
             </Button>
-            <small className="text-muted">Multiple files allowed</small>
+            <small className="text-muted">Multiple files allowed (PDF, DWG, DWF, PNG, JPG)</small>
           </div>
 
           {drawings.length === 0 ? (

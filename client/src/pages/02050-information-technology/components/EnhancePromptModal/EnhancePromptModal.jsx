@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Modal, Button, Card, Row, Col, Form } from "react-bootstrap";
 import { useModal } from "@components/modal/context/00170-ModalProvider.js";
 import "./EnhancePromptModal.css";
@@ -26,6 +26,88 @@ const EnhancePromptModal = ({
     id: "",
   });
   const fileInputRef = useRef(null);
+
+  // Check if the prompt is BOQ-related
+  const isBOQPrompt = useMemo(() => {
+    if (!promptContent) return false;
+
+    const content = promptContent.toLowerCase();
+    const promptType = initialPrompt?.promptType?.toLowerCase() || "";
+    const title = initialPrompt?.title?.toLowerCase() || "";
+
+    // Check for BOQ-related keywords in content
+    const boqKeywords = [
+      'bill of quantities',
+      'boq',
+      'quantity surveying',
+      'quantity survey',
+      'quantity-surveying',
+      'measurement prompt',
+      'drawing measurement',
+      'construction measurement',
+      'cost estimation',
+      'material take-off',
+      'drawing analysis',
+      'building measurement',
+      'structural measurement'
+    ];
+
+    const hasBOQKeywords = boqKeywords.some(keyword =>
+      content.includes(keyword)
+    );
+
+    // Check for BOQ-related prompt types or titles
+    const hasBOQType = promptType.includes('boq') ||
+                      promptType.includes('quantity') ||
+                      promptType.includes('measurement');
+
+    const hasBOQTitle = title.includes('boq') ||
+                       title.includes('quantity') ||
+                       title.includes('measurement');
+
+    const isBOQRelated = hasBOQKeywords || hasBOQType || hasBOQTitle;
+
+    console.log('[EnhancePromptModal] BOQ Detection Analysis:', {
+      content: content.substring(0, 100) + '...',
+      promptType,
+      title,
+      hasBOQKeywords,
+      hasBOQType,
+      hasBOQTitle,
+      isBOQRelated
+    });
+
+    return isBOQRelated;
+  }, [promptContent, initialPrompt]);
+
+  // Check if the prompt contains quantity surveying specific elements
+  const isQuantitySurveyingPrompt = useMemo(() => {
+    if (!promptContent) return false;
+
+    const content = promptContent.toLowerCase();
+
+    // Check for quantity surveying specific patterns
+    const qsPatterns = [
+      /\b\d+\s*(mm|cm|m|km|ft|inches?|yards?)\b/, // measurements with units
+      /\b(area|volume|length|width|height|depth)\s*:\s*\d+/,
+      /\b(total|subtotal|grand total)\s*:\s*[\d,\.]+\s*(?=zar|r|usd|\$|£|€)/i,
+      /\b(unit rate|rate per|per unit|quantity|qty)\b/,
+      /\b(floor|ceiling|wall|roof|foundation|beam|column|pillar)\b/,
+      /\b(concrete|brickwork|plastering|painting|tiling|flooring)\b/,
+      /\bmeasurement\s+(standard|rule|computer|book|method)\b/i,
+      /\b(dwg|drawing|pdf|dwf|dxf)\s+files?\b/i,
+      /\bscale\s+\d+:\d+\b/
+    ];
+
+    const hasQSPatterns = qsPatterns.some(pattern => pattern.test(content));
+
+    console.log('[EnhancePromptModal] Quantity Surveying Pattern Detection:', {
+      hasQSPatterns,
+      patterns: qsPatterns.map(pattern => ({ pattern: pattern.toString(), matches: pattern.test(content) }))
+    });
+
+    return isBOQPrompt && hasQSPatterns;
+  }, [promptContent, isBOQPrompt]);
 
   useEffect(() => {
     // Load templates from API
@@ -119,6 +201,18 @@ const EnhancePromptModal = ({
         <Modal.Title>
           <i className="bi bi-magic me-2"></i>
           Enhance Prompt
+          {isBOQPrompt && (
+            <span className="badge bg-info ms-2" title="Bill of Quantities related prompt">
+              <i className="bi bi-calculator me-1"></i>
+              BOQ
+            </span>
+          )}
+          {isQuantitySurveyingPrompt && (
+            <span className="badge bg-success ms-1" title="Quantity Surveying measurement prompt">
+              <i className="bi bi-rulers me-1"></i>
+              QS
+            </span>
+          )}
         </Modal.Title>
       </Modal.Header>
 
@@ -174,10 +268,31 @@ const EnhancePromptModal = ({
                       }))
                     }
                   >
-                    <option value="equipment">Equipment</option>
-                    <option value="material">Materials</option>
-                    <option value="service">Services</option>
+                    {isBOQPrompt ? (
+                      // BOQ-specific resource types
+                      <>
+                        <option value="equipment">Equipment</option>
+                        <option value="material">Materials</option>
+                        <option value="construction">Construction Items</option>
+                        <option value="costing">Cost Estimation</option>
+                        <option value="quantity">Quantity Surveying</option>
+                        <option value="measurement">Measurement Standards</option>
+                      </>
+                    ) : (
+                      // Default resource types
+                      <>
+                        <option value="equipment">Equipment</option>
+                        <option value="material">Materials</option>
+                        <option value="service">Services</option>
+                      </>
+                    )}
                   </Form.Select>
+                  {isBOQPrompt && (
+                    <small className="text-muted">
+                      <i className="bi bi-info-circle me-1"></i>
+                      BOQ-specific resource types loaded
+                    </small>
+                  )}
                 </Form.Group>
 
                 <Form.Group className="mb-3">
@@ -211,7 +326,11 @@ const EnhancePromptModal = ({
                     rows={3}
                     value={manualInput}
                     onChange={(e) => setManualInput(e.target.value)}
-                    placeholder="Add custom context..."
+                    placeholder={
+                      isBOQPrompt
+                        ? "Add BOQ-specific context (e.g., measurement standards, project location, currency, material specifications...)"
+                        : "Add custom context..."
+                    }
                   />
                 </Form.Group>
 

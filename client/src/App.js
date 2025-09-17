@@ -354,6 +354,10 @@ function App() {
                 path="/drawing-measurements"
                 element={<DrawingMeasurementPage />}
               />
+              <Route
+                path="/02025-quantity-surveying/components/02025-quantity-surveying-drawing-measurement-page"
+                element={<DrawingMeasurementPage />}
+              />
               <Route path="/scheduling" element={<SchedulingPage />} />
 
               {/* Utility routes */}
