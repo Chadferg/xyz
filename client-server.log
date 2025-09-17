@@ -36,6 +36,6 @@ cacheable modules 19 MiB
     ../test/test-data/email-and-docs-test-data.js 22.9 KiB [optional] [built] [code generated]
     ../node_modules/process/browser.js 5.29 KiB [built] [code generated]
   ./common/js/hooks/useLocalAgentTesting.js 971 bytes [built] [code generated]
-webpack 5.101.3 compiled successfully in 25383 ms
-(node:58612) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+webpack 5.101.3 compiled successfully in 25409 ms
+(node:85897) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
