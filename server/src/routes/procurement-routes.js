@@ -21,6 +21,17 @@ import {
   searchProcurementEntities
 } from '../controllers/procurementController.js';
 
+// Import voice call controller functions
+import VoiceCallController from '../controllers/voiceCallController.js';
+
+const {
+  getVoiceCalls,
+  getVoiceCallById,
+  createVoiceCall,
+  updateVoiceCall,
+  deleteVoiceCall
+} = VoiceCallController;
+
 const router = express.Router();
 
 // Suppliers routes
@@ -97,5 +108,12 @@ router.post('/agents/report-generation', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// Voice Calls routes
+router.get('/voice-calls', getVoiceCalls);
+router.get('/voice-calls/:id', getVoiceCallById);
+router.post('/voice-calls', createVoiceCall);
+router.put('/voice-calls/:id', updateVoiceCall);
+router.delete('/voice-calls/:id', deleteVoiceCall);
 
 export default router;

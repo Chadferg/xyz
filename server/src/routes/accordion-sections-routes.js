@@ -779,6 +779,7 @@ const MASTER_TEMPLATE = [
           { title: 'Modal Management', url: '/modal-management' },
           { title: 'Accordion Management', url: '/accordion-management' },
           { title: 'Prompts Management', url: '/information-technology/prompts-management' },
+          { title: 'Voice Call Management', url: '/information-technology/voice-call-management' },
           { title: 'Pages Management', url: '/pages/02050-page-management' }
         ]
       },

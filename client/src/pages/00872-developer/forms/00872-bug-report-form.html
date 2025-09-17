@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Report Form - Developer Tools</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #6f42c1;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .bug-alert {
+            background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bug-alert::before {
+            content: "🐛";
+            font-size: 1.5em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+
+        .form-section h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdc3c7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section h2::before {
+            content: "📋";
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6f42c1;
+            box-shadow: 0 0 0 2px rgba(111, 66, 193, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .priority-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .priority-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .priority-card.selected {
+            border-color: #6f42c1;
+            background: #f3f0ff;
+        }
+
+        .priority-critical {
+            background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+            color: white;
+        }
+
+        .priority-high {
+            background: linear-gradient(135deg, #fd7e14 0%, #e8680c 100%);
+            color: white;
+        }
+
+        .priority-medium {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+            color: white;
+        }
+
+        .priority-low {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+        }
+
+        .severity-indicator {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+
+        .severity-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .reproduction-steps {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            background: #6f42c1;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-input {
+            flex: 1;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-success:hover {
+            background: #e0a800;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+
+        .environment-section {
+            background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .env-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .env-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .env-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .file-upload-section {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .file-upload-section:hover {
+            border-color: #6f42c1;
+            background: #f3f0ff;
+        }
+
+        .file-upload-section input[type="file"] {
+            display: none;
+        }
+
+        .upload-label {
+            cursor: pointer;
+            color: #6f42c1;
+            font-weight: 500;
+        }
+
+        .file-list {
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #6f42c1;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-row, .priority-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .env-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
+        }
+
+        .status-indicator {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Bug Report Form</h1>
+            <p class="subtitle">Report software bugs and issues for development team review</p>
+        </div>
+
+        <div class="bug-alert">
+            <strong>BUG REPORTING GUIDANCE:</strong> Please provide detailed information about the issue. Include screenshots, error logs, and steps to reproduce. The more information provided, the faster the issue can be resolved.
+        </div>
+
+        <div id="statusMessage" class="status-indicator"></div>
+
+        <form id="bugReportForm">
+            <!-- Basic Information -->
+            <div class="form-section fade-in">
+                <h2>Bug Details</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bugTitle">Bug Title *</label>
+                        <input type="text" id="bugTitle" name="bugTitle" required placeholder="e.g., Login button doesn't work on mobile devices">
+                    </div>
+                    <div class="form-group">
+                        <label for="reporterName">Reported By *</label>
+                        <input type="text" id="reporterName" name="reporterName" required placeholder="Your full name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reporterEmail">Email Address *</label>
+                        <input type="email" id="reporterEmail" name="reporterEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportDate">Report Date *</label>
+                        <input type="date" id="reportDate" name="reportDate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="bugDescription">Bug Description *</label>
+                    <textarea id="bugDescription" name="bugDescription" rows="4" required placeholder="Provide a clear and detailed description of the bug. What should happen vs. what actually happens?"></textarea>
+                </div>
+            </div>
+
+            <!-- Priority Level -->
+            <div class="form-section fade-in">
+                <h2>Severity & Priority</h2>
+                <div class="severity-indicator">
+                    <div class="severity-title">Select the severity level that best describes the impact of this bug:</div>
+                    <div class="priority-grid">
+                        <div class="priority-card priority-critical" data-priority="critical">
+                            <div style="font-size: 2em; margin-bottom: 8px;">🚨</div>
+                            <h4>Critical</h4>
+                            <p>System crash, data loss, security breach</p>
+                            <small>Fix immediately</small>
+                        </div>
+                        <div class="priority-card priority-high" data-priority="high">
+                            <div style="font-size: 2em; margin-bottom: 8px;">⚠️</div>
+                            <h4>High</h4>
+                            <p>Major functionality broken, blocking users</p>
+                            <small>Fix within 24 hours</small>
+                        </div>
+                        <div class="priority-card priority-medium selected" data-priority="medium">
+                            <div style="font-size: 2em; margin-bottom: 8px;">🟡</div>
+                            <h4>Medium</h4>
+                            <p>Feature partially broken, workaround exists</p>
+                            <small>Fix within 1 week</small>
+                        </div>
+                        <div class="priority-card priority-low" data-priority="low">
+                            <div style="font-size: 2em; margin-bottom: 8px;">ℹ️</div>
+                            <h4>Low</h4>
+                            <p>Minor issue, cosmetic only</p>
+                            <small>Fix when convenient</small>
+                        </div>
+                    </div>
+                    <input type="hidden" id="bugPriority" name="bugPriority" value="medium">
+                </div>
+            </div>
+
+            <!-- Environment Information -->
+            <div class="environment-section">
+                <h3>📱 Environment Details</h3>
+                <div class="env-grid">
+                    <div class="env-item">
+                        <div>Operating System</div>
+                        <select id="os" name="os" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 140px;">
+                            <option value="windows">Windows</option>
+                            <option value="macos">macOS</option>
+                            <option value="linux">Linux</option>
+                            <option value="ios">iOS</option>
+                            <option value="android">Android</option>
+                        </select>
+                    </div>
+                    <div class="env-item">
+                        <div>Browser</div>
+                        <select id="browser" name="browser" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 140px;">
+                            <option value="chrome">Chrome</option>
+                            <option value="firefox">Firefox</option>
+                            <option value="safari">Safari</option>
+                            <option value="edge">Edge</option>
+                        </select>
+                    </div>
+                    <div class="env-item">
+                        <div>Application Version</div>
+                        <input type="text" id="appVersion" name="appVersion" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 140px;" placeholder="v1.2.3">
+                    </div>
+                    <div class="env-item">
+                        <div>Database Version</div>
+                        <input type="text" id="dbVersion" name="dbVersion" style="color: black; background: white; border-radius: 4px; padding: 5px; width: 140px;" placeholder="v2.1.0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Steps to Reproduce -->
+            <div class="form-section fade-in">
+                <h2>Steps to Reproduce</h2>
+                <div class="reproduction-steps">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-input">
+                            <input type="text" name="step1" placeholder="First step..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-input">
+                            <input type="text" name="step2" placeholder="Second step..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-input">
+                            <input type="text" name="step3" placeholder="Third step..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="addStep()" style="margin-top: 10px;">Add Step</button>
+                </div>
+                <div class="form-group">
+                    <label for="expectedBehavior">Expected Behavior *</label>
+                    <textarea id="expectedBehavior" name="expectedBehavior" rows="3" required placeholder="What should happen when the steps are followed?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="actualBehavior">Actual Behavior *</label>
+                    <textarea id="actualBehavior" name="actualBehavior" rows="3" required placeholder="What actually happened instead? Include any error messages or unexpected behavior."></textarea>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="form-section fade-in">
+                <h2>Additional Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="frequency">Bug Frequency</label>
+                        <select id="frequency" name="frequency">
+                            <option value="always">Always</option>
+                            <option value="often">Often</option>
+                            <option value="sometimes">Sometimes</option>
+                            <option value="once">Only once</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="firstOccurrence">First Occurrence Date</label>
+                        <input type="date" id="firstOccurrence" name="firstOccurrence">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="workAround">Workaround (if any)</label>
+                    <textarea id="workAround" name="workAround" rows="3" placeholder="Is there a temporary workaround to bypass this issue? If yes, describe it here."></textarea>
+                </div>
+                <div class="checkbox-grid">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="impactsData" name="impactsData">
+                        <label for="impactsData">Impacts data integrity</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="impactsUsers" name="impactsUsers">
+                        <label for="impactsUsers">Impacts multiple users</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="securityIssue" name="securityIssue">
+                        <label for="securityIssue">Potential security issue</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="performanceIssue" name="performanceIssue">
+                        <label for="performanceIssue">Performance degradation</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Attachments -->
+            <div class="form-section fade-in">
+                <h2>Attachments</h2>
+                <div class="file-upload-section">
+                    <input type="file" id="bugAttachments" name="bugAttachments" multiple accept="image/*,.log,.txt,.pdf">
+                    <label for="bugAttachments" class="upload-label">
+                        <i class="file-icon">📎</i>
+                        <br>
+                        <strong>Click to attach files</strong>
+                        <br>
+                        <small>Supported: Screenshots, log files, error messages (Max 10MB)</small>
+                    </label>
+                </div>
+                <div class="file-list" id="attachmentList"></div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Submit Bug Report</span>
+                </button>
+                <button type="button" class="btn btn-success" onclick="saveDraft()">
+                    Save as Draft
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                    Clear Form
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="printReport()">
+                    Print Report
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('reportDate').value = today;
+
+            // Priority selection
+            const priorityCards = document.querySelectorAll('.priority-card');
+            priorityCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    priorityCards.forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('bugPriority').value = this.dataset.priority;
+                });
+            });
+
+            // File upload handling
+            document.getElementById('bugAttachments').addEventListener('change', function(e) {
+                const files = Array.from(e.target.files);
+                const attachmentList = document.getElementById('attachmentList');
+
+                // Clear previous files
+                attachmentList.innerHTML = '';
+
+                // Validate file sizes
+                const maxSize = 10 * 1024 * 1024; // 10MB
+                const oversizedFiles = files.filter(file => file.size > maxSize);
+
+                if (oversizedFiles.length > 0) {
+                    showStatus('Some files exceed the 10MB limit. Please choose smaller files.', 'error');
+                    return;
+                }
+
+                // Display files
+                files.forEach((file, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <div>
+                            <strong>${file.name}</strong>
+                            <br>
+                            <small>${(file.size / 1024 / 1024).toFixed(1)} MB • ${file.type || 'Unknown type'}</small>
+                        </div>
+                    `;
+                    attachmentList.appendChild(fileItem);
+                });
+            });
+        });
+
+        // Add step function
+        let stepCount = 4;
+        function addStep() {
+            const reproductionSteps = document.querySelector('.reproduction-steps');
+            const stepItem = document.createElement('div');
+            stepItem.className = 'step-item';
+            stepItem.innerHTML = `
+                <div class="step-number">${stepCount}</div>
+                <div class="step-input">
+                    <input type="text" name="step${stepCount}" placeholder="Step ${stepCount}..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+            `;
+            reproductionSteps.insertBefore(stepItem, reproductionSteps.lastElementChild);
+            stepCount++;
+        }
+
+        document.getElementById('bugReportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+            let missingFields = [];
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(field.name || field.id);
+                    field.style.borderColor = '#dc3545';
+                } else {
+                    field.style.borderColor = '#bdc3c7';
+                }
+            });
+
+            if (!isValid) {
+                showStatus(`Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                return;
+            }
+
+            const submitBtn = document.querySelector('#submitText');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting Bug Report...';
+
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                showStatus('Bug report submitted successfully! The development team will review and investigate.', 'success');
+
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('attachmentList').innerHTML = '';
+                    document.getElementById('statusMessage').style.display = 'none';
+                    // Reset priority selection
+                    document.querySelector('.priority-card.selected').classList.remove('selected');
+                    document.querySelector('[data-priority="medium"]').classList.add('selected');
+                    document.getElementById('bugPriority').value = 'medium';
+                }, 2000);
+            }, 2000);
+        });
+
+        function saveDraft() {
+            const formData = new FormData(document.getElementById('bugReportForm'));
+            const draftData = {
+                timestamp: new Date().toISOString(),
+                data: Object.fromEntries(formData)
+            };
+
+            localStorage.setItem('bugReportDraft', JSON.stringify(draftData));
+            showStatus('Bug report saved as draft.', 'success');
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the form? All data will be lost.')) {
+                document.getElementById('bugReportForm').reset();
+                document.getElementById('attachmentList').innerHTML = '';
+                document.getElementById('statusMessage').style.display = 'none';
+                // Reset to defaults
+                document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+                document.querySelector('.priority-card.selected').classList.remove('selected');
+                document.querySelector('[data-priority="medium"]').classList.add('selected');
+                document.getElementById('bugPriority').value = 'medium';
+                localStorage.removeItem('bugReportDraft');
+            }
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-indicator ${type}`;
+            statusDiv.style.display = 'block';
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

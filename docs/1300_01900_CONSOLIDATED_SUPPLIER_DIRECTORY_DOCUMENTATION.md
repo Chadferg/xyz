@@ -300,6 +300,14 @@ Includes realistic supplier data with:
 - **Mapping Interface**: Intuitive field mapping
 - **Progress Tracking**: Visual import progress
 
+### Voice Call Modal
+- **Voice Call Integration**: Direct supplier calling functionality
+- **Call Purpose Selection**: Choose reason for call (price negotiation, contract discussion, etc.)
+- **Call Notes**: Document call content and outcomes
+- **Document Attachment**: Link documents for call context
+- **Call Recording**: Twilio integration for call recording
+- **Status Tracking**: Monitor call progress and completion
+
 ## Statistics Dashboard
 
 ### Key Metrics Display
@@ -362,6 +370,7 @@ server/src/routes/accordion-sections-routes.js  # Navigation integration
 @modules/accordion/                       # Accordion integration
 @components/modal/context/               # Modal system
 @common/js/auth/                        # Supabase integration
+@common/js/services/voiceCallService.js  # Voice call integration
 ```
 
 ## Styling & Theming

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support Request Form - Information Technology Department</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #27ae60;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .urgency-notice {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .urgency-notice::before {
+            content: "⏰";
+            font-size: 1.5em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+
+        .form-section h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .form-row-three {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .priority-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .priority-card {
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .priority-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .priority-card.selected {
+            border-color: #3498db;
+            background: #ecf0f1;
+        }
+
+        .priority-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .priority-normal {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .priority-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .priority-critical {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #e67e22;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+
+        .system-info {
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .attachment-section {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease;
+        }
+
+        .attachment-section:hover {
+            border-color: #27ae60;
+            background: #f1f8f1;
+        }
+
+        .attachment-section input[type="file"] {
+            display: none;
+        }
+
+        .attachment-label {
+            cursor: pointer;
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+
+        .file-item .remove-file {
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-row, .form-row-three {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .priority-indicators {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
+        }
+
+        .status-indicator {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .char-counter {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            text-align: right;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>IT Support Request</h1>
+            <p class="subtitle">Submit technical support requests and issues for IT assistance</p>
+        </div>
+
+        <div class="urgency-notice">
+            <strong>Response Time Notice:</strong> Our IT support team will respond within the timeframe based on your selected priority level.
+        </div>
+
+        <div id="statusMessage" class="status-indicator"></div>
+
+        <form id="itSupportForm">
+            <!-- Requester Information -->
+            <div class="form-section fade-in">
+                <h2>Requester Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="requesterName">Full Name *</label>
+                        <input type="text" id="requesterName" name="requesterName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="requesterEmail">Email Address *</label>
+                        <input type="email" id="requesterEmail" name="requesterEmail" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="requesterPhone">Phone Number</label>
+                        <input type="tel" id="requesterPhone" name="requesterPhone">
+                    </div>
+                    <div class="form-group">
+                        <label for="requesterDepartment">Department *</label>
+                        <select id="requesterDepartment" name="requesterDepartment" required>
+                            <option value="">Select Department</option>
+                            <option value="administration">Administration</option>
+                            <option value="architectural">Architectural</option>
+                            <option value="chemical-engineering">Chemical Engineering</option>
+                            <option value="civil-engineering">Civil Engineering</option>
+                            <option value="electrical-engineering">Electrical Engineering</option>
+                            <option value="mechanical-engineering">Mechanical Engineering</option>
+                            <option value="finance">Finance</option>
+                            <option value="hr">Human Resources</option>
+                            <option value="logistics">Logistics</option>
+                            <option value="operations">Operations</option>
+                            <option value="procurement">Procurement</option>
+                            <option value="project-management">Project Management</option>
+                            <option value="safety">Safety & HSE</option>
+                            <option value="quality">Quality Assurance</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="requestDate">Request Date *</label>
+                        <input type="date" id="requestDate" name="requestDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location/Workstation</label>
+                        <input type="text" id="location" name="location" placeholder="Office location or workstation ID">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Priority Selection -->
+            <div class="form-section fade-in">
+                <h2>Priority Level</h2>
+                <p>Select the priority level based on the impact of the issue:</p>
+
+                <div class="priority-indicators">
+                    <div class="priority-card priority-low" data-priority="low">
+                        <div style="font-size: 2em; margin-bottom: 8px;">🟢</div>
+                        <h4>Low</h4>
+                        <p>Minor inconvenience, no impact on work</p>
+                        <small>Response within 24 hours</small>
+                    </div>
+                    <div class="priority-card priority-normal selected" data-priority="normal">
+                        <div style="font-size: 2em; margin-bottom: 8px;">🟡</div>
+                        <h4>Normal</h4>
+                        <p>Moderate impact on work efficiency</p>
+                        <small>Response within 4 hours</small>
+                    </div>
+                    <div class="priority-card priority-high" data-priority="high">
+                        <div style="font-size: 2em; margin-bottom: 8px;">🟠</div>
+                        <h4>High</h4>
+                        <p>Severe impact, multiple users affected</p>
+                        <small>Response within 1 hour</small>
+                    </div>
+                    <div class="priority-card priority-critical" data-priority="critical">
+                        <div style="font-size: 2em; margin-bottom: 8px;">🔴</div>
+                        <h4>Critical</h4>
+                        <p>Complete work stoppage, system down</p>
+                        <small>Response within 30 minutes</small>
+                    </div>
+                </div>
+
+                <input type="hidden" id="priorityLevel" name="priorityLevel" value="normal">
+            </div>
+
+            <!-- Issue Details -->
+            <div class="form-section fade-in">
+                <h2>Issue Details</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="issueCategory">Issue Category *</label>
+                        <select id="issueCategory" name="issueCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="hardware">Hardware Issue</option>
+                            <option value="software">Software Issue</option>
+                            <option value="network">Network/Internet Problem</option>
+                            <option value="email">Email Issues</option>
+                            <option value="security">Security Concerns</option>
+                            <option value="access">Access Permissions</option>
+                            <option value="printer">Printer/Scanner Issues</option>
+                            <option value="phone">Telephone/VoIP Issues</option>
+                            <option value="server">Server/Database Issues</option>
+                            <option value="mobile">Mobile Device Issues</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="issueSubcategory">Sub-Category</label>
+                        <select id="issueSubcategory" name="issueSubcategory">
+                            <option value="">Select Sub-Category</option>
+                            <!-- Hardware subcategories -->
+                            <optgroup label="Hardware Issues">
+                                <option value="computer">Computer not working</option>
+                                <option value="monitor">Monitor display issue</option>
+                                <option value="keyboard">Keyboard malfunction</option>
+                                <option value="mouse">Mouse not working</option>
+                                <option value="printer-hardware">Printer hardware issue</option>
+                            </optgroup>
+                            <!-- Software subcategories -->
+                            <optgroup label="Software Issues">
+                                <option value="application-crash">Application crashes</option>
+                                <option value="slow-performance">Slow performance</option>
+                                <option value="error-messages">Error messages</option>
+                                <option value="updates">Software updates</option>
+                                <option value="compatibility">Compatibility issues</option>
+                            </optgroup>
+                            <!-- Network subcategories -->
+                            <optgroup label="Network Issues">
+                                <option value="no-internet">No internet connection</option>
+                                <option value="slow-connection">Slow internet</option>
+                                <option value="wifi">WiFi connectivity</option>
+                                <option value="shared-drive">Shared drive access</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="issueTitle">Brief Issue Title *</label>
+                    <input type="text" id="issueTitle" name="issueTitle" required placeholder="e.g., Unable to access email" maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="issueDescription">Detailed Description *</label>
+                    <textarea id="issueDescription" name="issueDescription" rows="5" required placeholder="Please describe the issue in detail. Include: what were you doing when the problem occurred, any error messages, when did it start, and what you've tried so far to resolve it."></textarea>
+                    <div class="char-counter" id="descCounter">0 / 1000 characters</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="whenOccurred">When did this occur?</label>
+                        <input type="datetime-local" id="whenOccurred" name="whenOccurred">
+                    </div>
+                    <div class="form-group">
+                        <label for="frequency">How often does this happen?</label>
+                        <select id="frequency" name="frequency">
+                            <option value="">Select Frequency</option>
+                            <option value="once">Just once</option>
+                            <option value="sometimes">Sometimes</option>
+                            <option value="often">Often</option>
+                            <option value="always">Always/Every time</option>
+                            <option value="intermittent">Intermittent</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="form-section fade-in">
+                <h2>System Information</h2>
+                <div class="system-info">
+                    <div class="info-item">
+                        <div class="info-label">Operating System</div>
+                        <input type="text" id="operatingSystem" name="operatingSystem" placeholder="e.g., Windows 10, macOS 12.5">
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Software/Application</div>
+                        <input type="text" id="softwareApp" name="softwareApp" placeholder="e.g., Microsoft Excel, AutoCAD">
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Browser (if web-related)</div>
+                        <select id="browser" name="browser">
+                            <option value="">Select Browser</option>
+                            <option value="chrome">Google Chrome</option>
+                            <option value="firefox">Mozilla Firefox</option>
+                            <option value="edge">Microsoft Edge</option>
+                            <option value="safari">Safari</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Computer/Workstation ID</div>
+                        <input type="text" id="computerId" name="computerId" placeholder="Computer name or asset tag if known">
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">IP Address (if known)</div>
+                        <input type="text" id="ipAddress" name="ipAddress" pattern="^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$" placeholder="e.g., 192.168.1.100">
+                    </div>
+                </div>
+                <small style="color: #7f8c8d; margin-top: 10px; display: block;">
+                    Providing accurate system information helps IT resolve your issue faster.
+                </small>
+            </div>
+
+            <!-- Impact Assessment -->
+            <div class="form-section fade-in">
+                <h2>Impact Assessment</h2>
+                <div class="form-group">
+                    <label for="usersAffected">Number of Users Affected</label>
+                    <select id="usersAffected" name="usersAffected">
+                        <option value="1">Just me</option>
+                        <option value="2-5">2-5 users</option>
+                        <option value="6-10">6-10 users</option>
+                        <option value="11-20">11-20 users</option>
+                        <option value="20+">More than 20 users</option>
+                        <option value="department">Entire department</option>
+                        <option value="company">Company-wide</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="businessImpact">Business Impact</label>
+                        <select id="businessImpact" name="businessImpact">
+                            <option value="low">Low - Can work around it</option>
+                            <option value="medium">Medium - Some disruption to work</option>
+                            <option value="high">High - Significant disruption</option>
+                            <option value="critical">Critical - Unable to work</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="deadline">Is there a deadline?</label>
+                        <input type="date" id="deadline" name="deadline">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="workaround">Have you tried any workarounds?</label>
+                    <textarea id="workaround" name="workaround" rows="3" placeholder="Describe any temporary solutions you've tried or are currently using"></textarea>
+                </div>
+            </div>
+
+            <!-- File Attachments -->
+            <div class="form-section fade-in">
+                <h2>File Attachments</h2>
+                <div class="attachment-section">
+                    <input type="file" id="attachments" name="attachments" multiple accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip">
+                    <label for="attachments" class="attachment-label">
+                        <i class="file-icon">📎</i>
+                        <br>
+                        <strong>Click to attach files</strong>
+                        <br>
+                        <small>Supported formats: Images, Documents, PDFs, Archives (Max 10MB per file)</small>
+                    </label>
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+
+            <!-- Previous Solutions -->
+            <div class="form-section fade-in">
+                <h2>Previous Solutions</h2>
+                <p>Have you experienced this issue before? If so, how was it previously resolved?</p>
+                <div class="form-group">
+                    <label for="previousIssue">Describe the previous occurrence and resolution</label>
+                    <textarea id="previousIssue" name="previousIssue" rows="4" placeholder="Include dates, symptoms, resolution steps, and who resolved it. This helps avoid duplicating efforts."></textarea>
+                </div>
+            </div>
+
+            <!-- Contact Preferences -->
+            <div class="form-section fade-in">
+                <h2>Contact Preferences</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="preferredContact">Preferred Contact Method</label>
+                        <select id="preferredContact" name="preferredContact">
+                            <option value="email">Email</option>
+                            <option value="phone">Phone Call</option>
+                            <option value="in-person">In Person</option>
+                            <option value="teams">Microsoft Teams</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="availableHours">Best Time to Contact</label>
+                        <select id="availableHours" name="availableHours">
+                            <option value="business-hours">Business Hours (8AM-5PM)</option>
+                            <option value="morning">Morning (8AM-12PM)</option>
+                            <option value="afternoon">Afternoon (12PM-5PM)</option>
+                            <option value="flexible">Flexible</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="additionalInfo">Additional Information</label>
+                    <textarea id="additionalInfo" name="additionalInfo" rows="3" placeholder="Any additional information or special instructions for the IT team"></textarea>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Submit Support Request</span>
+                </button>
+                <button type="button" class="btn btn-success" onclick="saveDraft()">
+                    Save as Draft
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                    Clear Form
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="printForm()">
+                    Print Request
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('requestDate').value = today;
+
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                document.getElementById('requesterName').value = currentUser;
+                // Attempt to pre-fill email if available
+                const userEmail = localStorage.getItem('currentUserEmail');
+                if (userEmail) {
+                    document.getElementById('requesterEmail').value = userEmail;
+                }
+            }
+
+            // Priority selection handler
+            const priorityCards = document.querySelectorAll('.priority-card');
+            priorityCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    priorityCards.forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('priorityLevel').value = this.dataset.priority;
+                });
+            });
+
+            // Character counter for description
+            const descriptionTextarea = document.getElementById('issueDescription');
+            const counter = document.getElementById('descCounter');
+
+            function updateCounter() {
+                const count = descriptionTextarea.value.length;
+                counter.textContent = `${count} / 1000 characters`;
+                counter.style.color = count > 900 ? '#e74c3c' : '#7f8c8d';
+            }
+
+            descriptionTextarea.addEventListener('input', updateCounter);
+            updateCounter(); // Initial count
+
+            // File attachment handler
+            document.getElementById('attachments').addEventListener('change', function(e) {
+                const files = Array.from(e.target.files);
+                const fileList = document.getElementById('fileList');
+
+                // Clear previous files
+                fileList.innerHTML = '';
+
+                // Validate file sizes
+                const maxSize = 10 * 1024 * 1024; // 10MB
+                const oversizedFiles = files.filter(file => file.size > maxSize);
+
+                if (oversizedFiles.length > 0) {
+                    showStatus(`Some files are too large. Maximum size per file is 10MB.`, 'error');
+                    return;
+                }
+
+                // Display selected files
+                files.forEach((file, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <span><strong>${file.name}</strong> (${(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                        <span class="remove-file" onclick="removeFile(${index})">×</span>
+                    `;
+                    fileList.appendChild(fileItem);
+                });
+            });
+
+            // Dynamic subcategory based on category
+            document.getElementById('issueCategory').addEventListener('change', function() {
+                const subcategory = document.getElementById('issueSubcategory');
+                // Reset subcategory
+                subcategory.innerHTML = '<option value="">Select Sub-Category</option>';
+
+                switch(this.value) {
+                    case 'hardware':
+                        subcategory.innerHTML += `
+                            <option value="computer">Computer not working</option>
+                            <option value="monitor">Monitor display issue</option>
+                            <option value="keyboard">Keyboard malfunction</option>
+                            <option value="mouse">Mouse not working</option>
+                            <option value="printer-hardware">Printer hardware issue</option>
+                        `;
+                        break;
+                    case 'software':
+                        subcategory.innerHTML += `
+                            <option value="application-crash">Application crashes</option>
+                            <option value="slow-performance">Slow performance</option>
+                            <option value="error-messages">Error messages</option>
+                            <option value="updates">Software updates needed</option>
+                        `;
+                        break;
+                    case 'network':
+                        subcategory.innerHTML += `
+                            <option value="no-internet">No internet connection</option>
+                            <option value="slow-internet">Slow internet</option>
+                            <option value="wifi">WiFi connectivity problem</option>
+                        `;
+                        break;
+                }
+            });
+        });
+
+        // Remove file function
+        function removeFile(index) {
+            const input = document.getElementById('attachments');
+            const dt = new DataTransfer();
+
+            Array.from(input.files).forEach((file, i) => {
+                if (i !== index) {
+                    dt.items.add(file);
+                }
+            });
+
+            input.files = dt.files;
+
+            // Trigger change event to update file list
+            const event = new Event('change', { bubbles: true });
+            input.dispatchEvent(event);
+        }
+
+        document.getElementById('itSupportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+            let missingFields = [];
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(field.name || field.id);
+                    field.style.borderColor = '#e74c3c';
+                } else {
+                    field.style.borderColor = '#bdc3c7';
+                }
+            });
+
+            if (!isValid) {
+                showStatus(`Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                return;
+            }
+
+            const submitBtn = document.querySelector('#submitText');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting Request...';
+
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                showStatus('IT Support Request submitted successfully! You will receive a response based on your selected priority level.', 'success');
+
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('fileList').innerHTML = '';
+                    document.getElementById('statusMessage').style.display = 'none';
+                    // Reset priority selection
+                    document.querySelector('.priority-card.selected').classList.remove('selected');
+                    document.querySelector('[data-priority="normal"]').classList.add('selected');
+                    document.getElementById('priorityLevel').value = 'normal';
+                }, 2000);
+            }, 2000);
+        });
+
+        function saveDraft() {
+            const formData = new FormData(document.getElementById('itSupportForm'));
+            const draftData = {
+                timestamp: new Date().toISOString(),
+                data: Object.fromEntries(formData)
+            };
+
+            localStorage.setItem('itSupportDraft', JSON.stringify(draftData));
+            showStatus('Support request saved as draft.', 'success');
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the form? All data will be lost.')) {
+                document.getElementById('itSupportForm').reset();
+                document.getElementById('fileList').innerHTML = '';
+                document.getElementById('statusMessage').style.display = 'none';
+                // Reset priority selection
+                document.querySelector('.priority-card.selected').classList.remove('selected');
+                document.querySelector('[data-priority="normal"]').classList.add('selected');
+                document.getElementById('priorityLevel').value = 'normal';
+                localStorage.removeItem('itSupportDraft');
+            }
+        }
+
+        function printForm() {
+            window.print();
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-indicator ${type}`;
+            statusDiv.style.display = 'block';
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

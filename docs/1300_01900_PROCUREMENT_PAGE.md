@@ -449,3 +449,33 @@ The Procurement page (1900) has been created based on the Webpack/React structur
 3. Implement state management for procurement data if needed.
 4. Refine UI/UX based on specific procurement workflows.
 5. Add relevant unit/integration tests.
+
+## Voice Call Integration
+
+The Procurement page includes voice call functionality through the Supplier Directory component. This feature allows users to make voice calls to suppliers directly from the application using Twilio integration.
+
+### Features:
+- Voice call initiation from supplier directory
+- Call purpose selection and notes
+- Document attachment for call context
+- Call recording and tracking
+- Integration with supplier management system
+
+### Configuration:
+To enable voice call functionality, the following environment variables must be set:
+- `TWILIO_ACCOUNT_SID` - Your Twilio Account SID
+- `TWILIO_AUTH_TOKEN` - Your Twilio Auth Token  
+- `TWILIO_PHONE_NUMBER` - Your Twilio phone number
+
+### Database Integration:
+Voice calls are tracked in the `procurement_voice_calls` table with the following features:
+- Call status tracking (pending, initiated, completed, failed, cancelled)
+- Call duration recording
+- Document reference tracking
+- Twilio Call SID integration
+- User and supplier association
+
+### Components:
+- `VoiceCallModal` - Main voice call interface
+- `voiceCallService` - Twilio integration service
+- Supplier directory integration for call initiation
