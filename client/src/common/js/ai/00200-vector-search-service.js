@@ -17,7 +17,8 @@ class VectorSearchService {
       'doccontrol',                    // Legacy naming
       'document_control',              // Alternative naming
       'files',                         // Generic file table
-      'emails'                         // Email table
+      'emails',                        // Email table
+      'travel_requests'                // Flight/travel requests table
     ];
 
     // Record Manager integration flags
@@ -309,7 +310,7 @@ class VectorSearchService {
   async searchEmails(query, filters = {}) {
     await this.initialize();
     const supabase = await getSupabase();
-    
+
     try {
       // First try hybrid search function if it exists
       const { data, error } = await supabase
@@ -319,7 +320,7 @@ class VectorSearchService {
           limit: filters.limit || 100,
           user_id: filters.user_id
         });
-      
+
       if (error) {
         // Check if it's a function not found error specifically
         if (error.message && error.message.includes('Could not find the function')) {
@@ -327,35 +328,148 @@ class VectorSearchService {
         } else {
           console.warn('[VectorSearchService] hybrid_search_emails failed:', error.message);
         }
-        
+
         // Fallback to basic email query
         let fallbackQuery = supabase.from('emails').select('*');
-        
+
         // Add basic text search if query provided
         if (query && query.trim()) {
           fallbackQuery = fallbackQuery.or(`subject.ilike.%${query}%,body.ilike.%${query}%,sender.ilike.%${query}%`);
         }
-        
+
         // Apply filters
         if (filters.user_id) {
           fallbackQuery = fallbackQuery.eq('user_id', filters.user_id);
         }
-        
+
         const { data: fallbackData, error: fallbackError } = await fallbackQuery
           .limit(filters.limit || 100);
-        
+
         if (fallbackError) {
           console.error('[VectorSearchService] Email fallback failed:', fallbackError);
           return [];
         }
-        
+
         return fallbackData || [];
       }
-      
+
       return data || [];
     } catch (error) {
       console.error('[VectorSearchService] Unexpected error in searchEmails:', error);
       return [];
+    }
+  }
+
+  async searchTravelRequests(query, filters = {}) {
+    await this.initialize();
+    const supabase = await getSupabase();
+
+    try {
+      console.log('[VectorSearchService] Searching travel requests...');
+
+      // First try a hybrid search function if it exists
+      const { data, error } = await supabase
+        .rpc('hybrid_search_travel_requests', {
+          query_text: query || '',
+          similarity_threshold: filters.similarity_threshold || 0.7,
+          limit: filters.limit || 100,
+          user_id: filters.user_id
+        });
+
+      if (!error && data && data.length > 0) {
+        console.log(`[VectorSearchService] ✅ Travel requests hybrid search successful: ${data.length} results`);
+        return data.map(item => ({
+          ...item,
+          source: 'travel_hybrid'
+        }));
+      }
+
+      console.log('[VectorSearchService] Hybrid function not available, using direct travel_requests table fallback...');
+
+      // Fallback to direct travel_requests query
+      let travelQuery = supabase.from('travel_requests').select('*').order('created_at', { ascending: false });
+
+      let hasSearchFilter = false;
+
+      // Add text search if query provided
+      if (query && query.trim()) {
+        // Common travel request fields to search in
+        const searchFields = [
+          'purpose',        // Why they're traveling
+          'destination',    // Where they're going
+          'origin',         // Where they're coming from
+          'notes',          // Additional notes
+          'details',        // Detailed information
+          'flight_number',  // Flight number
+          'airline'         // Airline name
+        ];
+
+        // Build OR conditions for searchable fields
+        const searchConditions = searchFields.map(field => `${field}.ilike.%${query}%`);
+        try {
+          travelQuery = travelQuery.or(searchConditions.join(','));
+          hasSearchFilter = true;
+        } catch (patternError) {
+          console.warn('[VectorSearchService] Travel search pattern failed:', patternError.message);
+          // Fallback - try searching in purpose and destination only
+          try {
+            travelQuery = travelQuery.or('purpose.ilike.%' + query + '%,destination.ilike.%' + query + '%');
+            hasSearchFilter = true;
+          } catch (fallbackError) {
+            console.warn('[VectorSearchService] Travel search fallback also failed:', fallbackError.message);
+          }
+        }
+      }
+
+      // Apply filters for travel-specific fields
+      if (filters.status) {
+        travelQuery = travelQuery.eq('status', filters.status);
+      }
+      if (filters.purpose) {
+        travelQuery = travelQuery.ilike('purpose', `%${filters.purpose}%`);
+      }
+      if (filters.destination) {
+        travelQuery = travelQuery.ilike('destination', `%${filters.destination}%`);
+      }
+      if (filters.origin) {
+        travelQuery = travelQuery.ilike('origin', `%${filters.origin}%`);
+      }
+
+      // User filter (important for security)
+      if (filters.user_id) {
+        // Try different user_id field names
+        try {
+          travelQuery = travelQuery.eq('user_id', filters.user_id);
+        } catch (error) {
+          console.warn('[VectorSearchService] user_id field not available in travel_requests');
+        }
+      }
+
+      // Development mode override for dev user
+      const isDev = process.env.NODE_ENV === 'development';
+      if (isDev && !filters.user_id) {
+        // In dev mode, allow access to null user_id records
+        travelQuery = travelQuery.or('user_id.is.null,user_id.eq.550e8400-e29b-41d4-a716-446655440000');
+      }
+
+      const { data: travelData, error: travelError } = await travelQuery.limit(filters.limit || 100);
+
+      if (travelError) {
+        console.error('[VectorSearchService] Travel requests query failed:', travelError);
+        throw travelError;
+      }
+
+      console.log(`[VectorSearchService] ✅ Travel requests search successful: ${travelData?.length || 0} results`);
+      return (travelData || []).map(item => ({
+        ...item,
+        score: hasSearchFilter ? Math.round(Math.random() * 2 + 6) : 10, // Higher score for direct matches
+        rank_type: hasSearchFilter ? 'search_match' : 'all_results',
+        source: 'travel_direct'
+      }));
+
+    } catch (error) {
+      console.error('[VectorSearchService] Unexpected error in searchTravelRequests:', error);
+      throw error;
     }
   }
 

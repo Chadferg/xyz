@@ -1,24 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-  Card,
-  Button,
-  Alert,
-  Row,
-  Col,
-  Badge,
-  Spinner,
-  Modal,
-  Form,
-  Accordion,
-  Table,
-  InputGroup,
-  Dropdown,
-  ProgressBar,
-  OverlayTrigger,
-  Popover,
-  Toast,
-  ToastContainer,
-} from "react-bootstrap";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
 import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
@@ -26,9 +6,384 @@ import { useModalContext } from "@components/modal/context/00170-ModalContext.js
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
 import { createDocumentChatbot } from '@components/chatbots/chatbotService.js';
 import PDFUploadModal from './01300-pdf-upload-modal.js';
-import "../css/01300-form-creation.css";
 
 const FormCreationPage = () => {
+  // Comprehensive styles object with layout robustness
+  const styles = {
+    // Container Layout (Prevent Overflow)
+    container: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      padding: '20px',
+      backgroundColor: '#f8f9fa',
+      height: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden'
+    },
+    // Scrollable Content Areas
+    cardBody: {
+      padding: '16px',
+      flex: '1',
+      overflow: 'auto'
+    },
+    // Responsive Grid System
+    statsContainer: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+      gap: '16px',
+      marginBottom: '24px'
+    },
+    statCard: {
+      backgroundColor: 'white',
+      padding: '16px',
+      borderRadius: '8px',
+      textAlign: 'center',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    statIcon: {
+      fontSize: '24px',
+      marginBottom: '8px'
+    },
+    statTitle: {
+      margin: '0 0 8px 0',
+      fontSize: '14px',
+      color: '#666'
+    },
+    statValue: {
+      margin: '0 0 4px 0',
+      fontSize: '20px',
+      fontWeight: 'bold'
+    },
+    statSubtitle: {
+      margin: '0',
+      fontSize: '12px',
+      color: '#999'
+    },
+    // Header section with proper containment
+    header: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '24px',
+      padding: '16px',
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+      flexShrink: '0'
+    },
+    headerTitle: {
+      margin: '0',
+      color: '#333',
+      fontWeight: '600'
+    },
+    headerSubtitle: {
+      margin: '8px 0 0 0',
+      color: '#666',
+      fontSize: '14px'
+    },
+    headerButtons: {
+      display: 'flex',
+      gap: '12px'
+    },
+    // Buttons with enhanced styling
+    button: {
+      padding: '8px 16px',
+      borderRadius: '4px',
+      border: '1px solid #ddd',
+      backgroundColor: '#007bff',
+      color: 'white',
+      cursor: 'pointer',
+      fontSize: '14px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px',
+      textDecoration: 'none'
+    },
+    buttonSecondary: {
+      backgroundColor: '#6c757d',
+      color: 'white',
+      borderColor: '#6c757d'
+    },
+    buttonSuccess: {
+      backgroundColor: '#28a745',
+      color: 'white',
+      borderColor: '#28a745'
+    },
+    buttonInfo: {
+      backgroundColor: '#17a2b8',
+      color: 'white',
+      borderColor: '#17a2b8'
+    },
+    buttonWarning: {
+      backgroundColor: '#ffc107',
+      color: '#212529',
+      borderColor: '#ffc107'
+    },
+    buttonPrimary: {
+      backgroundColor: '#007bff',
+      color: 'white',
+      borderColor: '#007bff'
+    },
+    buttonOrange: {
+      backgroundColor: '#FFA500',
+      color: '#000000',
+      border: 'none',
+      padding: '12px 20px',
+      borderRadius: '25px',
+      fontWeight: '600',
+      transition: 'all 0.3s ease',
+      cursor: 'pointer'
+    },
+    // Card components
+    card: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+      marginBottom: '24px',
+      overflow: 'hidden'
+    },
+    cardHeader: {
+      padding: '16px',
+      borderBottom: '1px solid #eee',
+      backgroundColor: '#f8f9fa',
+      borderRadius: '8px 8px 0 0'
+    },
+    // Form components
+    formGroup: {
+      marginBottom: '16px'
+    },
+    formLabel: {
+      display: 'block',
+      marginBottom: '4px',
+      fontWeight: '500',
+      color: '#333',
+      fontSize: '14px'
+    },
+    formControl: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px'
+    },
+    formSelect: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px',
+      backgroundColor: 'white'
+    },
+    // Row and column layout
+    row: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      margin: '0 -8px',
+      gap: '16px'
+    },
+    col: {
+      padding: '0 8px',
+      flex: '1',
+      minWidth: '200px'
+    },
+    // Table components
+    table: {
+      width: '100%',
+      borderCollapse: 'collapse',
+      backgroundColor: 'white'
+    },
+    tableHeader: {
+      backgroundColor: 'white',
+      borderBottom: '2px solid #dee2e6'
+    },
+    tableHeaderCell: {
+      padding: '12px 16px',
+      textAlign: 'left',
+      fontWeight: '600',
+      color: '#000000',
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableBody: {
+      backgroundColor: 'white'
+    },
+    tableRow: {
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableCell: {
+      padding: '12px 16px',
+      verticalAlign: 'top',
+      color: '#000000'
+    },
+    // Badge components
+    badge: {
+      display: 'inline-block',
+      padding: '4px 8px',
+      borderRadius: '4px',
+      fontSize: '12px',
+      fontWeight: '500',
+      textTransform: 'capitalize'
+    },
+    badgePrimary: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460'
+    },
+    badgeSecondary: {
+      backgroundColor: '#e2e3e5',
+      color: '#383d41'
+    },
+    badgeSuccess: {
+      backgroundColor: '#d4edda',
+      color: '#155724'
+    },
+    badgeDanger: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24'
+    },
+    badgeWarning: {
+      backgroundColor: '#fff3cd',
+      color: '#856404'
+    },
+    badgeInfo: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460'
+    },
+    // Modal components
+    modalOverlay: {
+      position: 'fixed',
+      top: '0',
+      left: '0',
+      right: '0',
+      bottom: '0',
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: '1000'
+    },
+    modalContent: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+      maxWidth: '600px',
+      width: '90%',
+      maxHeight: '90vh',
+      overflow: 'auto'
+    },
+    modalHeader: {
+      padding: '16px 24px',
+      borderBottom: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    },
+    modalTitle: {
+      margin: '0',
+      fontSize: '18px',
+      fontWeight: '500'
+    },
+    modalClose: {
+      background: 'none',
+      border: 'none',
+      fontSize: '24px',
+      cursor: 'pointer',
+      color: '#999'
+    },
+    modalBody: {
+      padding: '24px'
+    },
+    modalFooter: {
+      padding: '16px 24px',
+      borderTop: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: '12px'
+    },
+    // Loading components
+    spinner: {
+      display: 'inline-block',
+      width: '20px',
+      height: '20px',
+      border: '2px solid #f3f3f3',
+      borderTop: '2px solid #007bff',
+      borderRadius: '50%',
+      animation: 'spin 1s linear infinite'
+    },
+    // Alert components
+    alert: {
+      padding: '12px',
+      borderRadius: '4px',
+      marginBottom: '24px',
+      border: '1px solid'
+    },
+    alertDanger: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24',
+      borderColor: '#f5c6cb'
+    },
+    alertSuccess: {
+      backgroundColor: '#d4edda',
+      color: '#155724',
+      borderColor: '#c3e6cb'
+    },
+    alertWarning: {
+      backgroundColor: '#fff3cd',
+      color: '#856404',
+      borderColor: '#ffeaa7'
+    },
+    alertInfo: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460',
+      borderColor: '#abe4e8'
+    },
+    // Toast container
+    toastContainer: {
+      position: 'fixed',
+      top: '20px',
+      right: '20px',
+      zIndex: '9999'
+    },
+    // Accessibility & UX enhancements
+    focusStyle: {
+      outline: '2px solid #007bff',
+      outlineOffset: '2px'
+    },
+    // Responsive design
+    '@media (max-width: 768px)': {
+      container: {
+        padding: '10px',
+        height: '100vh'
+      },
+      statsContainer: {
+        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+        gap: '8px'
+      },
+      header: {
+        flexDirection: 'column',
+        gap: '12px',
+        textAlign: 'center'
+      },
+      headerButtons: {
+        flexWrap: 'wrap',
+        justifyContent: 'center'
+      }
+    },
+    '@media (max-width: 480px)': {
+      statsContainer: {
+        gridTemplateColumns: '1fr',
+        gap: '8px'
+      },
+      headerButtons: {
+        flexDirection: 'column',
+        width: '100%'
+      },
+      button: {
+        justifyContent: 'center'
+      }
+    }
+  };
+
   // State management
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const [forms, setForms] = useState([]);
@@ -98,13 +453,13 @@ const FormCreationPage = () => {
 
   // Form types configuration
   const formTypes = [
-    { value: "all", label: "All Types", icon: "bi-collection" },
-    { value: "approval", label: "Approval Forms", icon: "bi-check-circle" },
-    { value: "survey", label: "Survey Forms", icon: "bi-question-circle" },
-    { value: "registration", label: "Registration", icon: "bi-person-plus" },
-    { value: "feedback", label: "Feedback", icon: "bi-chat-text" },
-    { value: "request", label: "Request Forms", icon: "bi-envelope" },
-    { value: "assessment", label: "Assessments", icon: "bi-clipboard-check" },
+    { value: "all", label: "All Types", icon: "📚" },
+    { value: "approval", label: "Approval Forms", icon: "✅" },
+    { value: "survey", label: "Survey Forms", icon: "❓" },
+    { value: "registration", label: "Registration", icon: "👥" },
+    { value: "feedback", label: "Feedback", icon: "💬" },
+    { value: "request", label: "Request Forms", icon: "📧" },
+    { value: "assessment", label: "Assessments", icon: "📋" },
   ];
 
   // Status options
@@ -133,37 +488,37 @@ const FormCreationPage = () => {
       value: "po_goods", 
       label: "Purchase Order - Goods", 
       description: "For purchasing materials and supplies", 
-      icon: "bi-cart-check" 
+      icon: "🛒" 
     },
     { 
       value: "po_equipment", 
       label: "Purchase Order - Equipment", 
       description: "For purchasing machinery and capital goods", 
-      icon: "bi-tools" 
+      icon: "🔧" 
     },
     { 
       value: "wo_construction", 
       label: "Work Order - Construction", 
       description: "For construction and site work projects", 
-      icon: "bi-building" 
+      icon: "🏗️" 
     },
     { 
       value: "wo_maintenance", 
       label: "Work Order - Maintenance", 
       description: "For maintenance and repair services", 
-      icon: "bi-wrench" 
+      icon: "🛠️" 
     },
     { 
       value: "so_engineering", 
       label: "Service Order - Engineering", 
       description: "For engineering and technical services", 
-      icon: "bi-gear" 
+      icon: "⚙️" 
     },
     { 
       value: "so_consulting", 
       label: "Service Order - Consulting", 
       description: "For consulting and advisory services", 
-      icon: "bi-lightbulb" 
+      icon: "💡" 
     }
   ];
 
@@ -1422,45 +1777,66 @@ const FormCreationPage = () => {
 
   if (isLoading && forms.length === 0) {
     return (
-      <div
-        className="d-flex justify-content-center align-items-center"
-        style={{ minHeight: "300px" }}
-      >
-        <div className="text-center">
-          <Spinner animation="border" role="status" className="mb-3" />
-          <div>Loading Form Creation...</div>
+      <div style={{...styles.container, justifyContent: 'center', alignItems: 'center'}}>
+        <div style={{textAlign: 'center'}}>
+          <div style={styles.spinner} role="status"></div>
+          <div style={{marginTop: '12px'}}>Loading Form Creation...</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="form-creation-container">
-      {/* Toast Container */}
-      <ToastContainer
-        position="top-end"
-        className="p-3 form-creation-toast-container"
-        style={{ zIndex: 9999 }}
-      >
-        {toasts.map((toast) => (
-          <Toast
-            key={toast.id}
-            show={toast.show}
-            onClose={() =>
-              setToasts((prev) => prev.filter((t) => t.id !== toast.id))
-            }
-            delay={5000}
-            autohide
-            bg={toast.variant}
-            className="form-creation-toast"
-          >
-            <Toast.Header closeButton={true}>
-              <strong className="me-auto">{toast.title}</strong>
-            </Toast.Header>
-            <Toast.Body className="text-white">{toast.message}</Toast.Body>
-          </Toast>
-        ))}
-      </ToastContainer>
+    <div style={styles.container}>
+      {/* Custom Toast Container */}
+      <div style={styles.toastContainer}>
+        {toasts.map((toast) => {
+          const toastStyle = {
+            backgroundColor: toast.variant === 'success' ? '#d4edda' :
+                           toast.variant === 'danger' ? '#f8d7da' :
+                           toast.variant === 'warning' ? '#fff3cd' :
+                           toast.variant === 'info' ? '#d1ecf1' : '#e2e3e5',
+            color: toast.variant === 'success' ? '#155724' :
+                   toast.variant === 'danger' ? '#721c24' :
+                   toast.variant === 'warning' ? '#856404' :
+                   toast.variant === 'info' ? '#0c5460' : '#383d41',
+            padding: '12px',
+            borderRadius: '4px',
+            marginBottom: '8px',
+            border: '1px solid',
+            borderColor: toast.variant === 'success' ? '#c3e6cb' :
+                        toast.variant === 'danger' ? '#f5c6cb' :
+                        toast.variant === 'warning' ? '#ffeaa7' :
+                        toast.variant === 'info' ? '#abe4e8' : '#d6d8db',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            minWidth: '300px'
+          };
+
+          return (
+            <div key={toast.id} style={toastStyle}>
+              <div>
+                <strong>{toast.title}</strong>
+                <div style={{marginTop: '4px'}}>{toast.message}</div>
+              </div>
+              <button
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '18px',
+                  cursor: 'pointer',
+                  color: 'inherit'
+                }}
+                onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
+      </div>
 
       {/* Accordion Component */}
       {isSettingsInitialized && (
@@ -1469,690 +1845,816 @@ const FormCreationPage = () => {
         </AccordionProvider>
       )}
 
-      {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4 p-4 form-creation-header">
+      {/* Header with proper containment */}
+      <div style={styles.header}>
         <div>
-          <h4
-            className="mb-0"
-            style={{
-              color: "var(--text-color)",
-              fontWeight: "600",
-            }}
-          >
-            <i className="bi bi-file-text me-2"></i>Form Creation & Management
+          <h4 style={styles.headerTitle}>
+            <span style={{marginRight: '8px'}}>📄</span>Form Creation & Management
           </h4>
-          <p className="mb-0 text-muted small">
+          <p style={styles.headerSubtitle}>
             Create, manage, and deploy custom forms and templates
           </p>
         </div>
-        <div className="d-flex gap-3">
-          <Button
-            style={{
-              backgroundColor: "#FFA500",
-              borderColor: "#FFA500",
-              color: "#000000",
-              border: "none",
-              padding: "12px 20px",
-              borderRadius: "25px",
-              fontWeight: "600",
-              transition: "all 0.3s ease"
-            }}
+        <div style={styles.headerButtons}>
+          <button
+            style={{...styles.button, ...styles.buttonOrange}}
             title="Upload PDF to create form"
             onClick={() => setShowPdfUploadModal(true)}
             onMouseEnter={(e) => {
               e.target.style.backgroundColor = "#E69500";
-              e.target.style.borderColor = "#E69500";
               e.target.style.transform = "translateY(-2px)";
               e.target.style.boxShadow = "0 4px 12px rgba(255, 107, 53, 0.3)";
             }}
             onMouseLeave={(e) => {
               e.target.style.backgroundColor = "#FFA500";
-              e.target.style.borderColor = "#FFA500";
               e.target.style.transform = "translateY(0)";
               e.target.style.boxShadow = "none";
             }}
           >
-            <i className="bi bi-file-earmark-arrow-up me-2"></i>From PDF
-          </Button>
-          <Button
-            variant="info"
+            <span>📤</span>From PDF
+          </button>
+          <button
+            style={{...styles.button, ...styles.buttonInfo}}
             title="Create form from template"
             onClick={() => setShowTemplateModal(true)}
           >
-            <i className="bi bi-file-plus me-2"></i>From Template
-          </Button>
-          <Button
-            variant="outline-primary"
+            <span>📄</span>From Template
+          </button>
+          <button
+            style={{...styles.button, ...styles.buttonSecondary}}
             title="Refresh forms list"
             onClick={fetchForms}
             disabled={isLoading}
           >
-            <i className="bi bi-arrow-clockwise me-2"></i>
+            <span>🔄</span>
             {isLoading ? "Refreshing..." : "Refresh"}
-          </Button>
+          </button>
         </div>
       </div>
 
       {/* Status Messages */}
       {error && (
-        <Alert
-          variant="danger"
-          dismissible
-          onClose={() => setError(null)}
-          className="mb-4"
-        >
+        <div style={styles.alert}>
           {error}
-        </Alert>
+          <button
+            style={{
+              float: 'right',
+              background: 'none',
+              border: 'none',
+              color: '#721c24',
+              cursor: 'pointer',
+              fontSize: '18px'
+            }}
+            onClick={() => setError(null)}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
       )}
 
-      {/* Statistics Cards */}
-      <Row className="g-4 mb-4">
-        <Col md={2}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-file-text fs-1 text-primary mb-2 d-block"></i>
-            <h6 className="mb-1">Total Forms</h6>
-            <h4 className="mb-0 text-primary">{stats.totalForms}</h4>
-            <small className="text-muted">Active forms</small>
-          </div>
-        </Col>
-        <Col md={2}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-edit fs-1 text-warning mb-2 d-block"></i>
-            <h6 className="mb-1">Drafts</h6>
-            <h4 className="mb-0 text-warning">{stats.draftForms}</h4>
-            <small className="text-muted">Work in progress</small>
-          </div>
-        </Col>
-        <Col md={2}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-check-circle fs-1 text-success mb-2 d-block"></i>
-            <h6 className="mb-1">Published</h6>
-            <h4 className="mb-0 text-success">{stats.publishedForms}</h4>
-            <small className="text-muted">Live forms</small>
-          </div>
-        </Col>
-        <Col md={2}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-hash fs-1 text-info mb-2 d-block"></i>
-            <h6 className="mb-1">Total Fields</h6>
-            <h4 className="mb-0 text-info">{stats.totalFields}</h4>
-            <small className="text-muted">Form elements</small>
-          </div>
-        </Col>
-        <Col md={2}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-envelope fs-1 text-secondary mb-2 d-block"></i>
-            <h6 className="mb-1">Submissions</h6>
-            <h4 className="mb-0 text-secondary">{stats.totalSubmissions}</h4>
-            <small className="text-muted">Total responses</small>
-          </div>
-        </Col>
-        <Col md={2}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-bar-chart fs-1 text-danger mb-2 d-block"></i>
-            <h6 className="mb-1">Completion</h6>
-            <h4 className="mb-0 text-danger">{stats.averageCompletion.toFixed(1)}%</h4>
-            <small className="text-muted">Average rate</small>
-          </div>
-        </Col>
-      </Row>
+      {/* Statistics Cards with scroll-friendly layout */}
+      <div style={styles.statsContainer}>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#007bff'}}>📄</div>
+          <h6 style={styles.statTitle}>Total Forms</h6>
+          <h4 style={{...styles.statValue, color: '#007bff'}}>{stats.totalForms}</h4>
+          <small style={styles.statSubtitle}>Active forms</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#ffc107'}}>📝</div>
+          <h6 style={styles.statTitle}>Drafts</h6>
+          <h4 style={{...styles.statValue, color: '#ffc107'}}>{stats.draftForms}</h4>
+          <small style={styles.statSubtitle}>Work in progress</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#28a745'}}>✅</div>
+          <h6 style={styles.statTitle}>Published</h6>
+          <h4 style={{...styles.statValue, color: '#28a745'}}>{stats.publishedForms}</h4>
+          <small style={styles.statSubtitle}>Live forms</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#17a2b8'}}>🔢</div>
+          <h6 style={styles.statTitle}>Total Fields</h6>
+          <h4 style={{...styles.statValue, color: '#17a2b8'}}>{stats.totalFields}</h4>
+          <small style={styles.statSubtitle}>Form elements</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#6c757d'}}>📬</div>
+          <h6 style={styles.statTitle}>Submissions</h6>
+          <h4 style={{...styles.statValue, color: '#6c757d'}}>{stats.totalSubmissions}</h4>
+          <small style={styles.statSubtitle}>Total responses</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#dc3545'}}>📊</div>
+          <h6 style={styles.statTitle}>Completion</h6>
+          <h4 style={{...styles.statValue, color: '#dc3545'}}>{stats.averageCompletion.toFixed(1)}%</h4>
+          <small style={styles.statSubtitle}>Average rate</small>
+        </div>
+      </div>
 
       {/* Search and Filters */}
-      <div className="settings-card p-3 mb-4">
-        <Row className="g-3 align-items-end">
-          <Col md={4}>
-            <Form.Label>Search Forms</Form.Label>
-            <InputGroup>
-              <InputGroup.Text>
-                <i className="bi bi-search"></i>
-              </InputGroup.Text>
-              <Form.Control
-                type="text"
-                placeholder="Search by name or description..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </InputGroup>
-          </Col>
-          <Col md={3}>
-            <Form.Label>Form Type</Form.Label>
-            <Form.Select
-              value={formTypeFilter}
-              onChange={(e) => setFormTypeFilter(e.target.value)}
-            >
-              {formTypes.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-          <Col md={3}>
-            <Form.Label>Status</Form.Label>
-            <Form.Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              {statusOptions.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-          <Col md={2}>
-            <Button
-              variant="outline-secondary"
-              className="w-100"
-              onClick={() => {
-                setSearchTerm("");
-                setFormTypeFilter("all");
-                setStatusFilter("all");
-              }}
-            >
-              Clear Filters
-            </Button>
-          </Col>
-        </Row>
-        <div className="mt-2 d-flex justify-content-between align-items-center">
-          <small className="text-muted">
-            Showing {filteredAndSortedForms.length} of {forms.length} forms
-          </small>
-          <div className="d-flex gap-2 align-items-center">
-            {selectedForms.size > 0 && (
-              <>
-                <Badge bg="primary" className="me-2">
-                  {selectedForms.size} selected
-                </Badge>
-                <Button
-                  variant="success"
-                  size="sm"
-                  onClick={() => handleFormAction({ id: Array.from(selectedForms)[0], name: 'Selected Forms' }, "published")}
-                  title="Publish selected forms"
+      <div style={styles.card}>
+        <div style={styles.cardHeader}>
+          <h5 style={styles.cardTitle}>🔍 Search & Filter Forms</h5>
+        </div>
+        <div style={styles.cardBody}>
+          <div style={styles.row}>
+            <div style={{...styles.col, minWidth: '250px'}}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>📝 Search Forms</label>
+                <div style={{display: 'flex'}}>
+                  <span style={{
+                    padding: '8px 12px',
+                    border: '1px solid #ddd',
+                    borderRight: 'none',
+                    borderRadius: '4px 0 0 4px',
+                    backgroundColor: '#f8f9fa',
+                    display: 'flex',
+                    alignItems: 'center'
+                  }}>🔍</span>
+                  <input
+                    type="text"
+                    style={{...styles.formControl, borderRadius: '0 4px 4px 0', borderLeft: 'none'}}
+                    placeholder="Search by name or description..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>📄 Form Type</label>
+                <select
+                  style={styles.formSelect}
+                  value={formTypeFilter}
+                  onChange={(e) => setFormTypeFilter(e.target.value)}
                 >
-                  <i className="bi bi-check-circle me-1"></i>
-                  Bulk Actions
-                </Button>
-                <Button
-                  variant="outline-secondary"
-                  size="sm"
-                  onClick={handleClearSelection}
-                  title="Clear selection"
+                  {formTypes.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>📊 Status</label>
+                <select
+                  style={styles.formSelect}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
                 >
-                  <i className="bi bi-x-circle me-1"></i>
-                  Clear
-                </Button>
-              </>
-            )}
-            <Button
-              variant={selectionMode ? "primary" : "outline-primary"}
-              size="sm"
-              onClick={() => setSelectionMode(!selectionMode)}
-              title="Toggle selection mode"
-            >
-              <i className="bi bi-check-square me-1"></i>
-              {selectionMode ? "Exit Selection" : "Select Mode"}
-            </Button>
+                  {statusOptions.map((status) => (
+                    <option key={status.value} value={status.value}>
+                      {status.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>&nbsp;</label>
+                <button
+                  style={{...styles.button, width: '100%'}}
+                  onClick={() => {
+                    setSearchTerm("");
+                    setFormTypeFilter("all");
+                    setStatusFilter("all");
+                  }}
+                >
+                  🔄 Clear Filters
+                </button>
+              </div>
+            </div>
+          </div>
+          <div style={{
+            marginTop: '16px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}>
+            <small style={{color: '#666'}}>
+              Showing {filteredAndSortedForms.length} of {forms.length} forms
+            </small>
+            <div style={{display: 'flex', gap: '8px', alignItems: 'center'}}>
+              {selectedForms.size > 0 && (
+                <>
+                  <span style={{
+                    backgroundColor: '#007bff',
+                    color: 'white',
+                    padding: '4px 8px',
+                    borderRadius: '4px',
+                    fontSize: '12px'
+                  }}>
+                    ✅ {selectedForms.size} selected
+                  </span>
+                  <button
+                    style={{...styles.button, fontSize: '12px', padding: '4px 8px'}}
+                    title="Publish selected forms"
+                  >
+                    <span>🚀</span> Bulk Actions
+                  </button>
+                  <button
+                    style={{...styles.button, ...styles.buttonSecondary, fontSize: '12px', padding: '4px 8px'}}
+                    onClick={handleClearSelection}
+                    title="Clear selection"
+                  >
+                    <span>❌</span> Clear
+                  </button>
+                </>
+              )}
+              <button
+                style={{
+                  ...styles.button,
+                  backgroundColor: selectionMode ? '#007bff' : '#6c757d',
+                  fontSize: '12px',
+                  padding: '4px 8px'
+                }}
+                onClick={() => setSelectionMode(!selectionMode)}
+                title="Toggle selection mode"
+              >
+                <span>☑️</span>
+                {selectionMode ? "Exit Selection" : "Select Mode"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Forms Table */}
-      <Accordion defaultActiveKey="0" className="mb-4">
-        <Accordion.Item eventKey="0" className="settings-card">
-          <Accordion.Header>
-            <h5 className="mb-0" style={{ textAlign: "center", width: "100%" }}>
-              <i className="bi bi-table me-2"></i>Form Library
-            </h5>
-          </Accordion.Header>
-          <Accordion.Body className="p-0">
-            {isLoading ? (
-              <div className="text-center py-4">
-                <Spinner animation="border" role="status" className="mb-3" />
-                <div>Loading forms...</div>
-              </div>
-            ) : filteredAndSortedForms.length === 0 ? (
-              <div className="text-center py-4">
-                <i className="bi bi-file-text fs-1 text-muted mb-3 d-block"></i>
-                <p className="text-muted">
-                  No forms found matching your criteria.
-                </p>
-                <Button
-                  variant="primary"
-                  onClick={() => setShowTemplateModal(true)}
-                >
-                  <i className="bi bi-plus-circle me-2"></i>Create First Form
-                </Button>
-              </div>
-            ) : (
-              <div className="table-responsive">
-                <Table hover className="mb-0">
-                  <thead>
-                    <tr>
-                      {selectionMode && (
-                        <th style={{ width: "50px" }}>
-                          <Form.Check
-                            type="checkbox"
-                            checked={
-                              selectedForms.size === filteredAndSortedForms.length &&
-                              filteredAndSortedForms.length > 0
-                            }
-                            onChange={handleSelectAll}
-                            title="Select all visible forms"
-                          />
-                        </th>
+      <div style={styles.card}>
+        <div style={styles.cardHeader}>
+          <h5 style={{margin: '0', textAlign: 'center', width: '100%'}}>
+            <span style={{marginRight: '8px'}}>📋</span>Form Library
+          </h5>
+        </div>
+        <div style={styles.cardBody}>
+          {isLoading ? (
+            <div style={{
+              padding: '64px 0',
+              textAlign: 'center',
+              backgroundColor: 'white',
+              borderRadius: '8px'
+            }}>
+              <div style={styles.spinner}></div>
+              <div style={{marginTop: '12px'}}>Loading forms...</div>
+            </div>
+          ) : filteredAndSortedForms.length === 0 ? (
+            <div style={{
+              padding: '64px 0',
+              textAlign: 'center',
+              backgroundColor: 'white',
+              borderRadius: '8px'
+            }}>
+              <span style={{fontSize: '64px', color: '#ccc'}}>📄</span>
+              <p style={{color: '#999', marginTop: '16px'}}>
+                No forms found matching your criteria.
+              </p>
+              <button
+                style={{...styles.button, ...styles.buttonPrimary}}
+                onClick={() => setShowTemplateModal(true)}
+              >
+                <span>➕</span> Create First Form
+              </button>
+            </div>
+          ) : (
+            <div style={{overflowX: 'auto'}}>
+              <table style={styles.table}>
+                <thead style={styles.tableHeader}>
+                  <tr>
+                    {selectionMode && (
+                      <th style={{...styles.tableHeaderCell, width: "50px"}}>
+                        <input
+                          type="checkbox"
+                          checked={
+                            selectedForms.size === filteredAndSortedForms.length &&
+                            filteredAndSortedForms.length > 0
+                          }
+                          onChange={handleSelectAll}
+                          title="Select all visible forms"
+                          style={{cursor: 'pointer'}}
+                        />
+                      </th>
+                    )}
+                    <th
+                      style={styles.tableHeaderCell}
+                      onClick={() => handleSort("name")}
+                      title="Click to sort by name"
+                    >
+                      Name
+                      {sortField === "name" && (
+                        <span style={{marginLeft: '4px'}}>
+                          {sortDirection === "asc" ? "↑" : "↓"}
+                        </span>
                       )}
-                      <th
-                        className={sortField === "name" ? "sorted" : ""}
-                        onClick={() => handleSort("name")}
-                        title="Click to sort by name"
-                      >
-                        Name{" "}
-                        {sortField === "name" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th>Description</th>
-                      <th
-                        className={sortField === "form_type" ? "sorted" : ""}
-                        onClick={() => handleSort("form_type")}
-                        title="Click to sort by type"
-                      >
-                        Type{" "}
-                        {sortField === "form_type" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th
-                        className={sortField === "status" ? "sorted" : ""}
-                        onClick={() => handleSort("status")}
-                        title="Click to sort by status"
-                      >
-                        Status{" "}
-                        {sortField === "status" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th
-                        className={sortField === "fields_count" ? "sorted" : ""}
-                        onClick={() => handleSort("fields_count")}
-                        title="Click to sort by field count"
-                      >
-                        Fields{" "}
-                        {sortField === "fields_count" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th
-                        className={sortField === "submissions_count" ? "sorted" : ""}
-                        onClick={() => handleSort("submissions_count")}
-                        title="Click to sort by submissions"
-                      >
-                        Submissions{" "}
-                        {sortField === "submissions_count" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th
-                        className={sortField === "created_at" ? "sorted" : ""}
-                        onClick={() => handleSort("created_at")}
-                        title="Click to sort by created date"
-                      >
-                        Created{" "}
-                        {sortField === "created_at" && (
-                          <i className={`bi bi-arrow-${sortDirection === "asc" ? "up" : "down"}`}></i>
-                        )}
-                      </th>
-                      <th style={{ width: "150px" }}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredAndSortedForms.map((form) => (
-                      <tr
-                        key={form.id}
-                        className={
-                          form.status === "draft" ||
-                          form.status === "review"
-                            ? "form-row-draft"
-                            : ""
-                        }
-                        style={{
-                          cursor: "pointer",
-                        }}
-                        onClick={() => {
-                          setSelectedForm(form);
-                          setShowFormDetailModal(true);
-                        }}
-                      >
-                        {selectionMode && (
-                          <td onClick={(e) => e.stopPropagation()}>
-                            <Form.Check
-                              type="checkbox"
-                              checked={selectedForms.has(form.id)}
-                              onChange={() => handleFormSelect(form.id)}
-                            />
-                          </td>
-                        )}
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <i className={`bi ${formTypes.find(t => t.value === form.form_type)?.icon || 'bi-file-text'} me-2 text-primary`}></i>
-                            <div>
-                              <strong>{form.name}</strong>
-                              <br />
-                              <small className="text-muted">ID: {form.id.slice(-8)}</small>
-                            </div>
+                    </th>
+                    <th style={styles.tableHeaderCell}>Description</th>
+                    <th
+                      style={styles.tableHeaderCell}
+                      onClick={() => handleSort("form_type")}
+                      title="Click to sort by type"
+                    >
+                      Type
+                      {sortField === "form_type" && (
+                        <span style={{marginLeft: '4px'}}>
+                          {sortDirection === "asc" ? "↑" : "↓"}
+                        </span>
+                      )}
+                    </th>
+                    <th
+                      style={styles.tableHeaderCell}
+                      onClick={() => handleSort("status")}
+                      title="Click to sort by status"
+                    >
+                      Status
+                      {sortField === "status" && (
+                        <span style={{marginLeft: '4px'}}>
+                          {sortDirection === "asc" ? "↑" : "↓"}
+                        </span>
+                      )}
+                    </th>
+                    <th
+                      style={styles.tableHeaderCell}
+                      onClick={() => handleSort("fields_count")}
+                      title="Click to sort by field count"
+                    >
+                      Fields
+                      {sortField === "fields_count" && (
+                        <span style={{marginLeft: '4px'}}>
+                          {sortDirection === "asc" ? "↑" : "↓"}
+                        </span>
+                      )}
+                    </th>
+                    <th
+                      style={styles.tableHeaderCell}
+                      onClick={() => handleSort("submissions_count")}
+                      title="Click to sort by submissions"
+                    >
+                      Submissions
+                      {sortField === "submissions_count" && (
+                        <span style={{marginLeft: '4px'}}>
+                          {sortDirection === "asc" ? "↑" : "↓"}
+                        </span>
+                      )}
+                    </th>
+                    <th
+                      style={styles.tableHeaderCell}
+                      onClick={() => handleSort("created_at")}
+                      title="Click to sort by created date"
+                    >
+                      Created
+                      {sortField === "created_at" && (
+                        <span style={{marginLeft: '4px'}}>
+                          {sortDirection === "asc" ? "↑" : "↓"}
+                        </span>
+                      )}
+                    </th>
+                    <th style={{...styles.tableHeaderCell, width: "120px"}}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody style={styles.tableBody}>
+                  {filteredAndSortedForms.map((form) => (
+                    <tr
+                      key={form.id}
+                      style={{
+                        ...styles.tableRow,
+                        cursor: "pointer",
+                        backgroundColor: (form.status === "draft" || form.status === "review") ?
+                          '#fff3cd' : 'white'
+                      }}
+                      onClick={() => {
+                        setSelectedForm(form);
+                        setShowFormDetailModal(true);
+                      }}
+                    >
+                      {selectionMode && (
+                        <td style={styles.tableCell} onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={selectedForms.has(form.id)}
+                            onChange={() => handleFormSelect(form.id)}
+                            style={{cursor: 'pointer'}}
+                          />
+                        </td>
+                      )}
+                      <td style={styles.tableCell}>
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px'
+                        }}>
+                          <span style={{fontSize: '16px', color: '#007bff'}}>📄</span>
+                          <div>
+                            <strong>{form.name}</strong>
+                            <br />
+                            <small style={{color: '#666'}}>ID: {form.id.slice(-8)}</small>
                           </div>
-                        </td>
-                        <td>
-                          <div style={{
-                            maxWidth: '200px',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap'
-                          }} title={form.description}>
-                            {form.description || 'No description'}
-                          </div>
-                        </td>
-                        <td>
-                          <Badge bg="info" className="text-capitalize">
-                            {form.form_type.replace('_', ' ')}
-                          </Badge>
-                        </td>
-                        <td>
-                          <Badge
-                            bg={statusOptions.find(s => s.value === form.status)?.color || "secondary"}
-                            className="text-capitalize"
+                        </div>
+                      </td>
+                      <td style={styles.tableCell}>
+                        <div style={{
+                          maxWidth: '200px',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }} title={form.description}>
+                          {form.description || 'No description'}
+                        </div>
+                      </td>
+                      <td style={styles.tableCell}>
+                        <span style={{
+                          ...styles.badge,
+                          backgroundColor: '#d1ecf1',
+                          color: '#0c5460'
+                        }}>
+                          {form.form_type.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td style={styles.tableCell}>
+                        <span style={{
+                          ...styles.badge,
+                          ...(statusOptions.find(s => s.value === form.status)?.color === 'success' ? styles.badgeSuccess :
+                            statusOptions.find(s => s.value === form.status)?.color === 'warning' ? styles.badgeWarning :
+                            statusOptions.find(s => s.value === form.status)?.color === 'info' ? styles.badgeInfo :
+                            styles.badgeSecondary)
+                        }}>
+                          {form.status.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td style={styles.tableCell}>{form.fields_count}</td>
+                      <td style={styles.tableCell}>{form.submissions_count}</td>
+                      <td style={styles.tableCell}>
+                        {new Date(form.created_at).toLocaleDateString()}
+                      </td>
+                      <td style={styles.tableCell} onClick={(e) => e.stopPropagation()}>
+                        <div style={{
+                          display: 'flex',
+                          gap: '1px',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexWrap: 'wrap'
+                        }}>
+                          {form.status !== "published" && (
+                            <button
+                              style={{
+                                padding: '2px 3px',
+                                border: '1px solid #28a745',
+                                borderRadius: '2px',
+                                backgroundColor: '#28a745',
+                                color: 'white',
+                                cursor: 'pointer',
+                                fontSize: '9px',
+                                minWidth: 'auto',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '2px',
+                                height: '20px'
+                              }}
+                              onClick={() => handleFormAction(form, "published")}
+                              title="Publish form"
+                            >
+                              <span style={{fontSize: '10px'}}>📤</span>
+                            </button>
+                          )}
+                          <button
+                            style={{
+                              padding: '2px 3px',
+                              border: '1px solid #ddd',
+                              borderRadius: '2px',
+                              backgroundColor: 'white',
+                              cursor: 'pointer',
+                              fontSize: '9px',
+                              minWidth: 'auto',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '2px',
+                              height: '20px'
+                            }}
+                            title="View details"
+                            onClick={() => {
+                              setSelectedForm(form);
+                              setShowFormDetailModal(true);
+                            }}
                           >
-                            {form.status.replace('_', ' ')}
-                          </Badge>
-                        </td>
-                        <td>{form.fields_count}</td>
-                        <td>{form.submissions_count}</td>
-                        <td>
-                          {new Date(form.created_at).toLocaleDateString()}
-                        </td>
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <div className="d-flex gap-1">
-                            {form.status !== "published" && (
-                              <Button
-                                variant="success"
-                                size="sm"
-                                onClick={() => handleFormAction(form, "published")}
-                                title="Publish form"
-                              >
-                                <i className="bi bi-publish"></i>
-                              </Button>
-                            )}
-                            <Dropdown>
-                              <Dropdown.Toggle variant="outline-secondary" size="sm">
-                                <i className="bi bi-three-dots"></i>
-                              </Dropdown.Toggle>
-                              <Dropdown.Menu>
-                                <Dropdown.Item
-                                  onClick={() => {
-                                    setSelectedForm(form);
-                                    setShowFormDetailModal(true);
-                                  }}
-                                >
-                                  <i className="bi bi-eye me-2"></i>View Details
-                                </Dropdown.Item>
-                                <Dropdown.Item
-                                  onClick={() => setShowPreviewModal(true)}
-                                >
-                                  <i className="bi bi-play me-2"></i>Preview Form
-                                </Dropdown.Item>
-                                <Dropdown.Divider />
-                                <Dropdown.Item
-                                  onClick={() => handleFormAction(form, "duplicate")}
-                                >
-                                  <i className="bi bi-files me-2"></i>Duplicate
-                                </Dropdown.Item>
-                                <Dropdown.Item
-                                  onClick={() => handleFormAction(form, "export")}
-                                >
-                                  <i className="bi bi-download me-2"></i>Export
-                                </Dropdown.Item>
-                                {form.status !== "archived" && (
-                                  <Dropdown.Item
-                                    onClick={() => handleFormAction(form, "archived")}
-                                  >
-                                    <i className="bi bi-archive me-2 text-danger"></i>Archive
-                                  </Dropdown.Item>
-                                )}
-                              </Dropdown.Menu>
-                            </Dropdown>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-            )}
-          </Accordion.Body>
-        </Accordion.Item>
-      </Accordion>
+                            <span style={{fontSize: '10px'}}>👁️</span>
+                          </button>
+                          <button
+                            style={{
+                              padding: '2px 3px',
+                              border: '1px solid #ddd',
+                              borderRadius: '2px',
+                              backgroundColor: 'white',
+                              cursor: 'pointer',
+                              fontSize: '9px',
+                              minWidth: 'auto',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '2px',
+                              height: '20px'
+                            }}
+                            title="Preview form"
+                            onClick={() => setShowPreviewModal(true)}
+                          >
+                            <span style={{fontSize: '10px'}}>▶️</span>
+                          </button>
+                          <button
+                            style={{
+                              padding: '2px 3px',
+                              border: '1px solid #ddd',
+                              borderRadius: '2px',
+                              backgroundColor: 'white',
+                              cursor: 'pointer',
+                              fontSize: '9px',
+                              minWidth: 'auto',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '2px',
+                              height: '20px'
+                            }}
+                            title="Duplicate form"
+                            onClick={() => handleFormAction(form, "duplicate")}
+                          >
+                            <span style={{fontSize: '10px'}}>📋</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Template Selection Modal */}
-      <Modal
-        show={showTemplateModal}
-        onHide={() => setShowTemplateModal(false)}
-        centered
-        size="lg"
-        className="template-selection-modal"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title className="text-black">
-            <i className="bi bi-file-text me-2"></i>Choose Form Template
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {/* Discipline Selection for Template Creation */}
-          <Row className="mb-4">
-            <Col md={6}>
-              <Form.Group>
-                <Form.Label className="text-primary fw-bold">
-                  <i className="bi bi-folder me-2"></i>Select Discipline *
-                </Form.Label>
-                <Form.Select
-                  value={selectedDiscipline}
-                  onChange={(e) => setSelectedDiscipline(e.target.value)}
-                  className="form-select"
-                  disabled={isLoadingDisciplines}
-                >
-                  <option value="">
-                    {isLoadingDisciplines ? 'Loading disciplines...' : 'Choose a discipline...'}
-                  </option>
-                  {disciplines.map((discipline) => (
-                    <option key={discipline.id} value={discipline.id} className="text-dark">
-                      {discipline.code} - {discipline.name}
-                      {discipline.organization_name && ` (${discipline.organization_name})`}
-                    </option>
-                  ))}
-                </Form.Select>
-                <Form.Text className="text-muted">
-                  Forms will be created in the selected discipline folder
-                </Form.Text>
-              </Form.Group>
-            </Col>
-          </Row>
-
-          <div className="row g-3">
-            {formTemplates.map((template) => (
-              <div key={template.value} className="col-md-6">
-                <Card
-                  className="template-card h-100"
-                  onClick={() => {
-                    if (!selectedDiscipline) {
-                      addToast({
-                        title: "Validation Error",
-                        message: "Please select a discipline before creating a form",
-                        variant: "warning",
-                      });
-                      return;
-                    }
-                    handleCreateFormFromTemplate(template);
-                  }}
-                  style={{
-                    cursor: selectedDiscipline ? 'pointer' : 'not-allowed',
-                    opacity: selectedDiscipline ? 1 : 0.6
-                  }}
-                >
-                  <Card.Body className="text-center">
-                    <div className="template-icon mb-3">
-                      <i className="bi bi-file-text fs-1 text-primary"></i>
-                    </div>
-                    <Card.Title className="text-black">{template.label}</Card.Title>
-                    <Card.Text className="text-black">{template.description}</Card.Text>
-                    {!selectedDiscipline && (
-                      <small className="text-warning">Select discipline first</small>
-                    )}
-                  </Card.Body>
-                </Card>
-              </div>
-            ))}
-          </div>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowTemplateModal(false)}>
-            Cancel
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      {/* Create/Edit Form Modal */}
-      <Modal
-        show={isEditMode}
-        onHide={() => setIsEditMode(false)}
-        className="form-edit-modal-enhanced"
-        backdrop="static"
-        keyboard={false}
-      >
-        <Modal.Header closeButton>
-          <Modal.Title className="text-black">
-            <i className="bi bi-plus-circle me-2"></i>Create New Form
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Form>
-            <Row className="g-3">
-              <Col md={12}>
-                <Form.Group>
-                  <Form.Label className="text-black fw-bold">Form Name *</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={editFormData.name || ''}
-                    onChange={(e) => handleEditInputChange('name', e.target.value)}
-                    placeholder="Enter form name"
-                    className="text-black"
-                    required
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={12}>
-                <Form.Group>
-                  <Form.Label className="text-black fw-bold">Description</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={3}
-                    value={editFormData.description || ''}
-                    onChange={(e) => handleEditInputChange('description', e.target.value)}
-                    placeholder="Describe the purpose of this form"
-                    className="text-black"
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label className="text-black fw-bold">Form Type</Form.Label>
-                  <Form.Select
-                    value={editFormData.form_type || ''}
-                    onChange={(e) => handleEditInputChange('form_type', e.target.value)}
-                    className="text-black"
-                  >
-                    <option value="">Select type...</option>
-                    {formTypes.filter(t => t.value !== "all").map((type) => (
-                      <option key={type.value} value={type.value} className="text-black">
-                        {type.label}
+      {showTemplateModal && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalContent}>
+            <div style={styles.modalHeader}>
+              <h5 style={{...styles.modalTitle, fontSize: '18px'}}>
+                <span style={{marginRight: '8px'}}>📄</span>Choose Form Template
+              </h5>
+              <button
+                style={styles.modalClose}
+                onClick={() => setShowTemplateModal(false)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div style={styles.modalBody}>
+              {/* Discipline Selection for Template Creation */}
+              <div style={{marginBottom: '24px'}}>
+                <div style={{maxWidth: '400px'}}>
+                  <div style={styles.formGroup}>
+                    <label style={{...styles.formLabel, color: '#007bff', fontWeight: '600'}}>
+                      <span style={{marginRight: '8px'}}>📁</span>Select Discipline *
+                    </label>
+                    <select
+                      style={styles.formSelect}
+                      value={selectedDiscipline}
+                      onChange={(e) => setSelectedDiscipline(e.target.value)}
+                      disabled={isLoadingDisciplines}
+                    >
+                      <option value="">
+                        {isLoadingDisciplines ? 'Loading disciplines...' : 'Choose a discipline...'}
                       </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label className="text-black fw-bold">Template Type</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={editFormData.template_type || ''}
-                    readOnly
-                    className="text-black bg-light"
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label className="text-black fw-bold">Discipline *</Form.Label>
-                  <Form.Select
-                    value={editFormData.discipline_id || selectedDiscipline}
-                    onChange={(e) => handleEditInputChange('discipline_id', e.target.value)}
-                    className="text-black"
-                    disabled={isLoadingDisciplines}
-                  >
-                    <option value="">Select discipline...</option>
-                    {isLoadingDisciplines ? (
-                      <option disabled>Loading disciplines...</option>
-                    ) : (
-                      disciplines.map((discipline) => (
-                        <option key={discipline.id} value={discipline.id} className="text-black">
+                      {disciplines.map((discipline) => (
+                        <option key={discipline.id} value={discipline.id}>
                           {discipline.code} - {discipline.name}
                           {discipline.organization_name && ` (${discipline.organization_name})`}
                         </option>
-                      ))
+                      ))}
+                    </select>
+                    <small style={{color: '#6c757d', fontSize: '13px', marginTop: '4px', display: 'block'}}>
+                      Forms will be created in the selected discipline folder
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <div style={styles.row}>
+                {formTemplates.map((template) => (
+                  <div key={template.value} style={{...styles.col, flexBasis: 'calc(50% - 16px)'}}>
+                    <div
+                      style={{
+                        ...styles.card,
+                        height: '100%',
+                        cursor: selectedDiscipline ? 'pointer' : 'not-allowed',
+                        opacity: selectedDiscipline ? 1 : 0.6,
+                        transition: 'all 0.3s ease'
+                      }}
+                      onClick={() => {
+                        if (!selectedDiscipline) {
+                          addToast({
+                            title: "Validation Error",
+                            message: "Please select a discipline before creating a form",
+                            variant: "warning",
+                          });
+                          return;
+                        }
+                        handleCreateFormFromTemplate(template);
+                      }}
+                      onMouseEnter={(e) => {
+                        if (selectedDiscipline) {
+                          e.target.style.transform = 'translateY(-2px)';
+                          e.target.style.boxShadow = '0 4px 12px rgba(0,123,255,0.15)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (selectedDiscipline) {
+                          e.target.style.transform = 'translateY(0)';
+                          e.target.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+                        }
+                      }}
+                    >
+                      <div style={{...styles.cardBody, textAlign: 'center'}}>
+                        <div style={{fontSize: '48px', marginBottom: '16px', color: '#007bff'}}>
+                          📄
+                        </div>
+                        <h6 style={{color: '#333', margin: '0 0 8px 0', fontSize: '16px'}}>{template.label}</h6>
+                        <p style={{color: '#666', margin: '0', fontSize: '14px'}}>{template.description}</p>
+                        {!selectedDiscipline && (
+                          <small style={{color: '#ffc107', display: 'block', marginTop: '12px'}}>
+                            Select discipline first
+                          </small>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button
+                style={{...styles.button, ...styles.buttonSecondary}}
+                onClick={() => setShowTemplateModal(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create/Edit Form Modal */}
+      {isEditMode && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalContent}>
+            <div style={styles.modalHeader}>
+              <h5 style={{...styles.modalTitle, fontSize: '18px'}}>
+                <span style={{marginRight: '8px'}}>➕</span>Create New Form
+              </h5>
+              <button
+                style={styles.modalClose}
+                onClick={() => setIsEditMode(false)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div style={styles.modalBody}>
+              <div style={styles.row}>
+                <div style={styles.col}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.formLabel}>Form Name *</label>
+                    <input
+                      type="text"
+                      style={styles.formControl}
+                      value={editFormData.name || ''}
+                      onChange={(e) => handleEditInputChange('name', e.target.value)}
+                      placeholder="Enter form name"
+                      required
+                    />
+                  </div>
+                </div>
+                <div style={styles.col}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.formLabel}>Description</label>
+                    <textarea
+                      style={{...styles.formControl, resize: 'vertical'}}
+                      rows={3}
+                      value={editFormData.description || ''}
+                      onChange={(e) => handleEditInputChange('description', e.target.value)}
+                      placeholder="Describe the purpose of this form"
+                    />
+                  </div>
+                </div>
+                <div style={styles.col}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.formLabel}>Form Type</label>
+                    <select
+                      style={styles.formSelect}
+                      value={editFormData.form_type || ''}
+                      onChange={(e) => handleEditInputChange('form_type', e.target.value)}
+                    >
+                      <option value="">Select type...</option>
+                      {formTypes.filter(t => t.value !== "all").map((type) => (
+                        <option key={type.value} value={type.value}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div style={styles.col}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.formLabel}>Template Type</label>
+                    <input
+                      type="text"
+                      style={styles.formControl}
+                      value={editFormData.template_type || ''}
+                      readOnly
+                    />
+                  </div>
+                </div>
+                <div style={styles.col}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.formLabel}>Discipline *</label>
+                    <select
+                      style={styles.formSelect}
+                      value={editFormData.discipline_id || selectedDiscipline}
+                      onChange={(e) => handleEditInputChange('discipline_id', e.target.value)}
+                      disabled={isLoadingDisciplines}
+                    >
+                      <option value="">Select discipline...</option>
+                      {isLoadingDisciplines ? (
+                        <option disabled>Loading disciplines...</option>
+                      ) : (
+                        disciplines.map((discipline) => (
+                          <option key={discipline.id} value={discipline.id}>
+                            {discipline.code} - {discipline.name}
+                            {discipline.organization_name && ` (${discipline.organization_name})`}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                    {isLoadingDisciplines && (
+                      <small style={{color: '#666', fontSize: '12px'}}>
+                        <span style={styles.spinner}></span> Loading disciplines...
+                      </small>
                     )}
-                  </Form.Select>
-                  {isLoadingDisciplines && (
-                    <Form.Text className="text-muted">
-                      <Spinner animation="border" size="sm" /> Loading disciplines...
-                    </Form.Text>
-                  )}
-                </Form.Group>
-              </Col>
-            </Row>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setIsEditMode(false)}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleSaveForm}>
-            <i className="bi bi-save me-2"></i>Create Form
-          </Button>
-        </Modal.Footer>
-      </Modal>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button
+                style={{...styles.button, ...styles.buttonSecondary}}
+                onClick={() => setIsEditMode(false)}
+              >
+                Cancel
+              </button>
+              <button
+                style={{...styles.button, ...styles.buttonPrimary}}
+                onClick={handleSaveForm}
+              >
+                <span>💾</span> Create Form
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Form Preview Modal */}
-      <Modal
-        show={showPreviewModal}
-        onHide={() => setShowPreviewModal(false)}
-        size="lg"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title className="text-black">Form Preview</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <div className="text-center">
-            <i className="bi bi-eye-slash fs-1 text-muted mb-3 d-block"></i>
-            <p className="text-black">Form preview functionality coming soon...</p>
-            <small className="text-muted">This would show a live preview of your form</small>
+      {showPreviewModal && (
+        <div style={styles.modalOverlay}>
+          <div style={{...styles.modalContent, maxWidth: '900px', width: '95%'}}>
+            <div style={styles.modalHeader}>
+              <h5 style={{...styles.modalTitle, fontSize: '18px'}}>
+                <span style={{marginRight: '8px'}}>👁️</span>Form Preview
+              </h5>
+              <button
+                style={styles.modalClose}
+                onClick={() => setShowPreviewModal(false)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div style={styles.modalBody}>
+              <div style={{textAlign: 'center'}}>
+                <span style={{fontSize: '48px', marginBottom: '16px', color: '#6c757d'}}>👁️‍🗨️</span>
+                <p style={{color: '#333', fontSize: '16px'}}>Form preview functionality coming soon...</p>
+                <small style={{color: '#666'}}>This would show a live preview of your form</small>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button
+                style={{...styles.button, ...styles.buttonSecondary}}
+                onClick={() => setShowPreviewModal(false)}
+              >
+                Close Preview
+              </button>
+            </div>
           </div>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowPreviewModal(false)}>
-            Close Preview
-          </Button>
-        </Modal.Footer>
-      </Modal>
+        </div>
+      )}
 
       {/* Chatbot Integration */}
       {currentUser && (
@@ -2180,101 +2682,121 @@ const FormCreationPage = () => {
       )}
 
       {/* Procurement Templates Modal */}
-      <Modal
-        show={showProcurementTemplates}
-        onHide={() => setShowProcurementTemplates(false)}
-        centered
-        size="lg"
-        className="procurement-template-modal"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title className="text-success">
-            <i className="bi bi-cart-plus me-2"></i>Procurement Template Creation
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <div className="mb-4">
-            <h5 className="text-success">✨ Effortlessly Create Procurement Documents</h5>
-            <p className="text-muted">
-              Choose from these specialized templates designed for procurement workflows.
-              Each template will be automatically categorized using the procurement standards from your Excel spreadsheet.
-            </p>
-          </div>
-
-          <div className="row g-3">
-            {procurementTemplates.map((template) => (
-              <div key={template.value} className="col-md-4">
-                <Card
-                  className="procurement-template-card h-100 border-success"
-                  onClick={() => {
-                    // Handle procurement template creation
-                    handleCreateProcurementTemplate(template);
-                  }}
-                  style={{
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    borderWidth: '2px'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.target.style.transform = 'translateY(-5px)';
-                    e.target.style.boxShadow = '0 8px 25px rgba(40, 167, 69, 0.2)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
-                >
-                  <Card.Body className="text-center p-4">
-                    <div className="template-icon mb-3">
-                      <i className={`${template.icon} fs-2 text-success`}></i>
-                    </div>
-                    <Card.Title className="text-success mb-3">{template.label}</Card.Title>
-                    <Card.Text className="small text-muted mb-3">{template.description}</Card.Text>
-                    <Badge bg="success" className="px-3 py-2">
-                      <i className="bi bi-tags me-1"></i>AUTO-CATEGORIZED
-                    </Badge>
-                  </Card.Body>
-                </Card>
+      {showProcurementTemplates && (
+        <div style={styles.modalOverlay}>
+          <div style={{...styles.modalContent, maxWidth: '1000px', width: '95%'}}>
+            <div style={styles.modalHeader}>
+              <h5 style={{...styles.modalTitle, fontSize: '18px', color: '#28a745'}}>
+                <span style={{marginRight: '8px'}}>🛒</span>Procurement Template Creation
+              </h5>
+              <button
+                style={styles.modalClose}
+                onClick={() => setShowProcurementTemplates(false)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div style={styles.modalBody}>
+              <div style={{marginBottom: '32px'}}>
+                <h5 style={{color: '#28a745', marginBottom: '12px'}}>✨ Effortlessly Create Procurement Documents</h5>
+                <p style={{color: '#6c757d'}}>
+                  Choose from these specialized templates designed for procurement workflows.
+                  Each template will be automatically categorized using the procurement standards from your Excel spreadsheet.
+                </p>
               </div>
-            ))}
-          </div>
 
-          {/* Features Explanation */}
-          <div className="mt-4 p-3 bg-light rounded">
-            <h6 className="text-success mb-3">
-              <i className="bi bi-check-circle-fill me-2"></i>What Makes These Special?
-            </h6>
-            <Row className="g-3">
-              <Col md={4}>
-                <div className="text-center">
-                  <i className="bi bi-tags fs-3 text-success mb-2"></i>
-                  <div className="small fw-bold">Auto-Categorization</div>
-                  <div className="small text-muted">Automatically assigned procurement codes from Excel</div>
+              <div style={{...styles.row, gap: '24px'}}>
+                {procurementTemplates.map((template) => (
+                  <div key={template.value} style={{...styles.col, flexBasis: 'calc(33.333% - 16px)', minWidth: '280px'}}>
+                    <div
+                      style={{
+                        ...styles.card,
+                        height: '100%',
+                        cursor: 'pointer',
+                        border: '2px solid #28a745',
+                        transition: 'all 0.3s ease'
+                      }}
+                      onClick={() => {
+                        // Handle procurement template creation
+                        handleCreateProcurementTemplate(template);
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.transform = 'translateY(-5px)';
+                        e.target.style.boxShadow = '0 8px 25px rgba(40, 167, 69, 0.2)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.transform = 'translateY(0)';
+                        e.target.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+                      }}
+                    >
+                      <div style={{...styles.cardBody, textAlign: 'center', padding: '32px'}}>
+                        <div style={{marginBottom: '20px'}}>
+                          <span style={{fontSize: '32px', color: '#28a745'}}>{template.icon}</span>
+                        </div>
+                        <h6 style={{color: '#28a745', margin: '0 0 12px 0', fontSize: '18px'}}>{template.label}</h6>
+                        <p style={{color: '#6c757d', margin: '0 0 20px 0', fontSize: '14px'}}>{template.description}</p>
+                        <span style={{
+                          ...styles.badge,
+                          backgroundColor: '#28a745',
+                          color: 'white',
+                          padding: '8px 12px',
+                          fontWeight: '600'
+                        }}>
+                          <span style={{marginRight: '8px'}}>🏷️</span>AUTO-CATEGORIZED
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Features Explanation */}
+              <div style={{
+                marginTop: '32px',
+                padding: '24px',
+                backgroundColor: '#f8f9fa',
+                borderRadius: '8px'
+              }}>
+                <h6 style={{color: '#28a745', marginBottom: '20px'}}>
+                  <span style={{marginRight: '8px'}}>✅</span>What Makes These Special?
+                </h6>
+                <div style={styles.row}>
+                  <div style={{...styles.col, flexBasis: 'calc(33.333% - 16px)', textAlign: 'center'}}>
+                    <div style={{marginBottom: '12px'}}>
+                      <span style={{fontSize: '24px', color: '#28a745'}}>🏷️</span>
+                    </div>
+                    <div style={{fontWeight: '600', marginBottom: '8px'}}>Auto-Categorization</div>
+                    <div style={{color: '#6c757d', fontSize: '14px'}}>Automatically assigned procurement codes from Excel</div>
+                  </div>
+                  <div style={{...styles.col, flexBasis: 'calc(33.333% - 16px)', textAlign: 'center'}}>
+                    <div style={{marginBottom: '12px'}}>
+                      <span style={{fontSize: '24px', color: '#007bff'}}>📄</span>
+                    </div>
+                    <div style={{fontWeight: '600', marginBottom: '8px'}}>Template-Driven</div>
+                    <div style={{color: '#6c757d', fontSize: '14px'}}>Pre-built content for different procurement types</div>
+                  </div>
+                  <div style={{...styles.col, flexBasis: 'calc(33.333% - 16px)', textAlign: 'center'}}>
+                    <div style={{marginBottom: '12px'}}>
+                      <span style={{fontSize: '24px', color: '#17a2b8'}}>🔄</span>
+                    </div>
+                    <div style={{fontWeight: '600', marginBottom: '8px'}}>SOW Generation</div>
+                    <div style={{color: '#6c757d', fontSize: '14px'}}>Ready for automated scope of work creation</div>
+                  </div>
                 </div>
-              </Col>
-              <Col md={4}>
-                <div className="text-center">
-                  <i className="bi bi-file-earmark-text fs-3 text-primary mb-2"></i>
-                  <div className="small fw-bold">Template-Driven</div>
-                  <div className="small text-muted">Pre-built content for different procurement types</div>
-                </div>
-              </Col>
-              <Col md={4}>
-                <div className="text-center">
-                  <i className="bi bi-arrow-repeat fs-3 text-info mb-2"></i>
-                  <div className="small fw-bold">SOW Generation</div>
-                  <div className="small text-muted">Ready for automated scope of work creation</div>
-                </div>
-              </Col>
-            </Row>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button
+                style={{...styles.button, ...styles.buttonSecondary}}
+                onClick={() => setShowProcurementTemplates(false)}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowProcurementTemplates(false)}>
-            Cancel
-          </Button>
-        </Modal.Footer>
-      </Modal>
+        </div>
+      )}
 
       {/* PDF Upload Modal */}
       <PDFUploadModal
