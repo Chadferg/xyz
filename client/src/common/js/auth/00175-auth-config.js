@@ -20,11 +20,12 @@ const publicPaths = [
     '/pages/01850-other-parties/',
     '/scope-of-work',
     '/01900-scope-of-work',
+    '/pages/', // Allow access to all pages in development mode
 ];
 
 // Check if a path is public - DISABLED AUTH FOR TESTING
 const isPublic = (path = window.location.pathname) => {
-    // Development/testing mode bypass for travel arrangements and CV processing
+    // Development/testing mode bypass for travel arrangements, CV processing, and HTML forms
     if ((process.env.NODE_ENV === 'development' || window.location.hostname === 'localhost')) {
         if (path.includes('/travel-arrangements')) {
             console.warn(`[Auth Config] TESTING MODE: Treating ${path} as public - AUTH DISABLED`);
@@ -33,6 +34,11 @@ const isPublic = (path = window.location.pathname) => {
         // Bypass authentication for CV Processing page in development mode
         if (path.includes('/cv-processing')) {
             console.warn(`[Auth Config] DEVELOPMENT MODE: Treating ${path} as public - AUTH DISABLED`);
+            return true;
+        }
+        // Bypass authentication for HTML forms in development mode
+        if (path.includes('/forms/') && path.endsWith('.html')) {
+            console.warn(`[Auth Config] DEVELOPMENT MODE: Treating ${path} as public - AUTH DISABLED (HTML Form)`);
             return true;
         }
     }

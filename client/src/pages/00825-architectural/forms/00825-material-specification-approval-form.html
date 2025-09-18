@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Specification Approval Form - Architectural Department</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+
+        .form-section h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-row-three {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .material-requirements {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .specification-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .specification-table th,
+        .specification-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .specification-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+
+        .approval-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .approval-section h3 {
+            margin: 0 0 15px 0;
+            color: white;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-row, .form-row-three {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .form-actions .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
+
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .status-indicator {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Material Specification Approval Form</h1>
+            <p class="subtitle">Submit material specifications for architectural approval</p>
+        </div>
+
+        <div id="statusMessage" class="status-indicator"></div>
+
+        <form id="materialSpecForm">
+            <!-- Project Information -->
+            <div class="form-section fade-in">
+                <h2>Project Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="projectName">Project Name *</label>
+                        <input type="text" id="projectName" name="projectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectNumber">Project Number *</label>
+                        <input type="text" id="projectNumber" name="projectNumber" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="specNumber">Specification Number *</label>
+                        <input type="text" id="specNumber" name="specNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="revNumber">Revision Number</label>
+                        <input type="text" id="revNumber" name="revNumber" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="specTitle">Specification Title *</label>
+                    <input type="text" id="specTitle" name="specTitle" required placeholder="e.g., Interior Paint Specification">
+                </div>
+            </div>
+
+            <!-- Material Information -->
+            <div class="form-section fade-in">
+                <h2>Material Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="materialType">Material Type *</label>
+                        <select id="materialType" name="materialType" required>
+                            <option value="">Select Material Type</option>
+                            <option value="finishes">Finishes & Coatings</option>
+                            <option value="structural">Structural Materials</option>
+                            <option value="mechanical">Mechanical & Electrical</option>
+                            <option value="landscape">Landscape & Sitework</option>
+                            <option value="furniture">Furnishings & Equipment</option>
+                            <option value="specialties">Specialties & Accessories</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="materialCategory">Material Sub-Category *</label>
+                        <select id="materialCategory" name="materialCategory" required>
+                            <option value="">Select Sub-Category</option>
+                            <option value="paint">Paint & Coatings</option>
+                            <option value="flooring">Flooring</option>
+                            <option value="wall">Wall Finishes</option>
+                            <option value="ceiling">Ceiling Systems</option>
+                            <option value="doors">Doors & Frames</option>
+                            <option value="windows">Windows & Glazing</option>
+                            <option value="millwork">Millwork</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="manufacturer">Manufacturer *</label>
+                        <input type="text" id="manufacturer" name="manufacturer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productName">Product Name/Model *</label>
+                        <input type="text" id="productName" name="productName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productCode">Product Code/SKU</label>
+                        <input type="text" id="productCode" name="productCode">
+                    </div>
+                    <div class="form-group">
+                        <label for="colorFinish">Color/Finish</label>
+                        <input type="text" id="colorFinish" name="colorFinish">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="materialDescription">Material Description *</label>
+                    <textarea id="materialDescription" name="materialDescription" rows="3" required></textarea>
+                </div>
+            </div>
+
+            <!-- Technical Specifications -->
+            <div class="form-section fade-in">
+                <h2>Technical Specifications</h2>
+                <div class="form-row-three">
+                    <div class="form-group">
+                        <label for="unit">Unit of Measure *</label>
+                        <select id="unit" name="unit" required>
+                            <option value="">Select Unit</option>
+                            <option value="sqft">Square Feet</option>
+                            <option value="sqm">Square Meters</option>
+                            <option value="linear">Linear Feet/Meters</option>
+                            <option value="each">Each</option>
+                            <option value="cubic">Cubic Yards/Meters</option>
+                            <option value="lbs">Pounds</option>
+                            <option value="kg">Kilograms</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="thickness">Thickness</label>
+                        <input type="text" id="thickness" name="thickness" placeholder="e.g., 1/2", 12mm">
+                    </div>
+                    <div class="form-group">
+                        <label for="density">Density/Weight</label>
+                        <input type="text" id="density" name="density" placeholder="e.g., 0.5 lbs/sqft">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fireRating">Fire Rating</label>
+                        <select id="fireRating" name="fireRating">
+                            <option value="">Select Rating</option>
+                            <option value="none">Not Applicable</option>
+                            <option value="classA">Class A (0-25 Flame Spread)</option>
+                            <option value="classB">Class B (26-75 Flame Spread)</option>
+                            <option value="classC">Class C (76-200 Flame Spread)</option>
+                            <option value="1hour">1 Hour Fire Rating</option>
+                            <option value="2hour">2 Hour Fire Rating</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sustainabilityRating">Sustainability Rating</label>
+                        <select id="sustainabilityRating" name="sustainabilityRating">
+                            <option value="">Select Rating</option>
+                            <option value=" LEED">LEED Certified</option>
+                            <option value="recycled">High Recycled Content</option>
+                            <option value="lowvoc">Low VOC</option>
+                            <option value="fsc">FSC Certified</option>
+                            <option value="greenguard">Greenguard Certified</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Requirements -->
+            <div class="form-section fade-in">
+                <h2>Performance Requirements</h2>
+                <div class="material-requirements">
+                    <h3>Material Performance Criteria</h3>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="durability" name="performance[]" value="durability">
+                            <label for="durability">Durability/UV Resistance</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="maintainability" name="performance[]" value="maintainability">
+                            <label for="maintainability">Easy Maintenance</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="aesthetics" name="performance[]" value="aesthetics">
+                            <label for="aesthetics">Aesthetic Quality</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sustainability" name="performance[]" value="sustainability">
+                            <label for="sustainability">Sustainable Materials</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="costEffective" name="performance[]" value="costEffective">
+                            <label for="costEffective">Cost Effectiveness</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="localSourcing" name="performance[]" value="localSourcing">
+                            <label for="localSourcing">Local Sourcing</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fireResistance" name="performance[]" value="fireResistance">
+                            <label for="fireResistance">Fire Resistance</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="moistureResistance" name="performance[]" value="moistureResistance">
+                            <label for="moistureResistance">Moisture Resistance</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reference Standards -->
+            <div class="form-section fade-in">
+                <h2>Reference Standards & Testing</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="standardsCompliance">Standards Compliance *</label>
+                        <select id="standardsCompliance" name="standardsCompliance" required>
+                            <option value="">Select Standards</option>
+                            <option value="ASTM">ASTM Standards</option>
+                            <option value="ISO">ISO Standards</option>
+                            <option value="ADA">ADA Compliance</option>
+                            <option value="localBuilding">Local Building Code</option>
+                            <option value="manufacturer">Manufacturer Standards</option>
+                            <option value="LEED">LEED Requirements</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="certifications">Required Certifications</label>
+                        <input type="text" id="certifications" name="certifications" placeholder="e.g., Greenguard, UL Listing">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="qualityAssurance">Quality Assurance Requirements</label>
+                    <textarea id="qualityAssurance" name="qualityAssurance" rows="3" placeholder="Testing, inspection requirements, warranty periods"></textarea>
+                </div>
+            </div>
+
+            <!-- Application Details -->
+            <div class="form-section fade-in">
+                <h2>Application & Installation</h2>
+                <div class="form-group">
+                    <label for="applicationMethod">Application/Installation Method *</label>
+                    <textarea id="applicationMethod" name="applicationMethod" rows="3" required placeholder="Detailed installation instructions, surface preparation, curing times"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="warrantyPeriod">Warranty Period</label>
+                        <input type="text" id="warrantyPeriod" name="warrantyPeriod" placeholder="e.g., 5 years">
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenanceReq">Maintenance Requirements</label>
+                        <input type="text" id="maintenanceReq" name="maintenanceReq" placeholder="e.g., Annual cleaning">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Information -->
+            <div class="form-section fade-in">
+                <h2>Cost Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="unitCost">Unit Cost *</label>
+                        <input type="number" id="unitCost" name="unitCost" step="0.01" required placeholder="Cost per unit">
+                    </div>
+                    <div class="form-group">
+                        <label for="currency">Currency *</label>
+                        <select id="currency" name="currency" required>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="GBP">GBP</option>
+                            <option value="ZAR">ZAR</option>
+                            <option value="AUD">AUD</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="costBasis">Cost Basis Notes</label>
+                    <textarea id="costBasis" name="costBasis" rows="2" placeholder="Contractor markup, supplier quotes, regional variations"></textarea>
+                </div>
+            </div>
+
+            <!-- Submission Information -->
+            <div class="form-section fade-in">
+                <h2>Submission Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="submittedBy">Submitted By *</label>
+                        <input type="text" id="submittedBy" name="submittedBy" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="submissionDate">Submission Date *</label>
+                        <input type="date" id="submissionDate" name="submissionDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="department">Department *</label>
+                        <select id="department" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="architecture">Architecture</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="interior">Interior Design</option>
+                            <option value="procurement">Procurement</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="urgency">Urgency Level</label>
+                        <select id="urgency" name="urgency">
+                            <option value="normal">Normal</option>
+                            <option value="high">High Priority</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="justification">Justification for Material Selection</label>
+                    <textarea id="justification" name="justification" rows="4" placeholder="Explain why this material was selected, design requirements, performance benefits"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="comments">Additional Comments</label>
+                    <textarea id="comments" name="comments" rows="3" placeholder="Any additional notes or special considerations"></textarea>
+                </div>
+            </div>
+
+            <!-- Approval Section -->
+            <div class="approval-section">
+                <h3>Approval Requirements</h3>
+                <p>Please ensure all required fields are completed accurately. This specification will be reviewed for:</p>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>Compliance with project design standards</li>
+                    <li>Alignment with sustainable requirements</li>
+                    <li>Cost effectiveness and value engineering</li>
+                    <li>Availability and procurement timeline</li>
+                    <li>Maintenance and lifecycle costs</li>
+                </ul>
+                <p><strong>Approvers:</strong> Architectural Lead, Sustainability Manager, Quantity Surveyor</p>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span id="submitText">Submit for Approval</span>
+                </button>
+                <button type="button" class="btn btn-success" onclick="saveDraft()">
+                    Save as Draft
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                    Clear Form
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="printForm()">
+                    Print Preview
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('submissionDate').value = today;
+
+            const currentUser = localStorage.getItem('currentUser') || 'User';
+            document.getElementById('submittedBy').value = currentUser;
+        });
+
+        document.getElementById('materialSpecForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+            let missingFields = [];
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(field.name || field.id);
+                    field.style.borderColor = '#e74c3c';
+                } else {
+                    field.style.borderColor = '#bdc3c7';
+                }
+            });
+
+            if (!isValid) {
+                showStatus(`Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                return;
+            }
+
+            const submitBtn = document.querySelector('#submitText');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting...';
+
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                showStatus('Material Specification submitted successfully for approval!', 'success');
+
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('statusMessage').style.display = 'none';
+                }, 2000);
+            }, 2000);
+        });
+
+        function saveDraft() {
+            const formData = new FormData(document.getElementById('materialSpecForm'));
+            console.log('Saving draft...', Object.fromEntries(formData));
+            showStatus('Material specification saved as draft.', 'success');
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the form? All data will be lost.')) {
+                document.getElementById('materialSpecForm').reset();
+                document.getElementById('statusMessage').style.display = 'none';
+            }
+        }
+
+        function printForm() {
+            window.print();
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-indicator ${type}`;
+            statusDiv.style.display = 'block';
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

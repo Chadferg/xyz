@@ -1,0 +1,197 @@
+/* 01900 Voice Call Modal Styles */
+
+.procurement-voice-call-modal .modal-dialog {
+  max-width: 98vw !important;
+  width: 98vw !important;
+  margin: 1rem auto !important;
+}
+
+.procurement-voice-call-modal .modal-content {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  height: 95vh;
+}
+
+.procurement-voice-call-modal .modal-header {
+  background: linear-gradient(135deg, #FF8C00 0%, #FFA500 100%) !important;
+  border-radius: 12px 12px 0 0;
+  border-bottom: none;
+  padding: 1rem 1.5rem;
+}
+
+.procurement-voice-call-modal .modal-title,
+.procurement-voice-call-modal .modal-title * {
+  color: #000000 !important;
+  font-weight: 600 !important;
+  font-size: 1.25rem !important;
+}
+
+.procurement-voice-call-modal .btn-close {
+  filter: invert(1);
+  opacity: 0.8;
+}
+
+.procurement-voice-call-modal .btn-close:hover {
+  opacity: 1;
+}
+
+.procurement-voice-call-modal .modal-body {
+  padding: 1.5rem !important;
+  background: #f9fafb;
+  max-height: calc(95vh - 140px);
+  overflow-y: auto;
+}
+
+.procurement-voice-call-modal .modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #dee2e6;
+  background: #ffffff;
+  border-radius: 0 0 12px 12px;
+}
+
+/* Black text styling for all elements in the modal */
+.procurement-voice-call-modal *,
+.procurement-voice-call-modal .text-black,
+.procurement-voice-call-modal .form-label,
+.procurement-voice-call-modal .form-control,
+.procurement-voice-call-modal .form-select,
+.procurement-voice-call-modal .form-check-label,
+.procurement-voice-call-modal p,
+.procurement-voice-call-modal span,
+.procurement-voice-call-modal div,
+.procurement-voice-call-modal small,
+.procurement-voice-call-modal .card-body *,
+.procurement-voice-call-modal .card-header * {
+  color: #000000 !important;
+}
+
+/* Ensure form controls have black text */
+.procurement-voice-call-modal .form-control,
+.procurement-voice-call-modal .form-select,
+.procurement-voice-call-modal .form-control:focus,
+.procurement-voice-call-modal .form-select:focus {
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  border-color: #ced4da !important;
+}
+
+.procurement-voice-call-modal .form-control::placeholder {
+  color: #6c757d !important;
+}
+
+/* Card styling overrides */
+.procurement-voice-call-modal .card {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+}
+
+.procurement-voice-call-modal .card-header {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+  border-bottom: 1px solid #dee2e6;
+  border-radius: 8px 8px 0 0 !important;
+}
+
+.procurement-voice-call-modal .card-header * {
+  color: #000000 !important;
+}
+
+.procurement-voice-call-modal .card-body {
+  background: #ffffff;
+  border-radius: 0 0 8px 8px;
+}
+
+/* Table styling */
+.procurement-voice-call-modal .table {
+  color: #000000 !important;
+}
+
+.procurement-voice-call-modal .table thead th {
+  background: #f8f9fa !important;
+  color: #495057 !important;
+  font-weight: 600 !important;
+}
+
+/* Button styling - Orange background with black text */
+.procurement-voice-call-modal .btn-primary {
+  background-color: #FFA500 !important;
+  border-color: #FFA500 !important;
+  color: #000000 !important;
+}
+
+.procurement-voice-call-modal .btn-primary:hover {
+  background-color: #FF8C00 !important;
+  border-color: #FF8C00 !important;
+  color: #000000 !important;
+}
+
+.procurement-voice-call-modal .btn-primary:disabled {
+  background-color: #FFA500 !important;
+  border-color: #FFA500 !important;
+  opacity: 0.6 !important;
+}
+
+.procurement-voice-call-modal .btn-secondary {
+  background-color: #6c757d !important;
+  border-color: #6c757d !important;
+  color: #ffffff !important;
+}
+
+.procurement-voice-call-modal .btn-secondary:hover {
+  background-color: #5a6268 !important;
+  border-color: #545b62 !important;
+  color: #ffffff !important;
+}
+
+/* Ensure scrollbar styling */
+.procurement-voice-call-modal .modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.procurement-voice-call-modal .modal-body::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.procurement-voice-call-modal .modal-body::-webkit-scrollbar-thumb {
+  background: #FF8C00;
+  border-radius: 4px;
+}
+
+.procurement-voice-call-modal .modal-body::-webkit-scrollbar-thumb:hover {
+  background: #FF7F00;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .procurement-voice-call-modal .modal-dialog {
+    max-width: 100vw !important;
+    width: 100vw !important;
+    margin: 0 !important;
+    height: 100vh !important;
+  }
+  
+  .procurement-voice-call-modal .modal-content {
+    height: 100vh !important;
+    border-radius: 0 !important;
+  }
+  
+  .procurement-voice-call-modal .modal-header {
+    border-radius: 0 !important;
+  }
+  
+  .procurement-voice-call-modal .modal-body {
+    max-height: calc(100vh - 140px) !important;
+    padding: 1rem !important;
+  }
+  
+  .procurement-voice-call-modal .modal-footer {
+    border-radius: 0 !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .procurement-voice-call-modal .modal-body {
+    padding: 0.75rem !important;
+  }
+}

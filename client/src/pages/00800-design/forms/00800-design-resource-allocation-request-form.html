@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Resource Allocation Request Form - Design</title>
+    <style>
+        /* Equipment & Plant Maintenance Management System Styles */
+        :root {
+            --light-orange: #FFDAB9;
+            --dark-orange: #FFA500;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --border-color: #ddd;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --primary-gradient: linear-gradient(135deg, #2c3e50, #34495e);
+            --black-text: #000000;
+        }
+
+        /* Global Styles */
+        body {
+            background-color: #f8f9fa;
+            color: var(--black-text);
+            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: white;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            color: var(--dark-gray);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-orange);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            color: var(--black-text);
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--dark-orange);
+            box-shadow: 0 0 0 2px rgba(255, 165, 0, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .btn-primary {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-orange);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--black-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-danger {
+            background-color: #f8d7da;
+            color: var(--black-text);
+        }
+
+        .btn-danger:hover {
+            background-color: #f5c6cb;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .header,
+            .form-actions,
+            .btn {
+                display: none;
+            }
+            
+            .form-container {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>Design Resource Allocation Request Form</h1>
+            <div>
+                <p style="color: white; margin: 0; font-size: 0.9rem;">Design Department</p>
+                <p style="color: white; margin: 5px 0 0 0; font-size: 0.8rem;">Form ID: DES-005</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-container">
+            <form id="resourceAllocationRequestForm">
+                <!-- Request Information Section -->
+                <div class="form-section">
+                    <h2>Request Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="requestId">Request ID *</label>
+                            <input type="text" id="requestId" name="requestId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="requestDate">Request Date *</label>
+                            <input type="date" id="requestDate" name="requestDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="projectName">Project Name *</label>
+                            <input type="text" id="projectName" name="projectName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="projectCode">Project Code</label>
+                            <input type="text" id="projectCode" name="projectCode">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="requestorName">Requestor Name *</label>
+                            <input type="text" id="requestorName" name="requestorName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="requestorDepartment">Requestor Department *</label>
+                            <input type="text" id="requestorDepartment" name="requestorDepartment" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="requestType">Request Type *</label>
+                        <select id="requestType" name="requestType" required>
+                            <option value="">Select Request Type</option>
+                            <option value="personnel">Personnel Allocation</option>
+                            <option value="software">Software/Tools</option>
+                            <option value="equipment">Equipment/Hardware</option>
+                            <option value="facilities">Facilities/Workspace</option>
+                            <option value="training">Training/Certification</option>
+                            <option value="consulting">Consulting Services</option>
+                            <option value="other">Other Resources</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Resource Details Section -->
+                <div class="form-section">
+                    <h2>Resource Details</h2>
+                    <div class="form-group">
+                        <label for="resourceDescription">Resource Description *</label>
+                        <textarea id="resourceDescription" name="resourceDescription" rows="3" placeholder="Detailed description of the resources being requested" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quantity">Quantity *</label>
+                            <input type="number" id="quantity" name="quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="unit">Unit of Measure</label>
+                            <input type="text" id="unit" name="unit" placeholder="e.g., hours, days, units, licenses">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Start Date *</label>
+                            <input type="date" id="startDate" name="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">End Date</label>
+                            <input type="date" id="endDate" name="endDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="duration">Duration</label>
+                        <input type="text" id="duration" name="duration" placeholder="e.g., 2 weeks, 3 months">
+                    </div>
+                    <div class="form-group">
+                        <label for="priority">Priority Level *</label>
+                        <select id="priority" name="priority" required>
+                            <option value="">Select Priority</option>
+                            <option value="low">Low - Can be delayed</option>
+                            <option value="medium">Medium - Important but not urgent</option>
+                            <option value="high">High - Urgent requirement</option>
+                            <option value="critical">Critical - Must have immediately</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Justification Section -->
+                <div class="form-section">
+                    <h2>Justification</h2>
+                    <div class="form-group">
+                        <label for="businessJustification">Business Justification *</label>
+                        <textarea id="businessJustification" name="businessJustification" rows="3" placeholder="Explain why these resources are needed and business benefits" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="impactIfNotApproved">Impact if Not Approved *</label>
+                        <textarea id="impactIfNotApproved" name="impactIfNotApproved" rows="3" placeholder="Describe the impact on project/deliverables if request is not approved" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="alternativesConsidered">Alternatives Considered</label>
+                        <textarea id="alternativesConsidered" name="alternativesConsidered" rows="2" placeholder="List any alternative solutions considered"></textarea>
+                    </div>
+                </div>
+
+                <!-- Cost Information Section -->
+                <div class="form-section">
+                    <h2>Cost Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="estimatedCost">Estimated Cost</label>
+                            <input type="number" id="estimatedCost" name="estimatedCost" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="currency">Currency</label>
+                            <select id="currency" name="currency">
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetCode">Budget Code/Reference</label>
+                        <input type="text" id="budgetCode" name="budgetCode">
+                    </div>
+                    <div class="form-group">
+                        <label for="costJustification">Cost Justification</label>
+                        <textarea id="costJustification" name="costJustification" rows="2" placeholder="Justification for the estimated cost"></textarea>
+                    </div>
+                </div>
+
+                <!-- Resource Requirements Section -->
+                <div class="form-section">
+                    <h2>Resource Requirements</h2>
+                    <div class="form-group">
+                        <label for="skillsRequired">Skills/Qualifications Required</label>
+                        <textarea id="skillsRequired" name="skillsRequired" rows="3" placeholder="List required skills, experience, or qualifications"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialRequirements">Special Requirements</label>
+                        <textarea id="specialRequirements" name="specialRequirements" rows="2" placeholder="Any special requirements (security clearance, certifications, etc.)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="accessRequirements">Access Requirements</label>
+                        <textarea id="accessRequirements" name="accessRequirements" rows="2" placeholder="Required system access, facilities access, etc."></textarea>
+                    </div>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="form-section">
+                    <h2>Approval</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preparedBy">Prepared By *</label>
+                            <input type="text" id="preparedBy" name="preparedBy" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="preparedDate">Date Prepared *</label>
+                            <input type="date" id="preparedDate" name="preparedDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reviewedBy">Reviewed By (Design Manager)</label>
+                            <input type="text" id="reviewedBy" name="reviewedBy">
+                        </div>
+                        <div class="form-group">
+                            <label for="reviewedDate">Date Reviewed</label>
+                            <input type="date" id="reviewedDate" name="reviewedDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="approvedBy">Approved By (Project Manager)</label>
+                            <input type="text" id="approvedBy" name="approvedBy">
+                        </div>
+                        <div class="form-group">
+                            <label for="approvedDate">Date Approved</label>
+                            <input type="date" id="approvedDate" name="approvedDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="approvalStatus">Approval Status</label>
+                        <select id="approvalStatus" name="approvalStatus">
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="conditional">Approved with Conditions</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="approvalComments">Approval Comments</label>
+                        <textarea id="approvalComments" name="approvalComments" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">Print Form</button>
+                    <button type="reset" class="btn btn-danger">Reset Form</button>
+                    <button type="submit" class="btn btn-primary">Submit Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('requestDate').value = today;
+            document.getElementById('preparedDate').value = today;
+        });
+
+        // Form submission handling
+        document.getElementById('resourceAllocationRequestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Basic validation
+            const requiredFields = [
+                'requestId', 'requestDate', 'projectName', 'requestorName', 
+                'requestorDepartment', 'requestType', 'resourceDescription', 
+                'quantity', 'startDate', 'priority', 'businessJustification', 
+                'impactIfNotApproved', 'preparedBy', 'preparedDate'
+            ];
+            
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(fieldId.replace(/([A-Z])/g, ' $1').toLowerCase());
+                    field.style.borderColor = '#f44336';
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fill in all required fields: ' + missingFields.join(', '));
+                return;
+            }
+            
+            // Form is valid - you can add your submission logic here
+            alert('Design Resource Allocation Request submitted successfully!');
+        });
+
+        // Reset form styling when user starts typing
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            element.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

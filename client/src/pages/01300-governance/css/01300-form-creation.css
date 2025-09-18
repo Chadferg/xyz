@@ -264,6 +264,73 @@
   background-color: #fff3cd !important; /* Darker yellow on hover */
 }
 
+/* ============= Dropdown Z-Index Fix ============= */
+.dropdown-menu {
+  z-index: 1050 !important;
+  position: absolute !important;
+}
+
+.dropdown-toggle {
+  position: relative;
+  z-index: 1040;
+}
+
+/* Ensure dropdowns in table rows don't get clipped */
+.table-responsive {
+  overflow: visible !important;
+}
+
+.table-responsive .dropdown-menu {
+  position: absolute !important;
+  z-index: 1050 !important;
+}
+
+/* Fix for Bootstrap dropdowns in tables */
+.table .dropdown-menu {
+  transform: none !important;
+  top: 100% !important;
+  left: 0 !important;
+  margin-top: 0.125rem !important;
+}
+
+/* Enhanced z-index fix for dropdown overlap issues */
+.table tbody tr {
+  position: relative;
+  z-index: 1;
+}
+
+.table tbody tr:hover {
+  z-index: 2;
+}
+
+.table .dropdown {
+  position: relative;
+  z-index: 1045;
+}
+
+.table .dropdown.show {
+  z-index: 1060;
+}
+
+.table .dropdown.show .dropdown-menu {
+  z-index: 1060 !important;
+}
+
+.table .dropdown.show .dropdown-toggle {
+  z-index: 1055;
+}
+
+/* Ensure opened dropdown menus are always on top */
+.dropdown.show .dropdown-menu {
+  z-index: 1070 !important;
+  position: absolute !important;
+}
+
+/* Prevent table cell clipping of dropdowns */
+.table td {
+  overflow: visible !important;
+}
+
 /* ============= Sorting Indicators ============= */
 .sorted {
   user-select: none;

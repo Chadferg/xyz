@@ -105,7 +105,7 @@ const DrawingMeasurementChatbot = ({
     };
   }, []);
 
-  // Handle analysis request with streaming
+  // Handle analysis request with file upload (following working DrawingsAnalysisAgent pattern)
   const handleAnalysisRequest = async (analysisData) => {
     console.log("🏗️ [DrawingMeasurementChatbot] Handling analysis request with data:", analysisData);
     setIsLoading(true);
@@ -113,7 +113,7 @@ const DrawingMeasurementChatbot = ({
     let newConversationId = null;
 
     try {
-      console.log("📡 [DrawingMeasurementChatbot] Preparing API request...");
+      console.log("📡 [DrawingMeasurementChatbot] Preparing API request with FormData...");
 
       const apiBaseUrl = (typeof window !== 'undefined' && window.location)
           ? `${window.location.protocol}//${window.location.host}`
@@ -122,51 +122,96 @@ const DrawingMeasurementChatbot = ({
       console.log("🌐 [DrawingMeasurementChatbot] API Base URL:", apiBaseUrl);
       console.log("🎯 [DrawingMeasurementChatbot] API Endpoint: /api/chat/drawing/analyze");
 
-      // Prepare request payload
-      const requestPayload = {
-        message: `BOQ Analysis Request: ${analysisData.drawings.length} drawings uploaded for ${analysisData.projectInfo?.name || 'Project'}`,
+      // Use FormData approach like the working DrawingsAnalysisAgent
+      const formData = new FormData();
+
+      // Add file data as FormData (this is how the working agent sends files)
+      if (analysisData.drawings && analysisData.drawings.length > 0) {
+        console.log("📁 [DrawingMeasurementChatbot] Attaching drawing files to FormData");
+        analysisData.drawings.forEach((file, index) => {
+          console.log(`   File ${index}:`, file.name, `(size: ${file.size || 0})`);
+          // Ensure file is actually a File/Blob object before appending
+          if (file instanceof File || file instanceof Blob) {
+            formData.append(`file${index + 1}`, file); // Match working agent pattern
+            console.log(`   ✅ Appended file ${index + 1}:`, file.name);
+          } else {
+            console.log(`   ⚠️ File ${index + 1} is not a File/Blob object, creating blob from metadata:`, typeof file);
+            // Create a simple text file with file metadata for debugging
+            const fileContent = `File: ${file.name}\nSize: ${file.size}\nType: ${file.type}\nLast Modified: ${file.lastModified}`;
+            const blob = new Blob([fileContent], { type: 'text/plain' });
+            formData.append(`file${index + 1}`, blob, file.name);
+            console.log(`   ✅ Created blob and appended file ${index + 1}:`, file.name);
+          }
+        });
+      }
+
+      // Add text data as individual fields
+      const jsonData = {
+        message: `BOQ Analysis Request: ${analysisData.drawings?.length || 0} drawings uploaded for ${analysisData.projectInfo?.name || 'Project'}`,
         userId,
         disciplineCode,
         conversationId,
         analysisData: {
-          ...analysisData,
+          drawings: analysisData.drawings.map(file => ({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            lastModified: file.lastModified
+          })),
+          specifications: analysisData.specifications?.map(file => ({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            lastModified: file.lastModified
+          })) || [],
+          projectInfo: analysisData.projectInfo,
+          measurementPrompt: analysisData.measurementPrompt,
+          currency: analysisData.currency,
+          additionalInstructions: analysisData.additionalInstructions,
           promptType: analysisData.measurementPrompt || "Quantity surveying BOQ"
         }
       };
 
-      console.log("📦 [DrawingMeasurementChatbot] Request payload:", JSON.stringify(requestPayload, null, 2));
+      formData.append('jsonRequest', JSON.stringify(jsonData));
+      console.log("📦 [DrawingMeasurementChatbot] FormData prepared with files and JSON data:", jsonData);
 
       const response = await fetch(`${apiBaseUrl}/api/chat/drawing/analyze`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestPayload),
+        body: formData, // Send as FormData instead of JSON
       });
 
       console.log("📡 [DrawingMeasurementChatbot] API response status:", response.status);
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("❌ [DrawingMeasurementChatbot] API response error:", errorText);
-        throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+      // Always try to parse response, even for error status codes
+      const responseText = await response.text();
+      let responseData;
+      
+      try {
+        responseData = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error("❌ [DrawingMeasurementChatbot] Failed to parse API response as JSON:", responseText);
+        throw new Error(`API response parsing failed: ${parseError.message}. Raw response: ${responseText.substring(0, 200)}`);
       }
 
-      const data = await response.json();
-      console.log("📋 [DrawingMeasurementChatbot] API response data success:", data.success);
+      console.log("📋 [DrawingMeasurementChatbot] API response data:", responseData);
 
-      if (data.success) {
+      if (!response.ok) {
+        console.error("❌ [DrawingMeasurementChatbot] API HTTP error:", response.status, responseData);
+        throw new Error(`HTTP error! status: ${response.status}, message: ${responseData.error || responseData.message || 'Unknown error'}`);
+      }
+
+      if (responseData.success) {
         const {
           response: aiResponse,
           citations,
           conversationId: newConvId,
           aiSource,
           note
-        } = data.data;
+        } = responseData.data;
 
         newConversationId = newConvId;
         console.log("✅ [DrawingMeasurementChatbot] Analysis response received");
-        console.log("📝 [DrawingMeasurementChatbot] AI Response:", aiResponse);
+        console.log("📝 [DrawingMeasurementChatbot] AI Response:", aiResponse?.substring(0, 100) + "...");
         console.log("🔗 [DrawingMeasurementChatbot] Citations count:", citations?.length || 0);
         console.log("🎯 [DrawingMeasurementChatbot] AI Source:", aiSource);
         console.log("📋 [DrawingMeasurementChatbot] Note:", note);
@@ -175,26 +220,6 @@ const DrawingMeasurementChatbot = ({
         if (newConversationId && !conversationId) {
           console.log("🎯 [DrawingMeasurementChatbot] Setting new conversation ID:", newConversationId);
           setConversationId(newConversationId);
-        }
-
-        // Show notification if using fallback mode
-        if (aiSource === 'fallback') {
-          console.log("⚠️ [DrawingMeasurementChatbot] Fallback mode detected, showing notification");
-          const notificationMessage = `📋 Professional Quantity Surveying Report Generated
-
-⚠️ <strong>Note:</strong> OpenAI API is currently unavailable. This analysis uses our structured professional reporting system. The report provides the same comprehensive quantity surveying analysis and BOQ framework.
-
-To enable full AI-powered drawing analysis, please configure the OpenAI API key in the External API Settings.`;
-
-          // Add notification as a system message
-          const notificationMsg = {
-            id: Date.now(),
-            role: "system",
-            content: notificationMessage,
-            timestamp: new Date().toISOString(),
-            isNotification: true
-          };
-          setMessages(prev => [...prev, notificationMsg]);
         }
 
         // Add AI response to chat
@@ -210,8 +235,8 @@ To enable full AI-powered drawing analysis, please configure the OpenAI API key 
         console.log("💾 [DrawingMeasurementChatbot] Adding AI response to chat");
         setMessages(prev => [...prev, aiMessage]);
       } else {
-        console.error("❌ [DrawingMeasurementChatbot] API returned error:", data.error);
-        throw new Error(data.error || "Analysis failed");
+        console.error("❌ [DrawingMeasurementChatbot] API returned error:", responseData.error);
+        throw new Error(responseData.error || "Analysis failed");
       }
     } catch (error) {
       console.error("❌ [DrawingMeasurementChatbot] Error during analysis:", error);
@@ -221,11 +246,11 @@ To enable full AI-powered drawing analysis, please configure the OpenAI API key 
         analysisData: analysisData
       });
 
-      // Add error message to chat
+      // Add error message to chat with more detailed information
       const errorMessage = {
         id: Date.now() + 2,
         role: "assistant",
-        content: `⚠️ Analysis Error: ${error.message}\n\nPlease try again or contact support if the issue persists.`,
+        content: `⚠️ Analysis Error: ${error.message}\n\nDrawing files received: ${analysisData.drawings?.length || 0}\nPlease try again or contact support if the issue persists.`,
         isError: true,
         timestamp: new Date().toISOString(),
       };

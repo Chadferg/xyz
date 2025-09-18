@@ -1366,7 +1366,7 @@ const TemplateSelectionStep = ({ availableTemplates, selectedTemplate, onTemplat
       <div className="mb-4">
         <h4 className="mb-3">
           <FileText size={24} className="text-info me-2" />
-          Select Scope of Work Template ({selectedCategory} Category)
+          Select Scope of Work Template {selectedCategory}
         </h4>
         <p className="text-muted">
           Choose from specialized Scope of Work templates optimized for professional services procurement.
@@ -1398,10 +1398,10 @@ const TemplateSelectionStep = ({ availableTemplates, selectedTemplate, onTemplat
                   {getUsageBadge(template.usage)}
                 </div>
 
-                <div className="d-flex align-items-center justify-content-center text-muted small">
-                  <Calendar size={12} className="me-1" />
-                  Updated {new Date(template.lastUpdated).toLocaleDateString()}
-                </div>
+        <div className="d-flex align-items-center justify-content-center text-muted small">
+          <Calendar size={12} className="me-1" />
+          Updated {template.lastUpdated && !isNaN(new Date(template.lastUpdated)) ? new Date(template.lastUpdated).toLocaleDateString() : 'Unknown date'}
+        </div>
               </Card.Body>
               {selectedTemplate?.id === template.id && (
                 <div className="position-absolute top-0 end-0 p-2">

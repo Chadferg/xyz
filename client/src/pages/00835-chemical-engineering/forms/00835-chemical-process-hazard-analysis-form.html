@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemical Process Hazard Analysis Form - Chemical Engineering Department</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .hazard-alert {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hazard-alert::before {
+            content: "⚠️";
+            font-size: 1.5em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+
+        .form-section.danger {
+            border-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .form-section h2 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .form-row-three {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .hazard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .hazard-table th,
+        .hazard-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .hazard-table th {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .hazard-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .risk-matrix {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1px;
+            margin: 20px 0;
+            border: 2px solid #34495e;
+        }
+
+        .risk-cell {
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .risk-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .risk-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .risk-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .risk-extreme {
+            background: #f5c6cb;
+            color: #721c24;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-actions .btn {
+            margin: 0 10px;
+        }
+
+        .mitigation-strategies {
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .strategy-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .strategy-item h4 {
+            margin: 0 0 8px 0;
+            color: #2c3e50;
+        }
+
+        .safety-measures {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .measure-item {
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #f8f9fa;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin: 0;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-row, .form-row-three {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .risk-matrix {
+                grid-template-columns: repeat(3, 1fr);
+                font-size: 0.9em;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .form-actions .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
+
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .status-indicator {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Chemical Process Hazard Analysis Form</h1>
+            <p class="subtitle">Comprehensive hazard analysis for chemical processes and equipment</p>
+        </div>
+
+        <div class="hazard-alert">
+            <strong>Critical Safety Notice:</strong> This analysis must be completed by qualified chemical engineers and approved by safety personnel before process implementation.
+        </div>
+
+        <div id="statusMessage" class="status-indicator"></div>
+
+        <form id="hazardAnalysisForm">
+            <!-- Process Information -->
+            <div class="form-section fade-in">
+                <h2>Process Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="processName">Process Name *</label>
+                        <input type="text" id="processName" name="processName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="processId">Process ID/Number *</label>
+                        <input type="text" id="processId" name="processId" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="analysisDate">Analysis Date *</label>
+                        <input type="date" id="analysisDate" name="analysisDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="revisionNumber">Revision Number</label>
+                        <input type="text" id="revisionNumber" name="revisionNumber" value="R0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="processDescription">Process Description *</label>
+                    <textarea id="processDescription" name="processDescription" rows="4" required placeholder="Describe the chemical process, including all major steps, chemicals involved, and equipment used"></textarea>
+                </div>
+            </div>
+
+            <!-- Chemical Inventory -->
+            <div class="form-section fade-in">
+                <h2>Chemical Inventory & Properties</h2>
+                <div class="form-group">
+                    <textarea id="chemicalsList" name="chemicalsList" rows="6" required placeholder="List all chemicals used in the process with quantities, concentrations, and storage conditions. Include CAS numbers, hazard classes, and physical properties."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="totalVolume">Total Process Volume</label>
+                        <input type="text" id="totalVolume" name="totalVolume" placeholder="e.g., 5000 liters, 1000 gallons">
+                    </div>
+                    <div class="form-group">
+                        <label for="operatingPressure">Operating Pressure Range</label>
+                        <input type="text" id="operatingPressure" name="operatingPressure" placeholder="e.g., 1-10 bar, atmospheric">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="operatingTemp">Operating Temperature Range</label>
+                        <input type="text" id="operatingTemp" name="operatingTemp" placeholder="e.g., 20-150°C, room temp">
+                    </div>
+                    <div class="form-group">
+                        <label for="processType">Process Type *</label>
+                        <select id="processType" name="processType" required>
+                            <option value="">Select Process Type</option>
+                            <option value="batch">Batch Process</option>
+                            <option value="continuous">Continuous Process</option>
+                            <option value="semi-batch">Semi-Batch Process</option>
+                            <option value="extraction">Extraction/Distillation</option>
+                            <option value="reaction">Chemical Reaction</option>
+                            <option value="mixing">Mixing/Blending</option>
+                            <option value="drying">Drying Process</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hazard Identification -->
+            <div class="form-section danger fade-in">
+                <h2>Hazard Identification</h2>
+                <div class="form-group">
+                    <label for="hazardScenario">Potential Hazard Scenarios *</label>
+                    <textarea id="hazardScenario" name="hazardScenario" rows="4" required placeholder="Identify credible process hazards including: chemical reactions, equipment failures, human errors, external events"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="safetySystems">Existing Safety Systems</label>
+                    <textarea id="safetySystems" name="safetySystems" rows="3" placeholder="List current safety systems, interlocks, alarms, and mitigation measures"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="pfdConcern">Process Flow Diagram Concern Level *</label>
+                    <select id="pfdConcern" name="pfdConcern" required>
+                        <option value="">Select Concern Level</option>
+                        <option value="low">Low Concern - Routine operation</option>
+                        <option value="medium">Medium Concern - Moderate hazards</option>
+                        <option value="high">High Concern - Significant hazards</option>
+                        <option value="extreme">Extreme Concern - Major accident potential</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Risk Assessment Matrix -->
+            <div class="form-section fade-in">
+                <h2>Risk Assessment Matrix</h2>
+                <p style="margin-bottom: 15px;">Use this matrix to assess the overall risk level of the process:</p>
+
+                <div class="risk-matrix">
+                    <div class="risk-cell" style="background: #34495e; color: white; font-weight: bold;">Severity ↓<br />Likelihood →</div>
+                    <div class="risk-cell" style="background: #34495e; color: white;">Low<br />Likelihood</div>
+                    <div class="risk-cell" style="background: #34495e; color: white;">Medium<br />Likelihood</div>
+                    <div class="risk-cell" style="background: #34495e; color: white;">High<br />Likelihood</div>
+                    <div class="risk-cell" style="background: #34495e; color: white;">Very High<br />Likelihood</div>
+
+                    <div class="risk-cell" style="background: #34495e; color: white;">Low<br />Severity</div>
+                    <div class="risk-cell risk-low">Minor incident<br />Low Risk</div>
+                    <div class="risk-cell risk-medium">Medium Risk</div>
+                    <div class="risk-cell risk-high">High Risk</div>
+                    <div class="risk-cell risk-extreme">Extreme Risk</div>
+
+                    <div class="risk-cell" style="background: #34495e; color: white;">Medium<br />Severity</div>
+                    <div class="risk-cell risk-low">Low Risk</div>
+                    <div class="risk-cell risk-medium">Medium Risk</div>
+                    <div class="risk-cell risk-high">High Risk</div>
+                    <div class="risk-cell risk-extreme">Intolerable<br />Extreme Risk</div>
+
+                    <div class="risk-cell" style="background: #34495e; color: white;">High<br />Severity</div>
+                    <div class="risk-cell risk-medium">Medium Risk</div>
+                    <div class="risk-cell risk-high">High Risk</div>
+                    <div class="risk-cell risk-extreme">Intolerable<br />Extreme Risk</div>
+                    <div class="risk-cell risk-extreme">Intolerable<br />Catastrophic</div>
+
+                    <div class="risk-cell" style="background: #34495e; color: white;">Very High<br />Severity</div>
+                    <div class="risk-cell risk-high">High Risk</div>
+                    <div class="risk-cell risk-extreme">Extreme Risk</div>
+                    <div class="risk-cell risk-extreme">Intolerable<br />Catastrophic</div>
+                    <div class="risk-cell risk-extreme">Intolerable<br />Catastrophic</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="severityLevel">Severity Level Assessment *</label>
+                        <select id="severityLevel" name="severityLevel" required>
+                            <option value="">Select Severity Level</option>
+                            <option value="low">Low - Minor injuries, limited property damage</option>
+                            <option value="medium">Medium - Serious injuries, significant property damage</option>
+                            <option value="high">High - Fatality, extensive property damage</option>
+                            <option value="extreme">Very High - Multiple fatalities, major environmental impact</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="likelihoodLevel">Likelihood Assessment *</label>
+                        <select id="likelihoodLevel" name="likelihoodLevel" required>
+                            <option value="">Select Likelihood Level</option>
+                            <option value="low">Low - Remote possibility (once in lifetime)</option>
+                            <option value="medium">Medium - Occasional (once every few years)</option>
+                            <option value="high">High - Probable (once per year)</option>
+                            <option value="extreme">Very High - Frequent (multiple times per year)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="overallRisk">Overall Risk Level *</label>
+                        <select id="overallRisk" name="overallRisk" required>
+                            <option value="">Determined from Matrix</option>
+                            <option value="low">Low Risk - Acceptable</option>
+                            <option value="medium">Medium Risk - Review Required</option>
+                            <option value="high">High Risk - Mitigation Required</option>
+                            <option value="extreme">Extreme Risk - Process Halt Required</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="riskJustification">Risk Assessment Justification</label>
+                        <textarea id="riskJustification" name="riskJustification" rows="3" placeholder="Explain the basis for your risk assessment"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mitigation Strategies -->
+            <div class="form-section fade-in">
+                <h2>Mitigation Strategies</h2>
+
+                <div class="mitigation-strategies">
+                    <div class="strategy-item">
+                        <h4>Engineering Controls</h4>
+                        <p>Consider ventilation systems, process containment, equipment design, and automated controls.</p>
+                    </div>
+
+                    <div class="strategy-item">
+                        <h4>Administrative Controls</h4>
+                        <p>Include procedures, training, work permits, operational limits, and monitoring requirements.</p>
+                    </div>
+
+                    <div class="strategy-item">
+                        <h4>Personal Protective Equipment</h4>
+                        <p>Identify required PPE for each process step and potential exposure scenario.</p>
+                    </div>
+
+                    <div class="strategy-item">
+                        <h4>Emergency Response</h4>
+                        <p>Define response procedures

@@ -15,8 +15,8 @@ class PromptsController {
   }
 
   static canAccessPrompt(userRole, promptRoleType, accessPermissions) {
-    // Developers can access everything in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 
@@ -39,8 +39,8 @@ class PromptsController {
   }
 
   static canCreatePrompt(userRole, promptRoleType) {
-    // Developers can create both types in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 
@@ -58,8 +58,8 @@ class PromptsController {
   }
 
   static canEditPrompt(userRole, promptRoleType, accessPermissions, promptOwnerId, userId) {
-    // Developers can edit everything in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 
@@ -83,8 +83,8 @@ class PromptsController {
   }
 
   static canDeletePrompt(userRole, promptRoleType, promptOwnerId, userId) {
-    // Developers can delete everything in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 

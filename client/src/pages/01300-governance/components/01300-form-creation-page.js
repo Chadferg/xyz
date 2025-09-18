@@ -65,6 +65,35 @@ const FormCreationPage = () => {
   // Toast notifications
   const [toasts, setToasts] = useState([]);
 
+  // Discipline management
+  const [disciplines, setDisciplines] = useState([]);
+  const [selectedDiscipline, setSelectedDiscipline] = useState('');
+  const [isLoadingDisciplines, setIsLoadingDisciplines] = useState(false);
+
+  // Project Template states (for procurement workflow)
+  const [selectedMasterTemplate, setSelectedMasterTemplate] = useState(null);
+  const [availableProjects, setAvailableProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [customizationLoading, setCustomizationLoading] = useState(false);
+
+  // Project Template Workflow States
+  const [projectTemplateWorkflow, setProjectTemplateWorkflow] = useState({
+    step: 1,
+    selectedTemplate: null,
+    selectedProject: null,
+    customizations: {},
+    deployment: null
+  });
+
+  // Additional procurement workflow states
+  const [showProcurementTemplates, setShowProcurementTemplates] = useState(false);
+  const [showProjectCustomization, setShowProjectCustomization] = useState(false);
+  const [showProjectSelection, setShowProjectSelection] = useState(false);
+  const [showTemplateDeployment, setShowTemplateDeployment] = useState(false);
+  const [customizationData, setCustomizationData] = useState({});
+  const [customizationRules, setCustomizationRules] = useState([]);
+  const [deploymentStatus, setDeploymentStatus] = useState('idle');
+
   const { openModal, closeModal } = useModalContext();
 
   // Form types configuration
@@ -88,7 +117,7 @@ const FormCreationPage = () => {
     { value: "archived", label: "Archived", color: "secondary" },
   ];
 
-  // Templates for form creation
+  // Basic templates for form creation
   const formTemplates = [
     { value: "blank", label: "Blank Form", description: "Start from scratch" },
     { value: "contact", label: "Contact Form", description: "Basic contact information" },
@@ -98,121 +127,43 @@ const FormCreationPage = () => {
     { value: "approval", label: "Approval Request", description: "Request approval workflow" },
   ];
 
-  // Procurement Template Integration Component State
-  const [showProcurementTemplates, setShowProcurementTemplates] = useState(false);
-
-  // Project Template Customization States
-  const [showProjectCustomization, setShowProjectCustomization] = useState(false);
-  const [showProjectSelection, setShowProjectSelection] = useState(false);
-  const [showTemplateDeployment, setShowTemplateDeployment] = useState(false);
-  const [availableProjects, setAvailableProjects] = useState([]);
-  const [selectedProjectTemplate, setSelectedProjectTemplate] = useState(null);
-  const [customizationData, setCustomizationData] = useState({});
-  const [customizationRules, setCustomizationRules] = useState([]);
-  const [deploymentStatus, setDeploymentStatus] = useState('idle');
-  const [selectedMasterTemplate, setSelectedMasterTemplate] = useState(null);
-  const [projectsLoading, setProjectsLoading] = useState(false);
-  const [customizationLoading, setCustomizationLoading] = useState(false);
-
-  // Project Template Workflow States
-  const [projectTemplateWorkflow, setProjectTemplateWorkflow] = useState({
-    step: 1, // 1: Select Master Template, 2: Choose Project, 3: Customize, 4: Deploy
-    selectedTemplate: null,
-    selectedProject: null,
-    customizations: {},
-    deployment: null
-  });
-
-  // Procurement-specific templates with comprehensive coverage
+  // Procurement templates for specialized document creation
   const procurementTemplates = [
-    // Purchase Orders
-    {
-      value: "po_goods",
-      label: "Purchase Order - Goods & Materials",
-      type: "purchase_order",
-      category: "goods",
-      description: "Templates for procurement of goods, materials, and supplies",
-      icon: "bi bi-cart-plus"
+    { 
+      value: "po_goods", 
+      label: "Purchase Order - Goods", 
+      description: "For purchasing materials and supplies", 
+      icon: "bi-cart-check" 
     },
-    {
-      value: "po_equipment",
-      label: "Purchase Order - Equipment",
-      type: "purchase_order",
-      category: "equipment",
-      description: "Templates for equipment procurement with technical specifications",
-      icon: "bi bi-gear"
+    { 
+      value: "po_equipment", 
+      label: "Purchase Order - Equipment", 
+      description: "For purchasing machinery and capital goods", 
+      icon: "bi-tools" 
     },
-
-    // Work Orders
-    {
-      value: "wo_construction",
-      label: "Work Order - Construction",
-      type: "work_order",
-      category: "construction",
-      description: "Templates for construction and building work",
-      icon: "bi bi-tools"
+    { 
+      value: "wo_construction", 
+      label: "Work Order - Construction", 
+      description: "For construction and site work projects", 
+      icon: "bi-building" 
     },
-    {
-      value: "wo_maintenance",
-      label: "Work Order - Maintenance",
-      type: "work_order",
-      category: "maintenance",
-      description: "Templates for maintenance and repair work",
-      icon: "bi bi-wrench"
+    { 
+      value: "wo_maintenance", 
+      label: "Work Order - Maintenance", 
+      description: "For maintenance and repair services", 
+      icon: "bi-wrench" 
     },
-    {
-      value: "wo_installation",
-      label: "Work Order - Installation",
-      type: "work_order",
-      category: "installation",
-      description: "Templates for equipment installation and commissioning",
-      icon: "bi bi-screwdriver"
+    { 
+      value: "so_engineering", 
+      label: "Service Order - Engineering", 
+      description: "For engineering and technical services", 
+      icon: "bi-gear" 
     },
-
-    // Service Orders
-    {
-      value: "so_engineering",
-      label: "Service Order - Engineering",
-      type: "service_order",
-      category: "engineering",
-      description: "Templates for engineering consulting and design services",
-      icon: "bi bi-person-gear"
-    },
-    {
-      value: "so_consulting",
-      label: "Service Order - Consulting",
-      type: "service_order",
-      category: "consulting",
-      description: "Templates for professional consulting services",
-      icon: "bi bi-person-lines-fill"
-    },
-    {
-      value: "so_training",
-      label: "Service Order - Training",
-      type: "service_order",
-      category: "training",
-      description: "Templates for training and certification services",
-      icon: "bi bi-mortarboard"
-    },
-
-    // Legacy templates for backward compatibility
-    {
-      value: "procurement_template",
-      label: "Procurement Template (Legacy)",
-      description: "Standardized procurement documents",
-      icon: "bi bi-file-earmark-medical"
-    },
-    {
-      value: "scope_of_work",
-      label: "Scope of Work",
-      description: "Generate SOW from master templates",
-      icon: "bi bi-file-earmark-text"
-    },
-    {
-      value: "specification_sheet",
-      label: "Specification Sheet",
-      description: "Technical specifications and compliance",
-      icon: "bi bi-cpu"
+    { 
+      value: "so_consulting", 
+      label: "Service Order - Consulting", 
+      description: "For consulting and advisory services", 
+      icon: "bi-lightbulb" 
     }
   ];
 
@@ -275,6 +226,71 @@ const FormCreationPage = () => {
     };
     initSettings();
   }, []);
+
+  // Fetch disciplines from Supabase
+  const fetchDisciplines = useCallback(async () => {
+    if (!supabaseClient || !currentUser) {
+      console.log('[FormCreation] Supabase client or user not ready for disciplines');
+      return;
+    }
+
+    setIsLoadingDisciplines(true);
+
+    try {
+      console.log('[FormCreation] Fetching disciplines from Supabase...');
+
+      // Get user's organization ID first
+      const { data: userProfile, error: profileError } = await supabaseClient
+        .from('profiles')
+        .select('organization_id')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (profileError) {
+        console.error('[FormCreation] Error fetching user profile:', profileError);
+        setIsLoadingDisciplines(false);
+        return;
+      }
+
+      if (!userProfile?.organization_id) {
+        console.log('[FormCreation] No organization ID found for user');
+        setIsLoadingDisciplines(false);
+        return;
+      }
+
+      console.log('[FormCreation] User organization ID:', userProfile.organization_id);
+
+      // Fetch active disciplines for the user's organization
+      const { data, error } = await supabaseClient
+        .from('disciplines')
+        .select('id, name, code, slug, organization_name, sector_name, hierarchy_level, display_order, parent_discipline_id')
+        .eq('organization_id', userProfile.organization_id)
+        .eq('is_active', true)
+        .order('display_order', { ascending: true });
+
+      if (error) {
+        console.error('[FormCreation] Supabase error fetching disciplines:', error);
+        setError('Failed to load disciplines. Please try again.');
+        setDisciplines([]);
+      } else {
+        console.log(`[FormCreation] Loaded ${data.length} disciplines`);
+        setDisciplines(data);
+      }
+    } catch (error) {
+      console.error('[FormCreation] Error fetching disciplines:', error);
+      setError('Failed to load disciplines. Please try again.');
+      setDisciplines([]);
+    } finally {
+      setIsLoadingDisciplines(false);
+    }
+  }, [supabaseClient, currentUser]);
+
+  // Fetch disciplines when dependencies are ready
+  useEffect(() => {
+    if (supabaseClient && currentUser && isSettingsInitialized) {
+      fetchDisciplines();
+    }
+  }, [fetchDisciplines, supabaseClient, currentUser, isSettingsInitialized]);
 
   // Fetch forms data from Supabase
   const fetchForms = useCallback(async () => {
@@ -543,6 +559,7 @@ const FormCreationPage = () => {
       description: '',
       form_type: template.value === 'blank' ? 'approval' : template.value,
       template_type: template.value,
+      discipline_id: selectedDiscipline,
     });
     setIsEditMode(true);
     setShowTemplateModal(false);
@@ -865,8 +882,30 @@ const FormCreationPage = () => {
     try {
       console.log('[FormCreation] Saving form:', editFormData);
 
+      // Validate required fields
+      if (!editFormData.name?.trim()) {
+        addToast({
+          title: "Validation Error",
+          message: "Form name is required",
+          variant: "warning",
+        });
+        return;
+      }
+
+      const disciplineId = editFormData.discipline_id || selectedDiscipline;
+      if (!disciplineId) {
+        addToast({
+          title: "Validation Error",
+          message: "Please select a discipline for the form",
+          variant: "warning",
+        });
+        return;
+      }
+
       if (!supabaseClient) {
-        // Fallback behavior
+        // Fallback behavior for when Supabase is unavailable
+        const selectedDisciplineData = disciplines.find(d => d.id === disciplineId);
+
         const newForm = {
           id: `form_${Date.now()}`,
           name: editFormData.name,
@@ -879,12 +918,14 @@ const FormCreationPage = () => {
           fields_count: editFormData.template_type === 'blank' ? 0 : Math.floor(Math.random() * 10) + 1,
           submissions_count: 0,
           is_active: true,
+          discipline_id: disciplineId,
+          discipline_name: selectedDisciplineData?.name || 'Unknown Discipline',
         };
 
         setForms(prev => [...prev, newForm]);
         addToast({
           title: "Form Created",
-          message: `Form "${editFormData.name}" has been created successfully`,
+          message: `Form "${editFormData.name}" has been created successfully in ${selectedDisciplineData?.name || 'selected discipline'}`,
           variant: "success",
         });
 
@@ -893,7 +934,7 @@ const FormCreationPage = () => {
         return;
       }
 
-      // Save to Supabase
+      // Save to Supabase with discipline information
       const formData = {
         name: editFormData.name,
         description: editFormData.description,
@@ -902,7 +943,11 @@ const FormCreationPage = () => {
         created_by: currentUser?.id,
         fields_count: editFormData.template_type === 'blank' ? 0 : Math.floor(Math.random() * 10) + 1,
         is_active: true,
+        discipline_id: disciplineId,
+        template_type: editFormData.template_type,
       };
+
+      console.log('[FormCreation] Saving form data to Supabase:', formData);
 
       const { data, error } = await supabaseClient
         .from('form_templates')
@@ -910,20 +955,26 @@ const FormCreationPage = () => {
         .select();
 
       if (error) {
+        console.error('[FormCreation] Supabase error:', error);
         throw new Error(error.message);
       }
+
+      // Get discipline name for display
+      const selectedDisciplineData = disciplines.find(d => d.id === disciplineId);
+      const disciplineName = selectedDisciplineData?.name || 'Selected Discipline';
 
       // Update local state
       const newForm = {
         ...data[0],
         submissions_count: 0,
+        discipline_name: disciplineName,
       };
 
       setForms(prev => [...prev, newForm]);
 
       addToast({
         title: "Form Created",
-        message: `Form "${editFormData.name}" has been created successfully`,
+        message: `Form "${editFormData.name}" has been created successfully in ${disciplineName}`,
         variant: "success",
       });
 
@@ -1471,34 +1522,6 @@ const FormCreationPage = () => {
             <i className="bi bi-file-plus me-2"></i>From Template
           </Button>
           <Button
-            style={{
-              backgroundColor: "#28a745",
-              borderColor: "#28a745",
-              color: "#ffffff",
-              border: "none",
-              padding: "12px 20px",
-              borderRadius: "25px",
-              fontWeight: "600",
-              transition: "all 0.3s ease"
-            }}
-            title="Create procurement template with categories"
-            onClick={() => setShowProcurementTemplates(true)}
-            onMouseEnter={(e) => {
-              e.target.style.backgroundColor = "#218838";
-              e.target.style.borderColor = "#218838";
-              e.target.style.transform = "translateY(-2px)";
-              e.target.style.boxShadow = "0 4px 12px rgba(40, 167, 69, 0.3)";
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.backgroundColor = "#28a745";
-              e.target.style.borderColor = "#28a745";
-              e.target.style.transform = "translateY(0)";
-              e.target.style.boxShadow = "none";
-            }}
-          >
-            <i className="bi bi-cart-plus me-2"></i>Procurement Template
-          </Button>
-          <Button
             variant="outline-primary"
             title="Refresh forms list"
             onClick={fetchForms}
@@ -1915,6 +1938,7 @@ const FormCreationPage = () => {
         show={showTemplateModal}
         onHide={() => setShowTemplateModal(false)}
         centered
+        size="lg"
         className="template-selection-modal"
       >
         <Modal.Header closeButton>
@@ -1923,13 +1947,56 @@ const FormCreationPage = () => {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
+          {/* Discipline Selection for Template Creation */}
+          <Row className="mb-4">
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label className="text-primary fw-bold">
+                  <i className="bi bi-folder me-2"></i>Select Discipline *
+                </Form.Label>
+                <Form.Select
+                  value={selectedDiscipline}
+                  onChange={(e) => setSelectedDiscipline(e.target.value)}
+                  className="form-select"
+                  disabled={isLoadingDisciplines}
+                >
+                  <option value="">
+                    {isLoadingDisciplines ? 'Loading disciplines...' : 'Choose a discipline...'}
+                  </option>
+                  {disciplines.map((discipline) => (
+                    <option key={discipline.id} value={discipline.id} className="text-dark">
+                      {discipline.code} - {discipline.name}
+                      {discipline.organization_name && ` (${discipline.organization_name})`}
+                    </option>
+                  ))}
+                </Form.Select>
+                <Form.Text className="text-muted">
+                  Forms will be created in the selected discipline folder
+                </Form.Text>
+              </Form.Group>
+            </Col>
+          </Row>
+
           <div className="row g-3">
             {formTemplates.map((template) => (
               <div key={template.value} className="col-md-6">
                 <Card
                   className="template-card h-100"
-                  onClick={() => handleCreateFormFromTemplate(template)}
-                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    if (!selectedDiscipline) {
+                      addToast({
+                        title: "Validation Error",
+                        message: "Please select a discipline before creating a form",
+                        variant: "warning",
+                      });
+                      return;
+                    }
+                    handleCreateFormFromTemplate(template);
+                  }}
+                  style={{
+                    cursor: selectedDiscipline ? 'pointer' : 'not-allowed',
+                    opacity: selectedDiscipline ? 1 : 0.6
+                  }}
                 >
                   <Card.Body className="text-center">
                     <div className="template-icon mb-3">
@@ -1937,6 +2004,9 @@ const FormCreationPage = () => {
                     </div>
                     <Card.Title className="text-black">{template.label}</Card.Title>
                     <Card.Text className="text-black">{template.description}</Card.Text>
+                    {!selectedDiscipline && (
+                      <small className="text-warning">Select discipline first</small>
+                    )}
                   </Card.Body>
                 </Card>
               </div>
@@ -2018,6 +2088,34 @@ const FormCreationPage = () => {
                     readOnly
                     className="text-black bg-light"
                   />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label className="text-black fw-bold">Discipline *</Form.Label>
+                  <Form.Select
+                    value={editFormData.discipline_id || selectedDiscipline}
+                    onChange={(e) => handleEditInputChange('discipline_id', e.target.value)}
+                    className="text-black"
+                    disabled={isLoadingDisciplines}
+                  >
+                    <option value="">Select discipline...</option>
+                    {isLoadingDisciplines ? (
+                      <option disabled>Loading disciplines...</option>
+                    ) : (
+                      disciplines.map((discipline) => (
+                        <option key={discipline.id} value={discipline.id} className="text-black">
+                          {discipline.code} - {discipline.name}
+                          {discipline.organization_name && ` (${discipline.organization_name})`}
+                        </option>
+                      ))
+                    )}
+                  </Form.Select>
+                  {isLoadingDisciplines && (
+                    <Form.Text className="text-muted">
+                      <Spinner animation="border" size="sm" /> Loading disciplines...
+                    </Form.Text>
+                  )}
                 </Form.Group>
               </Col>
             </Row>
@@ -2185,14 +2283,21 @@ const FormCreationPage = () => {
         onFormGenerated={(formData) => {
           console.log('Form generated from PDF:', formData);
 
+          const selectedDisciplineObj = disciplines.find(d => d.id === formData.discipline_id);
+          const disciplineName = selectedDisciplineObj?.name || 'Selected Discipline';
+          const disciplineCode = selectedDisciplineObj?.code || 'Selected';
+          const formTitle = formData.formData?.title || formData.fileName?.replace('.pdf', '') || 'Generated Form';
+
           // Handle the generated form - you could add it to the forms list
           // or open it in the form editor
           addToast({
-            title: "Form Generated",
-            message: `Form "${formData.formData?.title || 'Generated Form'}" has been created from PDF`,
+            title: `Form Created in ${disciplineCode}`,
+            message: `"${formTitle}" has been created from PDF and stored in the ${disciplineName} discipline folder`,
             variant: "success",
           });
         }}
+        disciplines={disciplines}
+        selectedDiscipline={selectedDiscipline}
       />
     </div>
   );

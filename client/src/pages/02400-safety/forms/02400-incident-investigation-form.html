@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Investigation Form - Safety</title>
+    <style>
+        /* Equipment & Plant Maintenance Management System Styles */
+        :root {
+            --light-orange: #FFDAB9;
+            --dark-orange: #FFA500;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --border-color: #ddd;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --primary-gradient: linear-gradient(135deg, #2c3e50, #34495e);
+            --black-text: #000000;
+        }
+
+        /* Global Styles */
+        body {
+            background-color: #f8f9fa;
+            color: var(--black-text);
+            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: white;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            color: var(--dark-gray);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-orange);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            color: var(--black-text);
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--dark-orange);
+            box-shadow: 0 0 0 2px rgba(255, 165, 0, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--black-text);
+        }
+
+        .btn-primary {
+            background-color: var(--light-orange);
+            color: var(--black-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-orange);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--black-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-danger {
+            background-color: #f8d7da;
+            color: var(--black-text);
+        }
+
+        .btn-danger:hover {
+            background-color: #f5c6cb;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .header,
+            .form-actions,
+            .btn {
+                display: none;
+            }
+            
+            .form-container {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>Incident Investigation Form</h1>
+            <div>
+                <p style="color: white; margin: 0; font-size: 0.9rem;">Safety Department</p>
+                <p style="color: white; margin: 5px 0 0 0; font-size: 0.8rem;">Form ID: SAF-003</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-container">
+            <form id="incidentInvestigationForm">
+                <!-- Incident Information Section -->
+                <div class="form-section">
+                    <h2>Incident Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="incidentId">Incident ID *</label>
+                            <input type="text" id="incidentId" name="incidentId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="incidentDate">Incident Date *</label>
+                            <input type="date" id="incidentDate" name="incidentDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="incidentTime">Incident Time *</label>
+                            <input type="time" id="incidentTime" name="incidentTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportDate">Report Date *</label>
+                            <input type="date" id="reportDate" name="reportDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Incident Location *</label>
+                            <input type="text" id="location" name="location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department/Area *</label>
+                            <input type="text" id="department" name="department" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="incidentType">Incident Type *</label>
+                        <select id="incidentType" name="incidentType" required>
+                            <option value="">Select Incident Type</option>
+                            <option value="nearmiss">Near Miss/Close Call</option>
+                            <option value="firstaid">First Aid Injury</option>
+                            <option value="medical">Medical Treatment Injury</option>
+                            <option value="losttime">Lost Time Injury</option>
+                            <option value="fatality">Fatality</option>
+                            <option value="property">Property Damage</option>
+                            <option value="environmental">Environmental Incident</option>
+                            <option value="security">Security Incident</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Personnel Information Section -->
+                <div class="form-section">
+                    <h2>Personnel Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="employeeId">Employee ID</label>
+                            <input type="text" id="employeeId" name="employeeId">
+                        </div>
+                        <div class="form-group">
+                            <label for="employeeName">Employee Name</label>
+                            <input type="text" id="employeeName" name="employeeName">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobTitle">Job Title</label>
+                            <input type="text" id="jobTitle" name="jobTitle">
+                        </div>
+                        <div class="form-group">
+                            <label for="supervisor">Supervisor/Manager</label>
+                            <input type="text" id="supervisor" name="supervisor">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="yearsExperience">Years of Experience</label>
+                            <input type="number" id="yearsExperience" name="yearsExperience" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="hoursWorked">Hours Worked That Day</label>
+                            <input type="number" id="hoursWorked" name="hoursWorked" step="0.25" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="contractorInfo">Contractor Information (if applicable)</label>
+                        <textarea id="contractorInfo" name="contractorInfo" rows="2" placeholder="Contractor name, company, and contact information"></textarea>
+                    </div>
+                </div>
+
+                <!-- Incident Description Section -->
+                <div class="form-section">
+                    <h2>Incident Description</h2>
+                    <div class="form-group">
+                        <label for="incidentDescription">Incident Description *</label>
+                        <textarea id="incidentDescription" name="incidentDescription" rows="4" placeholder="Provide a detailed description of what happened, including the sequence of events" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="immediateActions">Immediate Actions Taken *</label>
+                        <textarea id="immediateActions" name="immediateActions" rows="3" placeholder="List immediate actions taken to control the situation and prevent further harm" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="witnesses">Witnesses</label>
+                        <textarea id="witnesses" name="witnesses" rows="3" placeholder="List names and contact information of witnesses"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="photosTaken">Photos/Videos Taken</label>
+                        <select id="photosTaken" name="photosTaken">
+                            <option value="">Select Option</option>
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                            <option value="na">Not Applicable</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Injury/Illness Information Section -->
+                <div class="form-section">
+                    <h2>Injury/Illness Information</h2>
+                    <div class="form-group">
+                        <label for="injuryDescription">Nature of Injury/Illness</label>
+                        <textarea id="injuryDescription" name="injuryDescription" rows="3" placeholder="Describe the type and extent of injury or illness"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="bodyPartAffected">Body Part(s) Affected</label>
+                        <input type="text" id="bodyPartAffected" name="bodyPartAffected" placeholder="e.g., Left arm, Back, Head, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label for="treatmentProvided">Treatment Provided</label>
+                        <textarea id="treatmentProvided" name="treatmentProvided" rows="2" placeholder="Describe first aid, medical treatment, or hospitalization provided"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="timeLost">Time Lost from Work</label>
+                        <input type="text" id="timeLost" name="timeLost" placeholder="e.g., 2 days, 1 week, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label for="returnToWork">Return to Work Date</label>
+                        <input type="date" id="returnToWork" name="returnToWork">
+                    </div>
+                </div>
+
+                <!-- Root Cause Analysis Section -->
+                <div class="form-section">
+                    <h2>Root Cause Analysis</h2>
+                    <div class="form-group">
+                        <label for="directCauses">Direct Causes *</label>
+                        <textarea id="directCauses" name="directCauses" rows="3" placeholder="Identify the immediate causes that led to the incident" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="underlyingCauses">Underlying/Root Causes *</label>
+                        <textarea id="underlyingCauses" name="underlyingCauses" rows="3" placeholder="Identify the systemic issues that contributed to the incident" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="contributingFactors">Contributing Factors</label>
+                        <textarea id="contributingFactors" name="contributingFactors" rows="3" placeholder="List any additional factors that may have contributed to the incident"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="analysisMethod">Analysis Method Used</label>
+                        <select id="analysisMethod" name="analysisMethod">
+                            <option value="">Select Method</option>
+                            <option value="fishbone">Fishbone Diagram</option>
+                            <option value="5why">5 Whys</option>
+                            <option value="hazop">HAZOP</option>
+                            <option value="fmea">FMEA</option>
+                            <option value="bowtie">Bowtie Analysis</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Corrective Actions Section -->
+                <div class="form-section">
+                    <h2>Corrective Actions</h2>
+                    <div class="form-group">
+                        <label for="correctiveActions">Corrective Actions Required *</label>
+                        <textarea id="correctiveActions" name="correctiveActions" rows="4" placeholder="List specific corrective actions to prevent recurrence, including responsible person and target completion date" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="actionDate">Action Target Date</label>
+                            <input type="date" id="actionDate" name="actionDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="actionResponsible">Responsible Person/Department</label>
+                            <input type="text" id="actionResponsible" name="actionResponsible">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="actionStatus">Action Status</label>
+                        <select id="actionStatus" name="actionStatus">
+                            <option value="">Select Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="inprogress">In Progress</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="verificationMethod">Verification Method</label>
+                        <textarea id="verificationMethod" name="verificationMethod" rows="2" placeholder="How will the effectiveness of corrective actions be verified?"></textarea>
+                    </div>
+                </div>
+
+                <!-- Investigation Team Section -->
+                <div class="form-section">
+                    <h2>Investigation Team</h2>
+                    <div class="form-group">
+                        <label for="leadInvestigator">Lead Investigator *</label>
+                        <input type="text" id="leadInvestigator" name="leadInvestigator" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="investigationTeam">Investigation Team Members</label>
+                        <textarea id="investigationTeam" name="investigationTeam" rows="3" placeholder="List names and roles of team members involved in the investigation"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="investigationStartDate">Investigation Start Date *</label>
+                            <input type="date" id="investigationStartDate" name="investigationStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="investigationCompleteDate">Investigation Complete Date</label>
+                            <input type="date" id="investigationCompleteDate" name="investigationCompleteDate">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="form-section">
+                    <h2>Approval and Sign-off</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preparedBy">Prepared By *</label>
+                            <input type="text" id="preparedBy" name="preparedBy" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="preparedDate">Date Prepared *</label>
+                            <input type="date" id="preparedDate" name="preparedDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reviewedBy">Reviewed By (Safety Manager)</label>
+                            <input type="text" id="reviewedBy" name="reviewedBy">
+                        </div>
+                        <div class="form-group">
+                            <label for="reviewedDate">Date Reviewed</label>
+                            <input type="date" id="reviewedDate" name="reviewedDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="approvedBy">Approved By (Site Manager)</label>
+                            <input type="text" id="approvedBy" name="approvedBy">
+                        </div>
+                        <div class="form-group">
+                            <label for="approvedDate">Date Approved</label>
+                            <input type="date" id="approvedDate" name="approvedDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="distributionList">Distribution List</label>
+                        <textarea id="distributionList" name="distributionList" rows="2" placeholder="List of individuals/departments who should receive this report"></textarea>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">Print Form</button>
+                    <button type="reset" class="btn btn-danger">Reset Form</button>
+                    <button type="submit" class="btn btn-primary">Submit Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('reportDate').value = today;
+            document.getElementById('investigationStartDate').value = today;
+            document.getElementById('preparedDate').value = today;
+        });
+
+        // Form submission handling
+        document.getElementById('incidentInvestigationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Basic validation
+            const requiredFields = [
+                'incidentId', 'incidentDate', 'incidentTime', 'reportDate',
+                'location', 'department', 'incidentType', 'incidentDescription',
+                'immediateActions', 'directCauses', 'underlyingCauses',
+                'correctiveActions', 'leadInvestigator', 'investigationStartDate',
+                'preparedBy', 'preparedDate'
+            ];
+            
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(fieldId.replace(/([A-Z])/g, ' $1').toLowerCase());
+                    field.style.borderColor = '#f44336';
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fill in all required fields: ' + missingFields.join(', '));
+                return;
+            }
+            
+            // Form is valid - you can add your submission logic here
+            alert('Incident Investigation Report submitted successfully!');
+        });
+
+        // Reset form styling when user starts typing
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            element.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,17 +1,19 @@
 import React, { useState, useRef } from "react";
-import { Modal, Button, ProgressBar, Alert, Card, ListGroup } from "react-bootstrap";
+import { Modal, Button, ProgressBar, Alert, Card, ListGroup, Form, Row, Col } from "react-bootstrap";
 
 /**
  * PDF Upload Modal Component for Form Creation Page
  * Handles PDF file upload, processing, and HTML form generation
  */
-const PDFUploadModal = ({ show, onHide, onFormGenerated }) => {
+const PDFUploadModal = ({ show, onHide, onFormGenerated, disciplines = [], selectedDiscipline = '' }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
   const [generatedForms, setGeneratedForms] = useState([]);
+  const [uploadDiscipline, setUploadDiscipline] = useState(selectedDiscipline || '');
+  const [disciplineRequired, setDisciplineRequired] = useState(true);
 
   const fileInputRef = useRef(null);
 
@@ -41,12 +43,24 @@ const PDFUploadModal = ({ show, onHide, onFormGenerated }) => {
 
   // Handle file input change
   const handleFileChange = (e) => {
+    // Prevent file uploads if no discipline is selected
+    if (!uploadDiscipline) {
+      setError('Please select a discipline before uploading files.');
+      return;
+    }
+
     const files = Array.from(e.target.files);
     handleFiles(files);
   };
 
   // Process uploaded files
   const handleFiles = (files) => {
+    // Prevent file uploads if no discipline is selected
+    if (!uploadDiscipline) {
+      setError('Please select a discipline before uploading files.');
+      return;
+    }
+
     const validFiles = files.filter(file => {
       if (file.type !== 'application/pdf') {
         setError(`${file.name} is not a PDF file and was skipped.`);
@@ -356,8 +370,15 @@ const PDFUploadModal = ({ show, onHide, onFormGenerated }) => {
 
   // Use generated form
   const useGeneratedForm = (formObj) => {
+    // Add discipline information to the form object before passing it back
+    const formWithDiscipline = {
+      ...formObj,
+      discipline_id: uploadDiscipline,
+      discipline: disciplines.find(d => d.id === uploadDiscipline)
+    };
+
     if (onFormGenerated) {
-      onFormGenerated(formObj);
+      onFormGenerated(formWithDiscipline);
     }
     onHide();
   };
@@ -396,6 +417,37 @@ const PDFUploadModal = ({ show, onHide, onFormGenerated }) => {
       </Modal.Header>
 
       <Modal.Body>
+        {/* Discipline Selection - Always Visible */}
+        <Row className="mb-4">
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label className="text-primary fw-bold">
+                <i className="bi bi-folder me-2"></i>Select Discipline *
+              </Form.Label>
+              <Form.Select
+                value={uploadDiscipline}
+                onChange={(e) => setUploadDiscipline(e.target.value)}
+                className="form-select"
+                disabled={isProcessing}
+                required={disciplineRequired}
+              >
+                <option value="">
+                  {disciplines.length === 0 ? 'Loading disciplines...' : 'Choose a discipline...'}
+                </option>
+                {disciplines.map((discipline) => (
+                  <option key={discipline.id} value={discipline.id} className="text-dark">
+                    {discipline.code} - {discipline.name}
+                    {discipline.organization_name && ` (${discipline.organization_name})`}
+                  </option>
+                ))}
+              </Form.Select>
+              <Form.Text className="text-muted">
+                Forms will be created in the selected discipline folder
+              </Form.Text>
+            </Form.Group>
+          </Col>
+        </Row>
+
         {!isProcessing && uploadedFiles.length === 0 && (
           <div
             className={`upload-area ${isDragging ? 'dragover' : ''}`}
@@ -407,15 +459,22 @@ const PDFUploadModal = ({ show, onHide, onFormGenerated }) => {
             <i className="bi bi-cloud-upload" style={{ fontSize: '48px', marginBottom: '15px', color: '#FF6B35' }}></i>
             <h3>Upload PDF Forms</h3>
             <p>Drag and drop your filled PDF forms here, or click to browse</p>
-            <Button variant="primary" className="upload-btn">
+            <Button variant="primary" className="upload-btn" disabled={!uploadDiscipline}>
               Select PDF Files
             </Button>
             <p className="text-muted small mt-2">Supported: PDF files up to 10MB</p>
+            {!uploadDiscipline && disciplines.length > 0 && (
+              <Alert variant="info" className="mt-3">
+                <i className="bi bi-info-circle me-2"></i>
+                Please select a discipline before uploading files.
+              </Alert>
+            )}
           </div>
         )}
 
         {uploadedFiles.length > 0 && (
           <div className="uploaded-files-section">
+
             <h4>Selected Files</h4>
             <ListGroup className="mb-3">
               {uploadedFiles.map((fileObj) => (
@@ -450,10 +509,16 @@ const PDFUploadModal = ({ show, onHide, onFormGenerated }) => {
 
             {!isProcessing && (
               <div className="text-center">
+                {!uploadDiscipline && uploadedFiles.length > 0 && disciplines.length > 0 && (
+                  <Alert variant="warning" className="mb-3">
+                    <i className="bi bi-exclamation-triangle me-2"></i>
+                    Please select a discipline before processing files.
+                  </Alert>
+                )}
                 <Button
                   variant="success"
                   onClick={processFiles}
-                  disabled={uploadedFiles.length === 0}
+                  disabled={uploadedFiles.length === 0 || !uploadDiscipline || disciplines.length === 0}
                 >
                   <i className="bi bi-arrow-right-circle me-2"></i>
                   Generate HTML Forms
