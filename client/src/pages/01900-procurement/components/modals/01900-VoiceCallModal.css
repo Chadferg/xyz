@@ -125,6 +125,8 @@
 
 .card-body {
     padding: 1rem;
+    overflow-y: auto;
+    max-height: 400px;
 }
 
 .info-group {
