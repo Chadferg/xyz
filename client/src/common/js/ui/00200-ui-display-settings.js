@@ -523,6 +523,14 @@ class UIDisplaySettingsManager {
             // Convert sectionMappings to accordion format
             const sections = [];
             
+            // Check if sectionMappings is properly loaded
+            if (!sectionMappings || typeof sectionMappings !== 'object') {
+                console.error('[UIDisplaySettingsManager] sectionMappings is not available or not an object');
+                throw new Error('UI display mappings not loaded properly');
+            }
+
+            console.log('[UIDisplaySettingsManager] Processing sectionMappings keys:', Object.keys(sectionMappings));
+
             // Process each section mapping
             Object.entries(sectionMappings).forEach(([sectionKey, sectionData]) => {
                 try {
