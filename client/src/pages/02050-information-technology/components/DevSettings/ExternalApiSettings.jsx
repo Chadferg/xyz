@@ -19,7 +19,8 @@ const ExternalApiSettings = () => {
     api_type: '',
     endpoint_url: '',
     api_key: '',
-    organization_id: ''
+    organization_id: '',
+    temperature: 0.7
   });
   const [errors, setErrors] = useState({});
   const [testingApi, setTestingApi] = useState(null);
@@ -165,7 +166,8 @@ const ExternalApiSettings = () => {
       api_type: config.api_type,
       endpoint_url: config.endpoint_url,
       api_key: config.api_key,
-      organization_id: config.organization_id
+      organization_id: config.organization_id,
+      temperature: config.temperature || 0.7
     });
     setShowForm(true);
     setErrors({});
@@ -212,7 +214,8 @@ const ExternalApiSettings = () => {
       api_type: '',
       endpoint_url: '',
       api_key: '',
-      organization_id: ''
+      organization_id: '',
+      temperature: 0.7
     });
     setEditingConfig(null);
     setShowForm(false);
@@ -333,21 +336,41 @@ const ExternalApiSettings = () => {
               {errors.endpoint_url && <span className="error-message">{errors.endpoint_url}</span>}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="api_key">
-                API Key <span className="required">*</span>
-              </label>
-              <input
-                type="password"
-                id="api_key"
-                name="api_key"
-                value={formData.api_key}
-                onChange={handleInputChange}
-                placeholder="Enter your API key"
-                className={errors.api_key ? 'error' : ''}
-              />
-              {errors.api_key && <span className="error-message">{errors.api_key}</span>}
-              <small className="form-help">Your API key will be encrypted and stored securely.</small>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="api_key">
+                  API Key <span className="required">*</span>
+                </label>
+                <input
+                  type="password"
+                  id="api_key"
+                  name="api_key"
+                  value={formData.api_key}
+                  onChange={handleInputChange}
+                  placeholder="Enter your API key"
+                  className={errors.api_key ? 'error' : ''}
+                />
+                {errors.api_key && <span className="error-message">{errors.api_key}</span>}
+                <small className="form-help">Your API key will be encrypted and stored securely.</small>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="temperature">
+                  Temperature <small style={{ color: '#666', fontWeight: 'normal' }}>(0.0 - 2.0)</small>
+                </label>
+                <input
+                  type="number"
+                  id="temperature"
+                  name="temperature"
+                  value={formData.temperature}
+                  onChange={handleInputChange}
+                  min="0"
+                  max="2"
+                  step="0.1"
+                  placeholder="0.7"
+                />
+                <small className="form-help">Controls response creativity: 0=detailed, 2=creative</small>
+              </div>
             </div>
 
             <div className="form-actions">
@@ -387,12 +410,17 @@ const ExternalApiSettings = () => {
                     <label>Endpoint:</label>
                     <span className="endpoint-url">{config.endpoint_url}</span>
                   </div>
-                  
+
                   <div className="config-field">
                     <label>API Key:</label>
                     <span className="api-key-masked">••••••••••••{config.api_key.slice(-4)}</span>
                   </div>
-                  
+
+                  <div className="config-field">
+                    <label>Temperature:</label>
+                    <span>{config.temperature || '0.7'}</span>
+                  </div>
+
                   <div className="config-field">
                     <label>Created:</label>
                     <span>{new Date(config.created_at).toLocaleDateString()}</span>

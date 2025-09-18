@@ -44,16 +44,17 @@ class PromptsController {
       return true;
     }
 
-    // Developers and admins can create system prompts
+    // Developers and admins can create any type of prompts
     if (userRole === 'developer' || userRole === 'admin') {
       return true;
     }
 
-    // Regular users can only create user prompts (and generally shouldn't)
+    // Regular users can create user prompts (but system prompts are blocked)
     if (userRole === 'user' && promptRoleType === 'user') {
-      return false; // Users can't create user prompts to prevent spam/abuse
+      return true; // Allow authenticated users to create user prompts
     }
 
+    // Block users from creating system prompts
     return false;
   }
 

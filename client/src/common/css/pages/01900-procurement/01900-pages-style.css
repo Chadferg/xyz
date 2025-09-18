@@ -1,374 +1,61 @@
-/* Procurement Page Styles - 00435 Architecture Pattern */
-
-.procurement-page {
-  --primary-color: #FF8C00;
-  --secondary-color: #FF9933;
-  --accent-color: #FFB366;
-  --text-color: #000000;
-  --bg-color: #f9fafb;
-  --card-bg: #ffffff;
-  --border-color: #e5e7eb;
-  --success-color: #28a745;
-  --warning-color: #ffc107;
-  --danger-color: #dc3545;
-  --info-color: #17a2b8;
-  
-  position: relative;
-  color: var(--text-color) !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+/* 01900-pages-style.css - Styles for procurement pages */
+ 
+:root {
+  --procurement-primary: #0056b3;
+  --procurement-secondary: #6c757d;
+  --procurement-accent: #ffc107;
+  --procurement-success: #28a745;
+  --procurement-warning: #ffc107;
+  --procurement-danger: #dc3545;
 }
 
-.procurement-page * {
-  color: var(--text-color) !important;
-}
-
-/* Background Image Handling */
-.page-background {
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-}
-
-/* Navigation Container */
-/* Positions the navigation controls at the bottom of the page - MATCH 00435 */
-.A-01900-navigation-container {
-  position: fixed;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  text-align: center;
-  z-index: 2000;
-  background: transparent;
-  pointer-events: none;
-}
-
-.A-01900-navigation-container > * {
-  pointer-events: auto !important;
-}
-
-/* Navigation Row */
-/* Contains the state buttons (Agents, Upserts, Workspace) - MATCH 00435 */
-.A-01900-nav-row {
-  position: fixed;
-  left: 50%;
-  bottom: calc(10px + 1.5em + 10px);
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-  z-index: 2001;
-  pointer-events: auto !important;
-}
-
-/* Ensure all children of nav-row are clickable */
-.A-01900-nav-row > * {
-  pointer-events: auto !important;
-}
-
-/* State Button Styling */
-/* Styles for the Agents, Upserts, and Workspace buttons */
-.state-button {
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  color: black;
-  padding: 8px 16px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-}
-
-/* Active State Button */
-.state-button.active {
-  background: #ffa500;
-  color: white;
-}
-
-/* Primary Navigation Button */
-.nav-button.primary {
-  color: #ffa500;
-  background: transparent;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 1.2em;
-  position: relative;
-  z-index: 100;
-}
-
-/* Button Container */
-.A-01900-button-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  padding: 2rem;
-  background: transparent;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: all 0.3s ease;
-  width: 100%;
-  max-width: 800px;
+.supplier-directory-container {
+  max-width: 1200px;
   margin: 0 auto;
-  justify-content: center;
-  justify-items: center;
-  position: relative;
-  z-index: 1500;
+  padding: 20px;
 }
 
-.A-01900-button-container.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Centered content wrapper */
-.content-wrapper-centered {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  padding: 2rem 1rem;
-  position: relative;
-  z-index: 1000;
-  box-sizing: border-box;
-}
-
-/* Main content wrapper */
-.main-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
+.supplier-table {
   width: 100%;
-  position: relative;
+  border-collapse: collapse;
+  margin: 20px 0;
 }
 
-/* Modal Trigger Button (01900-specific) */
-.procurement-modal-trigger-button {
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
+.supplier-table th,
+.supplier-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
 }
 
-/* Modal Trigger Button Hover State (01900-specific) */
-.procurement-modal-trigger-button:hover {
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.supplier-table th {
+  background-color: #f8f9fa;
+  font-weight: bold;
 }
 
-/* Modal Trigger Button (Generic) */
-.modal-trigger-button {
-  background: white;
-  border: 1px solid #ffa500;
-  border-radius: 20px;
-  padding: 12px 24px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-  min-width: 200px;
-  text-align: center;
-}
-
-/* Modal Trigger Button Hover State (Generic) */
-.modal-trigger-button:hover {
-  background: #ffa500;
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* Main Content Card */
-.page-card {
-  margin: 2rem;
-  backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.page-card .card-header {
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-  color: white;
-  border: none;
-  padding: 1.5rem 2rem;
-}
-
-.page-card .card-header h3 {
-  color: white !important;
-  margin: 0;
-  font-weight: 600;
-}
-
-.header-controls {
+.action-buttons {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
-.header-controls .btn {
-  border-radius: 8px;
-  font-weight: 500;
-}
-
-.content-wrapper {
-  position: relative;
-  z-index: 1;
-}
-
-/* Logout Button - Standard Position */
-.logout-button {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
-  color: white;
+.btn-view, .btn-edit, .btn-delete {
+  padding: 6px 12px;
   border: none;
+  border-radius: 4px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  z-index: 6000;
-  transition: all 0.2s ease;
 }
 
-.logout-button:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+.btn-view {
+  background-color: var(--procurement-primary);
+  color: white;
 }
 
-.logout-button .icon {
-  width: 24px;
-  height: 24px;
+.btn-edit {
+  background-color: var(--procurement-secondary);
+  color: white;
 }
 
-/* Toast Container */
-.toast-container {
-  position: fixed;
-  top: 80px;
-  right: 20px;
-  z-index: 9999;
-  max-width: 350px;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .state-button {
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  .toast-container {
-    right: 10px;
-    left: 10px;
-    max-width: none;
-  }
-  
-  .header-controls {
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-}
-
-@media (max-width: 576px) {
-  .content-wrapper {
-    padding: 0 0.5rem;
-  }
-  
-  .state-navigation .container-fluid {
-    padding: 0 1rem;
-  }
-  
-  .state-navigation .row {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  
-  .logout-button {
-    width: 45px;
-    height: 45px;
-    bottom: 15px;
-    right: 15px;
-  }
-}
-
-/* Dark Theme Support */
-@media (prefers-color-scheme: dark) {
-  .procurement-page {
-    --text-color: #ffffff;
-    --bg-color: #1a1a1a;
-    --card-bg: #2d2d2d;
-    --border-color: #404040;
-  }
-  
-  .page-card {
-    background: rgba(45, 45, 45, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  
-  .table {
-    color: white;
-  }
-  
-  .form-control {
-    background-color: #2d2d2d;
-    border-color: #404040;
-    color: white;
-  }
-  
-  .modal-content {
-    background-color: #2d2d2d;
-    color: white;
-  }
-}
-
-/* Print Styles */
-@media print {
-  .procurement-page {
-    background: white !important;
-  }
-  
-  .logout-button,
-  .state-navigation,
-  .header-controls,
-  .toast-container {
-    display: none !important;
-  }
-  
-  .page-card {
-    box-shadow: none;
-    background: white;
-    margin: 0;
-  }
-}
-
-/* Accessibility Enhancements */
-.btn:focus,
-.form-control:focus,
-button:focus {
-  outline: 2px solid var(--primary-color);
-  outline-offset: 2px;
-}
-
-/* Reduced Motion */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+.btn-delete {
+  background-color: var(--procurement-danger);
+  color: white;
 }

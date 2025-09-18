@@ -304,8 +304,16 @@ Includes realistic supplier data with:
 - **Voice Call Integration**: Direct supplier calling functionality
 - **Call Purpose Selection**: Choose reason for call (price negotiation, contract discussion, etc.)
 - **Call Notes**: Document call content and outcomes
-- **Document Attachment**: Link documents for call context
+- **Document Context for Agents**:
+  - **File Upload**: Upload local documents (PDF, DOC, DOCX, TXT, JPG, PNG) for agent reference during calls
+  - **URL References**: Add external URLs (sharepoint, portals, cloud documents) for agent access
+  - **Upload Progress**: Real-time progress tracking with status indicators (pending, uploading, completed, failed)
+  - **File Validation**: 10MB size limit and format validation for uploads
+  - **Multiple URL Inputs**: Dynamic URL fields with validation
+  - **Document Selection**: Choose from both uploaded files and previously existing documents
+- **Database Storage**: All uploaded documents and URLs stored in `a_00900_doccontrol_documents` table
 - **Call Recording**: Twilio integration for call recording
+- **Call Record Integration**: Documents included in procurement_voice_calls record
 - **Status Tracking**: Monitor call progress and completion
 
 ## Statistics Dashboard
