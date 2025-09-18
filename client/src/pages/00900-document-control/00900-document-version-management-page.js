@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { Card, Button, Row, Col, Tabs, Tab, Spinner, Alert, Table, Badge, Modal, Form, InputGroup } from "react-bootstrap";
 
 // MANDATORY: Core accordion imports for ALL pages
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
@@ -19,6 +18,355 @@ import "@common/css/components/00200-chatbot-consolidated.css";
 import supabaseClientModule from "@common/js/auth/00175-supabase-client.js";
 
 const DocumentVersionManagementPage = () => {
+  // Custom CSS styles matching supplier directory design patterns
+  const styles = {
+    container: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      padding: '20px',
+      backgroundColor: '#f8f9fa',
+      height: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden'
+    },
+    header: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '24px',
+      padding: '16px',
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    headerTitle: {
+      margin: 0,
+      color: '#333',
+      fontWeight: 600,
+      fontSize: '24px'
+    },
+    headerSubtitle: {
+      margin: '4px 0 0 0',
+      color: '#666',
+      fontSize: '14px'
+    },
+    buttonGroup: {
+      display: 'flex',
+      gap: '12px'
+    },
+    button: {
+      padding: '8px 16px',
+      borderRadius: '4px',
+      border: '1px solid #ddd',
+      backgroundColor: '#007bff',
+      color: 'white',
+      cursor: 'pointer',
+      fontSize: '14px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px'
+    },
+    buttonSecondary: {
+      backgroundColor: '#6c757d',
+      color: 'white'
+    },
+    buttonSuccess: {
+      backgroundColor: '#28a745',
+      color: 'white'
+    },
+    buttonInfo: {
+      backgroundColor: '#17a2b8',
+      color: 'white'
+    },
+    buttonDanger: {
+      backgroundColor: '#dc3545',
+      color: 'white'
+    },
+    buttonWarning: {
+      backgroundColor: '#ffc107',
+      color: '#212529'
+    },
+    statsContainer: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+      gap: '16px',
+      marginBottom: '24px'
+    },
+    statCard: {
+      backgroundColor: 'white',
+      padding: '16px',
+      borderRadius: '8px',
+      textAlign: 'center',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    statIcon: {
+      fontSize: '24px',
+      marginBottom: '8px'
+    },
+    statTitle: {
+      margin: '0 0 8px 0',
+      fontSize: '14px',
+      color: '#666'
+    },
+    statValue: {
+      margin: '0 0 4px 0',
+      fontSize: '20px',
+      fontWeight: 'bold'
+    },
+    statSubtitle: {
+      margin: 0,
+      fontSize: '12px',
+      color: '#999'
+    },
+    card: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+      marginBottom: '24px'
+    },
+    cardHeader: {
+      padding: '16px',
+      borderBottom: '1px solid #eee',
+      backgroundColor: '#f8f9fa',
+      borderRadius: '8px 8px 0 0'
+    },
+    cardTitle: {
+      margin: 0,
+      fontSize: '18px',
+      color: '#333'
+    },
+    cardBody: {
+      padding: '16px'
+    },
+    formGroup: {
+      marginBottom: '16px'
+    },
+    formLabel: {
+      display: 'block',
+      marginBottom: '4px',
+      fontWeight: '500',
+      color: '#333'
+    },
+    formControl: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px'
+    },
+    formSelect: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px',
+      backgroundColor: 'white'
+    },
+    row: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      margin: '0 -8px'
+    },
+    col: {
+      padding: '0 8px',
+      flex: 1,
+      minWidth: '200px'
+    },
+    table: {
+      width: '100%',
+      borderCollapse: 'collapse',
+      backgroundColor: 'white'
+    },
+    tableHeader: {
+      backgroundColor: 'white',
+      borderBottom: '2px solid #dee2e6'
+    },
+    tableHeaderCell: {
+      padding: '12px 16px',
+      textAlign: 'left',
+      fontWeight: '600',
+      color: '#000000',
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableBody: {
+      backgroundColor: 'white'
+    },
+    tableRow: {
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableCell: {
+      padding: '12px 16px',
+      verticalAlign: 'top',
+      color: '#000000'
+    },
+    badge: {
+      display: 'inline-block',
+      padding: '4px 8px',
+      borderRadius: '4px',
+      fontSize: '12px',
+      fontWeight: '500',
+      textTransform: 'capitalize'
+    },
+    badgeSuccess: {
+      backgroundColor: '#d4edda',
+      color: '#155724'
+    },
+    badgeDanger: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24'
+    },
+    badgeWarning: {
+      backgroundColor: '#fff3cd',
+      color: '#856404'
+    },
+    badgeInfo: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460'
+    },
+    badgeSecondary: {
+      backgroundColor: '#e2e3e5',
+      color: '#383d41'
+    },
+    modal: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000
+    },
+    modalContent: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+      maxWidth: '600px',
+      width: '90%',
+      maxHeight: '90vh',
+      overflowY: 'auto'
+    },
+    modalHeader: {
+      padding: '16px 24px',
+      borderBottom: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    },
+    modalTitle: {
+      margin: 0,
+      fontSize: '18px',
+      fontWeight: '500'
+    },
+    modalClose: {
+      background: 'none',
+      border: 'none',
+      fontSize: '24px',
+      cursor: 'pointer',
+      color: '#999'
+    },
+    modalBody: {
+      padding: '24px'
+    },
+    modalFooter: {
+      padding: '16px 24px',
+      borderTop: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: '12px'
+    },
+    spinner: {
+      display: 'inline-block',
+      width: '20px',
+      height: '20px',
+      border: '2px solid #f3f3f3',
+      borderTop: '2px solid #007bff',
+      borderRadius: '50%',
+      animation: 'spin 1s linear infinite'
+    },
+    alert: {
+      padding: '12px 16px',
+      borderRadius: '4px',
+      marginBottom: '24px',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    },
+    alertSuccess: {
+      backgroundColor: '#d4edda',
+      color: '#155724',
+      border: '1px solid #c3e6cb'
+    },
+    alertDanger: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24',
+      border: '1px solid #f5c6cb'
+    },
+    alertWarning: {
+      backgroundColor: '#fff3cd',
+      color: '#856404',
+      border: '1px solid #ffeaa7'
+    },
+    alertInfo: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460',
+      border: '1px solid #bee5eb'
+    },
+    tabs: {
+      display: 'flex',
+      borderBottom: '1px solid #dee2e6',
+      marginBottom: '16px'
+    },
+    tab: {
+      padding: '8px 16px',
+      backgroundColor: 'transparent',
+      border: 'none',
+      borderBottom: '2px solid transparent',
+      cursor: 'pointer',
+      fontSize: '14px',
+      color: '#666'
+    },
+    tabActive: {
+      borderBottomColor: '#007bff',
+      color: '#007bff',
+      fontWeight: '500'
+    },
+    textarea: {
+      width: '100%',
+      padding: '8px 12px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      fontSize: '14px',
+      fontFamily: 'inherit',
+      resize: 'vertical'
+    },
+    fileInput: {
+      width: '100%',
+      padding: '8px',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      backgroundColor: 'white'
+    },
+    loadingContainer: {
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      minHeight: '300px'
+    },
+    emptyState: {
+      textAlign: 'center',
+      padding: '32px'
+    },
+    emojiIcon: {
+      fontSize: '48px',
+      marginBottom: '16px'
+    }
+  };
+
   // MANDATORY: Settings manager state
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
 
@@ -446,22 +794,7 @@ const DocumentVersionManagementPage = () => {
     }
   };
 
-  const getStatusBadge = (status) => {
-    const variants = {
-      'draft': 'secondary',
-      'submitted': 'warning',
-      'in_review': 'info',
-      'approved': 'success',
-      'rejected': 'danger',
-      'superseded': 'light'
-    };
 
-    return (
-      <Badge bg={variants[status] || 'secondary'} className="text-black">
-        {status?.replace('_', ' ').toUpperCase()}
-      </Badge>
-    );
-  };
 
   // Advanced filtering logic that combines search and status filters
   const filteredDocuments = (() => {
@@ -547,265 +880,381 @@ const DocumentVersionManagementPage = () => {
 
   if (!isSettingsInitialized) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
-        <Spinner animation="border" role="status" />
-        <span className="ms-2">Loading Document Version Management...</span>
+      <div style={styles.loadingContainer}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={styles.spinner}></div>
+          <div style={{ marginTop: '12px' }}>Loading Document Version Management...</div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="supplier-directory-container" style={{ padding: '20px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
-      {/* Header Section - Updated to plain white background with black text */}
-      <div
-        className="d-flex justify-content-between align-items-center mb-4 p-4"
-        style={{
-          background: '#ffffff',
-          color: '#000000',
-          borderRadius: '12px',
-          border: '2px solid #e9ecef'
-        }}
-      >
+    <div style={styles.container}>
+      {/* Header Section */}
+      <div style={styles.header}>
         <div>
-          <h4
-            style={{
-              margin: '0',
-              fontWeight: '600',
-              color: '#000000'
-            }}
-          >
-            <i className="bi bi-file-earmark-diff me-2"></i>Document Version Management
+          <h4 style={styles.headerTitle}>
+            <span style={{ marginRight: '8px' }}>📄</span>Document Version Management
           </h4>
-          <p className="mb-0 small" style={{ opacity: '0.8', color: '#000000' }}>
+          <p style={styles.headerSubtitle}>
             Comprehensive document management and approval system for version control
           </p>
         </div>
       </div>
 
-      {/* Dashboard Cards - Updated to match Supplier Directory style */}
-      <Row className="g-4 mb-4">
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-file-earmark-text fs-1 text-primary mb-2 d-block"></i>
-            <h6 className="mb-1">Total Documents</h6>
-            <h4 className="mb-0 text-primary">{stats.totalDocuments}</h4>
-            <small className="text-muted">Active documents</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-diagram-3 fs-1 text-info mb-2 d-block"></i>
-            <h6 className="mb-1">Total Versions</h6>
-            <h4 className="mb-0 text-info">{stats.totalVersions}</h4>
-            <small className="text-muted">Version records</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-clock-history fs-1 text-warning mb-2 d-block"></i>
-            <h6 className="mb-1">Pending Approvals</h6>
-            <h4 className="mb-0 text-warning">{stats.pendingApprovals}</h4>
-            <small className="text-muted">Awaiting review</small>
-          </div>
-        </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center">
-            <i className="bi bi-check-circle fs-1 text-success mb-2 d-block"></i>
-            <h6 className="mb-1">Approved Versions</h6>
-            <h4 className="mb-0 text-success">{stats.approvedVersions}</h4>
-            <small className="text-muted">Completed workflows</small>
-          </div>
-        </Col>
-      </Row>
-
-      {/* Search and Filters Row - Matching Supplier Directory */}
-      <div className="settings-card p-3 mb-4">
-        <Row className="g-3 align-items-end">
-          <Col md={3}>
-            <Form.Label>Search Documents</Form.Label>
-            <InputGroup>
-              <InputGroup.Text>
-                <i className="bi bi-search"></i>
-              </InputGroup.Text>
-              <Form.Control
-                type="text"
-                placeholder="Title, description..."
-                value={searchTerm}
-                onChange={(e) => {
-                  const newSearchTerm = e.target.value;
-                  console.log("🔎 [DVMP] Search term changed from:", `"${searchTerm}"`, "to:", `"${newSearchTerm}"`);
-                  setSearchTerm(newSearchTerm);
-                }}
-              />
-            </InputGroup>
-          </Col>
-          <Col md={2}>
-            <Form.Label>Version Status</Form.Label>
-            <Form.Select value={statusFilter} onChange={(e) => {
-              const newStatusFilter = e.target.value;
-              console.log("🔧 [DVMP] Status filter changed from:", statusFilter, "to:", newStatusFilter);
-              setStatusFilter(newStatusFilter);
-            }}>
-              <option value="all">All Statuses</option>
-              <option value="draft">Draft</option>
-              <option value="submitted">Submitted</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </Form.Select>
-          </Col>
-          <Col md={2}>
-            <Form.Label>Approval Status</Form.Label>
-            <Form.Select value={approvalFilter} onChange={(e) => {
-              const newApprovalFilter = e.target.value;
-              console.log("📋 [DVMP] Approval filter changed from:", approvalFilter, "to:", newApprovalFilter);
-              setApprovalFilter(newApprovalFilter);
-            }}>
-              <option value="all">All Approvals</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </Form.Select>
-          </Col>
-          <Col md={2}>
-            <Form.Label>Sort By</Form.Label>
-            <Form.Select value={sortField} onChange={(e) => {
-              const newSortField = e.target.value;
-              console.log("🔀 [DVMP] Sort field changed from:", sortField, "to:", newSortField);
-              setSortField(newSortField);
-            }}>
-              <option value="uploaded_at">Upload Date</option>
-              <option value="title">Title</option>
-              <option value="totalVersions">Version Count</option>
-            </Form.Select>
-          </Col>
-          <Col md={1}>
-            <Form.Label>Order</Form.Label>
-            <Form.Select value={sortDirection} onChange={(e) => {
-              const newSortDirection = e.target.value;
-              console.log("⬆️⬇️ [DVMP] Sort direction changed from:", sortDirection, "to:", newSortDirection);
-              setSortDirection(newSortDirection);
-            }}>
-              <option value="desc">↓ New First</option>
-              <option value="asc">↑ Old First</option>
-            </Form.Select>
-          </Col>
-          <Col md={2}>
-            <Button
-              variant="info"
-              style={{
-                width: '100%',
-                backgroundColor: '#FFA500',
-                border: 'none',
-                color: '#000000',
-                fontWeight: 'bold'
-              }}
-              onClick={() => setShowCreateModal(true)}
-            >
-              <i className="bi bi-plus-circle me-2"></i>
-              Create Version
-            </Button>
-          </Col>
-        </Row>
-        <div className="mt-2 d-flex justify-content-between align-items-center">
-          <small className="text-muted">
-            Showing {filteredDocuments.length} of {documents.length} documents
-          </small>
-          <Button
-            variant="outline-secondary"
-            onClick={() => {
-              setSearchTerm("");
-              setStatusFilter("all");
-              setApprovalFilter("all");
-              setSortField("uploaded_at");
-              setSortDirection("desc");
-            }}
-          >
-            Clear Filters
-          </Button>
+      {/* Dashboard Cards - Updated to match Supplier Directory style with theme emojis */}
+      <div style={styles.statsContainer}>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#007bff'}}>📄</div>
+          <h6 style={styles.statTitle}>Total Documents</h6>
+          <h4 style={{...styles.statValue, color: '#007bff'}}>{stats.totalDocuments}</h4>
+          <small style={styles.statSubtitle}>Active documents</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#17a2b8'}}>🔗</div>
+          <h6 style={styles.statTitle}>Total Versions</h6>
+          <h4 style={{...styles.statValue, color: '#17a2b8'}}>{stats.totalVersions}</h4>
+          <small style={styles.statSubtitle}>Version records</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#ffc107'}}>⏳</div>
+          <h6 style={styles.statTitle}>Pending Approvals</h6>
+          <h4 style={{...styles.statValue, color: '#ffc107'}}>{stats.pendingApprovals}</h4>
+          <small style={styles.statSubtitle}>Awaiting review</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#28a745'}}>✅</div>
+          <h6 style={styles.statTitle}>Approved Versions</h6>
+          <h4 style={{...styles.statValue, color: '#28a745'}}>{stats.approvedVersions}</h4>
+          <small style={styles.statSubtitle}>Completed workflows</small>
         </div>
       </div>
 
-      {/* Main Content Tabs */}
-      <Card style={{
-        backgroundColor: 'rgba(255, 255, 255, 0.9)',
-        border: '2px solid #e9ecef',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
-      }}>
-        <Card.Header style={{ backgroundColor: '#f8f9fa', color: '#000000', fontWeight: 'bold', borderBottom: '1px solid #e9ecef' }}>
-          <Tabs activeKey={activeTab} onSelect={(k) => {
-            const newActiveTab = k;
-            console.log("🏷️ [DVMP] Tab switched from:", activeTab, "to:", newActiveTab);
-            setActiveTab(newActiveTab);
-          }} className="mb-0">
-            <Tab eventKey="overview" title="Version Overview" />
-            <Tab eventKey="versions" title="All Versions" />
-            <Tab eventKey="pending" title="Pending Approvals" />
-          </Tabs>
-        </Card.Header>
-        <Card.Body>
+      {/* Search and Filters Section */}
+      <div style={styles.card}>
+        <div style={styles.cardBody}>
+          <div style={styles.row}>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Search Documents</label>
+                <div style={{ display: 'flex' }}>
+                  <span style={{
+                    padding: '8px 12px',
+                    border: '1px solid #ddd',
+                    borderRight: 'none',
+                    borderRadius: '4px 0 0 4px',
+                    backgroundColor: '#f8f9fa'
+                  }}>🔍</span>
+                  <input
+                    type="text"
+                    style={styles.formControl}
+                    placeholder="Title, description..."
+                    value={searchTerm}
+                    onChange={(e) => {
+                      const newSearchTerm = e.target.value;
+                      console.log("🔎 [DVMP] Search term changed from:", `"${searchTerm}"`, "to:", `"${newSearchTerm}"`);
+                      setSearchTerm(newSearchTerm);
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Version Status</label>
+                <select
+                  style={styles.formSelect}
+                  value={statusFilter}
+                  onChange={(e) => {
+                    const newStatusFilter = e.target.value;
+                    console.log("🔧 [DVMP] Status filter changed from:", statusFilter, "to:", newStatusFilter);
+                    setStatusFilter(newStatusFilter);
+                  }}
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="draft">Draft</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Approval Status</label>
+                <select
+                  style={styles.formSelect}
+                  value={approvalFilter}
+                  onChange={(e) => {
+                    const newApprovalFilter = e.target.value;
+                    console.log("📋 [DVMP] Approval filter changed from:", approvalFilter, "to:", newApprovalFilter);
+                    setApprovalFilter(newApprovalFilter);
+                  }}
+                >
+                  <option value="all">All Approvals</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Sort By</label>
+                <select
+                  style={styles.formSelect}
+                  value={sortField}
+                  onChange={(e) => {
+                    const newSortField = e.target.value;
+                    console.log("🔀 [DVMP] Sort field changed from:", sortField, "to:", newSortField);
+                    setSortField(newSortField);
+                  }}
+                >
+                  <option value="uploaded_at">Upload Date</option>
+                  <option value="title">Title</option>
+                  <option value="totalVersions">Version Count</option>
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>Order</label>
+                <select
+                  style={styles.formSelect}
+                  value={sortDirection}
+                  onChange={(e) => {
+                    const newSortDirection = e.target.value;
+                    console.log("⬆️⬇️ [DVMP] Sort direction changed from:", sortDirection, "to:", newSortDirection);
+                    setSortDirection(newSortDirection);
+                  }}
+                >
+                  <option value="desc">↓ New First</option>
+                  <option value="asc">↑ Old First</option>
+                </select>
+              </div>
+            </div>
+            <div style={styles.col}>
+              <div style={styles.formGroup}>
+                <label style={styles.formLabel}>&nbsp;</label>
+                <button
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#FFA500',
+                    border: 'none',
+                    color: '#000000',
+                    fontWeight: 'bold',
+                    padding: '8px 16px',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    justifyContent: 'center'
+                  }}
+                  onClick={() => setShowCreateModal(true)}
+                >
+                  <span>➕</span>
+                  Create Version
+                </button>
+              </div>
+            </div>
+          </div>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: '12px'
+          }}>
+            <small style={{ color: '#666' }}>
+              Showing {filteredDocuments.length} of {documents.length} documents
+            </small>
+            <button
+              style={{
+                padding: '6px 12px',
+                borderRadius: '4px',
+                border: '1px solid #ddd',
+                backgroundColor: 'transparent',
+                color: '#666',
+                cursor: 'pointer',
+                fontSize: '14px'
+              }}
+              onClick={() => {
+                setSearchTerm("");
+                setStatusFilter("all");
+                setApprovalFilter("all");
+                setSortField("uploaded_at");
+                setSortDirection("desc");
+              }}
+            >
+              Clear Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Section - Scrollable */}
+      <div style={{...styles.card, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
+        <div style={styles.cardHeader}>
+          <div style={styles.tabs}>
+            <button
+              style={{
+                ...styles.tab,
+                ...(activeTab === 'overview' ? styles.tabActive : {})
+              }}
+              onClick={() => {
+                const newActiveTab = 'overview';
+                console.log("🏷️ [DVMP] Tab switched from:", activeTab, "to:", newActiveTab);
+                setActiveTab(newActiveTab);
+              }}
+            >
+              📊 Version Overview
+            </button>
+            <button
+              style={{
+                ...styles.tab,
+                ...(activeTab === 'versions' ? styles.tabActive : {})
+              }}
+              onClick={() => {
+                const newActiveTab = 'versions';
+                console.log("🏷️ [DVMP] Tab switched from:", activeTab, "to:", newActiveTab);
+                setActiveTab(newActiveTab);
+              }}
+            >
+              🔗 All Versions
+            </button>
+            <button
+              style={{
+                ...styles.tab,
+                ...(activeTab === 'pending' ? styles.tabActive : {})
+              }}
+              onClick={() => {
+                const newActiveTab = 'pending';
+                console.log("🏷️ [DVMP] Tab switched from:", activeTab, "to:", newActiveTab);
+                setActiveTab(newActiveTab);
+              }}
+            >
+              ⏳ Pending Approvals
+            </button>
+          </div>
+        </div>
+        <div style={{...styles.cardBody, flex: 1, overflow: 'auto'}}>
 
           {loading ? (
-            <div className="text-center py-4">
-              <Spinner animation="border" role="status" />
-              <div className="mt-3">Loading document versions...</div>
+            <div style={styles.loadingContainer}>
+              <div style={styles.spinner}></div>
+              <div style={{ marginTop: '12px' }}>Loading document versions...</div>
             </div>
           ) : error ? (
-            <Alert variant="danger">{error}</Alert>
+            <div style={{...styles.alert, ...styles.alertDanger}}>
+              {error}
+              <button
+                style={{
+                  float: 'right',
+                  background: 'none',
+                  border: 'none',
+                  color: '#721c24',
+                  cursor: 'pointer',
+                  fontSize: '18px',
+                  padding: '0',
+                  marginLeft: '12px'
+                }}
+                onClick={() => setError(null)}
+              >
+                ×
+              </button>
+            </div>
           ) : (
             <>
               {activeTab === 'overview' && (
                 <div>
                   <h4 style={{ color: '#000000', marginBottom: '20px' }}>Recent Document Versions</h4>
-                  <Table striped bordered hover responsive style={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <thead style={{ backgroundColor: '#f8f9fa', color: '#000000', borderBottom: '2px solid #e9ecef' }}>
-                      <tr>
-                        <th>Document Title</th>
-                        <th>Latest Version</th>
-                        <th>Status</th>
-                        <th>Created</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredDocuments.slice(0, 15).map(doc => (
-                        <tr key={doc.id}>
-                          <td style={{ fontWeight: 'bold', color: '#000000' }}>{doc.title || 'Untitled'}</td>
-                          <td>
-                            <Badge bg="info" className="text-black">
-                              v{doc.latestVersion?.version_number || 1}
-                            </Badge>
-                          </td>
-                          <td>{doc.latestVersion?.status ? getStatusBadge(doc.latestVersion.status) : getStatusBadge('draft')}</td>
-                          <td>{doc.latestVersion ? new Date(doc.latestVersion.created_at).toLocaleDateString() : 'N/A'}</td>
-                          <td>
-                            <div className="d-flex gap-2 justify-content-center">
-                              <Button
-                                size="sm"
-                                variant="outline-warning"
-                                className="text-black"
-                                onClick={() => setSelectedDocument(doc)}
-                                style={{ borderColor: '#FFA500', color: '#000000' }}
-                              >
-                                View Versions
-                              </Button>
-                              {doc.latestVersion?.status === 'submitted' && (
-                                <Button
-                                  size="sm"
-                                  style={{ backgroundColor: '#FF6B35', border: 'none', color: '#000000' }}
-                                  onClick={() => handleApproveVersion(doc.latestVersion.id)}
-                                >
-                                  Approve
-                                </Button>
-                              )}
-                            </div>
-                          </td>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={styles.table}>
+                      <thead style={styles.tableHeader}>
+                        <tr>
+                          <th style={styles.tableHeaderCell}>Document Title</th>
+                          <th style={styles.tableHeaderCell}>Latest Version</th>
+                          <th style={styles.tableHeaderCell}>Status</th>
+                          <th style={styles.tableHeaderCell}>Created</th>
+                          <th style={styles.tableHeaderCell}>Actions</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </Table>
+                      </thead>
+                      <tbody style={styles.tableBody}>
+                        {filteredDocuments.slice(0, 15).map(doc => (
+                          <tr key={doc.id} style={styles.tableRow}>
+                            <td style={{...styles.tableCell, fontWeight: 'bold'}}>{doc.title || 'Untitled'}</td>
+                            <td style={styles.tableCell}>
+                              <span style={{
+                                ...styles.badge,
+                                ...styles.badgeInfo
+                              }}>
+                                v{doc.latestVersion?.version_number || 1}
+                              </span>
+                            </td>
+                            <td style={styles.tableCell}>
+                              {doc.latestVersion?.status ? (
+                                <span style={{
+                                  ...styles.badge,
+                                  ...(doc.latestVersion.status === 'approved' ? styles.badgeSuccess :
+                                      doc.latestVersion.status === 'submitted' ? styles.badgeWarning :
+                                      doc.latestVersion.status === 'rejected' ? styles.badgeDanger :
+                                      doc.latestVersion.status === 'in_review' ? styles.badgeInfo :
+                                      styles.badgeSecondary)
+                                }}>
+                                  {doc.latestVersion.status.replace('_', ' ').toUpperCase()}
+                                </span>
+                              ) : (
+                                <span style={{
+                                  ...styles.badge,
+                                  ...styles.badgeSecondary
+                                }}>
+                                  DRAFT
+                                </span>
+                              )}
+                            </td>
+                            <td style={styles.tableCell}>
+                              {doc.latestVersion ? new Date(doc.latestVersion.created_at).toLocaleDateString() : 'N/A'}
+                            </td>
+                            <td style={styles.tableCell}>
+                              <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                                <button
+                                  style={{
+                                    padding: '4px 8px',
+                                    borderRadius: '4px',
+                                    border: '1px solid #FFA500',
+                                    backgroundColor: 'transparent',
+                                    color: '#FFA500',
+                                    cursor: 'pointer',
+                                    fontSize: '12px'
+                                  }}
+                                  onClick={() => setSelectedDocument(doc)}
+                                >
+                                  View Versions
+                                </button>
+                                {doc.latestVersion?.status === 'submitted' && (
+                                  <button
+                                    style={{
+                                      padding: '4px 8px',
+                                      borderRadius: '4px',
+                                      border: 'none',
+                                      backgroundColor: '#FF6B35',
+                                      color: 'white',
+                                      cursor: 'pointer',
+                                      fontSize: '12px'
+                                    }}
+                                    onClick={() => handleApproveVersion(doc.latestVersion.id)}
+                                  >
+                                    Approve
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
 
                   {filteredDocuments.length === 0 && (
                     <div className="text-center py-4">
@@ -819,60 +1268,106 @@ const DocumentVersionManagementPage = () => {
               {activeTab === 'versions' && (
                 <div>
                   <h4 style={{ color: '#000000', marginBottom: '20px' }}>All Document Versions</h4>
-                  <Table striped bordered hover responsive style={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <thead style={{ backgroundColor: '#f8f9fa', color: '#000000', borderBottom: '2px solid #e9ecef' }}>
-                      <tr>
-                        <th>Document Title</th>
-                        <th>Version</th>
-                        <th>Status</th>
-                        <th>Created By</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {documents.flatMap(doc =>
-                        (doc.allVersions || [])
-                        // Filter versions based on status filter
-                        .filter(version => statusFilter === "all" || version.status === statusFilter)
-                        // Filter search across version notes and document info
-                        .filter(version => searchTerm === "" ||
-                          doc.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          doc.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          version.changes_summary?.toLowerCase().includes(searchTerm.toLowerCase()))
-                        .slice(0, 100) // Show more versions in this tab
-                      ).map((version, index) => {
-                        const doc = documents.find(d => d.id === version.document_id);
-                        return (
-                          <tr key={`${version.id}-${index}`}>
-                            <td style={{ fontWeight: 'bold', color: '#000000' }}>{doc?.title || 'Untitled'}</td>
-                            <td>
-                              <Badge bg="info" className="text-black">v{version.version_number}</Badge>
-                            </td>
-                            <td>{getStatusBadge(version.status)}</td>
-                            <td>{version.uploaded_by || 'Unknown'}</td>
-                            <td>
-                              <div className="d-flex gap-1 justify-content-center">
-                                <Button size="sm" variant="outline-info" className="text-black">View</Button>
-                                <Button size="sm" variant="outline-warning" className="text-black">Edit</Button>
-                                {version.status === 'submitted' && (
-                                  <Button
-                                    size="sm"
-                                    style={{ backgroundColor: '#FF6B35', border: 'none', color: '#000000' }}
-                                    onClick={() => handleApproveVersion(version.id)}
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={styles.table}>
+                      <thead style={styles.tableHeader}>
+                        <tr>
+                          <th style={styles.tableHeaderCell}>Document Title</th>
+                          <th style={styles.tableHeaderCell}>Version</th>
+                          <th style={styles.tableHeaderCell}>Status</th>
+                          <th style={styles.tableHeaderCell}>Created By</th>
+                          <th style={styles.tableHeaderCell}>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody style={styles.tableBody}>
+                        {documents.flatMap(doc =>
+                          (doc.allVersions || [])
+                          // Filter versions based on status filter
+                          .filter(version => statusFilter === "all" || version.status === statusFilter)
+                          // Filter search across version notes and document info
+                          .filter(version => searchTerm === "" ||
+                            doc.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            doc.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            version.changes_summary?.toLowerCase().includes(searchTerm.toLowerCase()))
+                          .slice(0, 100) // Show more versions in this tab
+                        ).map((version, index) => {
+                          const doc = documents.find(d => d.id === version.document_id);
+                          return (
+                            <tr key={`${version.id}-${index}`} style={styles.tableRow}>
+                              <td style={{...styles.tableCell, fontWeight: 'bold'}}>{doc?.title || 'Untitled'}</td>
+                              <td style={styles.tableCell}>
+                                <span style={{
+                                  ...styles.badge,
+                                  ...styles.badgeInfo
+                                }}>
+                                  v{version.version_number}
+                                </span>
+                              </td>
+                              <td style={styles.tableCell}>
+                                <span style={{
+                                  ...styles.badge,
+                                  ...(version.status === 'approved' ? styles.badgeSuccess :
+                                      version.status === 'submitted' ? styles.badgeWarning :
+                                      version.status === 'rejected' ? styles.badgeDanger :
+                                      version.status === 'in_review' ? styles.badgeInfo :
+                                      styles.badgeSecondary)
+                                }}>
+                                  {version.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
+                                </span>
+                              </td>
+                              <td style={styles.tableCell}>{version.uploaded_by || 'Unknown'}</td>
+                              <td style={styles.tableCell}>
+                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                                  <button
+                                    style={{
+                                      padding: '4px 8px',
+                                      borderRadius: '4px',
+                                      border: '1px solid #17a2b8',
+                                      backgroundColor: 'transparent',
+                                      color: '#17a2b8',
+                                      cursor: 'pointer',
+                                      fontSize: '12px'
+                                    }}
                                   >
-                                    Approve
-                                  </Button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </Table>
+                                    View
+                                  </button>
+                                  <button
+                                    style={{
+                                      padding: '4px 8px',
+                                      borderRadius: '4px',
+                                      border: '1px solid #ffc107',
+                                      backgroundColor: 'transparent',
+                                      color: '#856404',
+                                      cursor: 'pointer',
+                                      fontSize: '12px'
+                                    }}
+                                  >
+                                    Edit
+                                  </button>
+                                  {version.status === 'submitted' && (
+                                    <button
+                                      style={{
+                                        padding: '4px 8px',
+                                        borderRadius: '4px',
+                                        border: 'none',
+                                        backgroundColor: '#FF6B35',
+                                        color: 'white',
+                                        cursor: 'pointer',
+                                        fontSize: '12px'
+                                      }}
+                                      onClick={() => handleApproveVersion(version.id)}
+                                    >
+                                      Approve
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
 
                   {documents.flatMap(doc =>
                     (doc.allVersions || [])
@@ -893,61 +1388,82 @@ const DocumentVersionManagementPage = () => {
               {activeTab === 'pending' && (
                 <div>
                   <h4 style={{ color: '#000000', marginBottom: '20px' }}>Pending Approvals</h4>
-                  <Table striped bordered hover responsive style={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <thead style={{ backgroundColor: '#f8f9fa', color: '#000000', borderBottom: '2px solid #e9ecef' }}>
-                      <tr>
-                        <th>Document Title</th>
-                        <th>Version</th>
-                        <th>Submitted By</th>
-                        <th>Submitted Date</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {documents.flatMap(doc =>
-                        (doc.allVersions || [])
-                        .filter(version => version.status === 'submitted' || version.status === 'in_review')
-                        // Apply search filter to document title and version notes
-                        .filter(version => searchTerm === "" ||
-                          doc.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          doc.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          version.changes_summary?.toLowerCase().includes(searchTerm.toLowerCase()))
-                        .slice(0, 50)
-                      ).map((version, index) => {
-                        const doc = documents.find(d => d.id === version.document_id);
-                        return (
-                          <tr key={`${version.id}-${index}`}>
-                            <td style={{ fontWeight: 'bold', color: '#000000' }}>{doc?.title || 'Untitled'}</td>
-                            <td>
-                              <Badge bg="warning" className="text-black">v{version.version_number}</Badge>
-                            </td>
-                            <td>{version.uploaded_by || 'Unknown'}</td>
-                            <td>{new Date(version.submitted_at || version.created_at).toLocaleDateString()}</td>
-                            <td>
-                              <div className="d-flex gap-1 justify-content-center">
-                                <Button
-                                  size="sm"
-                                  style={{ backgroundColor: '#54a0ff', border: 'none', color: '#000000' }}
-                                  onClick={() => handleApproveVersion(version.id)}
-                                >
-                                  Approve
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  style={{ backgroundColor: '#ee5a52', border: 'none', color: '#000000' }}
-                                >
-                                  Reject
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </Table>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={styles.table}>
+                      <thead style={styles.tableHeader}>
+                        <tr>
+                          <th style={styles.tableHeaderCell}>Document Title</th>
+                          <th style={styles.tableHeaderCell}>Version</th>
+                          <th style={styles.tableHeaderCell}>Submitted By</th>
+                          <th style={styles.tableHeaderCell}>Submitted Date</th>
+                          <th style={styles.tableHeaderCell}>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody style={styles.tableBody}>
+                        {documents.flatMap(doc =>
+                          (doc.allVersions || [])
+                          .filter(version => version.status === 'submitted' || version.status === 'in_review')
+                          // Apply search filter to document title and version notes
+                          .filter(version => searchTerm === "" ||
+                            doc.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            doc.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            version.changes_summary?.toLowerCase().includes(searchTerm.toLowerCase()))
+                          .slice(0, 50)
+                        ).map((version, index) => {
+                          const doc = documents.find(d => d.id === version.document_id);
+                          return (
+                            <tr key={`${version.id}-${index}`} style={styles.tableRow}>
+                              <td style={{...styles.tableCell, fontWeight: 'bold'}}>{doc?.title || 'Untitled'}</td>
+                              <td style={styles.tableCell}>
+                                <span style={{
+                                  ...styles.badge,
+                                  ...styles.badgeWarning
+                                }}>
+                                  v{version.version_number}
+                                </span>
+                              </td>
+                              <td style={styles.tableCell}>{version.uploaded_by || 'Unknown'}</td>
+                              <td style={styles.tableCell}>
+                                {new Date(version.submitted_at || version.created_at).toLocaleDateString()}
+                              </td>
+                              <td style={styles.tableCell}>
+                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                                  <button
+                                    style={{
+                                      padding: '4px 8px',
+                                      borderRadius: '4px',
+                                      border: 'none',
+                                      backgroundColor: '#54a0ff',
+                                      color: 'white',
+                                      cursor: 'pointer',
+                                      fontSize: '12px'
+                                    }}
+                                    onClick={() => handleApproveVersion(version.id)}
+                                  >
+                                    Approve
+                                  </button>
+                                  <button
+                                    style={{
+                                      padding: '4px 8px',
+                                      borderRadius: '4px',
+                                      border: 'none',
+                                      backgroundColor: '#ee5a52',
+                                      color: 'white',
+                                      cursor: 'pointer',
+                                      fontSize: '12px'
+                                    }}
+                                    onClick={() => alert('Reject functionality would be implemented here')}
+                                  >
+                                    Reject
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
 
                   {documents.flatMap(doc =>
                     (doc.allVersions || [])
@@ -966,8 +1482,8 @@ const DocumentVersionManagementPage = () => {
               )}
             </>
           )}
-        </Card.Body>
-      </Card>
+        </div>
+      </div>
 
       {/* MANDATORY: Accordion Integration */}
       {isSettingsInitialized && (
@@ -1009,87 +1525,94 @@ const DocumentVersionManagementPage = () => {
         </svg>
       </button>
 
-      {/* Create New Version Modal */}
-      <Modal show={showCreateModal} onHide={() => setShowCreateModal(false)} size="lg">
-        <Modal.Header style={{
-          backgroundColor: '#FF8C00',
-          color: '#000000',
-          borderBottom: '2px solid #FFA500'
-        }}>
-          <Modal.Title>Create New Document Version</Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ backgroundColor: '#FFF8F0' }}>
-          <Form>
-            <Form.Group className="mb-3">
-              <Form.Label style={{ color: '#000000', fontWeight: 'bold' }}>Version Number</Form.Label>
-              <Form.Control
-                type="number"
-                placeholder="e.g., 2.1"
-                value={versionNumber}
-                onChange={(e) => setVersionNumber(e.target.value)}
-                style={{
-                  border: '2px solid #FF8C00',
-                  backgroundColor: 'white',
-                  color: '#000000'
-                }}
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label style={{ color: '#000000', fontWeight: 'bold' }}>Version Notes</Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={3}
-                placeholder="Describe the changes in this version..."
-                value={versionNotes}
-                onChange={(e) => setVersionNotes(e.target.value)}
-                style={{
-                  border: '2px solid #FF8C00',
-                  backgroundColor: 'white',
-                  color: '#000000'
-                }}
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label style={{ color: '#000000', fontWeight: 'bold' }}>Document File</Form.Label>
-              <Form.Control
-                type="file"
-                onChange={(e) => setVersionFile(e.target.files[0])}
-                accept=".pdf,.doc,.docx,.xls,.xlsx,.txt"
-                style={{
-                  border: '2px solid #FF8C00',
-                  backgroundColor: 'white'
-                }}
-              />
-            </Form.Group>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer style={{ backgroundColor: '#FFF8F0', borderTop: '2px solid #FFA500' }}>
-          <Button
-            variant="secondary"
-            onClick={() => setShowCreateModal(false)}
-            style={{
-              backgroundColor: '#6c757d',
-              border: 'none',
-              color: '#000000'
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            style={{
-              backgroundColor: '#FFA500',
-              border: 'none',
+      {/* Create New Version Modal - Custom Implementation */}
+      {showCreateModal && (
+        <div style={styles.modal}>
+          <div style={styles.modalContent}>
+            <div style={{
+              ...styles.modalHeader,
+              backgroundColor: '#FF8C00',
               color: '#000000',
-              fontWeight: 'bold'
-            }}
-            onClick={handleCreateVersion}
-          >
-            Create Version
-          </Button>
-        </Modal.Footer>
-      </Modal>
+              borderBottom: '2px solid #FFA500'
+            }}>
+              <h5 style={styles.modalTitle}>Create New Document Version</h5>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                style={styles.modalClose}
+              >
+                ×
+              </button>
+            </div>
+            <div style={{...styles.modalBody, backgroundColor: '#FFF8F0'}}>
+              <div style={{ padding: '16px' }}>
+                <div style={styles.formGroup}>
+                  <label style={styles.formLabel}>Version Number</label>
+                  <input
+                    type="number"
+                    placeholder="e.g., 2.1"
+                    value={versionNumber}
+                    onChange={(e) => setVersionNumber(e.target.value)}
+                    style={styles.formControl}
+                  />
+                </div>
+
+                <div style={styles.formGroup}>
+                  <label style={styles.formLabel}>Version Notes</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Describe the changes in this version..."
+                    value={versionNotes}
+                    onChange={(e) => setVersionNotes(e.target.value)}
+                    style={styles.textarea}
+                  />
+                </div>
+
+                <div style={styles.formGroup}>
+                  <label style={styles.formLabel}>Document File</label>
+                  <input
+                    type="file"
+                    onChange={(e) => setVersionFile(e.target.files[0])}
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.txt"
+                    style={styles.fileInput}
+                  />
+                </div>
+              </div>
+            </div>
+            <div style={{...styles.modalFooter, backgroundColor: '#FFF8F0', borderTop: '2px solid #FFA500'}}>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '4px',
+                  border: '1px solid #6c757d',
+                  backgroundColor: '#6c757d',
+                  color: '#ffffff',
+                  cursor: 'pointer',
+                  fontSize: '14px'
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleCreateVersion}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '4px',
+                  border: 'none',
+                  backgroundColor: '#FFA500',
+                  color: '#000000',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                  marginLeft: '12px'
+                }}
+              >
+                Create Version
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ChatbotBase Integration - Similar to 00200 all docs page (document-focused, no complex states) */}
       <div style={{ position: "fixed", bottom: "0", right: "0", zIndex: 100 }}>
@@ -1134,14 +1657,19 @@ const DocumentVersionManagementPage = () => {
           {/* Custom welcome content for document version management features */}
           <div style={{ padding: "16px", borderBottom: "1px solid #eee", backgroundColor: "#f8f9fa" }}>
             <h6 style={{ margin: 0, color: "#333", fontSize: "14px" }}>
-              <i className="bi bi-git-branch me-2"></i>
+              <span style={{ marginRight: '8px' }}>🌿</span>
               Version Management Features:
             </h6>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px" }}>
               {["Version Control", "Approval Workflow", "Document History", "Change Tracking", "Compliance Check"].map(feature => (
-                <Badge key={feature} bg="warning" text="dark" style={{ fontSize: "10px" }}>
+                <span key={feature} style={{
+                  ...styles.badge,
+                  ...styles.badgeWarning,
+                  fontSize: "10px",
+                  padding: "4px 8px"
+                }}>
                   {feature}
-                </Badge>
+                </span>
               ))}
             </div>
           </div>
