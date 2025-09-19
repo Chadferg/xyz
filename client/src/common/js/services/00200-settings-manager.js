@@ -12,12 +12,139 @@ export class SettingsManager {
         localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings));
     }
 
-    static updateSettings(updates) {
-        const currentSettings = this.getSettings();
-        const newSettings = { ...currentSettings, ...updates };
-        this.saveSettings(newSettings);
-        return newSettings;
+  static updateSettings(updates) {
+    const currentSettings = this.getSettings();
+    const newSettings = { ...currentSettings, ...updates };
+    const result = this.saveSettings(newSettings);
+    if (!result) {
+      throw new Error('Failed to save settings to storage. Please check browser storage capacity.');
     }
+    return newSettings;
+  }
+
+  /**
+   * Get storage usage information
+   * @returns {Object} Storage usage statistics
+   */
+  static getStorageInfo() {
+    try {
+      let used = 0;
+      const keys = Object.keys(localStorage);
+
+      keys.forEach(key => {
+        const value = localStorage.getItem(key) || '';
+        used += key.length + value.length;
+      });
+
+      // Convert to KB for better readability
+      const usedKB = Math.round((used * 2) / 1024); // UTF-16 uses 2 bytes per character
+      const estimatedLimit = 5000; // 5MB typical limit in KB
+
+      return {
+        usedKB,
+        estimatedLimit,
+        percentageUsed: Math.round((usedKB / estimatedLimit) * 100),
+        isNearLimit: usedKB > (estimatedLimit * 0.8), // 80% threshold
+        canStoreMore: usedKB < estimatedLimit,
+        suggestions: usedKB > (estimatedLimit * 0.8) ? [
+          'Clear browser cache and temporary data',
+          'Remove old or unused local data',
+          'Use smaller settings configurations',
+          'Consider using server-side storage'
+        ] : []
+      };
+    } catch (error) {
+      return {
+        usedKB: 0,
+        estimatedLimit: 5000,
+        percentageUsed: 0,
+        error: 'Unable to calculate storage usage',
+        isNearLimit: false,
+        canStoreMore: true,
+        suggestions: []
+      };
+    }
+  }
+
+  /**
+   * Clear excess storage space
+   * @returns {Object} Cleanup results
+   */
+  static cleanupStorage() {
+    const results = {
+      success: false,
+      keysRemoved: 0,
+      spaceFreed: 0,
+      errors: []
+    };
+
+    try {
+      const info = this.getStorageInfo();
+      if (!info.isNearLimit) {
+        results.success = true;
+        results.message = 'Storage cleanup not needed - usage is within limits';
+        return results;
+      }
+
+      const initialUsed = info.usedKB;
+      const keys = Object.keys(localStorage);
+
+      // Remove temporary and cache keys first
+      const patternsToRemove = [
+        /^temp-/,
+        /^cache-/,
+        /^old-/,
+        /^backup-/
+      ];
+
+      let removedCount = 0;
+      let errors = [];
+
+      keys.forEach(key => {
+        const shouldRemove = patternsToRemove.some(pattern => pattern.test(key));
+        if (shouldRemove) {
+          try {
+            localStorage.removeItem(key);
+            removedCount++;
+          } catch (error) {
+            errors.push(`Failed to remove ${key}: ${error.message}`);
+          }
+        }
+      });
+
+      // Check if we need to remove actual settings (last resort)
+      if (removedCount === 0) {
+        const settingsKeys = [
+          'langchain-settings',
+          'ocrSettings',
+          'activeEntitySettings'
+        ];
+
+        settingsKeys.forEach(key => {
+          if (localStorage.getItem(key)) {
+            try {
+              localStorage.removeItem(key);
+              removedCount++;
+            } catch (error) {
+              errors.push(`Failed to remove ${key}: ${error.message}`);
+            }
+          }
+        });
+      }
+
+      const finalInfo = this.getStorageInfo();
+      results.success = true;
+      results.keysRemoved = removedCount;
+      results.spaceFreed = initialUsed - finalInfo.usedKB;
+      results.errors = errors;
+      results.message = `Cleaned up ${removedCount} items, freed ~${results.spaceFreed} KB`;
+
+      return results;
+    } catch (error) {
+      results.errors.push(`Cleanup failed: ${error.message}`);
+      return results;
+    }
+  }
 
     static configureVectorStore(type = VectorStoreAdapter.STORES.SUPABASE, config = {}) {
         const updates = {

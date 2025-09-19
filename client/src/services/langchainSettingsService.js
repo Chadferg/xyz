@@ -117,7 +117,7 @@ class LangChainSettingsService {
   async saveSettings(newSettings) {
     try {
       this.settings = { ...this.settings, ...newSettings };
-      
+
       // Save to localStorage
       localStorage.setItem('langchain-settings', JSON.stringify(this.settings));
 
@@ -131,8 +131,33 @@ class LangChainSettingsService {
       console.log('LangChain settings saved successfully');
       return { success: true };
     } catch (error) {
+      const errorMessage = error.name === 'QuotaExceededError' ?
+        'Storage quota exceeded. Please clear some browser data or use a smaller settings configuration.' :
+        `Failed to save settings: ${error.message}`;
+
       console.error('Error saving LangChain settings:', error);
-      return { success: false, error: error.message };
+      console.error('Error details:', {
+        name: error.name,
+        message: error.message,
+        code: error.code
+      });
+
+      // Try to clear some space if quota exceeded
+      if (error.name === 'QuotaExceededError') {
+        try {
+          // Remove old cache items first
+          const keysToRemove = ['old-cache-1', 'old-cache-2', 'temp-data'];
+          keysToRemove.forEach(key => localStorage.removeItem(key));
+          // Try again
+          localStorage.setItem('langchain-settings', JSON.stringify(this.settings));
+          console.log('Settings saved after clearing space');
+          return { success: true };
+        } catch (retryError) {
+          console.error('Failed to save even after clearing space:', retryError);
+        }
+      }
+
+      return { success: false, error: errorMessage };
     }
   }
 

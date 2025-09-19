@@ -299,7 +299,7 @@ app.use(express.static(path.join(__dirname, "../client/dist2")));
 app.use(express.static(path.join(__dirname, "../client/public")));
 
 // Fallback for React Router - serve index.html for non-API routes
-app.get("*", (req, res, next) => {
+app.get(/.*/, (req, res, next) => {
   // Skip API routes
   if (req.path.startsWith("/api")) {
     return next();

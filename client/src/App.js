@@ -2,7 +2,6 @@ import React from "react";
 import { HashRouter as Router, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout/Layout.js";
 import HomePage from "./pages/00100-home/components/00100-HomePage.js";
-import { NotificationProvider } from "./common/js/hooks/useNotification.js";
 import { ModalProvider as AppModalProvider } from "./components/modal/context/00170-ModalProvider.js";
 
 // Import existing page components
@@ -40,7 +39,7 @@ import MaintenanceManagementPage from "./pages/01800-operations/01800-maintenanc
 import FuelLubricantsManagementPage from "./pages/01800-operations/01800-fuel-lubricants-index.js";
 import OtherPartiesPage from "./pages/01850-other-parties/components/01850-other-parties-page.js";
 import InformationTechnologyPage from "./pages/02050-information-technology/components/02050-information-technology-page.js";
-import InspectionPage from "./pages/02075-inspection/components/02075-inspection-page.js";
+import SafetyInspectionsPage from "./pages/02075-inspection/02075-index.js";
 import QualityAssurancePage from "./pages/02200-quality-assurance/components/02200-quality-assurance-page.js";
 import QualityControlPage from "./pages/02250-quality-control/components/02250-quality-control-page.js";
 import SecurityPage from "./pages/02500-security/components/02500-security-page.js";
@@ -198,8 +197,7 @@ function App() {
   }, []);
 
   return (
-    <NotificationProvider>
-      <AppModalProvider>
+    <AppModalProvider>
         <Router
           future={{
             v7_startTransition: true,
@@ -262,7 +260,8 @@ function App() {
                 path="/information-technology"
                 element={<InformationTechnologyPage />}
               />
-              <Route path="/inspection" element={<InspectionPage />} />
+              <Route path="/inspection" element={<SafetyInspectionsPage />} />
+              <Route path="/safety-inspections" element={<SafetyInspectionsPage />} />
               <Route
                 path="/public-relations"
                 element={<PublicRelationsPageComponent />}
@@ -461,7 +460,6 @@ function App() {
           </Layout>
         </Router>
       </AppModalProvider>
-    </NotificationProvider>
   );
 }
 

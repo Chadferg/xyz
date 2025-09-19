@@ -15,19 +15,19 @@ router.get('/chatbots', getAllChatbots);
 // Route to get the specific flow_id for a given page and state
 // Example: GET /api/chatbots/0102/workspace/construction
 // This MUST come before the :page/:sector route to avoid conflicts
-router.get('/chatbots/:page/:state/:sector?', getChatbotByPageAndState); // Added /chatbots prefix, optional sector
+router.get('/chatbots/:page/:state/:sector', getChatbotByPageAndState); // Added /chatbots prefix, sector is now required
 
 // Route to get all chatbot IDs for a SPECIFIC page
 // Example: GET /api/chatbots/0300
-router.get('/chatbots/:page/:sector?', getChatbotsByPage); // Added /chatbots prefix, optional sector
+router.get('/chatbots/:page', getChatbotsByPage); // Added /chatbots prefix, removed optional sector
 
 // Route to update the flow_id for a specific page and state
 // Example: PUT /api/chatbots/0300/workspace/construction
-router.put('/chatbots/:page/:state/:sector?', updateChatbotFlowId); // Added /chatbots prefix, optional sector
+router.put('/chatbots/:page/:state/:sector', updateChatbotFlowId); // Added /chatbots prefix, sector is now required
 
 // Route to delete a specific chatbot configuration
 // Example: DELETE /api/chatbots/0300/workspace/construction
-router.delete('/chatbots/:page/:state/:sector?', deleteChatbot); // Added /chatbots prefix, optional sector
+router.delete('/chatbots/:page/:state/:sector', deleteChatbot); // Added /chatbots prefix, sector is now required
 
 // Route to add a new chatbot configuration
 // Example: POST /api/chatbots with body { page, state, flow_id }
