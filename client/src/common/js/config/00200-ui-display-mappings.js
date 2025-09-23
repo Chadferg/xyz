@@ -207,6 +207,8 @@ export const sectionMappings = {
         optionId: 87202,
         links: [
           "00875-sales.html",
+          "00875-sales-tender-management.html",
+          "00875-sales-tender-monitoring.html",
           "00200-all-documents.html",
           "03010-email-management.html",
         ],
@@ -218,10 +220,12 @@ export const sectionMappings = {
     allowedOrganizations: ["Organisations - EPCM", "Organizations - All"],
   },
 
+  // Sales section with tender management (EPCM range: 00200-09999) - as subsection under Developer
+
   // Directors section with subsections (EPCM range: 00200-09999)
-  "accordion-button-00875": {
+  "accordion-button-00876": {
     title: "Directors",
-    optionId: 7,
+    optionId: 70,
     subsections: {
       "accordion-button-00880": {
         title: "Board of Directors",
@@ -418,6 +422,7 @@ export const sectionMappings = {
       "00200-all-documents.html",
       "03010-email-management.html",
       "/supplier-directory", // Supplier Directory link
+      "/tender-management", // Tender Management link
     ],
     subsections: {},
     sector: "epcm",

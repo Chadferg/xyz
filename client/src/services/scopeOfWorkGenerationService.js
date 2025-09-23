@@ -33,6 +33,7 @@ class ScopeOfWorkGenerationService {
    * @returns {Promise<Object>} Generated SOW with sections and metadata
    */
   async generateScopeOfWork(params) {
+    console.log('🚀 [AI GENERATION] Starting SOW generation - checking API configuration...');
     const startTime = Date.now();
     console.log('🎯 Starting SOW generation with params:', {
       title: params.title,
@@ -442,38 +443,59 @@ ${isFrench ? 'Mots-clés' : 'Keywords'}: ${context.keywords?.join(', ') || 'Gene
   }
 
   /**
-   * Get mandatory SOW structure
+   * Get mandatory SOW structure - COMPREHENSIVE VERSION
    * @param {boolean} isFrench - Whether to use French
    * @returns {string} SOW structure requirements
    */
   _getSOWStructure(isFrench) {
     if (isFrench) {
-      return `# Structure obligatoire du Scope of Work
+      return `# Structure obligatoire COMPLÈTE du Scope of Work
 
-## 1. Introduction
-## 2. Portée du travail
-## 3. Livrables et résultats attendus
-## 4. Chronogramme et jalons
-## 5. Conditions contractuelles
-## 6. Critères d'acceptation
-## 7. Responsabilités des parties
-## 8. Annexes et documents de référence
+## 1. Introduction et Contexte
+## 2. Portée du Travail Détaillée
+## 3. Spécifications Techniques
+## 4. Livrables et Résultats Attendus
+## 5. Qualité et Standards
+## 6. Sécurité et Conformité
+## 7. Logistique et Transport
+## 8. Emballage et Marquage
+## 9. Installation et Mise en Service
+## 10. Formation et Transfert de Connaissances
+## 11. Maintenance et Support
+## 12. Chronogramme et Jalons
+## 13. Conditions Contractuelles
+## 14. Critères d'Acceptation et Validation
+## 15. Responsabilités des Parties
+## 16. Gestion des Risques
+## 17. Communication et Reporting
+## 18. Annexes et Documents de Référence
 
-Chaque section doit être clairement identifiée et contenir le contenu approprié à la catégorie de procurement.`;
+CHAQUE SECTION doit contenir un contenu détaillé, spécifique et pratique avec des exigences claires et mesurables.`;
     }
 
-    return `# Mandatory Scope of Work Structure
+    return `# COMPREHENSIVE Scope of Work Structure (MANDATORY)
 
-## 1. Introduction
-## 2. Scope of Work
-## 3. Deliverables and Expected Results
-## 4. Timeline and Milestones
-## 5. Contract Terms
-## 6. Acceptance Criteria
-## 7. Responsibilities of Parties
-## 8. Appendices and Reference Documents
+## 1. Introduction and Context
+## 2. Detailed Scope of Work
+## 3. Technical Specifications
+## 4. Deliverables and Expected Results
+## 5. Quality Standards and Requirements
+## 6. Safety and Compliance
+## 7. Logistics and Transportation
+## 8. Packaging and Labelling
+## 9. Installation and Commissioning
+## 10. Training and Knowledge Transfer
+## 11. Maintenance and Support
+## 12. Timeline and Milestones
+## 13. Contract Terms and Conditions
+## 14. Acceptance Criteria and Validation
+## 15. Responsibilities of All Parties
+## 16. Risk Management
+## 17. Communication and Reporting Requirements
+## 18. Appendices and Reference Documents
 
-Each section must be clearly identified and contain content appropriate to the procurement category.`;
+EACH SECTION must contain detailed, specific, and practical content with clear, measurable requirements.
+CRITICAL: Include ALL sections listed above - do not truncate or omit any section.`;
   }
 
   /**
@@ -1276,62 +1298,220 @@ ${considerations}`;
   }
 
   /**
-   * Add required sections if they're missing from the generated content
+   * Add comprehensive required sections if they're missing from the generated content
    * @param {Array} sections - Existing sections
    * @param {boolean} isFrench - Whether to use French
    * @returns {Array} Complete sections
    */
   _addMissingSections(sections, isFrench) {
-    // Don't add placeholder sections if we have meaningful content already
+    // Keep existing logic but add comprehensive sections
     if (sections.length > 0 && sections.some(s => s.content && s.content.length > 50)) {
       console.log('✅ Skipping missing sections - we have substantial content already');
       return sections;
     }
 
-    const requiredSections = isFrench ? [
-      'Introduction',
-      'Portée du travail', 
-      'Livrables et résultats attendus',
-      'Chronogramme et jalons',
-      'Conditions contractuelles',
-      'Critères d\'acceptation',
-      'Responsabilités des parties',
-      'Annexes et documents de référence'
+    const comprehensiveSections = isFrench ? [
+      'Introduction et Contexte',
+      'Portée du Travail Détaillée',
+      'Spécifications Techniques',
+      'Livrables et Résultats Attendus',
+      'Qualité et Standards',
+      'Sécurité et Conformité',
+      'Logistique et Transport',
+      'Emballage et Marquage',
+      'Installation et Mise en Service',
+      'Formation et Transfert de Connaissances',
+      'Maintenance et Support',
+      'Chronogramme et Jalons',
+      'Conditions Contractuelles',
+      'Critères d\'Acceptation et Validation',
+      'Responsabilités des Parties',
+      'Gestion des Risques',
+      'Communication et Reporting',
+      'Annexes et Documents de Référence'
     ] : [
-      'Introduction',
-      'Scope of Work',
-      'Deliverables and Expected Results', 
+      'Introduction and Context',
+      'Detailed Scope of Work',
+      'Technical Specifications',
+      'Deliverables and Expected Results',
+      'Quality Standards and Requirements',
+      'Safety and Compliance',
+      'Logistics and Transportation',
+      'Packaging and Labelling',
+      'Installation and Commissioning',
+      'Training and Knowledge Transfer',
+      'Maintenance and Support',
       'Timeline and Milestones',
-      'Contract Terms',
-      'Acceptance Criteria',
-      'Responsibilities of Parties',
+      'Contract Terms and Conditions',
+      'Acceptance Criteria and Validation',
+      'Responsibilities of All Parties',
+      'Risk Management',
+      'Communication and Reporting Requirements',
       'Appendices and Reference Documents'
     ];
 
     const existingTitles = sections.map(s => s.title.toLowerCase());
     const missingSections = [];
 
-    requiredSections.forEach(required => {
+    comprehensiveSections.forEach(required => {
       const isAlreadyPresent = existingTitles.some(existing => {
-        // More flexible matching
+        // More flexible matching - check for keywords
         const requiredLower = required.toLowerCase();
-        return existing.includes(requiredLower.split(' ')[0]) || 
-               requiredLower.includes(existing.split(' ')[0]);
+        const existingLower = existing.toLowerCase();
+
+        // Check for exact matches and keyword matches
+        return existingLower.includes(requiredLower) ||
+               requiredLower.split(' ').some(keyword =>
+                 existingLower.includes(keyword)
+               );
       });
 
       if (!isAlreadyPresent) {
         console.log(`Adding missing section: ${required}`);
         missingSections.push({
           title: required,
-          content: isFrench ? 
-            `Cette section sera complétée avec des détails spécifiques à votre projet et aux exigences de la catégorie ${required.toLowerCase()}.` : 
-            `This section will be completed with details specific to your project and ${required.toLowerCase()} requirements.`,
+          content: isFrench ?
+            `Cette section doit contenir des détails spécifiques pour: ${required}. Veuillez compléter avec les exigences pertinentes pour votre projet.` :
+            `This section should contain specific details for: ${required}. Please complete with the relevant requirements for your project.`,
           isAutoGenerated: true
         });
       }
     });
 
     return [...sections, ...missingSections];
+  }
+
+  /**
+   * Create sample content for comprehensive sections to ensure complete SOW generation
+   * @param {string} category - Category code
+   * @param {string} subcategory - Subcategory code
+   * @param {string} language - Language code
+   * @param {Object} params - Generation parameters
+   * @returns {string} Enhanced prompt with detailed section content
+   */
+  _getSectionContentExamples(category, subcategory, language, params) {
+    const isFrench = language === 'fr';
+    const { title } = params;
+
+    if (isFrench) {
+      return `
+EXEMPLES DÉTAILLÉS DE CONTENU POUR CHAQUE SECTION:
+
+## 1. Sécurité et Conformité
+- Procédures de sécurité spécifiques au projet
+- Équipements de protection individuelle requis
+- Protocoles d'urgence et d'évacuation
+- Certifications de sécurité et conformité réglementaire
+- Formation sécurité pour le personnel
+
+## 2. Logistique et Transport
+- Conditions de livraison et réception
+- Exigences de transport spécialisées
+- Horaires de livraison acceptables
+- Responsabilités de manutention et stockage
+- Procédures d'inspection à la réception
+
+## 3. Emballage et Marquage
+- Spécifications d'emballage pour la protection
+- Étiquetage et marquage de conformité
+- Marquage spécial (danger, frangible, etc.)
+- Instructions d'ouverture et de déballage
+- Gestion des déchets d'emballage
+
+## 4. Installation et Mise en Service
+- Prérequis techniques pour l'installation
+- Procédures d'installation détaillées
+- Tests de mise en service et validation
+- Formation opérationnelle du personnel
+- Documentation des paramètres initiaux
+
+## 5. Formation et Transfert de Connaissances
+- Programmes de formation spécifiques
+- Documentation technique de référence
+- Procédures de maintenance préventive
+- Transfert de connaissances théorique
+- Support technique post-installation
+
+## 6. Maintenance et Support
+- Calendrier de maintenance préventive
+- Conditions de garantie et couverture
+- Support technique et dépannage
+- Disponibilité des pièces de rechange
+- Mises à jour et améliorations futures
+
+## 7. Gestion des Risques
+- Identification des risques potentiels
+- Mesures de mitigation et prévention
+- Plans de continuité et de reprise
+- Gestion des imprévus et des retards
+- Communication des escalades
+
+## 8. Communication et Reporting
+- Fréquences et formats de rapports
+- Points de contact désignés
+- Procédures d'escalade des problèmes
+- Exigences de documentation et archivage
+- Réunions de suivi et de coordination`;
+    }
+
+    return `
+DETAILED CONTENT EXAMPLES FOR EACH SECTION:
+
+## 1. Safety and Compliance
+- Project-specific safety protocols and procedures
+- Required personal protective equipment (PPE)
+- Emergency response and evacuation procedures
+- Safety certifications and regulatory compliance standards
+- Personnel safety training requirements
+
+## 2. Logistics and Transportation
+- Delivery and receipt conditions and requirements
+- Specialized transportation arrangements if needed
+- Acceptable delivery schedules and time windows
+- Material handling and storage responsibilities
+- Inspection procedures upon receipt
+
+## 3. Packaging and Labelling
+- Protective packaging specifications and standards
+- Compliance labelling and marking requirements
+- Special markings (hazard, fragile, orientation, etc.)
+- Opening, unpacking, and disposal instructions
+- Packaging waste management procedures
+
+## 4. Installation and Commissioning
+- Technical prerequisites for installation
+- Detailed installation procedures and steps
+- Commissioning tests and validation processes
+- Operational training for staff members
+- Initial parameter documentation and baseline
+
+## 5. Training and Knowledge Transfer
+- Specific training program requirements
+- Technical reference documentation provision
+- Preventive maintenance procedures documentation
+- Theoretical knowledge transfer sessions
+- Post-installation technical support terms
+
+## 6. Maintenance and Support
+- Preventive maintenance schedule and procedures
+- Warranty terms and coverage conditions
+- Technical support and troubleshooting services
+- Spare parts availability and lead times
+- Future updates and improvement provisions
+
+## 7. Risk Management
+- Potential risk identification and assessment
+- Risk mitigation and prevention measures
+- Business continuity and disaster recovery plans
+- Contingency planning for delays and disruptions
+- Escalation procedures and communication protocols
+
+## 8. Communication and Reporting Requirements
+- Report frequencies, formats, and distribution
+- Designated points of contact and responsibilities
+- Issue escalation procedures and timelines
+- Documentation and record-keeping requirements
+- Follow-up meetings and coordination procedures`;
   }
 
   /**

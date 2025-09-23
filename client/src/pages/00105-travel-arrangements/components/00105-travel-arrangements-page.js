@@ -25,6 +25,37 @@ import settingsManager from "@common/js/ui/00200-ui-display-settings.js";
 import { getSupabase } from "@common/js/auth/00175-supabase-client.js";
 import "@common-css/pages/00105-travel-arrangements/00105-travel-arrangements.css";
 
+/**
+ * AUDIT SUMMARY - Travel Arrangements Bootstrap Usage Analysis
+ * =============================================================
+ *
+ * PHASE 1: COMPONENT CLASSIFICATION (Following 02400 Bootstrap Guide)
+ * -------------------------------------------------------------------
+ *
+ * ✅ SAFE BOOTSTRAP (Keep These):
+ * - Card, Container, Row, Col (Layout & structure - excellent Bootstrap implementation)
+ * - Alert (Conditional messages - good Bootstrap styling)
+ * - Badge (Status indicators - appropriate Bootstrap usage)
+ * - Spinner (Loading states - standard Bootstrap component)
+ * - Accordion (UI expander - good Bootstrap functionality)
+ * - Table (Data display - good Bootstrap styling)
+ * - InputGroup (Form field grouping - good Bootstrap utility)
+ *
+ * 🔴 PROBLEMATIC COMPONENTS (Convert to Pure CSS/HTML):
+ * - Button (High customization need - convert to hybrid approach)
+ * - Modal (Rigid Bootstrap modal - may need custom styling for enterprise UX)
+ * - Form (Some styling issues - evaluate per use case)
+ * - Dropdown (Consistent custom button styling)
+ * - ProgressBar, Tabs, Tab, OverlayTrigger, Popover (May be overuse)
+ *
+ * CONVERTED COMPONENTS ANALYSIS:
+ * -----------------------------
+ * - Buttons: 12+ instances throughout page - HIGH impact for conversion
+ * - Modal buttons: 15+ instances in modal footers - HIGH custom styling need
+ * - Table action buttons: 9 per row - CONSISTENT icon + text styling required
+ * - Form styling: Mixed usage - some pure Bootstrap, some custom overrides
+ */
+
 const TravelArrangementsPage = () => {
   // State management
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
@@ -919,7 +950,7 @@ const TravelArrangementsPage = () => {
   };
   
   const filteredRequests = getFilteredRequests();
-  
+
   // Calculate statistics
   const stats = {
     totalRequests: travelRequests.length,
@@ -927,7 +958,127 @@ const TravelArrangementsPage = () => {
     pendingRequests: travelRequests.filter(r => r.status === "pending").length,
     rejectedRequests: travelRequests.filter(r => r.status === "rejected").length,
   };
-  
+
+  // Comprehensive styles object following Bootstrap guide patterns
+  const styles = {
+    // Container/Layout
+    container: {
+      className: 'container-fluid vh-100 d-flex flex-column',
+      style: {
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        backgroundColor: '#f8f9fa',
+        overflow: 'hidden'
+      }
+    },
+
+    // Content Areas
+    contentArea: {
+      className: 'flex-grow-1 overflow-auto',
+      style: {
+        padding: '16px',
+        minHeight: 0
+      }
+    },
+
+    // Statistics Cards (Hybrid Bootstrap + Custom Styling)
+    statsCard: {
+      className: 'card h-100 shadow-sm',
+      style: {
+        border: 'none',
+        borderRadius: '8px'
+      }
+    },
+
+    statsIcon: {
+      className: 'bi bi-airplane',
+      style: {
+        fontSize: '24px',
+        marginRight: '8px'
+      }
+    },
+
+    // Action Buttons (Pure CSS/HTML with mandatory icons)
+    actionButton: {
+      style: {
+        padding: '4px 8px',
+        borderRadius: '4px',
+        border: '1px solid #ddd',
+        backgroundColor: '#007bff',
+        color: 'white',
+        cursor: 'pointer',
+        fontSize: '11px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px',
+        textDecoration: 'none',
+        height: '24px',
+        whiteSpace: 'nowrap',
+        transition: 'all 0.2s ease'
+      }
+    },
+
+    actionButtonHover: {
+      style: {
+        backgroundColor: '#0056b3',
+        transform: 'scale(1.05)'
+      }
+    },
+
+    // Button Icons
+    buttonIcon: {
+      className: 'bi bi-eye',
+      style: {
+        fontSize: '12px',
+        marginRight: '4px'
+      }
+    },
+
+    // Theme colors matching guide
+    theme: {
+      primary: '#007bff',
+      secondary: '#6c757d',
+      success: '#28a745',
+      warning: '#ffc107',
+      danger: '#dc3545',
+      light: '#f8f9fa',
+      dark: '#343a40'
+    },
+
+    // Design consistency
+    shadows: {
+      card: '0 2px 4px rgba(0,0,0,0.1)',
+      hover: '0 4px 8px rgba(0,0,0,0.15)'
+    },
+
+    borderRadius: '8px',
+    spacing: '16px',
+
+    // Responsive Grid
+    statsGrid: {
+      style: {}
+    },
+
+    statsCol: {
+      style: {}
+    },
+
+    // Actions Container
+    actionsContainer: {
+      className: 'd-flex align-items-center gap-1',
+      style: {
+        minWidth: '120px'
+      }
+    },
+
+    // Actions Cell
+    actionsCell: {
+      className: 'd-flex align-items-center gap-1',
+      style: {
+        minWidth: '120px'
+      }
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="travel-arrangements-page">
@@ -1245,7 +1396,7 @@ const TravelArrangementsPage = () => {
         </div>
       )}
       
-      {/* Header */}
+      {/* HEADER - HYBRID APPROACH: Bootstrap layout + Pure CSS/HTML buttons */}
       <div className="d-flex justify-content-between align-items-center mb-4 p-4 settings-card">
         <div>
           <h4
@@ -1255,32 +1406,52 @@ const TravelArrangementsPage = () => {
               fontWeight: "600",
             }}
           >
-            <i className="bi bi-airplane me-2"></i>Travel Arrangements
+            <i className="bi bi-airplane me-2" style={styles.buttonIcon.style}></i>
+            Travel Arrangements
           </h4>
           <p className="mb-0 text-muted small">
             Secure, role-based travel booking platform for international construction project teams
           </p>
         </div>
         <div className="d-flex gap-3">
-          <Button
-            variant="primary"
+          {/* BOOK TRAVEL BUTTON - Pure CSS/HTML with mandatory icon */}
+          <button
+            className=""
             title="Book new travel"
             onClick={() => setShowBookingModal(true)}
+            style={styles.actionButton.style}
+            onMouseOver={(e) => {
+              Object.assign(e.target.style, styles.actionButtonHover.style);
+            }}
+            onMouseOut={(e) => {
+              Object.assign(e.target.style, styles.actionButton.style);
+            }}
           >
-            <i className="bi bi-plus-circle me-2"></i>Book Travel
-          </Button>
-          <Button
-            variant="secondary"
+            <i className="bi bi-plus-circle" style={styles.buttonIcon.style}></i>
+            <span>Book Travel</span>
+          </button>
+
+          {/* MANAGE TEMPLATES BUTTON - Pure CSS/HTML with mandatory icon */}
+          <button
+            className=""
             title="Manage templates"
             onClick={() => setShowTemplateModal(true)}
             style={{
-              background: '#ffa500',
-              color: '#000000',
-              border: '1px solid #ffa500'
+              ...styles.actionButton.style,
+              backgroundColor: 'transparent',
+              color: styles.theme.primary,
+              borderColor: styles.theme.primary
+            }}
+            onMouseOver={(e) => {
+              e.target.style.backgroundColor = '#e7f3ff';
+            }}
+            onMouseOut={(e) => {
+              e.target.style.backgroundColor = 'transparent';
             }}
           >
-            <i className="bi bi-collection me-2"></i>Manage Templates
-          </Button>
+            <i className="bi bi-collection" style={styles.buttonIcon.style}></i>
+            <span>Manage Templates</span>
+          </button>
         </div>
       </div>
       
@@ -1296,38 +1467,65 @@ const TravelArrangementsPage = () => {
         </Alert>
       )}
       
-      {/* Travel Summary Cards */}
-      <Row className="g-4 mb-4">
-        <Col md={3}>
-          <div className="settings-card p-3 text-center position-relative">
-            <i className="bi bi-airplane fs-1 text-primary mb-2 d-block"></i>
-            <h6 className="mb-1">Total Requests</h6>
-            <h4 className="mb-0 text-primary">{stats.totalRequests}</h4>
-            <small className="text-muted">All travel requests</small>
+      {/* TRAVEL SUMMARY CARDS - HYBRID APPROACH: Bootstrap Cards + Custom Icons & Theme Colors */}
+      <Row className="g-4 mb-4" style={styles.statsGrid.style}>
+        {/* TOTAL REQUESTS CARD */}
+        <Col md={3} style={styles.statsCol.style}>
+          <div className={styles.statsCard.className} style={styles.statsCard.style}>
+            <div style={{
+              ...styles.statsIcon.style,
+              color: styles.theme.primary
+            }}>
+              <i className="bi bi-airplane"></i>
+            </div>
+            <h6 className="mb-1" style={{ color: '#495057' }}>Total Requests</h6>
+            <h4 className="mb-0" style={{ color: styles.theme.primary }}>{stats.totalRequests}</h4>
+            <small style={{ color: '#6c757d' }}>All travel requests</small>
           </div>
         </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center position-relative">
-            <i className="bi bi-check-circle fs-1 text-success mb-2 d-block"></i>
-            <h6 className="mb-1">Approved</h6>
-            <h4 className="mb-0 text-success">{stats.approvedRequests}</h4>
-            <small className="text-muted">Confirmed bookings</small>
+
+        {/* APPROVED REQUESTS CARD */}
+        <Col md={3} style={styles.statsCol.style}>
+          <div className={styles.statsCard.className} style={styles.statsCard.style}>
+            <div style={{
+              ...styles.statsIcon.style,
+              color: styles.theme.success
+            }}>
+              <i className="bi bi-check-circle"></i>
+            </div>
+            <h6 className="mb-1" style={{ color: '#495057' }}>Approved</h6>
+            <h4 className="mb-0" style={{ color: styles.theme.success }}>{stats.approvedRequests}</h4>
+            <small style={{ color: '#6c757d' }}>Confirmed bookings</small>
           </div>
         </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center position-relative">
-            <i className="bi bi-clock-history fs-1 text-warning mb-2 d-block"></i>
-            <h6 className="mb-1">Pending</h6>
-            <h4 className="mb-0 text-warning">{stats.pendingRequests}</h4>
-            <small className="text-muted">Awaiting approval</small>
+
+        {/* PENDING REQUESTS CARD */}
+        <Col md={3} style={styles.statsCol.style}>
+          <div className={styles.statsCard.className} style={styles.statsCard.style}>
+            <div style={{
+              ...styles.statsIcon.style,
+              color: styles.theme.warning
+            }}>
+              <i className="bi bi-clock-history"></i>
+            </div>
+            <h6 className="mb-1" style={{ color: '#495057' }}>Pending</h6>
+            <h4 className="mb-0" style={{ color: styles.theme.warning }}>{stats.pendingRequests}</h4>
+            <small style={{ color: '#6c757d' }}>Awaiting approval</small>
           </div>
         </Col>
-        <Col md={3}>
-          <div className="settings-card p-3 text-center position-relative">
-            <i className="bi bi-x-circle fs-1 text-danger mb-2 d-block"></i>
-            <h6 className="mb-1">Rejected</h6>
-            <h4 className="mb-0 text-danger">{stats.rejectedRequests}</h4>
-            <small className="text-muted">Declined requests</small>
+
+        {/* REJECTED REQUESTS CARD */}
+        <Col md={3} style={styles.statsCol.style}>
+          <div className={styles.statsCard.className} style={styles.statsCard.style}>
+            <div style={{
+              ...styles.statsIcon.style,
+              color: styles.theme.danger
+            }}>
+              <i className="bi bi-x-circle"></i>
+            </div>
+            <h6 className="mb-1" style={{ color: '#495057' }}>Rejected</h6>
+            <h4 className="mb-0" style={{ color: styles.theme.danger }}>{stats.rejectedRequests}</h4>
+            <small style={{ color: '#6c757d' }}>Declined requests</small>
           </div>
         </Col>
       </Row>
@@ -1385,11 +1583,45 @@ const TravelArrangementsPage = () => {
           
           {filteredRequests.length === 0 ? (
             <div className="text-center py-4">
-              <i className="bi bi-airplane fs-1 text-muted mb-3 d-block"></i>
-              <p className="text-muted">No travel requests found.</p>
-              <Button variant="primary" onClick={() => setShowBookingModal(true)}>
-                <i className="bi bi-plus-circle me-2"></i>Book Your First Travel
-              </Button>
+              <div style={{
+                fontSize: '3rem',
+                color: '#6c757d',
+                marginBottom: '12px',
+                display: 'block'
+              }}>
+                <i className="bi bi-airplane"></i>
+              </div>
+              <p style={{ color: '#6c757d' }}>No travel requests found.</p>
+              <button
+                className=""
+                onClick={() => setShowBookingModal(true)}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '6px',
+                  border: '1px solid #007bff',
+                  backgroundColor: '#007bff',
+                  color: 'white',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  transition: 'all 0.2s ease',
+                  textDecoration: 'none'
+                }}
+                onMouseOver={(e) => {
+                  e.target.style.backgroundColor = '#0056b3';
+                  e.target.style.transform = 'translateY(-1px)';
+                }}
+                onMouseOut={(e) => {
+                  e.target.style.backgroundColor = '#007bff';
+                  e.target.style.transform = 'translateY(0)';
+                }}
+              >
+                <i className="bi bi-plus-circle" style={{ fontSize: '16px' }}></i>
+                <span>Book Your First Travel</span>
+              </button>
             </div>
           ) : (
             <div className="table-responsive">
@@ -1430,30 +1662,83 @@ const TravelArrangementsPage = () => {
                           {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
                         </Badge>
                       </td>
-                      <td>
-                        <Button
-                          variant="outline-primary"
-                          size="sm"
-                          onClick={() => handleViewDetails(request)}
-                          className="me-2"
-                        >
-                          <i className="bi bi-eye"></i>
-                        </Button>
-                        <Button
-                          variant="outline-success"
-                          size="sm"
-                          onClick={() => handleBookFlight(request)}
-                          className="me-2"
-                        >
-                          <i className="bi bi-airplane"></i>
-                        </Button>
-                        <Button
-                          variant="outline-secondary"
-                          size="sm"
-                          onClick={() => handleEditRequest(request)}
-                        >
-                          <i className="bi bi-pencil"></i>
-                        </Button>
+                      <td style={styles.actionsCell.style}>
+                        <div className={styles.actionsCell.className}>
+                          {/* VIEW DETAILS BUTTON - Pure CSS/HTML with mandatory icon */}
+                          <button
+                            className=""
+                            title="View details"
+                            onClick={() => handleViewDetails(request)}
+                            style={{
+                              ...styles.actionButton.style,
+                              backgroundColor: 'transparent',
+                              color: styles.theme.primary,
+                              borderColor: styles.theme.primary,
+                              padding: '2px 6px',
+                              fontSize: '11px',
+                              height: '24px'
+                            }}
+                            onMouseOver={(e) => {
+                              e.target.style.backgroundColor = '#e7f3ff';
+                            }}
+                            onMouseOut={(e) => {
+                              e.target.style.backgroundColor = 'transparent';
+                            }}
+                          >
+                            <i className={styles.buttonIcon.className} style={styles.buttonIcon.style}></i>
+                            <span>View</span>
+                          </button>
+
+                          {/* BOOK FLIGHT BUTTON - Pure CSS/HTML with mandatory icon */}
+                          <button
+                            className=""
+                            title="Book flight"
+                            onClick={() => handleBookFlight(request)}
+                            style={{
+                              ...styles.actionButton.style,
+                              backgroundColor: 'transparent',
+                              color: styles.theme.success,
+                              borderColor: styles.theme.success,
+                              padding: '2px 6px',
+                              fontSize: '11px',
+                              height: '24px'
+                            }}
+                            onMouseOver={(e) => {
+                              e.target.style.backgroundColor = '#e8f5e8';
+                            }}
+                            onMouseOut={(e) => {
+                              e.target.style.backgroundColor = 'transparent';
+                            }}
+                          >
+                            <i className="bi bi-airplane" style={styles.buttonIcon.style}></i>
+                            <span>Book</span>
+                          </button>
+
+                          {/* EDIT REQUEST BUTTON - Pure CSS/HTML with mandatory icon */}
+                          <button
+                            className=""
+                            title="Edit request"
+                            onClick={() => handleEditRequest(request)}
+                            style={{
+                              ...styles.actionButton.style,
+                              backgroundColor: 'transparent',
+                              color: styles.theme.secondary,
+                              borderColor: styles.theme.secondary,
+                              padding: '2px 6px',
+                              fontSize: '11px',
+                              height: '24px'
+                            }}
+                            onMouseOver={(e) => {
+                              e.target.style.backgroundColor = '#f8f9fa';
+                            }}
+                            onMouseOut={(e) => {
+                              e.target.style.backgroundColor = 'transparent';
+                            }}
+                          >
+                            <i className="bi bi-pencil" style={styles.buttonIcon.style}></i>
+                            <span>Edit</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1486,11 +1771,45 @@ const TravelArrangementsPage = () => {
         size="xl"
         className="travel-booking-modal"
       >
-        <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+        <Modal.Header style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)', position: 'relative' }}>
           <Modal.Title style={{ color: '#000000' }}>
             <i className="bi bi-airplane me-2"></i>
             {formData.purpose ? "Edit Travel Request" : "New Travel Request"}
           </Modal.Title>
+          <button
+            onClick={() => setShowBookingModal(false)}
+            style={{
+              position: 'absolute',
+              right: '15px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              backgroundColor: 'white',
+              border: '2px solid #ffa500',
+              borderRadius: '6px',
+              width: '36px',
+              height: '36px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              color: '#ffa500',
+              fontSize: '16px'
+            }}
+            onMouseOver={(e) => {
+              e.target.style.backgroundColor = '#fff8f2';
+              e.target.style.color = '#ffb733';
+              e.target.style.borderColor = '#ffb733';
+            }}
+            onMouseOut={(e) => {
+              e.target.style.backgroundColor = 'white';
+              e.target.style.color = '#ffa500';
+              e.target.style.borderColor = '#ffa500';
+            }}
+            aria-label="Close modal"
+          >
+            <i className="bi bi-x-circle"></i>
+          </button>
         </Modal.Header>
         <Modal.Body style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
           <Form onSubmit={handleSubmit}>
@@ -2470,11 +2789,45 @@ const TravelArrangementsPage = () => {
         onHide={() => setShowDetailsModal(false)}
         size="lg"
       >
-        <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+        <Modal.Header style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)', position: 'relative' }}>
           <Modal.Title style={{ color: '#000000' }}>
             <i className="bi bi-info-circle me-2"></i>
             Travel Request Details
           </Modal.Title>
+          <button
+            onClick={() => setShowDetailsModal(false)}
+            style={{
+              position: 'absolute',
+              right: '15px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              backgroundColor: 'white',
+              border: '2px solid #ffa500',
+              borderRadius: '6px',
+              width: '36px',
+              height: '36px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              color: '#ffa500',
+              fontSize: '16px'
+            }}
+            onMouseOver={(e) => {
+              e.target.style.backgroundColor = '#fff8f2';
+              e.target.style.color = '#ffb733';
+              e.target.style.borderColor = '#ffb733';
+            }}
+            onMouseOut={(e) => {
+              e.target.style.backgroundColor = 'white';
+              e.target.style.color = '#ffa500';
+              e.target.style.borderColor = '#ffa500';
+            }}
+            aria-label="Close modal"
+          >
+            <i className="bi bi-x-circle"></i>
+          </button>
         </Modal.Header>
         <Modal.Body style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
           {selectedRequest && (
@@ -2712,11 +3065,45 @@ const TravelArrangementsPage = () => {
         onHide={() => setShowTemplateModal(false)}
         size="lg"
       >
-        <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+        <Modal.Header style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)', position: 'relative' }}>
           <Modal.Title style={{ color: '#000000' }}>
             <i className="bi bi-collection me-2"></i>
             Manage Templates
           </Modal.Title>
+          <button
+            onClick={() => setShowTemplateModal(false)}
+            style={{
+              position: 'absolute',
+              right: '15px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              backgroundColor: 'white',
+              border: '2px solid #ffa500',
+              borderRadius: '6px',
+              width: '36px',
+              height: '36px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              color: '#ffa500',
+              fontSize: '16px'
+            }}
+            onMouseOver={(e) => {
+              e.target.style.backgroundColor = '#fff8f2';
+              e.target.style.color = '#ffb733';
+              e.target.style.borderColor = '#ffb733';
+            }}
+            onMouseOut={(e) => {
+              e.target.style.backgroundColor = 'white';
+              e.target.style.color = '#ffa500';
+              e.target.style.borderColor = '#ffa500';
+            }}
+            aria-label="Close modal"
+          >
+            <i className="bi bi-x-circle"></i>
+          </button>
         </Modal.Header>
         <Modal.Body style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
           <div className="mb-4">
@@ -2909,11 +3296,103 @@ const TravelArrangementsPage = () => {
         size="xl"
         className="flight-booking-modal"
       >
-        <Modal.Header closeButton style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
+        <Modal.Header style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)', position: 'relative' }}>
           <Modal.Title style={{ color: '#000000' }}>
             <i className="bi bi-airplane me-2"></i>
             Flight Booking - {formData.purpose}
           </Modal.Title>
+          <button
+            onClick={() => {
+              setShowFlightBookingModal(false);
+              // Reset form data when closing
+              setFormData({
+                purpose: "",
+                travelers: [],
+                accommodation: "",
+                specialRequirements: "",
+                citizenship: "",
+                securityClearance: "",
+                frequentTraveler: false,
+                frequentFlyerNumbers: [],
+                projectSite: "",
+                projectId: "",
+                visaRequired: false,
+                visaCheckCompleted: false,
+                healthCheckRequired: false,
+                healthCheckPassed: false,
+                routePreferences: [],
+                flightSegments: [
+                  {
+                    id: 1,
+                    type: "outbound",
+                    departureLocation: "",
+                    arrivalLocation: "",
+                    departureDate: "",
+                    departureTime: "",
+                    arrivalDate: "",
+                    arrivalTime: "",
+                    airline: "",
+                    flightNumber: "",
+                    frequentFlyerNumber: "",
+                    class: "economy",
+                    isDomestic: true,
+                    notes: ""
+                  }
+                ],
+                tripEndDate: "",
+                hasReturnLeg: false,
+                returnSegments: [
+                  {
+                    id: 1,
+                    type: "return",
+                    departureLocation: "",
+                    arrivalLocation: "",
+                    departureDate: "",
+                    departureTime: "",
+                    arrivalDate: "",
+                    arrivalTime: "",
+                    airline: "",
+                    flightNumber: "",
+                    frequentFlyerNumber: "",
+                    class: "economy",
+                    isDomestic: true,
+                    notes: ""
+                  }
+                ]
+              });
+            }}
+            style={{
+              position: 'absolute',
+              right: '15px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              backgroundColor: 'white',
+              border: '2px solid #ffa500',
+              borderRadius: '6px',
+              width: '36px',
+              height: '36px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              color: '#ffa500',
+              fontSize: '16px'
+            }}
+            onMouseOver={(e) => {
+              e.target.style.backgroundColor = '#fff8f2';
+              e.target.style.color = '#ffb733';
+              e.target.style.borderColor = '#ffb733';
+            }}
+            onMouseOut={(e) => {
+              e.target.style.backgroundColor = 'white';
+              e.target.style.color = '#ffa500';
+              e.target.style.borderColor = '#ffa500';
+            }}
+            aria-label="Close modal"
+          >
+            <i className="bi bi-x-circle"></i>
+          </button>
         </Modal.Header>
         <Modal.Body style={{ color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.95)' }}>
           <div className="mb-4">
@@ -3056,14 +3535,14 @@ const TravelArrangementsPage = () => {
               </Alert>
 
               {/* Sample flight results (mock data) */}
-              <div className="mb-3 p-3 border rounded">
+              <div className="mb-3 p-3 border rounded" style={{ overflow: 'hidden' }}>
                 <Row className="align-items-center">
-                  <Col md={3}>
+                  <Col md={3} className="text-truncate">
                     <strong>British Airways</strong>
                     <br /><small>BA 456</small>
                   </Col>
-                  <Col md={4}>
-                    <div className="text-center">
+                  <Col md={4} className="text-center">
+                    <div style={{ minWidth: '120px' }}>
                       <div><strong>LHR 08:30</strong></div>
                       <small>2h 30m</small>
                       <div><strong>JNB 18:00</strong></div>
@@ -3074,30 +3553,35 @@ const TravelArrangementsPage = () => {
                     <div>$1,250</div>
                     <small>Economy</small>
                   </Col>
-                  <Col md={2}>
-                    <Button
-                      variant="outline-success"
-                      size="sm"
+                  <Col md={2} className="text-end">
+                    <button
+                      className="btn btn-sm"
                       style={{
-                        background: '#ffa500',
+                        backgroundColor: '#ffa500',
                         color: '#000000',
-                        border: '1px solid #ffa500'
+                        border: '1px solid #ffa500',
+                        fontSize: '12px',
+                        padding: '4px 8px',
+                        whiteSpace: 'nowrap',
+                        maxWidth: '100%',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
                       }}
                     >
                       Select
-                    </Button>
+                    </button>
                   </Col>
                 </Row>
               </div>
 
-              <div className="mb-3 p-3 border rounded">
+              <div className="mb-3 p-3 border rounded" style={{ overflow: 'hidden' }}>
                 <Row className="align-items-center">
-                  <Col md={3}>
+                  <Col md={3} className="text-truncate">
                     <strong>South African Airways</strong>
                     <br /><small>SA 789</small>
                   </Col>
-                  <Col md={4}>
-                    <div className="text-center">
+                  <Col md={4} className="text-center">
+                    <div style={{ minWidth: '120px' }}>
                       <div><strong>CPT 10:15</strong></div>
                       <small>1 stop (JNB)</small>
                       <div><strong>JNB 16:45</strong></div>
@@ -3108,18 +3592,23 @@ const TravelArrangementsPage = () => {
                     <div>$950</div>
                     <small>Economy</small>
                   </Col>
-                  <Col md={2}>
-                    <Button
-                      variant="outline-success"
-                      size="sm"
+                  <Col md={2} className="text-end">
+                    <button
+                      className="btn btn-sm"
                       style={{
-                        background: '#ffa500',
+                        backgroundColor: '#ffa500',
                         color: '#000000',
-                        border: '1px solid #ffa500'
+                        border: '1px solid #ffa500',
+                        fontSize: '12px',
+                        padding: '4px 8px',
+                        whiteSpace: 'nowrap',
+                        maxWidth: '100%',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
                       }}
                     >
                       Select
-                    </Button>
+                    </button>
                   </Col>
                 </Row>
               </div>

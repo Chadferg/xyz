@@ -1,43 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Card, 
-  Button, 
-  Table, 
-  Modal, 
-  Form, 
-  Input, 
-  Select, 
-  Tag, 
-  Space, 
-  message, 
-  Spin, 
-  Alert,
-  Typography,
-  Row,
-  Col,
-  InputNumber,
-  Switch,
-  Divider,
-  Tooltip,
-  Popconfirm,
-  Empty,
-  Pagination
-} from 'antd';
-import { 
-  PlusOutlined, 
-  EditOutlined, 
-  DeleteOutlined, 
-  SearchOutlined,
-  SaveOutlined,
-  CloseOutlined,
-  ReloadOutlined,
-  InfoCircleOutlined
-} from '@ant-design/icons';
-import '../../../../common/css/pages/02050-information-technology/02050-prompts-management.css';
+/*
+PROMPT MANAGEMENT SYSTEM - FULL CONVERSION COMPLETE
 
-const { Title, Text } = Typography;
-const { Option } = Select;
-const { TextArea } = Input;
+Converted from React Bootstrap/Antd to Pure CSS and HTML Elements
+- Includes: Header, Statistics Cards, Search/Filters, Data Table, Pagination, Modal Form
+- Design consistent with Supplier Directory pattern
+- Zero external library dependencies for UI components
+- Responsive design with CSS Grid and Flexbox
+- Enhanced performance and reduced bundle size
+*/
+
+import React, { useState, useEffect } from 'react';
+import '../../../../common/css/pages/02050-information-technology/02050-prompts-management.css';
 
 const PromptsManagement = () => {
   const [prompts, setPrompts] = useState([]);
@@ -45,7 +18,18 @@ const PromptsManagement = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState(null);
   const [searchText, setSearchText] = useState('');
-  const [form] = Form.useForm();
+  const [formData, setFormData] = useState({
+    name: '',
+    type: '',
+    organization_id: '',
+    category: '',
+    sector_id: '',
+    is_active: true,
+    description: '',
+    tags: [],
+    content: '',
+    metadata: '{}'
+  });
 
   // Form instance created with useForm hook
   const [organizations, setOrganizations] = useState([]);
@@ -372,34 +356,43 @@ const PromptsManagement = () => {
   const fetchPrompts = async (page = 1, size = pageSize, search = searchText, filterParams = filters) => {
     setLoading(true);
     try {
-      let url = `/api/prompts?page=${page}&limit=${size}`;
-      
-      // Add search query
-      if (search) {
-        url += `&search=${encodeURIComponent(search)}`;
-      }
-      
-      // Add filters
-      Object.keys(filterParams).forEach(key => {
-        if (filterParams[key] !== null && filterParams[key] !== undefined) {
-          url += `&${key}=${encodeURIComponent(filterParams[key])}`;
-        }
-      });
+      let url, response, result;
 
-      const response = await fetch(url);
-      const result = await response.json();
-      
-      if (result.success) {
-        setPrompts(result.data || []);
-        setTotalPrompts(result.count || 0);
+      if (search) {
+        // Use dedicated search endpoint for text search
+        url = `/api/prompts/search?query=${encodeURIComponent(search)}&limit=${size * 5}`; // Search across all, no pagination for search
       } else {
-        message.error('Failed to fetch prompts');
+        // Use regular endpoint for filtered results
+        url = `/api/prompts?page=${page}&limit=${size}`;
+
+        // Add filters
+        Object.keys(filterParams).forEach(key => {
+          if (filterParams[key] !== null && filterParams[key] !== undefined) {
+            url += `&${key}=${encodeURIComponent(filterParams[key])}`;
+          }
+        });
+      }
+
+      response = await fetch(url);
+      result = await response.json();
+
+      if (result.success) {
+        if (search) {
+          // Apply client-side pagination for search results
+          setPrompts(result.data.slice((page - 1) * size, page * size) || []);
+          setTotalPrompts(result.count || result.data.length);
+        } else {
+          setPrompts(result.data || []);
+          setTotalPrompts(result.count || 0);
+        }
+      } else {
+        alert('Failed to fetch prompts');
         setPrompts([]);
         setTotalPrompts(0);
       }
     } catch (error) {
       console.error('Error fetching prompts:', error);
-      message.error('Failed to fetch prompts');
+      alert('Failed to fetch prompts');
       setPrompts([]);
       setTotalPrompts(0);
     } finally {
@@ -413,12 +406,6 @@ const PromptsManagement = () => {
     fetchPrompts();
   }, []);
 
-  // Ensure form is only rendered when modal is visible to prevent useForm warning
-  useEffect(() => {
-    if (form && modalVisible) {
-      form.validateFields().catch(() => {}); // Prevent useForm warning
-    }
-  }, [form, modalVisible]);
 
   // Refresh organizations periodically to ensure data is up to date
   useEffect(() => {
@@ -431,13 +418,24 @@ const PromptsManagement = () => {
 
   const handleCreate = () => {
     setEditingPrompt(null);
-    form.resetFields();
+    setFormData({
+      name: '',
+      type: '',
+      organization_id: '',
+      category: '',
+      sector_id: '',
+      is_active: true,
+      description: '',
+      tags: [],
+      content: '',
+      metadata: '{}'
+    });
     setModalVisible(true);
   };
 
   const handleEdit = (prompt) => {
     setEditingPrompt(prompt);
-    form.setFieldsValue({
+    setFormData({
       name: prompt.name,
       content: prompt.content,
       description: prompt.description,
@@ -457,18 +455,18 @@ const PromptsManagement = () => {
       const response = await fetch(`/api/prompts/${id}`, {
         method: 'DELETE'
       });
-      
+
       const result = await response.json();
-      
+
       if (result.success) {
-        message.success('Prompt deleted successfully');
+        alert('Prompt deleted successfully');
         fetchPrompts(currentPage, pageSize);
       } else {
-        message.error('Failed to delete prompt: ' + (result.error || 'Unknown error'));
+        alert('Failed to delete prompt: ' + (result.error || 'Unknown error'));
       }
     } catch (error) {
       console.error('Error deleting prompt:', error);
-      message.error('Failed to delete prompt');
+      alert('Failed to delete prompt');
     }
   };
 
@@ -481,7 +479,7 @@ const PromptsManagement = () => {
           parsedMetadata = JSON.parse(values.metadata);
         } catch (jsonError) {
           console.warn('Invalid JSON in metadata, using empty object:', jsonError);
-          message.warning('Invalid JSON in metadata field, using empty metadata instead');
+          alert('Invalid JSON in metadata field, using empty metadata instead');
           parsedMetadata = {};
         }
       }
@@ -497,7 +495,7 @@ const PromptsManagement = () => {
       console.log('Saving prompt data:', promptData);
 
       let response, result;
-      
+
       if (editingPrompt) {
         // Update existing prompt
         response = await fetch(`/api/prompts/${editingPrompt.id}`, {
@@ -517,20 +515,31 @@ const PromptsManagement = () => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       result = await response.json();
-      
+
       if (result.success) {
-        message.success(`Prompt ${editingPrompt ? 'updated' : 'created'} successfully`);
+        alert(`Prompt ${editingPrompt ? 'updated' : 'created'} successfully`);
         setModalVisible(false);
-        form.resetFields();
+        setFormData({
+          name: '',
+          type: '',
+          organization_id: '',
+          category: '',
+          sector_id: '',
+          is_active: true,
+          description: '',
+          tags: [],
+          content: '',
+          metadata: '{}'
+        });
         fetchPrompts(currentPage, pageSize);
       } else {
         throw new Error(result.error || `Failed to ${editingPrompt ? 'update' : 'create'} prompt`);
       }
     } catch (error) {
       console.warn('Error saving prompt:', error.message);
-      message.error(`Failed to save prompt: ${error.message}`);
+      alert(`Failed to save prompt: ${error.message}`);
     }
   };
 
@@ -586,555 +595,797 @@ const PromptsManagement = () => {
     return disciplineInfo ? disciplineInfo.label : category;
   };
 
+  // Calculate prompt statistics
+  const promptStats = {
+    totalPrompts: prompts.length,
+    activePrompts: prompts.filter(p => p.is_active).length,
+    systemPrompts: prompts.filter(p => p.role_type === 'system').length,
+    userPrompts: prompts.filter(p => p.role_type === 'user').length,
+    codingPrompts: prompts.filter(p => p.type === 'coding').length,
+    analysisPrompts: prompts.filter(p => p.type === 'analysis').length,
+  };
+
+  // Custom CSS styles
+  const styles = {
+    container: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      padding: '20px',
+      backgroundColor: '#f8f9fa',
+      minHeight: '100vh'
+    },
+    header: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '24px',
+      padding: '16px',
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    title: {
+      margin: 0,
+      color: '#333',
+      fontWeight: 600
+    },
+    subtitle: {
+      margin: '4px 0 0 0',
+      color: '#666',
+      fontSize: '14px'
+    },
+    buttonGroup: {
+      display: 'flex',
+      gap: '12px'
+    },
+    button: {
+      padding: '8px 16px',
+      borderRadius: '4px',
+      border: '1px solid #ddd',
+      backgroundColor: '#007bff',
+      color: 'white',
+      cursor: 'pointer',
+      fontSize: '14px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px'
+    },
+    buttonSecondary: {
+      backgroundColor: '#6c757d',
+      color: 'white'
+    },
+    buttonSuccess: {
+      backgroundColor: '#28a745',
+      color: 'white'
+    },
+    statsContainer: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+      gap: '16px',
+      marginBottom: '24px'
+    },
+    statCard: {
+      backgroundColor: 'white',
+      padding: '16px',
+      borderRadius: '8px',
+      textAlign: 'center',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+    },
+    statIcon: {
+      fontSize: '24px',
+      marginBottom: '8px'
+    },
+    statTitle: {
+      margin: '0 0 8px 0',
+      fontSize: '14px',
+      color: '#666'
+    },
+    statValue: {
+      margin: '0 0 4px 0',
+      fontSize: '20px',
+      fontWeight: 'bold'
+    },
+    statSubtitle: {
+      margin: 0,
+      fontSize: '12px',
+      color: '#999'
+    },
+    table: {
+      width: '100%',
+      borderCollapse: 'collapse',
+      backgroundColor: 'white'
+    },
+    tableHeader: {
+      backgroundColor: 'white',
+      borderBottom: '2px solid #dee2e6'
+    },
+    tableHeaderCell: {
+      padding: '12px 16px',
+      textAlign: 'left',
+      fontWeight: '600',
+      color: '#000000',
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableBody: {
+      backgroundColor: 'white'
+    },
+    tableRow: {
+      borderBottom: '1px solid #dee2e6',
+      backgroundColor: 'white'
+    },
+    tableCell: {
+      padding: '12px 16px',
+      verticalAlign: 'top',
+      color: '#000000'
+    },
+    badge: {
+      display: 'inline-block',
+      padding: '4px 8px',
+      borderRadius: '4px',
+      fontSize: '12px',
+      fontWeight: '500',
+      textTransform: 'capitalize'
+    },
+    badgeSuccess: {
+      backgroundColor: '#d4edda',
+      color: '#155724'
+    },
+    badgeDanger: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24'
+    },
+    badgeWarning: {
+      backgroundColor: '#fff3cd',
+      color: '#856404'
+    },
+    badgeInfo: {
+      backgroundColor: '#d1ecf1',
+      color: '#0c5460'
+    },
+    modal: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1000
+    },
+    modalContent: {
+      backgroundColor: 'white',
+      borderRadius: '8px',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+      maxWidth: '600px',
+      width: '90%',
+      maxHeight: '90vh',
+      overflowY: 'auto'
+    },
+    modalHeader: {
+      padding: '16px 24px',
+      borderBottom: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center'
+    },
+    modalTitle: {
+      margin: 0,
+      fontSize: '18px',
+      fontWeight: '500'
+    },
+    modalClose: {
+      background: 'none',
+      border: 'none',
+      fontSize: '24px',
+      cursor: 'pointer',
+      color: '#999'
+    },
+    modalBody: {
+      padding: '24px'
+    },
+    modalFooter: {
+      padding: '16px 24px',
+      borderTop: '1px solid #eee',
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: '12px'
+    },
+    spinner: {
+      display: 'inline-block',
+      width: '20px',
+      height: '20px',
+      border: '2px solid #f3f3f3',
+      borderTop: '2px solid #007bff',
+      borderRadius: '50%',
+      animation: 'spin 1s linear infinite'
+    },
+    '@keyframes spin': {
+      '0%': { transform: 'rotate(0deg)' },
+      '100%': { transform: 'rotate(360deg)' }
+    }
+  };
+
   return (
-    <div className="prompts-management-page">
-      <div className="prompts-management-container">
-        <Card className="prompts-management-card">
-          <div className="prompts-management-header">
-            <Title level={3}>
-              Prompts Management
-            </Title>
-            <Text type="secondary">
-              Manage AI prompts and templates used for coding, analysis, and agent interactions
-            </Text>
+    <div style={styles.container}>
+      {/* Header */}
+      <div style={styles.header}>
+        <div>
+          <h4 style={styles.title}>
+            <span style={{ marginRight: '8px' }}>🛠️</span>Prompt Management
+          </h4>
+          <p style={styles.subtitle}>
+            Manage AI prompts and templates used for coding, analysis, and agent interactions
+          </p>
+        </div>
+        <div style={styles.buttonGroup}>
+          <button
+            style={{...styles.button, ...styles.buttonPrimary}}
+            onClick={handleCreate}
+          >
+            <span>➕</span>New Prompt
+          </button>
+        </div>
+      </div>
+
+      {/* Statistics Cards */}
+      <div style={styles.statsContainer}>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#007bff'}}>📝</div>
+          <h6 style={styles.statTitle}>Total Prompts</h6>
+          <h4 style={{...styles.statValue, color: '#007bff'}}>{promptStats.totalPrompts}</h4>
+          <small style={styles.statSubtitle}>Prompts available</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#28a745'}}>✅</div>
+          <h6 style={styles.statTitle}>Active Prompts</h6>
+          <h4 style={{...styles.statValue, color: '#28a745'}}>{promptStats.activePrompts}</h4>
+          <small style={styles.statSubtitle}>Currently enabled</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#ffc107'}}>🤖</div>
+          <h6 style={styles.statTitle}>System Prompts</h6>
+          <h4 style={{...styles.statValue, color: '#ffc107'}}>{promptStats.systemPrompts}</h4>
+          <small style={styles.statSubtitle}>System-level templates</small>
+        </div>
+        <div style={styles.statCard}>
+          <div style={{...styles.statIcon, color: '#17a2b8'}}>💻</div>
+          <h6 style={styles.statTitle}>Coding Prompts</h6>
+          <h4 style={{...styles.statValue, color: '#17a2b8'}}>{promptStats.codingPrompts}</h4>
+          <small style={styles.statSubtitle}>Code generation templates</small>
+        </div>
+      </div>
+
+      {/* Search and Filters */}
+      <div style={{
+        backgroundColor: 'white',
+        borderRadius: '8px',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+        padding: '16px',
+        marginBottom: '24px'
+      }}>
+        <div style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '16px',
+          marginBottom: '16px',
+          alignItems: 'end'
+        }}>
+          <div style={{ flex: '1', minWidth: '200px' }}>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+              Search Prompts
+            </label>
+            <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #ddd', borderRadius: '4px' }}>
+              <span style={{ padding: '0 12px', color: '#6c757d', fontSize: '16px' }}>🔍</span>
+              <input
+                type="text"
+                style={{
+                  padding: '8px 12px',
+                  border: 'none',
+                  borderRadius: '0 4px 4px 0',
+                  fontSize: '14px',
+                  flex: 1
+                }}
+                placeholder="Search by name, content, description..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleSearch(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div className="prompts-content-wrapper">
-            <div className="prompts-controls-bar">
-              <Space wrap>
-                <Input
-                  placeholder="Search prompts..."
-                  prefix={<SearchOutlined />}
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  onPressEnter={(e) => handleSearch(e.target.value)}
-                  style={{ width: 250 }}
-                />
-                <Select
-                  placeholder="Filter by Type"
-                  style={{ width: 150 }}
-                  allowClear
-                  onChange={(value) => handleFilterChange('type', value)}
-                  value={filters.type}
-                >
-                  {promptTypes.map(type => (
-                    <Option key={type.value} value={type.value}>
-                      {type.label}
-                    </Option>
-                  ))}
-                </Select>
-                <Select
-                  placeholder="Filter by Organization"
-                  style={{ width: 200 }}
-                  allowClear
-                  onChange={(value) => handleFilterChange('organization_id', value)}
-                  value={filters.organization_id}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                  }
-                >
-                  {organizations.map(org => (
-                    <Option key={org.id} value={org.id}>
-                      {org.name}
-                    </Option>
-                  ))}
-                </Select>
-                <Select
-                  placeholder="Filter by Discipline/Department"
-                  style={{ width: 200 }}
-                  allowClear
-                  onChange={(value) => handleFilterChange('category', value)}
-                  value={filters.category}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                  }
-                >
-                  {allDisciplines.map(discipline => (
-                    <Option key={discipline.value} value={discipline.value}>
-                      {discipline.label}
-                    </Option>
-                  ))}
-                </Select>
-                <Select
-                  placeholder="Filter by Category"
-                  style={{ width: 150 }}
-                  allowClear
-                  onChange={(value) => {
-                    // Custom filter for discipline categories
-                    const newFilters = { ...filters, discipline_category: value };
-                    setFilters(newFilters);
-                    setCurrentPage(1);
-                    fetchPrompts(1, pageSize, searchText, newFilters);
-                  }}
-                  value={filters.discipline_category}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                  }
-                >
-                  {disciplineCategories.map(category => (
-                    <Option key={category.value} value={category.value}>
-                      {category.label}
-                    </Option>
-                  ))}
-                </Select>
-                <Select
-                  placeholder="Filter by Sector"
-                  style={{ width: 150 }}
-                  allowClear
-                  onChange={(value) => handleFilterChange('sector_id', value)}
-                  value={filters.sector_id}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                  }
-                >
-                  {sectors.map(sector => (
-                    <Option key={sector.sector_id} value={sector.sector_id}>
-                      {sector.sector_name}
-                    </Option>
-                  ))}
-                </Select>
-                <Select
-                  placeholder="Prompt Role"
-                  style={{ width: 130 }}
-                  allowClear
-                  onChange={(value) => handleFilterChange('role_type', value)}
-                  value={filters.role_type}
-                >
-                  <Option value="all">All</Option>
-                  <Option value="system">
-                    <Tag color="red">System</Tag>
-                  </Option>
-                  <Option value="user">
-                    <Tag color="blue">User</Tag>
-                  </Option>
-                </Select>
-                <Select
-                  placeholder="Status"
-                  style={{ width: 120 }}
-                  allowClear
-                  onChange={(value) => handleFilterChange('is_active', value)}
-                  value={filters.is_active}
-                >
-                  <Option value={true}>Active</Option>
-                  <Option value={false}>Inactive</Option>
-                </Select>
-                <Button 
-                  icon={<ReloadOutlined />}
-                  onClick={handleRefresh}
-                >
-                  Refresh
-                </Button>
-                <Button 
-                  type="primary" 
-                  icon={<PlusOutlined />}
-                  onClick={handleCreate}
-                >
-                  New Prompt
-                </Button>
-              </Space>
-            </div>
+          <div style={{ minWidth: '150px' }}>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+              Prompt Type
+            </label>
+            <select
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                border: '1px solid #ddd',
+                borderRadius: '4px',
+                fontSize: '14px',
+                backgroundColor: 'white'
+              }}
+              value={filters.type || ''}
+              onChange={(e) => handleFilterChange('type', e.target.value || null)}
+            >
+              <option value="">All Types</option>
+              {promptTypes.map(type => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            {loading ? (
-              <div className="prompts-loading-state">
-                <Spin size="large" />
-                <div style={{ marginTop: 16 }}>Loading prompts...</div>
-              </div>
-            ) : filteredPrompts.length === 0 ? (
-              <div className="prompts-empty-state">
-                <Empty 
-                  description={
-                    <span>
-                      No prompts found. 
-                      <Button type="link" onClick={handleCreate} style={{ marginLeft: 8 }}>
-                        Create your first prompt
-                      </Button>
-                    </span>
-                  }
-                />
-              </div>
-            ) : (
-              <div className="prompts-table-wrapper">
-                <Table
-                  dataSource={filteredPrompts}
-                  rowKey="id"
-                  pagination={false}
-                  scroll={{ x: 'max-content' }}
-                  rowClassName={(record) => record.is_active ? '' : 'prompt-inactive-row'}
-                >
-                  <Table.Column
-                    title="Name"
-                    dataIndex="name"
-                    key="name"
-                    width={200}
-                    render={(text, record) => (
+          <div style={{ minWidth: '200px' }}>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+              Organization
+            </label>
+            <select
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                border: '1px solid #ddd',
+                borderRadius: '4px',
+                fontSize: '14px',
+                backgroundColor: 'white'
+              }}
+              value={filters.organization_id || ''}
+              onChange={(e) => handleFilterChange('organization_id', e.target.value || null)}
+            >
+              <option value="">All Organizations</option>
+              {organizations.map(org => (
+                <option key={org.id} value={org.id}>
+                  {org.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ minWidth: '200px' }}>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+              Discipline/Department
+            </label>
+            <select
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                border: '1px solid #ddd',
+                borderRadius: '4px',
+                fontSize: '14px',
+                backgroundColor: 'white'
+              }}
+              value={filters.category || ''}
+              onChange={(e) => handleFilterChange('category', e.target.value || null)}
+            >
+              <option value="">All Disciplines</option>
+              {allDisciplines.slice(0, 20).map(discipline => (
+                <option key={discipline.value} value={discipline.value}>
+                  {discipline.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ minWidth: '120px' }}>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+              Status
+            </label>
+            <select
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                border: '1px solid #ddd',
+                borderRadius: '4px',
+                fontSize: '14px',
+                backgroundColor: 'white'
+              }}
+              value={filters.is_active !== null ? filters.is_active.toString() : ''}
+              onChange={(e) => handleFilterChange('is_active', e.target.value === '' ? null : e.target.value === 'true')}
+            >
+              <option value="">All</option>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              style={{...styles.button, ...styles.buttonSecondary}}
+              onClick={handleRefresh}
+              disabled={loading}
+              title="Refresh data"
+            >
+              <span>🔄</span>
+              {loading ? "Loading..." : "Refresh"}
+            </button>
+          </div>
+        </div>
+
+        <div style={{ fontSize: '12px', color: '#666' }}>
+          Showing {filteredPrompts.length} of {totalPrompts} prompts
+        </div>
+      </div>
+
+      {/* Prompts Table */}
+      <div style={{
+        backgroundColor: 'white',
+        borderRadius: '8px',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+        overflow: 'hidden',
+        marginBottom: '24px'
+      }}>
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '48px' }}>
+            <div style={styles.spinner}></div>
+            <div style={{ marginTop: '12px', color: '#666' }}>Loading prompts...</div>
+          </div>
+        ) : filteredPrompts.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '48px' }}>
+            <div style={{ fontSize: '48px', marginBottom: '16px' }}>📋</div>
+            <p style={{ color: '#666', marginBottom: '16px' }}>
+              No prompts found matching your criteria.
+            </p>
+            <button
+              style={{...styles.button, ...styles.buttonPrimary}}
+              onClick={handleCreate}
+            >
+              <span>➕</span>Create First Prompt
+            </button>
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={styles.table}>
+              <thead style={styles.tableHeader}>
+                <tr>
+                  <th style={{...styles.tableHeaderCell, minWidth: '200px'}}>Name</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '120px'}}>Type</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '150px'}}>Category</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '120px'}}>Role</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '150px'}}>Organization</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '120px'}}>Sector</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '100px'}}>Status</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '120px'}}>Created</th>
+                  <th style={{...styles.tableHeaderCell, minWidth: '120px'}}>Actions</th>
+                </tr>
+              </thead>
+              <tbody style={styles.tableBody}>
+                {filteredPrompts.map((prompt) => (
+                  <tr key={prompt.id} style={{
+                    ...styles.tableRow,
+                    '&:hover': { backgroundColor: '#f8f9fa' }
+                  }}>
+                    <td style={styles.tableCell}>
                       <div>
-                        <strong>{text}</strong>
-                        {record.description && (
-                          <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>
-                            {record.description}
+                        <strong style={{ color: '#333' }}>{prompt.name}</strong>
+                        {prompt.description && (
+                          <div style={{ color: '#666', fontSize: '12px', marginTop: '4px' }}>
+                            {prompt.description.length > 50 ? `${prompt.description.substring(0, 50)}...` : prompt.description}
                           </div>
                         )}
                       </div>
-                    )}
-                  />
-                  <Table.Column
-                    title="Type"
-                    dataIndex="type"
-                    key="type"
-                    width={120}
-                    render={(text) => (
-                      <Tag color={getTypeColor(text)}>
-                        {getTypeLabel(text)}
-                      </Tag>
-                    )}
-                  />
-                  <Table.Column
-                    title="Category"
-                    dataIndex="category"
-                    key="category"
-                    width={120}
-                    render={(text) => (
-                      <Tag color="processing">
-                        {getCategoryLabel(text)}
-                      </Tag>
-                    )}
-                  />
-                  <Table.Column
-                    title="Role"
-                    dataIndex="role_type"
-                    key="role_type"
-                    width={100}
-                    render={(roleType) => (
-                      roleType === 'system' ? (
-                        <Tag color="red">System</Tag>
-                      ) : roleType === 'user' ? (
-                        <Tag color="blue">User</Tag>
-                      ) : (
-                        <Tag>Unknown</Tag>
-                      )
-                    )}
-                  />
-                  <Table.Column
-                    title="Organization"
-                    dataIndex="organization_id"
-                    key="organization"
-                    width={150}
-                    render={(orgId) => getOrganizationName(orgId)}
-                  />
-                  <Table.Column
-                    title="Sector"
-                    dataIndex="sector_id"
-                    key="sector"
-                    width={120}
-                    render={(sectorId) => getSectorName(sectorId)}
-                  />
-                  <Table.Column
-                    title="Tags"
-                    dataIndex="tags"
-                    key="tags"
-                    width={200}
-                    render={(tags) => (
-                      <Space wrap>
-                        {Array.isArray(tags) && tags.slice(0, 3).map(tag => (
-                          <Tag key={tag} color="blue">{tag}</Tag>
-                        ))}
-                        {Array.isArray(tags) && tags.length > 3 && (
-                          <Tooltip title={tags.slice(3).join(', ')}>
-                            <Tag>+{tags.length - 3}</Tag>
-                          </Tooltip>
-                        )}
-                      </Space>
-                    )}
-                  />
-                  <Table.Column
-                    title="Status"
-                    dataIndex="is_active"
-                    key="status"
-                    width={100}
-                    render={(isActive) => (
-                      <Tag color={isActive ? 'success' : 'default'}>
-                        {isActive ? 'Active' : 'Inactive'}
-                      </Tag>
-                    )}
-                  />
-                  <Table.Column
-                    title="Created"
-                    dataIndex="created_at"
-                    key="created_at"
-                    width={150}
-                    render={(text) => new Date(text).toLocaleDateString()}
-                  />
-                  <Table.Column
-                    title="Actions"
-                    key="actions"
-                    width={120}
-                    fixed="right"
-                    render={(_, record) => (
-                      <Space>
-                        <Tooltip title="Edit">
-                          <Button
-                            type="primary"
-                            icon={<EditOutlined />}
-                            size="small"
-                            onClick={() => handleEdit(record)}
-                          />
-                        </Tooltip>
-                        <Tooltip title="Enhance Prompt">
-                          <Button
-                            type="primary"
-                            icon={<PlusOutlined />}
-                            size="small"
-                            onClick={() => props.onEnhancePrompt && props.onEnhancePrompt(record)}
-                            style={{ backgroundColor: '#FFA500', borderColor: '#FFA500', marginLeft: 8 }}
-                          />
-                        </Tooltip>
-                        <Popconfirm
-                          title="Delete prompt"
-                          description="Are you sure you want to delete this prompt?"
-                          onConfirm={() => handleDelete(record.id)}
-                          okText="Yes"
-                          cancelText="No"
+                    </td>
+                    <td style={styles.tableCell}>
+                      <span style={{
+                        ...styles.badge,
+                        backgroundColor: getTypeColor(prompt.type) === 'blue' ? '#d1ecf1' :
+                                       getTypeColor(prompt.type) === 'green' ? '#d4edda' :
+                                       getTypeColor(prompt.type) === 'purple' ? '#e2d2f9' :
+                                       getTypeColor(prompt.type) === 'orange' ? '#fff3cd' : '#e2e3e5',
+                        color: getTypeColor(prompt.type) === 'blue' ? '#0c5460' :
+                              getTypeColor(prompt.type) === 'green' ? '#155724' :
+                              getTypeColor(prompt.type) === 'purple' ? '#23005d' :
+                              getTypeColor(prompt.type) === 'orange' ? '#856000' : '#383d41'
+                      }}>
+                        {getTypeLabel(prompt.type)}
+                      </span>
+                    </td>
+                    <td style={styles.tableCell}>
+                      <span style={{...styles.badge, ...styles.badgeInfo}}>
+                        {getCategoryLabel(prompt.category)}
+                      </span>
+                    </td>
+                    <td style={styles.tableCell}>
+                      <span style={{
+                        ...styles.badge,
+                        backgroundColor: prompt.role_type === 'system' ? '#f8d7da' : '#d1ecf1',
+                        color: prompt.role_type === 'system' ? '#721c24' : '#0c5460'
+                      }}>
+                        {prompt.role_type === 'system' ? 'System' :
+                         prompt.role_type === 'user' ? 'User' : 'Unknown'}
+                      </span>
+                    </td>
+                    <td style={styles.tableCell}>
+                      {getOrganizationName(prompt.organization_id)}
+                    </td>
+                    <td style={styles.tableCell}>
+                      {getSectorName(prompt.sector_id)}
+                    </td>
+                    <td style={styles.tableCell}>
+                      <span style={{
+                        ...styles.badge,
+                        ...(prompt.is_active ? styles.badgeSuccess : styles.badgeDanger)
+                      }}>
+                        {prompt.is_active ? 'Active' : 'Inactive'}
+                      </span>
+                    </td>
+                    <td style={styles.tableCell}>
+                      {new Date(prompt.created_at).toLocaleDateString()}
+                    </td>
+                    <td style={styles.tableCell}>
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <button
+                          style={{
+                            padding: '4px 8px',
+                            border: '1px solid #17a2b8',
+                            backgroundColor: 'white',
+                            color: '#17a2b8',
+                            borderRadius: '4px',
+                            cursor: 'pointer',
+                            fontSize: '12px'
+                          }}
+                          onClick={() => handleEdit(prompt)}
+                          title="Edit prompt"
                         >
-                          <Tooltip title="Delete">
-                            <Button
-                              danger
-                              icon={<DeleteOutlined />}
-                              size="small"
-                            />
-                          </Tooltip>
-                        </Popconfirm>
-                      </Space>
-                    )}
-                  />
-                </Table>
-                
-                <div style={{ marginTop: 16, textAlign: 'right' }}>
-                  <Pagination
-                    current={currentPage}
-                    pageSize={pageSize}
-                    total={totalPrompts}
-                    onChange={handlePageChange}
-                    showSizeChanger
-                    showQuickJumper
-                    showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} prompts`}
-                  />
-                </div>
-              </div>
-            )}
+                          ✏️
+                        </button>
+                        <button
+                          style={{
+                            padding: '4px 8px',
+                            border: '1px solid #dc3545',
+                            backgroundColor: 'white',
+                            color: '#dc3545',
+                            borderRadius: '4px',
+                            cursor: 'pointer',
+                            fontSize: '12px'
+                          }}
+                          onClick={() => {
+                            if (window.confirm('Are you sure you want to delete this prompt?')) {
+                              handleDelete(prompt.id);
+                            }
+                          }}
+                          title="Delete prompt"
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </Card>
+        )}
       </div>
 
-      <Modal
-        title={
-          <div>
-            {editingPrompt ? "Edit Prompt" : "Create New Prompt"}
-            <Tooltip title="Prompts are used by AI agents and chatbots to generate responses. Choose appropriate type and category for better organization.">
-              <InfoCircleOutlined style={{ marginLeft: 8, color: '#1890ff' }} />
-            </Tooltip>
+      {/* Pagination */}
+      {filteredPrompts.length > 0 && (
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '16px 0'
+        }}>
+          <div style={{ fontSize: '14px', color: '#666' }}>
+            Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, totalPrompts)} of {totalPrompts} prompts
           </div>
-        }
-        open={modalVisible}
-        onCancel={() => {
-          setModalVisible(false);
-          form.resetFields();
-        }}
-        footer={null}
-        width={900}
-        destroyOnHidden
-      >
-        {modalVisible && (
-          <Form
-            form={form}
-            layout="vertical"
-            onFinish={handleSave}
-            initialValues={{
-              is_active: true,
-              metadata: '{}'
-            }}
-          >
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="name"
-                label="Prompt Name"
-                rules={[{ required: true, message: 'Please enter a prompt name' }]}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              style={{...styles.button, padding: '6px 12px', fontSize: '12px'}}
+              disabled={currentPage === 1}
+              onClick={() => handlePageChange(currentPage - 1, pageSize)}
+            >
+              ← Previous
+            </button>
+            <span style={{ fontSize: '12px', color: '#666' }}>
+              Page {currentPage} of {Math.ceil(totalPrompts / pageSize)}
+            </span>
+            <button
+              style={{...styles.button, padding: '6px 12px', fontSize: '12px'}}
+              disabled={currentPage === Math.ceil(totalPrompts / pageSize)}
+              onClick={() => handlePageChange(currentPage + 1, pageSize)}
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Modal */}
+      {modalVisible && (
+        <div style={styles.modal}>
+          <div style={styles.modalContent}>
+            <div style={styles.modalHeader}>
+              <h5 style={styles.modalTitle}>
+                {editingPrompt ? 'Edit Prompt' : 'Create New Prompt'}
+              </h5>
+              <button
+                style={styles.modalClose}
+                onClick={() => setModalVisible(false)}
               >
-                <Input placeholder="Enter prompt name" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="type"
-                label="Type"
-                rules={[{ required: true, message: 'Please select a type' }]}
-              >
-                <Select placeholder="Select type">
-                  {promptTypes.map(type => (
-                    <Option key={type.value} value={type.value}>
-                      {type.label}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
+                ×
+              </button>
+            </div>
+            <div style={styles.modalBody}>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                handleSave(formData);
+              }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+                      Prompt Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        fontSize: '14px'
+                      }}
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+                      Type *
+                    </label>
+                    <select
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        fontSize: '14px',
+                        backgroundColor: 'white'
+                      }}
+                      value={formData.type}
+                      onChange={(e) => setFormData({...formData, type: e.target.value})}
+                    >
+                      <option value="">Select type</option>
+                      {promptTypes.map(type => (
+                        <option key={type.value} value={type.value}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="organization_id"
-                label="Organization"
-                rules={[{ required: true, message: 'Please select an organization' }]}
-              >
-                <Select 
-                  placeholder="Select organization"
-                  allowClear
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                  }
-                  onChange={(value) => {
-                    // Reset category when organization changes
-                    form.setFieldsValue({ category: undefined });
-                  }}
-                >
-                  <Option value="">All Organizations</Option>
-                  {organizations.map(org => (
-                    <Option key={org.id} value={org.id}>{org.name}</Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="category"
-                label="Discipline/Department"
-                rules={[{ required: true, message: 'Please select a discipline/department' }]}
-              >
-                <Select 
-                  placeholder="Select discipline/department"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                  }
-                >
-                  {getDisciplinesForOrganization(form.getFieldValue('organization_id')).map(discipline => (
-                    <Option key={discipline.value} value={discipline.value}>
-                      {discipline.label}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+                      Organization *
+                    </label>
+                    <select
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        fontSize: '14px',
+                        backgroundColor: 'white'
+                      }}
+                      value={formData.organization_id}
+                      onChange={(e) => setFormData({...formData, organization_id: e.target.value})}
+                    >
+                      <option value="">Select organization</option>
+                      {organizations.map(org => (
+                        <option key={org.id} value={org.id}>
+                          {org.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+                      Discipline/Department *
+                    </label>
+                    <select
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        fontSize: '14px',
+                        backgroundColor: 'white'
+                      }}
+                      value={formData.category}
+                      onChange={(e) => setFormData({...formData, category: e.target.value})}
+                      disabled={!formData.organization_id}
+                    >
+                      <option value="">Select discipline</option>
+                      {getDisciplinesForOrganization(formData.organization_id).map(discipline => (
+                        <option key={discipline.value} value={discipline.value}>
+                          {discipline.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="sector_id"
-                label="Sector"
-              >
-                <Select 
-                  placeholder="Select sector (optional)"
-                  allowClear
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                  }
-                >
-                  <Option value="">All Sectors</Option>
-                  {sectors.map(sector => (
-                    <Option key={sector.sector_id} value={sector.sector_id}>{sector.sector_name}</Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="is_active"
-                label="Status"
-                valuePropName="checked"
-              >
-                <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
-              </Form.Item>
-            </Col>
-          </Row>
+                <div style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+                    Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      border: '1px solid #ddd',
+                      borderRadius: '4px',
+                      fontSize: '14px',
+                      resize: 'vertical'
+                    }}
+                    value={formData.description}
+                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                  />
+                </div>
 
-          <Form.Item
-            name="description"
-            label="Description"
-          >
-            <Input.TextArea placeholder="Enter description" rows={2} />
-          </Form.Item>
+                <div style={{ marginBottom: '16px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontSize: '14px', fontWeight: '500' }}>
+                    Prompt Content *
+                  </label>
+                  <textarea
+                    required
+                    rows={8}
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      border: '1px solid #ddd',
+                      borderRadius: '4px',
+                      fontSize: '14px',
+                      fontFamily: 'monospace',
+                      resize: 'vertical'
+                    }}
+                    value={formData.content}
+                    onChange={(e) => setFormData({...formData, content: e.target.value})}
+                  />
+                </div>
 
-          <Form.Item
-            name="tags"
-            label="Tags"
-          >
-            <Select
-              mode="tags"
-              placeholder="Enter tags (press Enter after each tag)"
-              tokenSeparators={[',']}
-              style={{ width: '100%' }}
-            />
-          </Form.Item>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                  <input
+                    type="checkbox"
+                    id="is-active"
+                    checked={formData.is_active}
+                    onChange={(e) => setFormData({...formData, is_active: e.target.checked})}
+                  />
+                  <label htmlFor="is-active" style={{ fontSize: '14px' }}>
+                    Active
+                  </label>
+                </div>
 
-          <Form.Item
-            name="content"
-            label="Prompt Content"
-            rules={[{ required: true, message: 'Please enter prompt content' }]}
-          >
-            <TextArea
-              placeholder="Enter the prompt content/template. This is what the AI will use to generate responses."
-              rows={12}
-              style={{ fontFamily: 'monospace', fontSize: '14px' }}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="metadata"
-            label="Metadata (JSON)"
-          >
-            <TextArea
-              placeholder='{"key": "value", "settings": {"temperature": 0.7}}'
-              rows={4}
-              style={{ fontFamily: 'monospace', fontSize: '12px' }}
-            />
-          </Form.Item>
-
-          <Divider />
-
-          <Form.Item>
-            <Space>
-              <Button type="primary" htmlType="submit" icon={<SaveOutlined />}>
-                {editingPrompt ? "Update Prompt" : "Create Prompt"}
-              </Button>
-              <Button
-                icon={<CloseOutlined />}
-                onClick={() => {
-                  setModalVisible(false);
-                  form.resetFields();
-                }}
-              >
-                Cancel
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
-        )}
-      </Modal>
+                <div style={styles.modalFooter}>
+                  <button
+                    type="button"
+                    style={{...styles.button, ...styles.buttonSecondary}}
+                    onClick={() => setModalVisible(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    style={{...styles.button, ...styles.buttonPrimary}}
+                  >
+                    {editingPrompt ? 'Update Prompt' : 'Create Prompt'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

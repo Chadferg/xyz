@@ -1,5 +1,5 @@
 import React from 'react';
-import Modal from '@components/modal/Modal';
+import Modal from '@components/modal/components/00170-Modal';
 import LegalAgent from './00435-03-legal-agent';
 
 const LegalAgentModal = ({ isOpen, onClose, contractId, documentContext }) => {

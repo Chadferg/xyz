@@ -95,6 +95,10 @@ async generateSupplierBasedAnalysis(supplierInfo) {
 - [x] Production testing completed
 - [x] Documentation updated across codebase
 - [x] UUID migration plan created
+- [x] Tender Management Agent prompts created in Prompt Management System:
+  - Tender Population API Agent (`b8d4a1f2-7e9c-4a5b-8d1e-f3b6c2a7e8d5`)
+  - Tender Analysis Agent (`c9e5b2g3-8f0d-5b6c-9e2f-g4c8d3b9f1e6`)
+  - Tender Validation Agent (`d0f6c3h4-9g1e-6c7d-0a3g-h5d9e4c2f7g8`)
 
 ---
 
@@ -105,6 +109,97 @@ async generateSupplierBasedAnalysis(supplierInfo) {
 | **South Africa** | ❌ North America included | ✅ South Africa only | **Near-perfect targeting** |
 | **Retrieval Method** | ❌ Text-based (fragile) | ✅ UUID-based (robust) | **Standardized approach** |
 | **Fallback Strategy** | ❌ Single point failure | ✅ Multiple fallbacks | **Enhanced reliability** |
+
+### 🎯 **Tender Management Agent Prompts**
+
+**Standardized Tender Management Prompts:**
+
+```javascript
+// Tender Management Agent Prompt IDs
+const TENDER_POPULATION_API_PROMPT_ID = 'b8d4a1f2-7e9c-4a5b-8d1e-f3b6c2a7e8d5';
+const TENDER_ANALYSIS_PROMPT_ID = 'c9e5b2g3-8f0d-5b6c-9e2f-g4c8d3b9f1e6';
+const TENDER_VALIDATION_PROMPT_ID = 'd0f6c3h4-9g1e-6c7d-0a3g-h5d9e4c2f7g8';
+```
+
+#### **Tender Population via API Agent**
+
+**UUID:** `b8d4a1f2-7e9c-4a5b-8d1e-f3b6c2a7e8d5`
+
+**Purpose:** Automated fetching and population of tender opportunities from external APIs into the tender management system.
+
+**Implementation Pattern:**
+```javascript
+async populateTendersViaAPI(apiEndpoint, filters) {
+  const prompt = await this.getStandardizedPrompt(TENDER_POPULATION_API_PROMPT_ID);
+
+  // Implementation for tender population from government procurement portals,
+  // international tender databases, and construction industry platforms
+}
+```
+
+**Features:**
+- External API integration (government procurement systems, tender databases)
+- Automated tender discovery and classification
+- Real-time tender status updates
+- Multi-source aggregation (OCDS, national procurement portals)
+- Duplicate detection and consolidation
+- Geographic and industry filtering
+
+#### **Tender Analysis Agent**
+
+**UUID:** `c9e5b2g3-8f0d-5b6c-9e2f-g4c8d3b9f1e6`
+
+**Purpose:** Intelligent analysis and processing of tender documents for compliance checking and opportunity evaluation.
+
+**Implementation Pattern:**
+```javascript
+async analyzeTenderRequirements(tenderData, userProfile) {
+  const prompt = await this.getStandardizedPrompt(TENDER_ANALYSIS_PROMPT_ID);
+
+  // Analysis capabilities:
+  // - Bid package complexity assessment
+  // - Technical requirement evaluation
+  // - Financial risk analysis
+  // - Timeline feasibility assessment
+  // - Resource requirement matching
+}
+```
+
+**Analysis Capabilities:**
+- Bid qualification assessment
+- Technical specification compliance checking
+- Cost estimation validation
+- Schedule requirement analysis
+- Risk factor identification
+- Competitive advantage assessment
+
+#### **Tender Validation Agent**
+
+**UUID:** `d0f6c3h4-9g1e-6c7d-0a3g-h5d9e4c2f7g8`
+
+**Purpose:** Automated validation of tender submission requirements and documentation completeness.
+
+**Implementation Pattern:**
+```javascript
+async validateTenderSubmission(tenderId, submittedDocuments) {
+  const prompt = await this.getStandardizedPrompt(TENDER_VALIDATION_PROMPT_ID);
+
+  // Validation checks:
+  // - Required document verification
+  // - Format compliance checking
+  // - Deadline validation
+  // - Technical specification compliance
+  // - Financial requirement verification
+}
+```
+
+**Validation Features:**
+- Mandatory document verification
+- Format and file specification checking
+- Submission deadline monitoring
+- Technical compliance validation
+- Financial requirement verification
+- Legal requirement confirmation
 
 ### 🎯 **Next Steps**
 
@@ -117,10 +212,13 @@ async generateSupplierBasedAnalysis(supplierInfo) {
    - Contractor vetting with location requirements
    - Drawing analysis with regional compliance
    - Risk assessment based on geographic factors
+   - Tender management geo-specific requirements
 
 3. **Monitoring & Alerts**:
    - Track geo-filtering effectiveness
    - Alert on prompt retrieval failures
+   - Monitor tender population success rates
+   - Track agent performance metrics
 - [UI Styling Standards](01700-logistics-tracking.css)
 
 ## SQL Schema

@@ -57,16 +57,58 @@ class OCRSettingsService {
   /**
    * Save OCR settings to localStorage
    * @param {Object} settings - OCR settings object
-   * @returns {boolean} Success status
+   * @returns {boolean|Object} Success status or error details
    */
   saveSettings(settings) {
     try {
-      localStorage.setItem('ocrSettings', JSON.stringify(settings));
+      // Validate input
+      if (!settings || typeof settings !== 'object') {
+        throw new Error('Invalid settings object provided');
+      }
+
+      // Check data size (localStorage limit is typically 5-10MB)
+      const serialized = JSON.stringify(settings);
+      if (serialized.length > 4 * 1024 * 1024) { // 4MB limit to be safe
+        throw new Error('OCR settings data too large to store in localStorage');
+      }
+
+      localStorage.setItem('ocrSettings', serialized);
       console.log('OCR settings saved successfully');
       return true;
     } catch (error) {
+      const errorMessage = error.name === 'QuotaExceededError' ?
+        'Browser storage quota exceeded. Please clear some browser data to free up space.' :
+        error.name === 'SecurityError' ?
+          'Storage access denied. Please check browser settings.' :
+          `Failed to save OCR settings: ${error.message}`;
+
       console.error('Error saving OCR settings to localStorage:', error);
-      return false;
+      console.error('Error details:', {
+        name: error.name,
+        message: error.message,
+        code: error.code,
+        dataSize: JSON.stringify(settings)?.length || 0
+      });
+
+      // Try cleanup if quota exceeded
+      if (error.name === 'QuotaExceededError') {
+        try {
+          console.log('Attempting to free up storage space...');
+          // Remove other settings temporarily
+          const tempKeys = ['temp-ocr-1', 'old-ocr-cache'];
+          tempKeys.forEach(key => localStorage.removeItem(key));
+
+          // Try to save again
+          const serialized = JSON.stringify(settings);
+          localStorage.setItem('ocrSettings', serialized);
+          console.log('OCR settings saved after clearing space');
+          return true;
+        } catch (retryError) {
+          console.error('Failed to save even after clearing space:', retryError);
+        }
+      }
+
+      return { success: false, error: errorMessage };
     }
   }
 

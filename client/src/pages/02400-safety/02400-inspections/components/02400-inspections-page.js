@@ -1,17 +1,10 @@
 import React, { useState, useEffect } from "react";
 import {
-  Card,
-  Button,
-  Alert,
   Row,
   Col,
-  Badge,
-  Spinner,
-  Modal,
   Form,
-  Accordion,
-  Table,
   InputGroup,
+  Spinner,
 } from "react-bootstrap";
 import { AccordionComponent } from "@modules/accordion/00200-accordion-component.js";
 import { AccordionProvider } from "@modules/accordion/context/00200-accordion-context.js";
@@ -20,8 +13,7 @@ import "../css/02400-inspections.css";
 
 const InspectionsPage = () => {
   const [currentState, setCurrentState] = useState(null);
-  const [isButtonContainerVisible, setIsButtonContainerVisible] =
-    useState(false);
+  const [isButtonContainerVisible, setIsButtonContainerVisible] = useState(false);
   const [isSettingsInitialized, setIsSettingsInitialized] = useState(false);
   const [inspections, setInspections] = useState([]);
   const [selectedInspection, setSelectedInspection] = useState(null);
@@ -33,15 +25,12 @@ const InspectionsPage = () => {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [facilityFilter, setFacilityFilter] = useState("all");
 
-  // Effect to set page title and initialize settings
   useEffect(() => {
     console.log("[InspectionsPage] Component mounting - setting title and initializing settings");
     document.title = "Safety Inspections";
-    
-    // Set page name for Accordion system
+
     window.pageName = "02400-inspections-page";
 
-    // Initialize settings manager
     const initSettings = async () => {
       try {
         console.log("[InspectionsPage] Initializing settings manager...");
@@ -56,10 +45,7 @@ const InspectionsPage = () => {
           await settingsManager.applySettings();
           console.log("[InspectionsPage] Settings applied successfully");
         } catch (applyError) {
-          console.warn(
-            "[InspectionsPage] Could not apply settings, using defaults:",
-            applyError
-          );
+          console.warn("[InspectionsPage] Could not apply settings, using defaults:", applyError);
         }
         setIsSettingsInitialized(true);
       } catch (err) {
@@ -74,21 +60,17 @@ const InspectionsPage = () => {
 
     initSettings();
 
-    // Reset state when component mounts (ensures clean state on navigation)
     setCurrentState(null);
     setIsButtonContainerVisible(false);
 
-    // Load mock inspection data
     loadMockInspectionData();
 
-    // Cleanup function to reset page name when component unmounts
     return () => {
       console.log("[InspectionsPage] Component unmounting");
       window.pageName = null;
     };
   }, []);
 
-  // Effect for button visibility animation
   useEffect(() => {
     setIsButtonContainerVisible(false);
     const timer = setTimeout(() => {
@@ -98,7 +80,7 @@ const InspectionsPage = () => {
   }, [currentState]);
 
   const loadMockInspectionData = () => {
-    // Mock inspection data
+    console.log("[InspectionsPage] Refresh button clicked - reloading data");
     const mockInspections = [
       {
         id: "INS-001",
@@ -181,6 +163,7 @@ const InspectionsPage = () => {
   };
 
   const handleViewDetails = (inspection) => {
+    console.log("[InspectionsPage] View Details clicked for inspection:", inspection.id);
     setSelectedInspection(inspection);
     setIsModalOpen(true);
   };
@@ -196,18 +179,20 @@ const InspectionsPage = () => {
   };
 
   const handleAddNew = () => {
+    console.log("[InspectionsPage] New Inspection button clicked");
     setSelectedInspection(null);
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
+    console.log("[InspectionsPage] Modal close button clicked");
     setIsModalOpen(false);
     setSelectedInspection(null);
   };
 
   const handleSaveInspection = (inspectionData) => {
+    console.log("[InspectionsPage] Save Inspection button clicked", { selectedInspection, inspectionData });
     if (selectedInspection) {
-      // Update existing inspection
       setInspections((prev) =>
         prev.map((inspection) =>
           inspection.id === selectedInspection.id
@@ -216,7 +201,6 @@ const InspectionsPage = () => {
         )
       );
     } else {
-      // Add new inspection
       const newInspection = {
         id: `INS-${String(inspections.length + 1).padStart(3, "0")}`,
         ...inspectionData,
@@ -228,7 +212,6 @@ const InspectionsPage = () => {
     handleCloseModal();
   };
 
-  // Filter and sort inspections
   const filteredAndSortedInspections = inspections
     .filter((inspection) => {
       const matchesSearch =
@@ -258,7 +241,6 @@ const InspectionsPage = () => {
     })
     .sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  // Calculate statistics
   const stats = {
     totalInspections: inspections.length,
     completed: inspections.filter((i) => i.status === "Completed").length,
@@ -267,11 +249,10 @@ const InspectionsPage = () => {
     highPriority: inspections.filter((i) => i.priority === "High").length,
   };
 
-  // Get unique facilities for filter
   const facilities = [...new Set(inspections.map((i) => i.facility))];
 
-  // Logout handler using the global function (assuming it's available)
   const handleLogout = () => {
+    console.log("[InspectionsPage] Logout button clicked");
     if (window.handleLogout) {
       window.handleLogout();
     } else {
@@ -295,55 +276,122 @@ const InspectionsPage = () => {
     );
   }
 
+  console.log("🔥 INSPECTIONS PAGE RENDERING WITH EXTERNAL STYLES");
+  console.log("Current component state:", { isSettingsInitialized, inspections: inspections.length });
+
   return (
     <div className="inspections-container">
-      {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4 p-4 inspections-header">
-        <div>
+      {/* HEADER - WHITE BACKGROUND WITH ORANGE BORDER */}
+      <div
+        className=""
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "24px",
+          padding: "24px",
+          backgroundColor: "white !important",
+          border: "3px solid orange !important",
+          borderRadius: "8px",
+          color: "black !important"
+        }}
+      >
+        <div style={{ color: "black !important" }}>
           <h4
-            className="mb-0"
+            className=""
             style={{
-              color: "var(--text-color)",
-              fontWeight: "600",
+              color: "black !important",
+              fontWeight: "600 !important",
+              fontSize: "1.8em !important",
+              margin: "0 0 8px 0 !important",
+              backgroundColor: "white !important",
+              padding: "4px 8px !important",
+              display: "inline-block !important",
+              borderRadius: "4px !important"
             }}
           >
-            <i className="bi bi-clipboard-check me-2"></i>Safety Inspections
+            <i className="bi bi-clipboard-check"
+               style={{
+                 color: "black !important",
+                 marginRight: "8px"
+               }}
+            ></i>
+            <span style={{
+              color: "black !important",
+              backgroundColor: "rgba(255,255,255,0.8) !important",
+              padding: "2px 4px !important",
+              borderRadius: "3px !important"
+            }}>
+              Safety Inspections
+            </span>
           </h4>
-          <p className="mb-0 text-muted small">
+          <p className=""
+            style={{
+              color: "black !important",
+              fontSize: "0.875rem !important",
+              backgroundColor: "white !important",
+              padding: "2px 4px !important",
+              display: "inline-block !important",
+              borderRadius: "3px !important"
+            }}>
             Comprehensive safety inspection management and tracking system
           </p>
         </div>
-        <div className="d-flex gap-3">
-          <Button
-            variant="primary"
+
+        <div
+          className="d-flex gap-3"
+          style={{
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap"
+          }}
+        >
+          <button
+            style={{
+              padding: "8px 16px",
+              backgroundColor: "#007bff",
+              color: "white",
+              border: "1px solid #007bff",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontWeight: "500",
+              fontSize: "14px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              textDecoration: "none"
+            }}
             title="Add new inspection"
             onClick={handleAddNew}
           >
-            <i className="bi bi-plus-circle me-2"></i>New Inspection
-          </Button>
-          <Button
-            variant="outline-primary"
+            <i className="bi bi-plus-circle"></i>
+            New Inspection
+          </button>
+
+          <button
+            style={{
+              padding: "8px 16px",
+              backgroundColor: "white",
+              color: "#007bff",
+              border: "1px solid #007bff",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontWeight: "500",
+              fontSize: "14px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              textDecoration: "none"
+            }}
             title="Refresh inspection list"
             onClick={loadMockInspectionData}
             disabled={isLoading}
           >
-            <i className="bi bi-arrow-clockwise me-2"></i>
+            <i className="bi bi-arrow-clockwise"></i>
             {isLoading ? "Refreshing..." : "Refresh"}
-          </Button>
+          </button>
         </div>
       </div>
-
-      {/* Status Messages */}
-      {error && (
-        <Alert
-          variant="danger"
-          dismissible
-          onClose={() => setError(null)}
-          className="mb-4"
-        >
-          {error}
-        </Alert>
-      )}
 
       {/* Statistics Cards */}
       <Row className="g-4 mb-4">
@@ -384,25 +432,31 @@ const InspectionsPage = () => {
       {/* Search and Filters */}
       <div className="settings-card p-3 mb-4">
         <Row className="g-3 align-items-end">
-          <Col md={3}>
-            <Form.Label>Search Inspections</Form.Label>
+          <Col md={6}>
+            <Form.Label>Find Inspections:</Form.Label>
             <InputGroup>
               <InputGroup.Text>
                 <i className="bi bi-search"></i>
               </InputGroup.Text>
               <Form.Control
                 type="text"
-                placeholder="Search by ID, facility, inspector..."
+                placeholder="Search by ID, facility, or inspector..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  console.log("[InspectionsPage] Search term changed:", e.target.value);
+                  setSearchTerm(e.target.value);
+                }}
               />
             </InputGroup>
           </Col>
-          <Col md={2}>
-            <Form.Label>Status</Form.Label>
+          <Col md={3}>
+            <Form.Label>Status:</Form.Label>
             <Form.Select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                console.log("[InspectionsPage] Status filter changed:", e.target.value);
+                setStatusFilter(e.target.value);
+              }}
             >
               <option value="all">All Statuses</option>
               <option value="completed">Completed</option>
@@ -410,37 +464,20 @@ const InspectionsPage = () => {
               <option value="pending">Pending</option>
             </Form.Select>
           </Col>
-          <Col md={2}>
-            <Form.Label>Priority</Form.Label>
-            <Form.Select
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-            >
-              <option value="all">All Priorities</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </Form.Select>
-          </Col>
           <Col md={3}>
-            <Form.Label>Facility</Form.Label>
-            <Form.Select
-              value={facilityFilter}
-              onChange={(e) => setFacilityFilter(e.target.value)}
-            >
-              <option value="all">All Facilities</option>
-              {facilities.map((facility, index) => (
-                <option key={index} value={facility.toLowerCase()}>
-                  {facility}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-          <Col md={2}>
-            <Button
-              variant="outline-secondary"
-              className="w-100"
+            <button
+              style={{
+                padding: "8px 16px",
+                backgroundColor: "white",
+                color: "#6c757d",
+                border: "1px solid #6c757d",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontWeight: "500",
+                fontSize: "14px"
+              }}
               onClick={() => {
+                console.log("[InspectionsPage] Clear Filters button clicked");
                 setSearchTerm("");
                 setStatusFilter("all");
                 setPriorityFilter("all");
@@ -448,18 +485,17 @@ const InspectionsPage = () => {
               }}
             >
               Clear Filters
-            </Button>
+            </button>
           </Col>
         </Row>
-        <div className="mt-2 d-flex justify-content-between align-items-center">
+        <div className="mt-2">
           <small className="text-muted">
-            Showing {filteredAndSortedInspections.length} of{" "}
-            {inspections.length} inspections
+            Showing {filteredAndSortedInspections.length} of {inspections.length} inspections
           </small>
         </div>
       </div>
 
-      {/* Inspections Table */}
+      {/* Inspection Table */}
       <div className="settings-card mb-4">
         <div className="p-3 border-bottom">
           <h5 className="mb-0">
@@ -475,12 +511,26 @@ const InspectionsPage = () => {
             ) : filteredAndSortedInspections.length === 0 ? (
               <div className="text-center py-4">
                 <i className="bi bi-clipboard-check fs-1 text-muted mb-3 d-block"></i>
-                <p className="text-muted">
-                  No inspections found matching your criteria.
-                </p>
-                <Button variant="primary" onClick={handleAddNew}>
-                  <i className="bi bi-plus-circle me-2"></i>Add First Inspection
-                </Button>
+                <p className="text-muted">No inspections found matching your criteria.</p>
+                <button
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#007bff",
+                    color: "white",
+                    border: "1px solid #007bff",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    fontWeight: "500",
+                    fontSize: "14px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px"
+                  }}
+                  onClick={handleAddNew}
+                >
+                  <i className="bi bi-plus-circle"></i>
+                  Add First Inspection
+                </button>
               </div>
             ) : (
               <div className="table-responsive">
@@ -543,14 +593,7 @@ const InspectionsPage = () => {
                               onClick={() => handleViewDetails(inspection)}
                               title="View details"
                             >
-                              <i className="bi bi-eye"></i>
-                            </button>
-                            <button
-                              className="action-btn edit-btn"
-                              onClick={() => handleViewDetails(inspection)}
-                              title="Edit inspection"
-                            >
-                              <i className="bi bi-pencil"></i>
+                              View
                             </button>
                           </div>
                         </td>
@@ -563,7 +606,6 @@ const InspectionsPage = () => {
         </div>
       </div>
 
-      {/* Accordion Integration */}
       {isSettingsInitialized ? (
         <AccordionProvider>
           <AccordionComponent settingsManager={settingsManager} />
@@ -572,173 +614,35 @@ const InspectionsPage = () => {
         <p>Loading Accordion...</p>
       )}
 
-      {/* Logout Button */}
-      <button
-        id="logout-button"
-        onClick={handleLogout}
-        className="logout-button"
-      >
-        <svg
-          className="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
+      <button id="logout-button" onClick={handleLogout} className="logout-button">
+        <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       </button>
 
-      {/* Inspection Modal */}
       {isModalOpen && (
-        <InspectionModal
-          inspection={selectedInspection}
-          onClose={handleCloseModal}
-          onSave={handleSaveInspection}
-        />
+        <div className="modal-overlay">
+          <div className="modal-container">
+            <div className="modal-header">
+              <h3>{selectedInspection ? "Edit Inspection" : "New Inspection"}</h3>
+              <button className="modal-close" onClick={handleCloseModal}>×</button>
+            </div>
+            <div className="modal-body">
+              <form onSubmit={(e) => { e.preventDefault(); handleSaveInspection({}); }}>
+                <p>{selectedInspection ? "Edit mode" : "New inspection mode"}</p>
+                <div className="modal-footer">
+                  <button type="button" className="btn-secondary" onClick={handleCloseModal}>Cancel</button>
+                  <button type="submit" className="btn-primary">Save</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
 };
 
-// Inspection Modal Component
-const InspectionModal = ({ inspection, onClose, onSave }) => {
-  const [formData, setFormData] = useState({
-    facility: inspection?.facility || "",
-    inspector: inspection?.inspector || "",
-    type: inspection?.type || "",
-    priority: inspection?.priority || "Medium",
-    findings: inspection?.findings || 0,
-    notes: inspection?.notes || "",
-    status: inspection?.status || "Pending",
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave(formData);
-  };
-
-  return (
-    <div className="modal-overlay">
-      <div className="modal-container">
-        <div className="modal-header">
-          <h3>{inspection ? "Edit Inspection" : "New Inspection"}</h3>
-          <button className="modal-close" onClick={onClose}>
-            ×
-          </button>
-        </div>
-        <div className="modal-body">
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label>Facility:</label>
-              <input
-                type="text"
-                name="facility"
-                value={formData.facility}
-                onChange={handleChange}
-                className="form-input"
-                required
-              />
-            </div>
-            <div className="form-group">
-              <label>Inspector:</label>
-              <input
-                type="text"
-                name="inspector"
-                value={formData.inspector}
-                onChange={handleChange}
-                className="form-input"
-                required
-              />
-            </div>
-            <div className="form-group">
-              <label>Type:</label>
-              <select
-                name="type"
-                value={formData.type}
-                onChange={handleChange}
-                className="form-select"
-              >
-                <option value="Safety Inspection">Safety Inspection</option>
-                <option value="Equipment Check">Equipment Check</option>
-                <option value="Environmental">Environmental</option>
-                <option value="Electrical Safety">Electrical Safety</option>
-                <option value="Fire Safety">Fire Safety</option>
-                <option value="Structural">Structural</option>
-                <option value="Emergency Systems">Emergency Systems</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label>Status:</label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                className="form-select"
-              >
-                <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label>Priority:</label>
-              <select
-                name="priority"
-                value={formData.priority}
-                onChange={handleChange}
-                className="form-select"
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label>Findings:</label>
-              <input
-                type="number"
-                name="findings"
-                value={formData.findings}
-                onChange={handleChange}
-                className="form-input"
-                min="0"
-              />
-            </div>
-            <div className="form-group">
-              <label>Notes:</label>
-              <textarea
-                name="notes"
-                value={formData.notes}
-                onChange={handleChange}
-                className="form-textarea"
-                rows="4"
-              />
-            </div>
-            <div className="modal-footer">
-              <button type="button" className="btn-secondary" onClick={onClose}>
-                Cancel
-              </button>
-              <button type="submit" className="btn-primary">
-                {inspection ? "Update" : "Create"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Export the component as default
 export default InspectionsPage;

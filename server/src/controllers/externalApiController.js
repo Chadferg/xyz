@@ -12,11 +12,16 @@ const supabase = getSupabase();
  */
 export const getApiByType = async (providerType, useCase = null) => {
   try {
+    console.log(`[getApiByType] ===== STARTING API CONFIGURATION RETRIEVAL =====`);
     console.log(`[getApiByType] Fetching ${providerType} API configuration for use case: ${useCase}`);
+    console.log(`[getApiByType] Current timestamp: ${new Date().toISOString()}`);
 
     // If Supabase client is bypassed (mock), return mock API data
-    if (supabase.__bypassed) {
-      console.log('[getApiByType] Using mock client - configuring hardcoded APIs');
+    // TEMPORARILY DISABLED: Force use of real database to connect to configured APIs
+    // if (supabase.__bypassed) {
+    //   console.log('[getApiByType] Using mock client - configuring hardcoded APIs');
+    if (false) { // Forcing real database use
+      console.log('[getApiByType] Using mock client (DISABLED) - connecting to real database');
 
       // Use real API key from environment variables for development/testing
       const mockApis = {
@@ -49,6 +54,11 @@ export const getApiByType = async (providerType, useCase = null) => {
     }
 
     // Try real database query
+    console.log(`[getApiByType] ======= ATTEMPTING DATABASE QUERY =======`);
+    console.log(`[getApiByType] Querying: external_api_configurations`);
+    console.log(`[getApiByType] Filter: api_type = ${providerType}, is_active = true`);
+    console.log(`[getApiByType] Order: created_at DESC, limit: 1`);
+
     const { data, error } = await supabase
       .from('external_api_configurations')
       .select('*')
@@ -57,8 +67,15 @@ export const getApiByType = async (providerType, useCase = null) => {
       .order('created_at', { ascending: false })
       .limit(1);
 
+    console.log(`[getApiByType] ======= DATABASE QUERY COMPLETED =======`);
+    console.log(`[getApiByType] Query result - data.length:`, data ? data.length : 'null');
+    console.log(`[getApiByType] Query result - error:`, error);
+
     if (error) {
+      console.error(`[getApiByType] ======= DATABASE ERROR =======`);
       console.error(`[getApiByType] Database error for ${providerType}:`, error);
+      console.error(`[getApiByType] Error code:`, error.code);
+      console.error(`[getApiByType] Error message:`, error.message);
 
       // If database fails, fall back to mock configuration
       if (providerType === 'OpenAI') {

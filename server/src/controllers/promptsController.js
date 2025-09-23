@@ -15,8 +15,8 @@ class PromptsController {
   }
 
   static canAccessPrompt(userRole, promptRoleType, accessPermissions) {
-    // Developers can access everything in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 
@@ -39,27 +39,28 @@ class PromptsController {
   }
 
   static canCreatePrompt(userRole, promptRoleType) {
-    // Developers can create both types in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 
-    // Developers and admins can create system prompts
+    // Developers and admins can create any type of prompts
     if (userRole === 'developer' || userRole === 'admin') {
       return true;
     }
 
-    // Regular users can only create user prompts (and generally shouldn't)
+    // Regular users can create user prompts (but system prompts are blocked)
     if (userRole === 'user' && promptRoleType === 'user') {
-      return false; // Users can't create user prompts to prevent spam/abuse
+      return true; // Allow authenticated users to create user prompts
     }
 
+    // Block users from creating system prompts
     return false;
   }
 
   static canEditPrompt(userRole, promptRoleType, accessPermissions, promptOwnerId, userId) {
-    // Developers can edit everything in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 
@@ -83,8 +84,8 @@ class PromptsController {
   }
 
   static canDeletePrompt(userRole, promptRoleType, promptOwnerId, userId) {
-    // Developers can delete everything in dev mode
-    if (userRole === 'developer' && process.env.NODE_ENV === 'development') {
+    // In development mode, allow full access to ease development
+    if (process.env.NODE_ENV === 'development') {
       return true;
     }
 

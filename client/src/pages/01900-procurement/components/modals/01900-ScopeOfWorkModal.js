@@ -17,12 +17,18 @@ import scopeOfWorkGenerationService from '../../../../services/scopeOfWorkGenera
 // Import procurement template service for auto-population
 import ProcurementTemplateService from '../../../../services/procurementTemplateService.js';
 
+// Import template management service for centralized template handling
+import procurementService from '../../../../services/procurementService.js';
+
 // Import document uploader component for AI context enhancement
 // Temporarily disabled due to import issues
 // import DocumentUploader from '../../../../components/DocumentUploader/DocumentUploader.jsx';
 
 // Import Category Intelligence Panel
 import CategoryIntelligencePanel from './CategoryIntelligencePanel.jsx';
+
+// Import Content Generation Step Component
+import ContentGenerationStep from './ContentGenerationStep.jsx';
 
 // Use shared Supabase client instance
 import supabase from '../../../../lib/supabaseClient.js';
@@ -73,31 +79,57 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
   const isEditMode = Boolean(initialData);
 
   // Wizard Step Management
-  const [activeStep, setActiveStep] = useState(isEditMode ? 'edit' : 'categories');
-  const [stepProgress, setStepProgress] = useState(isEditMode ? 100 : 20);
+  const [activeStep, setActiveStep] = useState(isEditMode ? 'edit' : 'country');
+  const [stepProgress, setStepProgress] = useState(isEditMode ? 100 : 15);
 
-  // Category & Template Selection
+  // Country & Category & Template Selection
+  const [selectedCountry, setSelectedCountry] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [categoriesHierarchy, setCategoriesHierarchy] = useState({});
   const [availableTemplates, setAvailableTemplates] = useState([]);
+  const [sowTemplates, setSOWTemplates] = useState([]);
+  const [templatesLoaded, setTemplatesLoaded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [currentLanguage, setCurrentLanguage] = useState('en');
 
-  // Effect to auto-progress to next step when both category and subcategory are selected
+  // Template Management Integration
+  const [newTemplateData, setNewTemplateData] = useState({
+    name: '',
+    description: '',
+    content: '',
+    category: '',
+    features: []
+  });
+  const [isCreatingTemplate, setIsCreatingTemplate] = useState(false);
+
+  // Effect to auto-progress to next step when country is selected
   useEffect(() => {
-    if (selectedCategory && selectedSubCategory && activeStep === 'categories') {
+    if (selectedCountry && activeStep === 'country') {
+      // Small delay for smoother UX
+      setTimeout(() => {
+        const nextStep = 'categories';
+        setActiveStep(nextStep);
+        setStepProgress(wizardSteps[nextStep].progress);
+        console.log('🚀 Auto-progressing to categories step after country selection');
+      }, 800);
+    }
+  }, [selectedCountry, activeStep]);
+
+  // Effect to auto-progress to next step when category is selected
+  useEffect(() => {
+    if (selectedCategory && activeStep === 'categories') {
       // Small delay for smoother UX
       setTimeout(() => {
         const nextStep = 'templates';
         setActiveStep(nextStep);
         setStepProgress(wizardSteps[nextStep].progress);
-        console.log('🚀 Auto-progressing to templates step after category/subcategory selection');
+        console.log('🚀 Auto-progressing to templates step after category selection');
       }, 800);
     }
-  }, [selectedCategory, selectedSubCategory, activeStep]);
+  }, [selectedCategory, activeStep]);
 
   // Effect to auto-progress to draft creation after template selection
   useEffect(() => {
@@ -158,10 +190,11 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
 
   const wizardSteps = {
     edit: { progress: 100, title: 'Edit SOW', icon: <FileText size={20} />, color: 'primary' },
-    categories: { progress: 25, title: 'Category Selection', icon: <Target size={20} />, color: 'primary' },
-    templates: { progress: 40, title: 'Template Selection', icon: <FileText size={20} />, color: 'info' },
-    draft: { progress: 55, title: 'Draft Creation', icon: <User size={20} />, color: 'secondary' },
-    content: { progress: 75, title: 'AI Enhancement', icon: <Wand2 size={20} />, color: 'warning' },
+    country: { progress: 15, title: 'Country Selection', icon: <Globe size={20} />, color: 'info' },
+    categories: { progress: 30, title: 'Category Selection', icon: <Target size={20} />, color: 'primary' },
+    templates: { progress: 50, title: 'Template Selection', icon: <FileText size={20} />, color: 'info' },
+    draft: { progress: 65, title: 'Draft Creation', icon: <User size={20} />, color: 'secondary' },
+    content: { progress: 80, title: 'AI Enhancement', icon: <Wand2 size={20} />, color: 'warning' },
     review: { progress: 100, title: 'Review & Save', icon: <CheckCircle size={20} />, color: 'success' }
   };
 
@@ -680,7 +713,7 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
               <span className="ms-2">SOW Creation Wizard</span>
             </div>
             <Badge bg="white" text={currentStep.color} style={{ color: currentStep.color }}>
-              Step {Object.keys(wizardSteps).indexOf(activeStep) + 1}/5
+              Step {Object.keys(wizardSteps).indexOf(activeStep) + 1}/6
             </Badge>
           </Modal.Title>
 
@@ -722,6 +755,14 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
           {copySuccess && <Alert variant="info" className="mb-3">{copySuccess}</Alert>}
           {error && <Alert variant="danger" className="mb-3">{error}</Alert>}
           {success && <Alert variant="success" className="mb-3">{success}</Alert>}
+
+          {/* Step Content */}
+          {activeStep === 'country' && (
+            <CountrySelectionStep
+              selectedCountry={selectedCountry}
+              onCountrySelect={setSelectedCountry}
+            />
+          )}
 
           {/* Step Content */}
           {activeStep === 'edit' && (
@@ -1009,11 +1050,17 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                 console.log('Going to previous step:', prevStep);
                 setActiveStep(prevStep);
                 setStepProgress(wizardSteps[prevStep].progress);
+
+                // Clear template selection if going back from draft to templates
+                // This prevents auto-progress from re-triggering and allows proper navigation
+                if (activeStep === 'draft' && prevStep === 'templates') {
+                  setSelectedTemplate(null);
+                }
               } else {
                 console.log('Cannot go back: at first step');
               }
             }}
-            disabled={false}
+            disabled={activeStep === 'country'}
           >
             <ArrowLeft size={14} className="me-1" />
             Previous
@@ -1021,7 +1068,7 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
 
           {/* Next/Complete Button */}
           <Button
-            variant={activeStep === 'review' ? 'success' : 'primary'}
+            variant="primary"
             onClick={async () => {
               if (activeStep === 'review') {
                 try {
@@ -1085,10 +1132,28 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                 return;
               }
 
-              // Special handling for categories step - require both selections
+              // Special handling for country step - require country selection
+              if (activeStep === 'country') {
+                if (!selectedCountry) {
+                  setError('Please select a country context before proceeding.');
+                  return;
+                }
+                setError(null); // Clear any previous errors
+              }
+
+              // Special handling for categories step - require category selection
               if (activeStep === 'categories') {
-                if (!selectedCategory || !selectedSubCategory) {
-                  setError('Please select both a main category and sub-category before proceeding.');
+                if (!selectedCategory) {
+                  setError('Please select a category before proceeding.');
+                  return;
+                }
+                setError(null); // Clear any previous errors
+              }
+
+              // Special handling for templates step - require template selection
+              if (activeStep === 'templates') {
+                if (!selectedTemplate) {
+                  setError('Please select a template before proceeding to draft creation.');
                   return;
                 }
                 setError(null); // Clear any previous errors
@@ -1103,7 +1168,7 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
                 setStepProgress(wizardSteps[nextStep].progress);
               }
             }}
-            disabled={activeStep === 'categories' && (!selectedCategory || !selectedSubCategory)}
+            disabled={(activeStep === 'country' && !selectedCountry) || (activeStep === 'categories' && !selectedCategory) || (activeStep === 'templates' && !selectedTemplate)}
           >
             {activeStep === 'review' ? (
               <>
@@ -1128,17 +1193,15 @@ const ScopeOfWorkModal = ({ show, onHide, initialData = null, projects = [], use
 // ============================================================================
 
 /**
- * Step 1: Category Selection - Browse hierarchical Excel categories from database
+ * Step 1: Category Selection - Simple category selection from database
  */
 const CategorySelectionStep = ({
   selectedCategory,
-  selectedSubCategory,
-  onCategorySelect,
-  onSubCategorySelect,
   searchTerm,
   onSearchChange,
   categoriesHierarchy = {},
   isLoading = false,
+  onCategorySelect,
   currentLanguage = 'en'
 }) => {
   const [filteredCategories, setFilteredCategories] = useState([]);
@@ -1150,12 +1213,6 @@ const CategorySelectionStep = ({
 
       // Sort categories alphabetically by code
       categoriesToShow.sort((a, b) => a.code.localeCompare(b.code));
-
-      // Fix subcategory counts
-      categoriesToShow = categoriesToShow.map(category => ({
-        ...category,
-        count: category.count || 0
-      }));
 
       if (!searchTerm) {
         setFilteredCategories(categoriesToShow);
@@ -1182,9 +1239,6 @@ const CategorySelectionStep = ({
 
     filterCategories();
   }, [searchTerm, categoriesHierarchy]);
-
-  const selectedCategoryData = selectedCategory ? categoriesHierarchy[selectedCategory] : null;
-  const selectedSubCategoryList = selectedCategoryData?.subcategories || {};
 
   // Loading state
   if (isLoading) {
@@ -1213,27 +1267,12 @@ const CategorySelectionStep = ({
       <div className="mb-4">
         <h4 className="mb-3">
           <Target size={24} className="text-dark me-2" />
-          {selectedCategory ? 'Select Sub-Category' : 'Select Procurement Category'}
+          Select Procurement Category
         </h4>
         <p className="text-muted">
-          {selectedCategory ?
-            `Select a sub-category within ${selectedCategoryData.name} for more specific template options.` :
-            'Choose a main category from our hierarchical procurement system (imported from Excel).'
-          }
+          Choose a procurement category to continue. This will determine available templates and AI assistance.
         </p>
-        {selectedCategory && (
-          <Badge bg="secondary" className="mb-3">
-            <ArrowLeft size={12} className="me-1" style={{ cursor: 'pointer' }}
-              onClick={() => {
-                onCategorySelect(null);
-                onSubCategorySelect(null);
-              }} />
-            Back to Main Categories: {selectedCategory} - {selectedCategoryData.name}
-          </Badge>
-        )}
-      </div>
 
-      {!selectedCategory && (
         <InputGroup className="mb-4" style={{ maxWidth: '400px' }}>
           <InputGroup.Text>
             <Search size={16} />
@@ -1245,95 +1284,43 @@ const CategorySelectionStep = ({
             onChange={(e) => onSearchChange(e.target.value)}
           />
         </InputGroup>
-      )}
+      </div>
 
       {/* Categories Grid */}
-      {!selectedCategory && (
-        <div>
-          <h5 className="mb-3">Main Categories</h5>
-          <Row className="g-3">
-            {filteredCategories.map((category) => (
-              <Col md={4} key={category.code} className="mb-3">
-                <Card
-                  className={`category-card main-category-card h-100 ${selectedCategory === category.code ? 'border-primary shadow' : 'hover-border'}`}
-                  onClick={() => onCategorySelect(category.code)}
-                  style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
-                >
-                  <Card.Body className="text-center p-4">
-                    <Tag size={32} className="text-primary mb-3" />
-                    <Card.Title className="mb-2">{category.code}</Card.Title>
-                    <Card.Text className="small mb-2">{category.name}</Card.Text>
-                    <Badge bg="secondary">
-                      {Object.keys(category.subcategories).length} sub-categories
-                    </Badge>
-                  </Card.Body>
-                  {selectedCategory === category.code && (
-                    <div className="position-absolute top-0 end-0 p-2">
-                      <CheckCircle size={20} className="text-secondary" />
-                    </div>
-                  )}
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </div>
-      )}
+      <div>
+        <h5 className="mb-3">Main Categories</h5>
+        <Row className="g-3">
+          {filteredCategories.map((category) => (
+            <Col md={4} key={category.code} className="mb-3">
+              <Card
+                className={`category-card main-category-card h-100 ${selectedCategory === category.code ? 'border-primary shadow' : 'hover-border'}`}
+                onClick={() => onCategorySelect(category.code)}
+                style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
+              >
+                <Card.Body className="text-center p-4">
+                  <Tag size={32} className="text-primary mb-3" />
+                  <Card.Title className="mb-2">{category.code}</Card.Title>
+                  <Card.Text className="small mb-2">{category.name}</Card.Text>
+                  <Badge bg="secondary">
+                    {Object.keys(category.subcategories || {}).length} sub-categories available
+                  </Badge>
+                </Card.Body>
+                {selectedCategory === category.code && (
+                  <div className="position-absolute top-0 end-0 p-2">
+                    <CheckCircle size={20} className="text-secondary" />
+                  </div>
+                )}
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </div>
 
       {selectedCategory && (
-        <div>
-          <h5 className="mb-3">Sub-Categories for {selectedCategoryData.name}</h5>
-          <Row className="g-3">
-            {Object.entries(selectedSubCategoryList).map(([code, subcategory]) => (
-              <Col md={4} key={code} className="mb-3">
-                <Card
-                  className={`category-card h-100 ${selectedSubCategory === code ? 'border-info shadow' : 'hover-border'}`}
-                  onClick={() => onSubCategorySelect(code)}
-                  style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
-                >
-                  <Card.Body className="text-center p-4">
-                    <Tag size={28} className="text-dark mb-3" />
-                    <Card.Title className="mb-2 h6">{code}</Card.Title>
-                    <Card.Text className="small mb-3">{subcategory.name}</Card.Text>
-                    <Badge bg="secondary">
-                      {subcategory.count} templates
-                    </Badge>
-                  </Card.Body>
-                  {selectedSubCategory === code && (
-                    <div className="position-absolute top-0 end-0 p-2">
-                      <CheckCircle size={18} className="text-info" />
-                    </div>
-                  )}
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </div>
-      )}
-
-      {selectedCategory && selectedSubCategory && (
         <Alert variant="success" className="mt-4">
-          <strong>✅ Selection Complete:</strong><br />
-          Main Category: <strong>{selectedCategory}</strong> - {selectedCategoryData.name}<br />
-          Sub-Category: <strong>{selectedSubCategory}</strong> - {selectedSubCategoryList[selectedSubCategory].name}<br />
-          <small className="text-muted">Ready to proceed to template selection.</small>
-        </Alert>
-      )}
-
-      {/* Category Intelligence Panel - Shows contextual intelligence */}
-      <CategoryIntelligencePanel
-        category={selectedCategory}
-        subcategory={selectedSubCategory}
-        language={currentLanguage}
-        isVisible={selectedCategory && selectedSubCategory}
-        onClose={() => {
-          // Optional: Hide panel or navigate somewhere
-        }}
-      />
-
-      {selectedCategory && !selectedSubCategory && (
-        <Alert variant="info" className="mt-4">
-          <strong>📋 Main Category Selected:</strong> {selectedCategory} - {selectedCategoryData.name}<br />
-          <small className="text-muted">Now select a sub-category to continue.</small>
+          <strong>✅ Category Selected:</strong> <strong>{selectedCategory}</strong>
+          <br />
+          <small className="text-muted">Automatically proceeding to template selection in a moment...</small>
         </Alert>
       )}
     </div>
@@ -1344,16 +1331,52 @@ const CategorySelectionStep = ({
  * Step 2: Template Selection - Choose template within selected category
  */
 const TemplateSelectionStep = ({ availableTemplates, selectedTemplate, onTemplateSelect, selectedCategory }) => {
-  const mockTemplates = [
-    { id: '1', name: 'Standard Purchase Order', description: 'Generic purchase order template with standard clauses', usage: 'High', lastUpdated: '2025-01-15' },
-    { id: '2', name: 'Equipment Procurement', description: 'Specialized template for equipment and machinery procurement', usage: 'Medium', lastUpdated: '2025-01-12' },
-    { id: '3', name: 'Service Agreement', description: 'Template for professional and consulting services', usage: 'High', lastUpdated: '2025-01-18' },
-    { id: '4', name: 'Construction Materials', description: 'Template for bulk construction materials and supplies', usage: 'Low', lastUpdated: '2025-01-10' }
-  ];
+  const [sowTemplates, setSOWTemplates] = useState([]);
+  const [templatesLoading, setTemplatesLoading] = useState(true);
+  const [templatesError, setTemplatesError] = useState(null);
+
+  // Load SOW templates from procurement service
+  useEffect(() => {
+    const loadSOWTemplates = async () => {
+      try {
+        setTemplatesLoading(true);
+        setTemplatesError(null);
+
+        console.log('📋 [TemplateSelectionStep] Loading SOW templates from procurement service...');
+
+        // Initialize procurement service
+        if (!procurementService.isInitialized()) {
+          await procurementService.initialize();
+        }
+
+        // Load approved SOW templates
+        const result = await procurementService.loadApprovedSOWTemplates();
+
+        if (result.success) {
+          setSOWTemplates(result.data);
+          console.log('✅ [TemplateSelectionStep] Loaded', result.data.length, 'SOW templates');
+        } else {
+          console.warn('⚠️ [TemplateSelectionStep] Failed to load templates:', result.error);
+          // Use fallback templates
+          setSOWTemplates(procurementService.getFallbackTemplates());
+          setTemplatesError(result.error);
+        }
+      } catch (error) {
+        console.error('❌ [TemplateSelectionStep] Error loading templates:', error);
+        // Use fallback templates
+        setSOWTemplates(procurementService.getFallbackTemplates());
+        setTemplatesError(error.message);
+      } finally {
+        setTemplatesLoading(false);
+      }
+    };
+
+    loadSOWTemplates();
+  }, []); // Only load once when component mounts
 
   const getUsageBadge = (usage) => {
     const variants = { High: 'success', Medium: 'warning', Low: 'secondary' };
-    return <Badge bg={variants[usage]}>{usage}</Badge>;
+    return <Badge bg={variants[usage]}>{usage} Usage</Badge>;
   };
 
   return (
@@ -1361,34 +1384,48 @@ const TemplateSelectionStep = ({ availableTemplates, selectedTemplate, onTemplat
       <div className="mb-4">
         <h4 className="mb-3">
           <FileText size={24} className="text-info me-2" />
-          Select Template ({selectedCategory} Category)
+          Select Scope of Work Template {selectedCategory}
         </h4>
         <p className="text-muted">
-          Choose from available templates specifically curated for the {selectedCategory} category.
-          Templates include pre-built clauses and sections.
+          Choose from specialized Scope of Work templates optimized for professional services procurement.
+          Each template includes industry-specific requirements and compliance standards.
         </p>
       </div>
 
       <Row className="g-3">
-        {mockTemplates.map((template) => (
-          <Col md={6} key={template.id}>
+        {sowTemplates.map((template) => (
+          <Col md={4} key={template.id} className="mb-3">
             <Card
-              className={`template-card h-100 ${selectedTemplate?.id === template.id ? 'border-info shadow-lg' : 'hover-border'}`}
+              className={`template-card main-category-card h-100 ${selectedTemplate?.id === template.id ? 'border-info shadow-lg' : 'hover-border'}`}
               onClick={() => onTemplateSelect(template)}
               style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
             >
-              <Card.Body className="p-4">
-                <div className="d-flex justify-content-between align-items-start mb-3">
-                  <h6 className="mb-0">{template.name}</h6>
+              <Card.Body className="text-center p-4">
+                <FileText size={32} className="text-info mb-3" />
+                <Card.Title className="mb-2">{template.name}</Card.Title>
+                <Card.Text className="small mb-3">{template.description}</Card.Text>
+
+                <div className="mb-3">
+                  <div className="d-flex flex-wrap gap-1 justify-content-center mb-3">
+                    {template.features.map((feature, index) => (
+                      <Badge key={index} bg="light" text="dark" style={{ fontSize: '0.7rem' }}>
+                        {feature}
+                      </Badge>
+                    ))}
+                  </div>
                   {getUsageBadge(template.usage)}
                 </div>
-                <p className="text-muted small mb-3">{template.description}</p>
 
-                <div className="d-flex align-items-center text-muted small">
-                  <Calendar size={14} className="me-1" />
-                  Updated {new Date(template.lastUpdated).toLocaleDateString()}
-                </div>
+        <div className="d-flex align-items-center justify-content-center text-muted small">
+          <Calendar size={12} className="me-1" />
+          Updated {template.lastUpdated && !isNaN(new Date(template.lastUpdated)) ? new Date(template.lastUpdated).toLocaleDateString() : 'Unknown date'}
+        </div>
               </Card.Body>
+              {selectedTemplate?.id === template.id && (
+                <div className="position-absolute top-0 end-0 p-2">
+                  <CheckCircle size={20} className="text-info" />
+                </div>
+              )}
             </Card>
           </Col>
         ))}
@@ -1396,7 +1433,11 @@ const TemplateSelectionStep = ({ availableTemplates, selectedTemplate, onTemplat
 
       {selectedTemplate && (
         <Alert variant="success" className="mt-4">
-          <strong>✓ Template Selected:</strong> "{selectedTemplate.name}" - {selectedTemplate.description}
+          <strong>✓ Template Selected:</strong> "{selectedTemplate.name}"
+          <br />
+          <small className="text-muted">
+            This template includes: {selectedTemplate.features.join(', ')}
+          </small>
         </Alert>
       )}
     </div>
@@ -1572,552 +1613,7 @@ This description will provide context for AI enhancement in the next step."
   );
 };
 
-/**
- * Step 4: Content Generation - AI-powered content creation with magic wand
- */
-/**
- * Step 4: Content Generation - AI-powered content creation with magic wand
- */
-function ContentGenerationStep({ formData, onFormDataChange, selectedTemplate, isGenerating, error, success, onGenerate }) {
-  // ============================================================================
-  // VERBOSE LOGGING FOR COMPONENT INITIALIZATION
-  // ============================================================================
-  console.log('🔧 [ContentGenerationStep] Component initialized with props:', {
-    selectedTemplate: selectedTemplate ? selectedTemplate.name : 'No template',
-    isGenerating,
-    formDataTitle: formData.title || 'No title',
-    formDataDescriptionLength: formData.description ? formData.description.length : 0
-  });
 
-  const [activeSection, setActiveSection] = useState('details');
-  const [copySuccess, setCopySuccess] = useState(null);
-
-  const handleInputChange = (e) => {
-    console.log('📝 [ContentGenerationStep] Input change detected:', {
-      field: e.target.name,
-      valueLength: e.target.value.length
-    });
-    const { name, value } = e.target;
-    onFormDataChange(prev => ({ ...prev, [name]: value }));
-  };
-
-  // Copy functionality
-  const handleCopyToClipboard = async (content, successMessage) => {
-    try {
-      console.log('📋 [Copy] Attempting to copy content to clipboard...');
-      await navigator.clipboard.writeText(content);
-      setCopySuccess(successMessage);
-      setTimeout(() => setCopySuccess(null), 3000);
-      console.log('✅ [Copy] Content successfully copied to clipboard');
-    } catch (error) {
-      console.error('❌ [Copy] Failed to copy to clipboard:', error);
-      // Fallback method for older browsers
-      try {
-        const textArea = document.createElement('textarea');
-        textArea.value = content;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-        setCopySuccess(successMessage);
-        setTimeout(() => setCopySuccess(null), 3000);
-        console.log('✅ [Copy] Content successfully copied using fallback method');
-      } catch (fallbackError) {
-        console.error('❌ [Copy] Fallback copy method also failed:', fallbackError);
-        setCopySuccess('Failed to copy to clipboard. Please select and copy manually.');
-        setTimeout(() => setCopySuccess(null), 5000);
-      }
-    }
-  };
-
-  // Download functionality
-  const handleDownloadContent = (content, filename) => {
-    try {
-      console.log('📥 [Download] Attempting to download content...');
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.style.display = 'none'; // Hide the link
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      setCopySuccess('Content downloaded successfully!');
-      setTimeout(() => setCopySuccess(null), 3000);
-      console.log('✅ [Download] Content successfully downloaded');
-    } catch (error) {
-      console.error('❌ [Download] Failed to download content:', error);
-      setCopySuccess('Failed to download content.');
-      setTimeout(() => setCopySuccess(null), 3000);
-    }
-  };
-
-  const sections = [
-    { id: 'details', label: 'Basic Details', icon: <User size={16} /> },
-    { id: 'requirements', label: 'Requirements', icon: <Building size={16} /> },
-    { id: 'line_items', label: 'Line Items', icon: <Tag size={16} /> },
-    { id: 'context', label: 'Context & References', icon: <FileText size={16} /> },
-    { id: 'schedule', label: 'Schedule & Timeline', icon: <Calendar size={16} /> }
-  ];
-
-  return (
-    <div>
-      <div className="mb-4">
-        <h4 className="mb-3">
-          <Wand2 size={24} className="text-warning me-2" />
-          Generate Content with AI
-        </h4>
-        <p className="text-muted">
-          Using template "{selectedTemplate?.name}", we'll help generate comprehensive SOW content with AI assistance.
-          Fill in the key details below and let AI do the rest!
-        </p>
-      </div>
-
-      {/* Display Error and Success Messages */}
-      {error && (
-        <Alert variant="danger" className="mb-3">
-          {error}
-        </Alert>
-      )}
-      {success && (
-        <Alert variant="success" className="mb-3">
-          {success}
-        </Alert>
-      )}
-      {copySuccess && (
-        <Alert variant="info" className="mb-3">
-          {copySuccess}
-        </Alert>
-      )}
-
-      {/* Section Tabs */}
-      <Tabs activeKey={activeSection} onSelect={setActiveSection} className="mb-4">
-        {sections.map((section) => (
-          <Tabs.Tab
-            key={section.id}
-            eventKey={section.id}
-            title={<>{section.icon} <span className="ms-2">{section.label}</span></>}
-          >
-            <Card className="border-0 shadow-sm">
-              <Card.Body className="p-4">
-                {section.id === 'details' && (
-                  <Row className="g-3">
-                    <Col md={6}>
-                      <Form.Group>
-                        <Form.Label>SOW Title *</Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="title"
-                          value={formData.title}
-                          onChange={handleInputChange}
-                          placeholder="e.g., Equipment Procurement for Production Line"
-                          required
-                        />
-                      </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                      <Form.Group>
-                        <Form.Label>Type</Form.Label>
-                        <Form.Select
-                          name="scope_type"
-                          value={formData.scope_type}
-                          onChange={handleInputChange}
-                        >
-                          <option value="purchase_order">Purchase Order</option>
-                          <option value="work_order">Work Order</option>
-                          <option value="service_order">Service Order</option>
-                        </Form.Select>
-                      </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                      <Form.Group>
-                        <Form.Label>Target Completion Date</Form.Label>
-                        <Form.Control
-                          type="date"
-                          name="target_completion_date"
-                          value={formData.target_completion_date}
-                          onChange={handleInputChange}
-                        />
-                      </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                      <Form.Group>
-                        <Form.Label>Project</Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="project_name"
-                          placeholder="Optional: Associated project"
-                        />
-                      </Form.Group>
-                    </Col>
-                  </Row>
-                )}
-
-                {section.id === 'requirements' && (
-                  <Form.Group>
-                    <Form.Label>Key Requirements</Form.Label>
-                    <Form.Control
-                      as="textarea"
-                      rows={4}
-                      name="description"
-                      value={formData.description}
-                      onChange={handleInputChange}
-                      placeholder="Describe the main requirements, deliverables, and outcomes..."
-                    />
-                  </Form.Group>
-                )}
-
-                {section.id === 'line_items' && (
-                  <Card>
-                    <Card.Header>
-                      <h6 className="mb-0">
-                        <Tag size={16} className="me-2" />
-                        Line Items & Structured Data
-                      </h6>
-                    </Card.Header>
-                    <Card.Body>
-                      <Alert variant="info" className="mb-4">
-                        <Tag size={16} className="me-2" />
-                        <strong>Paste your pricing table or line items here</strong>
-                        <p className="mb-0 mt-2 small">
-                          This data will be included with the AI-generated content. You can paste Excel data, markdown tables, or other structured lists of products, lubricants, equipment, or services with their quantities, prices, and specifications.
-                        </p>
-                      </Alert>
-
-                      <Form.Group>
-                        <Form.Label>Line Items & Pricing Data</Form.Label>
-                        <Form.Control
-                          as="textarea"
-                          rows={12}
-                          name="line_items"
-                          value={formData.line_items}
-                          onChange={handleInputChange}
-                          placeholder="Paste your line items data here. Examples:
-
-## Lubricants Required (Bi-weekly)
-| Product Name | Type | Viscosity Grade | Quantity | Unit Price | Total | Schedule |
-|-------------|------|----------------|----------|------------|-------|----------|
-| Shell Rotella T5 15W-40 | Engine Oil | SAE 15W-40 | 200 L | $12.50 | $2,500 | Week 1 & 3 |
-| Mobil Delvac 1300 15W-40 | Engine Oil | SAE 15W-40 | 150 L | $13.75 | $2,062.50 | Week 2 & 4 |
-| Castrol GTX 5W-30 | Engine Oil | SAE 5W-30 | 100 L | $9.80 | $980 | As required |
-| Chevron Havoline Pro DS 5W-30 | Engine Oil | SAE 5W-30 | 125 L | $11.20 | $1,400 | Monthly Order |
-| Penrite MC-E 5W-40 | Engine Oil | SAE 5W-40 | 75 L | $14.30 | $1,072.50 | $11,014.50 |
-
-Or simple list format:
-• Shell Rotella T5 15W-40 - Engine Oil - 200L - $12.50/L - $2,500
-• Mobil Delvac 1300 15W-40 - Engine Oil - 150L - $13.75/L - $2,062.50
-• Castrol GTX 5W-30 - Engine Oil - 100L - $9.80/L - $980
-• Chevron Havoline Pro DS 5W-30 - Engine Oil - 125L - $11.20/L - $1,400
-
-This information will be incorporated into the Scope of Work content automatically."
-                          className="font-monospace"
-                        />
-                        <Form.Text className="text-muted">
-                          <strong>Tips:</strong>
-                          • Copy-paste directly from Excel or Google Sheets
-                          • Include product names, quantities, prices, and specifications
-                          • Markdown tables are supported and will be rendered properly
-                          • This data will be appended to your AI-generated content
-                        </Form.Text>
-                      </Form.Group>
-
-                      {/* Preview of current line items */}
-                      {formData.line_items && (
-                        <div className="mt-4">
-                          <h6 className="text-muted mb-3">📋 Preview:</h6>
-                          <div className="bg-light p-3 rounded border" style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}>
-                            {formData.line_items.length > 200
-                              ? formData.line_items.substring(0, 200) + '...'
-                              : formData.line_items}
-                          </div>
-                          <small className="text-muted">
-                            {formData.line_items.length > 200 && 'Showing preview of first 200 characters.'}
-                          </small>
-                        </div>
-                      )}
-                    </Card.Body>
-                  </Card>
-                )}
-
-                {section.id === 'context' && (
-                  <>
-                    <Alert variant="info" className="mb-4">
-                      <FileText size={16} className="me-2" />
-                      <strong>Enhanced Context for AI Generation</strong>
-                      <p className="mb-0 mt-2 small">
-                        Upload reference documents from local drive, SharePoint, OneDrive, or Google Drive, and provide additional context to help the AI generate more accurate and comprehensive SOW content.
-                        This information will be used to enhance the AI's understanding of your specific requirements.
-                      </p>
-                    </Alert>
-
-                    {/* Document Uploader - Temporarily disabled */}
-                    <div className="alert alert-warning mb-4">
-                      <strong>Document Upload Temporarily Disabled</strong>
-                      <p className="mb-0 mt-2 small">
-                        Document upload functionality will be restored in a future update. You can still add manual specifications in the text fields below.
-                      </p>
-                    </div>
-
-                    <Row className="g-3">
-                      <Col md={12}>
-                        <Form.Group>
-                          <Form.Label>Reference URLs</Form.Label>
-                          <Form.Control
-                            as="textarea"
-                            rows={3}
-                            name="reference_urls"
-                            value={Array.isArray(formData.reference_urls) ? formData.reference_urls.join('\n') : formData.reference_urls}
-                            onChange={(e) => {
-                              const urls = e.target.value.split('\n').filter(url => url.trim());
-                              handleInputChange({ target: { name: 'reference_urls', value: urls } });
-                            }}
-                            placeholder="Enter reference URLs (one per line):&#10;https://example.com/product-specs&#10;https://vendor.com/technical-documentation&#10;https://compliance-guide.com/regulations"
-                          />
-                          <Form.Text className="text-muted">
-                            Add URLs to product specifications, technical documentation, compliance guides, or vendor information that should inform the SOW generation.
-                          </Form.Text>
-                        </Form.Group>
-                      </Col>
-
-                      <Col md={12}>
-                        <Form.Group>
-                          <Form.Label>Project Specifications</Form.Label>
-                          <Form.Control
-                            as="textarea"
-                            rows={4}
-                            name="project_specifications"
-                            value={formData.project_specifications}
-                            onChange={handleInputChange}
-                            placeholder="Enter specific technical requirements, standards, or project-specific details:&#10;&#10;• Equipment must meet ISO 9001 standards&#10;• Compatible with existing infrastructure&#10;• Energy efficiency requirements&#10;• Capacity and performance specifications&#10;• Installation and commissioning requirements"
-                          />
-                          <Form.Text className="text-muted">
-                            Detailed technical specifications, standards, and project-specific requirements that should be included in the SOW.
-                          </Form.Text>
-                        </Form.Group>
-                      </Col>
-
-                      <Col md={12}>
-                        <Form.Group>
-                          <Form.Label>Compliance Requirements</Form.Label>
-                          <Form.Control
-                            as="textarea"
-                            rows={3}
-                            name="compliance_requirements"
-                            value={formData.compliance_requirements}
-                            onChange={handleInputChange}
-                            placeholder="Enter compliance, regulatory, or safety requirements:&#10;&#10;• OSHA safety compliance&#10;• Local building codes and permits&#10;• Environmental regulations&#10;• Industry-specific certifications&#10;• Quality assurance standards"
-                          />
-                          <Form.Text className="text-muted">
-                            Regulatory, safety, environmental, and compliance requirements that must be addressed in the SOW.
-                          </Form.Text>
-                        </Form.Group>
-                      </Col>
-
-                      <Col md={12}>
-                        <Form.Group>
-                          <Form.Label>Additional Context</Form.Label>
-                          <Form.Control
-                            as="textarea"
-                            rows={4}
-                            name="additional_context"
-                            value={formData.additional_context}
-                            onChange={handleInputChange}
-                            placeholder="Provide any additional context, constraints, or important information:&#10;&#10;• Budget constraints or cost considerations&#10;• Timeline constraints or critical deadlines&#10;• Stakeholder requirements&#10;• Risk factors or mitigation needs&#10;• Integration with existing systems&#10;• Training and support requirements"
-                          />
-                          <Form.Text className="text-muted">
-                            Any additional context, constraints, background information, or special considerations that should inform the SOW generation.
-                          </Form.Text>
-                        </Form.Group>
-                      </Col>
-                    </Row>
-
-                    {/* Enhanced Context Summary */}
-                    {((formData.reference_documents && formData.reference_documents.length > 0) || 
-                      formData.reference_urls?.length > 0 || 
-                      formData.project_specifications || 
-                      formData.compliance_requirements || 
-                      formData.additional_context) && (
-                      <Card className="mt-4 border-success">
-                        <Card.Header>
-                          <h6 className="mb-0 text-success">
-                            <CheckCircle size={16} className="me-2" />
-                            Enhanced Context Summary
-                          </h6>
-                        </Card.Header>
-                        <Card.Body>
-                          <Row className="g-2">
-                            {formData.reference_documents && formData.reference_documents.length > 0 && (
-                              <Col md={6}>
-                                <Badge bg="success" className="me-2">
-                                  {formData.reference_documents.length} Document{formData.reference_documents.length !== 1 ? 's' : ''} Uploaded
-                                </Badge>
-                              </Col>
-                            )}
-                            {formData.reference_urls && formData.reference_urls.length > 0 && (
-                              <Col md={6}>
-                                <Badge bg="info" className="me-2">
-                                  {formData.reference_urls.length} Reference URL{formData.reference_urls.length !== 1 ? 's' : ''}
-                                </Badge>
-                              </Col>
-                            )}
-                            {formData.project_specifications && (
-                              <Col md={6}>
-                                <Badge bg="primary" className="me-2">
-                                  Project Specifications Added
-                                </Badge>
-                              </Col>
-                            )}
-                            {formData.compliance_requirements && (
-                              <Col md={6}>
-                                <Badge bg="warning" className="me-2">
-                                  Compliance Requirements Added
-                                </Badge>
-                              </Col>
-                            )}
-                            {formData.additional_context && (
-                              <Col md={6}>
-                                <Badge bg="secondary" className="me-2">
-                                  Additional Context Added
-                                </Badge>
-                              </Col>
-                            )}
-                          </Row>
-                          <div className="mt-3 text-muted small">
-                            This enhanced contextual information (including uploaded documents) will be used to generate more accurate, comprehensive SOW content tailored to your specific requirements.
-                          </div>
-                        </Card.Body>
-                      </Card>
-                    )}
-                  </>
-                )}
-
-                {section.id === 'schedule' && (
-                  <Alert variant="info">
-                    <Globe size={16} className="me-2" />
-                    Schedule information will be generated automatically based on the requirements and completion date.
-                  </Alert>
-                )}
-              </Card.Body>
-            </Card>
-          </Tabs.Tab>
-        ))}
-      </Tabs>
-
-      {/* AI Generation Button */}
-      <div className="text-center">
-        <Button
-          size="lg"
-          variant="warning"
-          onClick={onGenerate}
-          disabled={isGenerating || !formData.title}
-          className="px-5 py-3"
-        >
-          {isGenerating ? (
-            <>
-              <Spinner animation="border" size="sm" className="me-2" />
-              Generating Content with AI...
-            </>
-          ) : (
-            <>
-              <Wand2 size={20} className="me-2" />
-              Generate Content with Magic Wand
-            </>
-          )}
-        </Button>
-        {!formData.title && (
-          <div className="text-muted small mt-2">
-            Please fill in the SOW title first
-          </div>
-        )}
-      </div>
-
-      {/* Generation Preview */}
-      {(formData.title || formData.description) && (
-        <Card className="mt-4 border-warning">
-          <Card.Header>
-            <h6 className="mb-0 text-warning">
-              <Zap size={16} className="me-2" />
-              AI Generation Preview
-            </h6>
-          </Card.Header>
-          <Card.Body>
-            <Row className="g-3">
-              {formData.title && (
-                <Col md={6}>
-                  <span className="text-muted">Title:</span><br />
-                  <strong>{formData.title}</strong>
-                </Col>
-              )}
-              {formData.scope_type && (
-                <Col md={6}>
-                  <span className="text-muted">Type:</span><br />
-                  <Badge bg="primary">{formData.scope_type.replace('_', ' ')}</Badge>
-                </Col>
-              )}
-            </Row>
-          </Card.Body>
-        </Card>
-      )}
-
-      {/* AI Generated Content Display */}
-      {formData.content && (
-        <Card className="mt-4 border-success">
-          <Card.Header>
-            <h6 className="mb-0 text-success">
-              <Zap size={16} className="me-2" />
-              AI Generated Scope of Work Content
-            </h6>
-          </Card.Header>
-          <Card.Body>
-            <Alert variant="success" className="mb-3">
-              <CheckCircle size={14} className="me-2" />
-              Content successfully generated! Review it below or proceed to the final review step.
-            </Alert>
-            <div className="bg-light p-4 rounded" style={{ maxHeight: '300px', overflow: 'auto', whiteSpace: 'pre-wrap', fontFamily: 'monospace', fontSize: '14px', lineHeight: '1.5' }}>
-              {formData.content.split('\n').map((line, i) => (
-                <div key={i} className={line.startsWith('##') ? 'fw-bold text-primary mb-2 mt-3' : line.trim() === '' ? 'mb-1' : 'text-dark'}>
-                  {line}
-                </div>
-              ))}
-            </div>
-            <div className="text-start mt-3 border-top pt-3">
-              <div className="d-flex align-items-center justify-content-between">
-                <small className="text-muted">
-                  Click "Next Step" to proceed to final review, or regenerate content as needed.
-                </small>
-                <div className="d-flex gap-2">
-                  <Button
-                    variant="outline-primary"
-                    size="sm"
-                    onClick={() => handleCopyToClipboard(formData.content, "Content copied to clipboard successfully!")}
-                    disabled={!formData.content}
-                  >
-                    <Copy size={14} className="me-1" />
-                    Copy Content
-                  </Button>
-                  <Button
-                    variant="outline-success"
-                    size="sm"
-                    onClick={() => {
-                      const filename = `${formData.title || 'Scope-of-Work'}.txt`;
-                      handleDownloadContent(formData.content, filename);
-                    }}
-                    disabled={!formData.content}
-                  >
-                    <Download size={14} className="me-1" />
-                    Download
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </Card.Body>
-        </Card>
-      )}
-    </div>
-  );
-};
 
 /**
  * Step 4: Review & Save - Final review before creation
@@ -2232,6 +1728,168 @@ const ReviewStep = ({ formData, selectedCategory, selectedTemplate, projects, us
         <CheckCircle size={16} className="me-2" />
         <strong>All set!</strong> Your Scope of Work is ready to create. Click "Create SOW" to complete the process.
       </Alert>
+    </div>
+  );
+};
+
+/**
+ * Step 1: Country Selection - Set regional compliance context
+ */
+const CountrySelectionStep = ({ selectedCountry, onCountrySelect }) => {
+  const countries = [
+    {
+      code: 'ZA',
+      name: 'South Africa',
+      flag: '🇿🇦',
+      description: 'Primary market - requires full compliance with ZAR regulations, OHSA compliance controls',
+      compliance: 'Strict OHSA compliance required',
+      maturity: 'High'
+    },
+    {
+      code: 'GN',
+      name: 'Guinea',
+      flag: '🇬🇳',
+      description: 'West African economy - requires compliance with regional African standards and regulations',
+      compliance: 'Regional African compliance standards',
+      maturity: 'Medium'
+    },
+    {
+      code: 'SA',
+      name: 'Saudi Arabia',
+      flag: '🇸🇦',
+      description: 'Middle Eastern technology hub - requires Sharia compliance and GCC regulatory standards',
+      compliance: 'Sharia and GCC compliance required',
+      maturity: 'High'
+    }
+  ];
+
+  const getMaturityBadge = (maturity) => {
+    const variants = { High: 'success', Medium: 'warning', Low: 'secondary' };
+    return <Badge bg={variants[maturity]}>{maturity} Maturity</Badge>;
+  };
+
+  return (
+    <div>
+      <div className="mb-4">
+        <h4 className="mb-3">
+          <Globe size={24} className="text-info me-2" />
+          Select Country Context
+        </h4>
+        <p className="text-muted">
+          Choose the target country/region to ensure compliance requirements, templates, and regulatory references are correctly applied.
+          This selection will determine the compliance framework used throughout the procurement process.
+        </p>
+      </div>
+
+      {/* Country Cards */}
+      <Row className="g-3">
+        {countries.map((country) => (
+          <Col md={4} key={country.code} className="mb-3">
+            <Card
+              className={`country-card h-100 ${selectedCountry === country.code ? 'border-info shadow-lg' : 'hover-border'}`}
+              onClick={() => onCountrySelect(country.code)}
+              style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
+            >
+              <Card.Body className="text-center p-4">
+                <div className="mb-3" style={{ fontSize: '48px' }}>
+                  {country.flag}
+                </div>
+                <Card.Title className="mb-2">{country.code}</Card.Title>
+                <Card.Subtitle className="mb-2 text-muted">{country.name}</Card.Subtitle>
+                <Card.Text className="small mb-3">{country.description}</Card.Text>
+
+                <div className="d-flex flex-column gap-2">
+                  <Badge bg="outline-primary" className="text-primary">
+                    {country.compliance}
+                  </Badge>
+                  {getMaturityBadge(country.maturity)}
+                </div>
+              </Card.Body>
+              {selectedCountry === country.code && (
+                <div className="position-absolute top-0 end-0 p-2">
+                  <CheckCircle size={20} className="text-info" />
+                </div>
+              )}
+            </Card>
+          </Col>
+        ))}
+      </Row>
+
+      {/* Compliance Summary */}
+      {selectedCountry && (() => {
+        const selectedCountryData = countries.find(c => c.code === selectedCountry);
+        return (
+          <div className="mt-4">
+            <Alert variant="info" className="text-center">
+              <Globe size={16} className="me-2" />
+              <strong>Selected: {selectedCountryData.name} ({selectedCountry})</strong>
+              <br />
+              <small className="mt-2 d-block">
+                ⚠️ This will apply {selectedCountryData.compliance} requirements throughout the procurement process.
+                Templates and AI assistance will be tailored for this region.
+              </small>
+            </Alert>
+
+            <Card className="border-info mt-3">
+              <Card.Header>
+                <h6 className="mb-0 text-info">
+                  <Building size={16} className="me-2" />
+                  Regional Compliance Features
+                </h6>
+              </Card.Header>
+              <Card.Body>
+                <Row className="g-3">
+                  <Col md={6}>
+                    <Card className="bg-light">
+                      <Card.Body className="py-2">
+                        <strong className="small">Templates:</strong>
+                        <p className="mb-0 small">Pre-configured for regional requirements</p>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6}>
+                    <Card className="bg-light">
+                      <Card.Body className="py-2">
+                        <strong className="small">AI Compliance:</strong>
+                        <p className="mb-0 small">Automatic requirement integration</p>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6}>
+                    <Card className="bg-light">
+                      <Card.Body className="py-2">
+                        <strong className="small">Validation Rules:</strong>
+                        <p className="mb-0 small">Country-specific approval workflows</p>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6}>
+                    <Card className="bg-light">
+                      <Card.Body className="py-2">
+                        <strong className="small">Legal References:</strong>
+                        <p className="mb-0 small">Regional law and regulation citations</p>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                </Row>
+              </Card.Body>
+            </Card>
+
+            <Alert variant="success" className="mt-3">
+              <CheckCircle size={16} className="me-2" />
+              <strong>Ready to proceed!</strong> Your selection will ensure all procurement documents comply with {selectedCountryData.name} regulations.
+              Automatically progressing to category selection in a moment...
+            </Alert>
+          </div>
+        );
+      })()}
+
+      {!selectedCountry && (
+        <Alert variant="info" className="mt-4">
+          <Globe size={16} className="me-2" />
+          <strong>Select a country context</strong> to continue. This is required for proper compliance and regulatory compliance assurance.
+        </Alert>
+      )}
     </div>
   );
 };

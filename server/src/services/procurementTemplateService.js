@@ -1,7 +1,8 @@
 // Procurement Template Service
 // Integrates with document control system for template management
 
-const { createClient } = require('@supabase/supabase-js');
+import { createClient } from '@supabase/supabase-js';
+
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
 
 class ProcurementTemplateService {
@@ -648,4 +649,4 @@ class ProcurementTemplateService {
   }
 }
 
-module.exports = new ProcurementTemplateService();
+export default new ProcurementTemplateService();

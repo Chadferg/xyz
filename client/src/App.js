@@ -2,7 +2,6 @@ import React from "react";
 import { HashRouter as Router, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout/Layout.js";
 import HomePage from "./pages/00100-home/components/00100-HomePage.js";
-import { NotificationProvider } from "./common/js/hooks/useNotification.js";
 import { ModalProvider as AppModalProvider } from "./components/modal/context/00170-ModalProvider.js";
 
 // Import existing page components
@@ -16,6 +15,7 @@ import FinancePage from "./pages/01200-finance/components/01200-finance-page.js"
 import ProcurementPage from "./pages/01900-procurement/components/01900-procurement-page.js";
 import SupplierDirectoryPage from "./pages/01900-procurement/components/01900-supplier-directory-page.js";
 import ScopeOfWorkPage from "./pages/01900-procurement/components/01900-scope-of-work-page.js";
+
 
 // Import more existing page components
 import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
@@ -40,12 +40,12 @@ import MaintenanceManagementPage from "./pages/01800-operations/01800-maintenanc
 import FuelLubricantsManagementPage from "./pages/01800-operations/01800-fuel-lubricants-index.js";
 import OtherPartiesPage from "./pages/01850-other-parties/components/01850-other-parties-page.js";
 import InformationTechnologyPage from "./pages/02050-information-technology/components/02050-information-technology-page.js";
-import InspectionPage from "./pages/02075-inspection/components/02075-inspection-page.js";
+import SafetyInspectionsPage from "./pages/02075-inspection/02075-index.js";
 import QualityAssurancePage from "./pages/02200-quality-assurance/components/02200-quality-assurance-page.js";
 import QualityControlPage from "./pages/02250-quality-control/components/02250-quality-control-page.js";
 import SecurityPage from "./pages/02500-security/components/02500-security-page.js";
 import LandscapingPage from "./pages/03000-landscaping/components/03000-landscaping-page.js";
-import QuantitySurveyingPage from "./pages/02025-quantity-surveying/components/02025-quantity-surveying-page.js";
+import DrawingMeasurementPage from "./pages/02025-quantity-surveying/02025-index.js";
 import SchedulingPage from "./pages/02035-scheduling/components/02035-scheduling-page.js";
 
 // Import engineering discipline pages
@@ -68,7 +68,10 @@ import DirectorProjectsPage from "./pages/00890-director-projects/components/008
 
 // Import other pages
 import DeveloperPage from "./pages/00872-developer/components/00872-developer-page.js";
-import SalesPage from "./pages/00875-sales/components/00875-sales-page.js";
+import { SalesPage } from "./pages/00875-sales/components/00875-sales-page.js";
+import TenderManagementPage from "./pages/00875-sales/components/tender-management/00875-tender-management-page.js";
+import TenderMonitorManagementPage from "./pages/00875-sales/components/tender-management/00875-tender-monitor-management-page.js";
+import { SalesDashboardModal } from "./pages/00875-sales/components/modals/00875-SalesDashboardModal.js";
 import SundryPage from "./pages/00877-sundry/components/00877-sundry-page.js";
 import { ProcessEngineeringPage } from "./pages/00871-process-engineering/00871-index.js";
 
@@ -198,8 +201,7 @@ function App() {
   }, []);
 
   return (
-    <NotificationProvider>
-      <AppModalProvider>
+    <AppModalProvider>
         <Router
           future={{
             v7_startTransition: true,
@@ -262,7 +264,8 @@ function App() {
                 path="/information-technology"
                 element={<InformationTechnologyPage />}
               />
-              <Route path="/inspection" element={<InspectionPage />} />
+              <Route path="/inspection" element={<SafetyInspectionsPage />} />
+              <Route path="/safety-inspections" element={<SafetyInspectionsPage />} />
               <Route
                 path="/public-relations"
                 element={<PublicRelationsPageComponent />}
@@ -313,6 +316,8 @@ function App() {
                 element={<ProcessEngineeringPage />}
               />
               <Route path="/sales" element={<SalesPage />} />
+              <Route path="/sales/tender-management" element={<TenderManagementPage />} />
+              <Route path="/sales/tender-monitoring" element={<TenderMonitorManagementPage />} />
               <Route path="/sundry" element={<SundryPage />} />
               <Route
                 path="/board-of-directors"
@@ -353,7 +358,15 @@ function App() {
               />
               <Route
                 path="/quantity-surveying"
-                element={<QuantitySurveyingPage />}
+                element={<DrawingMeasurementPage />}
+              />
+              <Route
+                path="/drawing-measurements"
+                element={<DrawingMeasurementPage />}
+              />
+              <Route
+                path="/02025-quantity-surveying/components/02025-quantity-surveying-drawing-measurement-page"
+                element={<DrawingMeasurementPage />}
               />
               <Route path="/scheduling" element={<SchedulingPage />} />
 
@@ -445,6 +458,7 @@ function App() {
                 path="/01900-scope-of-work"
                 element={<ScopeOfWorkPage />}
               />
+
               <Route
                 path="*"
                 element={<PlaceholderPage pageName="Page Not Found" />}
@@ -453,7 +467,6 @@ function App() {
           </Layout>
         </Router>
       </AppModalProvider>
-    </NotificationProvider>
   );
 }
 

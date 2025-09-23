@@ -2,7 +2,6 @@ import React, { createContext, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AccordionComponent } from '@modules/accordion/00200-accordion-component.js';
 import settingsManager from '@common/js/ui/00200-ui-display-settings.js';
-import Notification from '../notifications/Notification.js';
 import './Layout.css';
 
 // Create the NavigateContext
@@ -61,7 +60,6 @@ const Layout = ({ children }) => {
   return (
     <NavigateContext.Provider value={navigate}>
       <div className="layout-container"> {/* Removed inline styles */}
-        <Notification />
         <AccordionComponent settingsManager={settingsManager} />
         {children}
       </div>

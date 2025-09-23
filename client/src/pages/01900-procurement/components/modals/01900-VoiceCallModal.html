@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Voice Call Modal</title>
+    <link rel="stylesheet" href="01900-VoiceCallModal.css">
+</head>
+<body>
+    <div class="modal-overlay" id="voiceCallModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>
+                    <i class="icon-telephone"></i>
+                    Voice Call with Supplier Name
+                </h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="message-container">
+                    <div class="error-message"></div>
+                    <div class="success-message"></div>
+                </div>
+
+                <form id="voiceCallForm">
+                    <div class="form-row">
+                        <div class="form-column">
+                            <div class="card supplier-info">
+                                <div class="card-header">
+                                    <h3>Supplier Information</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="info-group">
+                                        <label>Supplier Name:</label>
+                                        <p id="supplierName">N/A</p>
+                                    </div>
+                                    <div class="info-group">
+                                        <label>Contact Person:</label>
+                                        <p id="contactPerson">N/A</p>
+                                    </div>
+                                    <div class="info-group">
+                                        <label>Phone Number:</label>
+                                        <a href="#" id="phoneNumber">N/A</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-column">
+                            <div class="card call-details">
+                                <div class="card-header">
+                                    <h3>Call Details</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <label for="callPurpose">Call Purpose *</label>
+                                        <select id="callPurpose" required>
+                                            <option value="">Select purpose...</option>
+                                            <option value="price_negotiation">Price Negotiation</option>
+                                            <option value="contract_discussion">Contract Discussion</option>
+                                            <option value="delivery_schedule">Delivery Schedule</option>
+                                            <option value="quality_issues">Quality Issues</option>
+                                            <option value="payment_terms">Payment Terms</option>
+                                            <option value="compliance_check">Compliance Check</option>
+                                            <option value="follow_up">Follow-up</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="callNotes">Call Notes</label>
+                                        <textarea id="callNotes" rows="4" placeholder="Enter notes about the call purpose, key points to discuss, etc."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card documents-reference">
+                        <div class="card-header">
+                            <h3>Documents for Reference</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="document-search">
+                                <label for="documentSearch">Search Documents</label>
+                                <input type="text" id="documentSearch" placeholder="Search by name, description, or type...">
+                                <span class="document-count">Total: <span id="totalDocuments">0</span></span>
+                            </div>
+
+                            <div class="selected-documents">
+                                <h4>Selected Documents (<span id="selectedDocumentCount">0</span>)</h4>
+                                <div id="selectedDocumentsList"></div>
+                            </div>
+
+                            <div class="document-results">
+                                <table id="documentTable">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" id="selectAllDocuments"></th>
+                                            <th>Document Name</th>
+                                            <th>Type</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="documentTableBody"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="document-upload">
+                                <h4>Add New Documents</h4>
+                                <div class="file-upload">
+                                    <label for="fileUpload">Upload Files</label>
+                                    <input type="file" id="fileUpload" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.png">
+                                    <p class="file-upload-info">Supported formats: PDF, DOC, DOCX, TXT, JPG, PNG (Max 10MB per file)</p>
+                                </div>
+
+                                <div class="url-upload">
+                                    <label for="documentUrls">Add Document URLs</label>
+                                    <div id="urlInputContainer">
+                                        <input type="url" class="document-url" placeholder="Enter document URL">
+                                    </div>
+                                    <button type="button" id="addUrlButton">Add URL</button>
+                                    <button type="button" id="processUrlsButton">Process URLs</button>
+                                </div>
+
+                                <div class="uploaded-files">
+                                    <h4>Uploaded Files</h4>
+                                    <div id="uploadedFilesList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn-cancel">Cancel</button>
+                        <button type="submit" class="btn-submit">Make Voice Call</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="01900-VoiceCallModal.js"></script>
+</body>
+</html>
