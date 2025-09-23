@@ -2,7 +2,7 @@
   "name": "constructai-tender-integration",
   "version": "1.0.0",
   "description": "South African Government Tender Integration System",
-  "main": "server/server.js",
+  "main": "server/src/index.js",
   "type": "module",
   "scripts": {
     "start": "node server/server.js",
