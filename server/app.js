@@ -31,6 +31,7 @@ import testRouter from "./src/routes/test-routes.js";
 import tavilyTestRouter from "./src/routes/tavily-test-routes.js";
 
 import procurementRouter from "./src/routes/procurement-routes.js";
+import procurementTemplateRouter from "./src/routes/procurement-template-routes.js";
 import contractorsRouter from "./src/routes/contractors-routes.js";
 import maintenanceRouter from "./src/routes/maintenance-routes.js";
 import projectRouter from "./src/routes/project-routes.js";
@@ -174,6 +175,9 @@ app.use("/api/tavily", tavilyTestRouter);
 
 // Use the procurement router
 app.use("/api/procurement", procurementRouter);
+
+// Use the procurement template router
+app.use("/api/procurement-templates", procurementTemplateRouter);
 
 // Use the contractors router
 app.use("/api/contractors", contractorsRouter);
