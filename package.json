@@ -1,60 +1,51 @@
 {
-  "name": "simandou-ai-bundle",
+  "name": "constructai-tender-integration",
   "version": "1.0.0",
-  "description": "Simandou AI Bundle - Unified LangChain Architecture",
+  "description": "South African Government Tender Integration System",
+  "main": "server/server.js",
   "type": "module",
-  "main": "server.js",
   "scripts": {
-    "start": "node server/src/index.js",
-    "dev": "./start-dev.sh",
-    "build": "npm ci && npm --prefix client ci && npm --prefix client run build",
-    "test": "jest",
-    "test:llm": "./test/run-llm-configuration-tests.sh",
-    "test:view": "node test-view-endpoint.js",
-    "test:qa": "npm run test:syntax && npm run test:imports && npm run test:startup",
-    "test:syntax": "./scripts/validate-syntax.sh",
-    "test:imports": "node scripts/validate-imports.js",
-    "test:startup": "node scripts/test-server-startup.js",
-    "setup:qa": "./scripts/setup-qa-hooks.sh",
-    "ports": "echo 'Port Status:' && netstat -an | grep LISTEN | grep -E '(3060|3001)'"
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "test": "NODE_OPTIONS='--experimental-vm-modules' jest --detectOpenHandles --forceExit",
+    "test:watch": "NODE_OPTIONS='--experimental-vm-modules' jest --watch",
+    "test:coverage": "NODE_OPTIONS='--experimental-vm-modules' jest --coverage",
+    "test:tender-service": "NODE_OPTIONS='--experimental-vm-modules' jest server/src/services/tender-integration-service.test.js",
+    "test:document-routes": "NODE_OPTIONS='--experimental-vm-modules' jest server/src/routes/document-management-routes.test.js"
   },
-  "dependencies": {
-    "@huggingface/inference": "^4.3.0",
-    "@langchain/community": "^0.3.53",
-    "@langchain/core": "^0.3.72",
-    "@langchain/openai": "^0.6.9",
-    "@supabase/supabase-js": "^2.57.2",
-    "axios": "^1.11.0",
-    "body-parser": "^1.20.3",
-    "cors": "^2.8.5",
-    "cross-fetch": "^4.1.0",
-    "docx": "^9.5.1",
-    "express": "^4.21.1",
-    "express-validator": "^7.2.1",
-    "formidable": "^3.5.4",
-    "langchain": "^0.3.31",
-    "multer": "^1.4.5-lts.1",
-    "openai": "^4.104.0",
-    "pdf-parse": "^1.1.1",
-    "pdf-poppler": "^0.2.1",
-    "pdf2pic": "^3.2.0",
-    "pg": "^8.16.0",
-    "tesseract.js": "^6.0.1",
-    "uuid": "^9.0.1"
-  },
-  "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@types/node": "^20.10.0",
-    "dotenv": "^16.6.1",
-    "nodemon": "^3.1.10",
-    "pg": "^8.16.3",
-    "webpack": "^5.101.3"
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "server/src/**/*.js",
+      "!server/src/**/*.test.js"
+    ],
+    "testMatch": [
+      "**/*.test.js"
+    ]
   },
   "keywords": [
-    "supabase",
-    "document-management",
-    "workflow-automation"
+    "government-tenders",
+    "ocds",
+    "south-africa",
+    "procurement",
+    "etenders"
   ],
-  "author": "System Implementation",
-  "license": "MIT"
+  "author": "ConstructAI",
+  "license": "ISC",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "puppeteer": "^24.22.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nock": "^13.4.0",
+    "supertest": "^6.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

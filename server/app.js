@@ -21,7 +21,7 @@ import emailSendRoutes from "./src/routes/email-send-routes.js";
 import processRouter from "./src/routes/process-routes.js";
 import approvalsRouter from "./src/routes/approvals-routes.js";
 import drawingAnalysisRouter from "./src/routes/ai-document-analysis-routes.js";
-import drawingComparisonRouter from "./routes/drawing-analysis.js";
+
 import correspondenceAgentRouter from "./src/routes/correspondence-agent-routes.js";
 import promptsRouter from "./src/routes/prompts-routes.js";
 import timesheetRouter from "./src/routes/timesheet-routes.js";
@@ -29,6 +29,7 @@ import externalApiRouter from "./src/routes/external-api-routes.js";
 import simpleExternalApiRouter from "./src/routes/simple-external-api-routes.js";
 import testRouter from "./src/routes/test-routes.js";
 import tavilyTestRouter from "./src/routes/tavily-test-routes.js";
+
 import procurementRouter from "./src/routes/procurement-routes.js";
 import contractorsRouter from "./src/routes/contractors-routes.js";
 import maintenanceRouter from "./src/routes/maintenance-routes.js";
@@ -36,6 +37,9 @@ import projectRouter from "./src/routes/project-routes.js";
 import scopeOfWorkRouter from "./src/routes/scope-of-work-routes.js";
 import agentsRouter from "./src/routes/agents-routes.js";
 import travelRouter from "./src/routes/travel-routes.js";
+
+// Import the tender integration router at the top
+import tenderIntegrationRouter from "./src/routes/tender-integration-routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -96,7 +100,7 @@ app.use("/api", deletePageRouter);
 app.use("/api/routing", enhancedRoutingRouter);
 
 // Use the new document router
-app.use("/api", documentRouter);
+app.use("/api/documents", documentRouter);
 
 // Use the new flowise documents router
 app.use("/api/flowise-documents", flowiseDocumentsRouter);
@@ -144,8 +148,8 @@ app.use("/api", approvalsRouter);
 // Use the drawing analysis router
 app.use("/api", drawingAnalysisRouter);
 
-// Use the drawing comparison router
-app.use("/api", drawingComparisonRouter);
+// Use the drawing analysis router again on different path
+app.use("/api/drawing-comparison", drawingAnalysisRouter);
 
 // Use the prompts router
 app.use("/api/prompts", promptsRouter);
@@ -188,6 +192,9 @@ app.use("/api/agents", agentsRouter);
 
 // Use the travel router
 app.use("/api/travel-requests", travelRouter);
+
+// Use the tender integration router
+app.use("/api/tender-integration", tenderIntegrationRouter);
 
 // Helper function to get site URL based on environment
 function getSiteUrl(req) {

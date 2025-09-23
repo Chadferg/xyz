@@ -9,7 +9,6 @@
   /* Page-specific overrides go here */
 }
 
-
 /* Sales page title/name styling - Override all possible sources including switch flows */
 .page-0875 .page-title,
 .page-0875 h1,
@@ -142,7 +141,9 @@
 }
 
 .page-0875 .A-0875-navigation-container .nav-button.primary,
-.page-0875 .A-0875-nav-row .nav-button.primary {
+.page-0875 .A-0875-nav-row .nav-button.primary,
+.A-0875-navigation-container .nav-button.primary,
+.A-0875-nav-row .nav-button.primary {
   color: #ffa500 !important;
   font-weight: bold !important;
 }
@@ -150,7 +151,9 @@
 .A-0875-nav-row {
   position: fixed;
   left: 50%;
-  bottom: calc(10px + 1.5em + 10px); /* 10px from bottom + title height + 10px spacing */
+  bottom: calc(
+    10px + 1.5em + 10px
+  ); /* 10px from bottom + title height + 10px spacing */
   transform: translateX(-50%);
   display: flex;
   gap: 10px;
@@ -163,12 +166,15 @@
   left: 50%;
   transform: translate(-50%, -50%);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: 15px;
   padding: 20px;
+  justify-content: center;
   z-index: 200; /* Navigation elements should be z-index: 200 */
   opacity: 0; /* Start hidden for transition */
   transition: opacity 0.5s ease-in-out; /* Fade-in transition */
+  max-width: 800px;
 }
 
 .A-0875-button-container.visible {
@@ -195,11 +201,11 @@
   .page-0875 .navigation-container {
     bottom: 15px;
   }
-  
+
   .page-0875 .button-container {
     padding: 15px;
   }
-  
+
   .sales-modal-trigger-button {
     min-width: 180px;
     font-size: 0.8rem;
@@ -210,16 +216,16 @@
   .page-0875 .navigation-container {
     bottom: 10px;
   }
-  
+
   .page-0875 .nav-row {
     gap: 5px;
   }
-  
+
   .sales-state-button {
     padding: 6px 12px;
     font-size: 0.8rem;
   }
-  
+
   .sales-modal-trigger-button {
     min-width: 160px;
     padding: 10px 20px;
@@ -256,9 +262,64 @@
 
 /* Sales page uses same shared button styles via state-button and nav-button classes */
 .page-0875 .state-button {
-  /* Inherits from sales-state-button */
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  color: black;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  z-index: 200;
+}
+
+.page-0875 .state-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.page-0875 .state-button.active {
+  background: #ffa500;
+  color: white;
 }
 
 .page-0875 .nav-button.primary {
-  /* Inherits from sales-nav-button.primary */
+  color: #ffa500;
+  background: none;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2em;
+  z-index: 200;
+}
+
+.page-0875 .modal-trigger-button {
+  background: white;
+  border: 1px solid #ffa500;
+  border-radius: 20px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  min-width: 200px;
+  text-align: center;
+  z-index: 200;
+}
+
+.page-0875 .modal-trigger-button:hover {
+  background: #ffa500;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Override global navigation pointer-events rule */
+.page-0875 .A-0875-navigation-container,
+.page-0875 .A-0875-nav-row,
+.page-0875 .state-button {
+  pointer-events: auto !important;
+  z-index: 9999999 !important; /* Override anything */
 }

@@ -1,0 +1,1222 @@
+/* 01900 Tender Management Styles - Template A Implementation */
+/* Comprehensive CSS documentation for all Tender Management page elements */
+
+/* ================ PAGE LAYOUT AND CONTAINERS ================ */
+
+/* Main page container - wraps the entire tender management page */
+.tender-management-page {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding: 20px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding-top: 2rem;
+}
+
+/* Content wrapper - contains main page content with proper spacing */
+.tender-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ================ HEADER SECTION ================ */
+
+/* Main header container - contains page title and action buttons */
+.tender-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  width: 100%;
+}
+
+/* Page title container - holds the main heading and subtitle */
+.tender-title-container {
+  flex: 1;
+}
+
+/* Main page title - displays "Tender Management" with icon */
+.tender-title {
+  margin: 0;
+  color: #333;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* Page subtitle - provides description of the page functionality */
+.tender-subtitle {
+  margin: 4px 0 0 0;
+  color: #666;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+/* Button group container - holds all action buttons in header */
+.tender-button-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ================ STATISTICS CARDS ================ */
+
+/* Statistics container - grid layout for stat cards */
+.tender-stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+/* Individual stat card - displays key metrics */
+.tender-stat-card {
+  background-color: white;
+  padding: 16px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tender-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Stat card icon - displays emoji icon for each metric */
+.tender-stat-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* Stat card title - describes what the metric represents */
+.tender-stat-title {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+/* Stat card value - displays the actual number */
+.tender-stat-value {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  font-weight: bold;
+  color: #007bff;
+}
+
+/* Stat card subtitle - provides additional context */
+.tender-stat-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: #999;
+}
+
+/* ================ CARDS AND CONTENT CONTAINERS ================ */
+
+/* Main content card - wraps filters and table sections */
+.tender-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+/* Card header - contains section titles */
+.tender-card-header {
+  padding: 16px;
+  border-bottom: 1px solid #eee;
+  background-color: #f8f9fa;
+  border-radius: 8px 8px 0 0;
+}
+
+/* Card title - section headings */
+.tender-card-title {
+  margin: 0;
+  font-size: 18px;
+  color: #333;
+  font-weight: 600;
+}
+
+/* Card body - contains main content */
+.tender-card-body {
+  padding: 16px;
+}
+
+/* ================ FORMS AND INPUTS ================ */
+
+/* Form group - wraps label and input pairs */
+.tender-form-group {
+  margin-bottom: 16px;
+}
+
+/* Form labels - describe input fields */
+.tender-form-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 500;
+  color: #333;
+  font-size: 14px;
+}
+
+/* Form controls - input fields */
+.tender-form-control {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  background-color: white;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tender-form-control:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+}
+
+/* Form select dropdowns */
+.tender-form-select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  background-color: white;
+  cursor: pointer;
+}
+
+/* Search input with icon */
+.tender-search-input {
+  display: flex;
+  align-items: center;
+}
+
+.tender-search-icon {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  background-color: #f8f9fa;
+  color: #666;
+  font-size: 14px;
+}
+
+.tender-search-input input {
+  border-left: none;
+  border-radius: 0 4px 4px 0;
+  flex: 1;
+}
+
+/* ================ BUTTONS ================ */
+
+/* Base button styles - all buttons inherit from this */
+.tender-button {
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.tender-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.tender-button:active {
+  transform: translateY(0);
+}
+
+.tender-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Button variants - specific color schemes */
+.tender-button-primary {
+  background-color: #007bff;
+  border-color: #007bff;
+  color: white;
+}
+
+.tender-button-primary:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+.tender-button-secondary {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: white;
+}
+
+.tender-button-secondary:hover {
+  background-color: #545b62;
+  border-color: #545b62;
+}
+
+.tender-button-success {
+  background-color: #28a745;
+  border-color: #28a745;
+  color: white;
+}
+
+.tender-button-success:hover {
+  background-color: #1e7e34;
+  border-color: #1e7e34;
+}
+
+.tender-button-info {
+  background-color: #17a2b8;
+  border-color: #17a2b8;
+  color: white;
+}
+
+.tender-button-info:hover {
+  background-color: #117a8b;
+  border-color: #117a8b;
+}
+
+.tender-button-warning {
+  background-color: #ffc107;
+  border-color: #ffc107;
+  color: #212529;
+}
+
+.tender-button-warning:hover {
+  background-color: #e0a800;
+  border-color: #e0a800;
+}
+
+.tender-button-danger {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: white;
+}
+
+.tender-button-danger:hover {
+  background-color: #c82333;
+  border-color: #c82333;
+}
+
+/* Special button styles for specific actions */
+.tender-button-sm {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.tender-button-lg {
+  padding: 12px 24px;
+  font-size: 16px;
+}
+
+/* ================ TABLE STYLES ================ */
+
+/* Main table container */
+.tender-table-container {
+  overflow-x: auto;
+  border-radius: 8px;
+}
+
+/* Table element */
+.tender-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  margin: 0;
+}
+
+/* Table header */
+.tender-table-header {
+  background-color: white;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.tender-table-header-row {
+  background-color: white;
+}
+
+/* Table header cells */
+.tender-table-header-cell {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #000000;
+  border-bottom: 1px solid #dee2e6;
+  background-color: white;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tender-table-header-cell:hover {
+  background-color: #f8f9fa;
+}
+
+.tender-table-header-cell.sortable {
+  position: relative;
+}
+
+.tender-table-header-cell.sortable::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 4px solid #ccc;
+  opacity: 0.5;
+}
+
+.tender-table-header-cell.sort-asc::after {
+  border-bottom: 4px solid #007bff;
+  border-top: none;
+  opacity: 1;
+}
+
+.tender-table-header-cell.sort-desc::after {
+  border-top: 4px solid #007bff;
+  border-bottom: none;
+  opacity: 1;
+}
+
+/* Table body */
+.tender-table-body {
+  background-color: white;
+}
+
+/* Table rows */
+.tender-table-row {
+  border-bottom: 1px solid #dee2e6;
+  background-color: white;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.tender-table-row:hover {
+  background-color: #f8f9fa;
+}
+
+.tender-table-row.selected {
+  background-color: #e3f2fd;
+}
+
+.tender-table-row:last-child {
+  border-bottom: none;
+}
+
+/* Table cells */
+.tender-table-cell {
+  padding: 12px 16px;
+  vertical-align: top;
+  color: #000000;
+  font-size: 14px;
+  line-height: 1.4;
+  border: none;
+}
+
+.tender-table-cell:first-child {
+  padding-left: 16px;
+}
+
+.tender-table-cell:last-child {
+  padding-right: 16px;
+}
+
+/* ================ BADGES AND STATUS INDICATORS ================ */
+
+/* Base badge styles */
+.tender-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+  line-height: 1;
+}
+
+/* Badge variants for different statuses */
+.tender-badge-success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.tender-badge-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.tender-badge-warning {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.tender-badge-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+.tender-badge-secondary {
+  background-color: #e2e3e5;
+  color: #383d41;
+}
+
+.tender-badge-light {
+  background-color: #fefefe;
+  color: #818182;
+  border: 1px solid #fdfdfe;
+}
+
+/* Priority badges with specific colors */
+.tender-badge-low {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.tender-badge-medium {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.tender-badge-high {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.tender-badge-urgent {
+  background-color: #f8d7da;
+  color: #721c24;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+/* ================ LAYOUT UTILITIES ================ */
+
+/* Row container - for horizontal layouts */
+.tender-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8px;
+  align-items: flex-start;
+}
+
+/* Column container - for responsive grid */
+.tender-col {
+  padding: 0 8px;
+  flex: 1;
+  min-width: 200px;
+  margin-bottom: 16px;
+}
+
+/* Full width column */
+.tender-col-full {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
+/* ================ SELECTION AND BULK ACTIONS ================ */
+
+/* Selection mode indicator */
+.tender-selection-indicator {
+  background-color: #007bff;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-right: 8px;
+}
+
+/* Bulk actions container */
+.tender-bulk-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* ================ RESPONSIVE DESIGN ================ */
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .tender-management-page {
+    padding: 10px;
+  }
+
+  .tender-content-wrapper {
+    padding: 0 10px;
+  }
+
+  .tender-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .tender-button-group {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .tender-stats-container {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .tender-row {
+    flex-direction: column;
+  }
+
+  .tender-col {
+    min-width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .tender-table-container {
+    font-size: 12px;
+  }
+
+  .tender-table-header-cell,
+  .tender-table-cell {
+    padding: 8px 12px;
+  }
+
+  .tender-card-body {
+    padding: 12px;
+  }
+
+  .tender-button {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 576px) {
+  .tender-card-body {
+    padding: 8px;
+  }
+
+  .tender-button {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .tender-table {
+    font-size: 11px;
+  }
+
+  .tender-title {
+    font-size: 1.25rem;
+  }
+
+  .tender-subtitle {
+    font-size: 12px;
+  }
+}
+
+/* ================ ACCESSIBILITY ================ */
+
+/* Focus styles for keyboard navigation */
+.tender-button:focus,
+.tender-form-control:focus,
+.tender-form-select:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .tender-button {
+    border-width: 2px;
+  }
+
+  .tender-form-control,
+  .tender-form-select {
+    border-width: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .tender-stat-card,
+  .tender-button,
+  .tender-table-row {
+    transition: none;
+  }
+
+  .tender-badge-urgent {
+    animation: none;
+  }
+}
+
+/* ================ PRINT STYLES ================ */
+
+@media print {
+  .tender-button,
+  .tender-bulk-actions {
+    display: none;
+  }
+
+  .tender-management-page {
+    background-color: white;
+    padding: 0;
+  }
+
+  .tender-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+
+  .tender-table {
+    page-break-inside: avoid;
+  }
+}
+
+/* ================ DARK MODE SUPPORT ================ */
+
+@media (prefers-color-scheme: dark) {
+  .tender-management-page {
+    background-color: #1a1a1a;
+    color: #e9ecef;
+  }
+
+  .tender-header,
+  .tender-stat-card,
+  .tender-card {
+    background-color: #2d3748;
+    color: #e9ecef;
+  }
+
+  .tender-title,
+  .tender-card-title {
+    color: #e9ecef;
+  }
+
+  .tender-subtitle,
+  .tender-stat-title,
+  .tender-stat-subtitle {
+    color: #a0aec0;
+  }
+
+  .tender-form-control,
+  .tender-form-select {
+    background-color: #2d3748;
+    border-color: #4a5568;
+    color: #e9ecef;
+  }
+
+  .tender-form-control:focus,
+  .tender-form-select:focus {
+    border-color: #63b3ed;
+    box-shadow: 0 0 0 2px rgba(99, 179, 237, 0.25);
+  }
+
+  .tender-table-header-cell {
+    background-color: #2d3748;
+    color: #e9ecef;
+    border-color: #4a5568;
+  }
+
+  .tender-table-row {
+    background-color: #2d3748;
+    color: #e9ecef;
+    border-color: #4a5568;
+  }
+
+  .tender-table-row:hover {
+    background-color: #4a5568;
+  }
+}
+
+/* ================ CUSTOM SCROLLBAR ================ */
+
+.tender-table-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.tender-table-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.tender-table-container::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.tender-table-container::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* ================ LOADING AND ERROR STATES ================ */
+
+/* Loading spinner */
+.tender-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #007bff;
+  border-radius: 50%;
+  animation: tender-spin 1s linear infinite;
+}
+
+@keyframes tender-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Error message container */
+.tender-error-message {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+  border: 1px solid #f5c6cb;
+  position: relative;
+}
+
+.tender-error-message .close-button {
+  float: right;
+  background: none;
+  border: none;
+  color: #721c24;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+}
+
+/* Success message container */
+.tender-success-message {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+  border: 1px solid #c3e6cb;
+}
+
+/* ================ TOAST NOTIFICATIONS ================ */
+
+/* Toast container */
+.tender-toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  max-width: 400px;
+}
+
+/* Individual toast */
+.tender-toast {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  margin-bottom: 12px;
+  overflow: hidden;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+
+.tender-toast.show {
+  transform: translateX(0);
+}
+
+.tender-toast.success {
+  border-left: 4px solid #28a745;
+}
+
+.tender-toast.error {
+  border-left: 4px solid #dc3545;
+}
+
+.tender-toast.info {
+  border-left: 4px solid #17a2b8;
+}
+
+.tender-toast.warning {
+  border-left: 4px solid #ffc107;
+}
+
+/* Toast content */
+.tender-toast-body {
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tender-toast-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.tender-toast-content {
+  flex: 1;
+}
+
+.tender-toast-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #333;
+}
+
+.tender-toast-message {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ================ MODAL STYLES ================ */
+
+/* Modal backdrop */
+.tender-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+/* Modal container */
+.tender-modal {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Modal header */
+.tender-modal-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tender-modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: #333;
+}
+
+.tender-modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #999;
+  line-height: 1;
+  padding: 0;
+}
+
+/* Modal body */
+.tender-modal-body {
+  padding: 24px;
+}
+
+/* Modal footer */
+.tender-modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ================ EMPTY STATE ================ */
+
+/* Empty state container */
+.tender-empty-state {
+  text-align: center;
+  padding: 32px;
+  color: #666;
+}
+
+.tender-empty-state-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.tender-empty-state-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.tender-empty-state-description {
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+/* ================ CHATBOT INTEGRATION ================ */
+
+/* Chatbot container - positioned in bottom right */
+.tender-chatbot-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+}
+
+/* Chatbot window */
+.tender-chatbot-window {
+  width: 350px;
+  height: 500px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Chatbot header */
+.tender-chatbot-header {
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  color: white;
+  padding: 16px;
+  font-weight: 600;
+}
+
+.tender-chatbot-title {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Chatbot messages area */
+.tender-chatbot-messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  background: #f8f9fa;
+}
+
+/* Chatbot message */
+.tender-chatbot-message {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  max-width: 80%;
+}
+
+.tender-chatbot-message.user {
+  background-color: #007bff;
+  color: white;
+  margin-left: auto;
+}
+
+.tender-chatbot-message.bot {
+  background-color: white;
+  color: #333;
+  border: 1px solid #e9ecef;
+}
+
+/* Chatbot input area */
+.tender-chatbot-input {
+  padding: 16px;
+  border-top: 1px solid #e9ecef;
+  display: flex;
+  gap: 8px;
+}
+
+.tender-chatbot-input input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.tender-chatbot-input button {
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* ================ UTILITY CLASSES ================ */
+
+/* Text alignment */
+.tender-text-left { text-align: left; }
+.tender-text-center { text-align: center; }
+.tender-text-right { text-align: right; }
+
+/* Display utilities */
+.tender-d-none { display: none; }
+.tender-d-block { display: block; }
+.tender-d-flex { display: flex; }
+.tender-d-inline { display: inline; }
+.tender-d-inline-block { display: inline-block; }
+
+/* Flex utilities */
+.tender-justify-start { justify-content: flex-start; }
+.tender-justify-center { justify-content: center; }
+.tender-justify-end { justify-content: flex-end; }
+.tender-justify-between { justify-content: space-between; }
+.tender-justify-around { justify-content: space-around; }
+
+.tender-align-start { align-items: flex-start; }
+.tender-align-center { align-items: center; }
+.tender-align-end { align-items: flex-end; }
+.tender-align-stretch { align-items: stretch; }
+
+/* Margin utilities */
+.tender-m-0 { margin: 0; }
+.tender-m-1 { margin: 4px; }
+.tender-m-2 { margin: 8px; }
+.tender-m-3 { margin: 16px; }
+.tender-m-4 { margin: 24px; }
+.tender-m-5 { margin: 32px; }
+
+.tender-mt-0 { margin-top: 0; }
+.tender-mt-1 { margin-top: 4px; }
+.tender-mt-2 { margin-top: 8px; }
+.tender-mt-3 { margin-top: 16px; }
+.tender-mt-4 { margin-top: 24px; }
+.tender-mt-5 { margin-top: 32px; }
+
+.tender-mb-0 { margin-bottom: 0; }
+.tender-mb-1 { margin-bottom: 4px; }
+.tender-mb-2 { margin-bottom: 8px; }
+.tender-mb-3 { margin-bottom: 16px; }
+.tender-mb-4 { margin-bottom: 24px; }
+.tender-mb-5 { margin-bottom: 32px; }
+
+.tender-ml-0 { margin-left: 0; }
+.tender-ml-1 { margin-left: 4px; }
+.tender-ml-2 { margin-left: 8px; }
+.tender-ml-3 { margin-left: 16px; }
+.tender-ml-4 { margin-left: 24px; }
+.tender-ml-5 { margin-left: 32px; }
+
+.tender-mr-0 { margin-right: 0; }
+.tender-mr-1 { margin-right: 4px; }
+.tender-mr-2 { margin-right: 8px; }
+.tender-mr-3 { margin-right: 16px; }
+.tender-mr-4 { margin-right: 24px; }
+.tender-mr-5 { margin-right: 32px; }
+
+/* Padding utilities */
+.tender-p-0 { padding: 0; }
+.tender-p-1 { padding: 4px; }
+.tender-p-2 { padding: 8px; }
+.tender-p-3 { padding: 16px; }
+.tender-p-4 { padding: 24px; }
+.tender-p-5 { padding: 32px; }
+
+.tender-pt-0 { padding-top: 0; }
+.tender-pt-1 { padding-top: 4px; }
+.tender-pt-2 { padding-top: 8px; }
+.tender-pt-3 { padding-top: 16px; }
+.tender-pt-4 { padding-top: 24px; }
+.tender-pt-5 { padding-top: 32px; }
+
+.tender-pb-0 { padding-bottom: 0; }
+.tender-pb-1 { padding-bottom: 4px; }
+.tender-pb-2 { padding-bottom: 8px; }
+.tender-pb-3 { padding-bottom: 16px; }
+.tender-pb-4 { padding-bottom: 24px; }
+.tender-pb-5 { padding-bottom: 32px; }
+
+.tender-pl-0 { padding-left: 0; }
+.tender-pl-1 { padding-left: 4px; }
+.tender-pl-2 { padding-left: 8px; }
+.tender-pl-3 { padding-left: 16px; }
+.tender-pl-4 { padding-left: 24px; }
+.tender-pl-5 { padding-left: 32px; }
+
+.tender-pr-0 { padding-right: 0; }
+.tender-pr-1 { padding-right: 4px; }
+.tender-pr-2 { padding-right: 8px; }
+.tender-pr-3 { padding-right: 16px; }
+.tender-pr-4 { padding-right: 24px; }
+.tender-pr-5 { padding-right: 32px; }
+
+/* ================ PERFORMANCE OPTIMIZATIONS ================ */
+
+/* GPU acceleration for smooth animations */
+.tender-button,
+.tender-stat-card,
+.tender-table-row {
+  will-change: transform;
+}
+
+/* Optimize font rendering */
+.tender-management-page,
+.tender-button,
+.tender-form-control,
+.tender-table {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Optimize scrolling performance */
+.tender-table-container {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ================ END OF TENDER MANAGEMENT CSS ================ */

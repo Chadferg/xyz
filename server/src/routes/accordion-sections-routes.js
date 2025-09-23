@@ -403,37 +403,29 @@ const MASTER_TEMPLATE = [
       }
     }
   },
-  {
-    id: 'accordion-button-00872',
-    title: 'Developer',
-    display_order: 872,
-    sector: 'global',
-    links: [
-      { title: 'Developer', url: '/developer' },
-      { title: 'Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
-    ],
-    subsections: {
-      'subsection-00875': {
-        id: 'subsection-00875',
-        title: 'Sales',
-        links: [
-          { title: 'Sales', url: '/sales' },
-          { title: 'Documents', url: '/all-documents' },
-          { title: 'Email Management', url: '/email-management' }
-        ]
-      },
-      'subsection-00877': {
-        id: 'subsection-00877',
-        title: 'Sundry',
-        links: [
-          { title: 'Sundry', url: '/sundry' },
-          { title: 'Documents', url: '/all-documents' },
-          { title: 'Email Management', url: '/email-management' }
-        ]
-      }
+{
+  id: 'accordion-button-00872',
+  title: 'Developer',
+  display_order: 872,
+  sector: 'global',
+  links: [
+    { title: 'Developer', url: '/developer' },
+    { title: 'Documents', url: '/all-documents' },
+    { title: 'Email Management', url: '/email-management' }
+  ],
+  subsections: {
+    'subsection-00877': {
+      id: 'subsection-00877',
+      title: 'Sundry',
+      links: [
+        { title: 'Sundry', url: '/sundry' },
+        { title: 'Documents', url: '/all-documents' },
+        { title: 'Email Management', url: '/email-management' }
+      ]
     }
-  },
+  }
+},
+
   {
     id: 'accordion-button-00876',
     title: 'Directors',
@@ -593,10 +585,24 @@ const MASTER_TEMPLATE = [
   sector: 'global',
   links: [
     { title: 'Safety', url: '/safety' },
-    { title: 'Inspections', url: '/inspections' },
     { title: 'Contractor Vetting', url: '/contractor-vetting' },
     { title: 'Documents', url: '/all-documents' },
-    { title: 'Email Management', url: '/email-management' }
+    { title: 'Email Management', url: '/email-management' },
+   { title: 'Inspections', url: '/inspections' }
+  ],
+  subsections: {}
+},
+{
+  id: 'accordion-button-00875',
+  title: 'Sales',
+  display_order: 2450,
+  sector: 'global',
+  links: [
+    { title: 'Sales', url: '/sales' },
+    { title: 'Documents', url: '/all-documents' },
+    { title: 'Email Management', url: '/email-management' },
+    { title: 'Tender Management', url: '/sales/tender-management' },
+    { title: 'Tender Monitoring', url: '/sales/tender-monitoring' }
   ],
   subsections: {}
 },
@@ -607,10 +613,10 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Governance', url: '/governance' },
-      { title: 'Form Creation', url: '/form-creation' },
       { title: 'Approval Workflow Builder', url: '/01300-approval-workflow-builder' },
       { title: 'Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Form Creation', url: '/form-creation' }
     ],
     subsections: {}
   },
@@ -634,9 +640,9 @@ const MASTER_TEMPLATE = [
     links: [
       { title: 'Human Resources', url: '/01500-human-resources' },
       { title: 'CV Processing', url: '/cv-processing' },
-      { title: 'Final Onboarding', url: '/01500-human-resources#final-onboarding' },
       { title: 'Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+      { title: 'Final Onboarding', url: '/01500-human-resources#final-onboarding' }
     ],
     subsections: {}
   },
@@ -659,9 +665,9 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Logistics', url: '/logistics' },
-      { title: 'Logistics Tracking', url: '/logistics-tracking' },
       { title: 'Documents', url: '/all-documents' },
-      { title: 'Email Management', url: '/email-management' }
+      { title: 'Email Management', url: '/email-management' },
+     { title: 'Logistics Tracking', url: '/logistics-tracking' }
     ],
     subsections: {}
   },
@@ -674,9 +680,9 @@ const MASTER_TEMPLATE = [
       { title: 'Operations', url: '/operations' },
       { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
-      { title: 'Stock Management', url: '/stock-management' },
+      { title: 'Fuel & Lubricants Management', url: '/fuel-lubricants-management' },
       { title: 'Maintenance Management', url: '/maintenance-management' },
-      { title: 'Fuel & Lubricants Management', url: '/fuel-lubricants-management' }
+      { title: 'Stock Management', url: '/stock-management' }
     ],
     subsections: {}
   },
@@ -701,6 +707,7 @@ const MASTER_TEMPLATE = [
       { title: 'Procurement', url: '/procurement' },
       { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
+      { title: 'Scope of Work Generation', url: '/scope-of-work' },
       { title: 'Supplier Directory', url: '/supplier-directory' },
       {
         title: 'Procurement Platform',
@@ -714,14 +721,6 @@ const MASTER_TEMPLATE = [
         highlight: true,
         target: '_blank',
         secureAccess: true
-      },
-      {
-        title: 'Scope of Work Generation',
-        url: '/scope-of-work',
-        icon: 'assignment',
-        requiredPermissions: ['procurement_write'],
-        sector: 'procurement',
-        page_prefix: '01900'
       }
     ],
     subsections: {}
@@ -773,25 +772,25 @@ const MASTER_TEMPLATE = [
         id: 'subsection-02051',
         title: 'Developer settings',
         links: [
+          { title: 'Accordion Management', url: '/accordion-management' },
           { title: 'Chatbot management', url: '/chatbot-management' },
           { title: 'Contributor hub', url: '/contributor-hub' },
-          { title: 'UI settings', url: '/ui-settings' },
           { title: 'Modal Management', url: '/modal-management' },
-          { title: 'Accordion Management', url: '/accordion-management' },
+          { title: 'Pages Management', url: '/pages/02050-page-management' },
           { title: 'Prompts Management', url: '/information-technology/prompts-management' },
-          { title: 'Voice Call Management', url: '/information-technology/voice-call-management' },
-          { title: 'Pages Management', url: '/pages/02050-page-management' }
+          { title: 'UI settings', url: '/ui-settings' },
+          { title: 'Voice Call Management', url: '/information-technology/voice-call-management' }  
         ]
       },
       'subsection-02052': {
         id: 'subsection-02052',
         title: 'User settings',
         links: [
+          { title: 'External API Configuration', url: '/information-technology/external-api-settings' },
           { title: 'Password reset', url: '/password-reset' },
           { title: 'Pages', url: '/pages' },
-          { title: 'UserManagement', url: '/user-management' },
-          { title: 'User signup', url: '/user-signup' },
-          { title: 'External API Configuration', url: '/information-technology/external-api-settings' }
+          { title: 'User Management', url: '/user-management' },
+          { title: 'User Signup', url: '/user-signup' }
         ]
       }
     }
@@ -851,10 +850,10 @@ const MASTER_TEMPLATE = [
     sector: 'global',
     links: [
       { title: 'Safety', url: '/safety' },
+      { title: 'Contractor Vetting', url: '/contractor-vetting' },
       { title: 'Documents', url: '/all-documents' },
       { title: 'Email Management', url: '/email-management' },
-      { title: 'Inspections', url: '/inspections' },
-      { title: 'Contractor Vetting', url: '/contractor-vetting' }
+      { title: 'Inspections', url: '/inspections' }
     ],
     subsections: {}
   },

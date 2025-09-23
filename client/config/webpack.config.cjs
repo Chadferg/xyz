@@ -2,6 +2,7 @@ const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const webpack = require('webpack');
+const DotenvWebpack = require('dotenv-webpack');
 
 module.exports = (env, argv) => {
   const isProduction = argv.mode === 'production';
@@ -87,6 +88,12 @@ module.exports = (env, argv) => {
       ],
     },
     plugins: [
+      // Load environment variables from client .env file (REACT_APP_ prefixed)
+      new DotenvWebpack({
+        path: path.resolve(__dirname, '../.env'),
+        systemvars: true, // Load system environment variables as well
+        safe: false, // Allow empty variables
+      }),
       // Ignore Node.js-only packages completely during build
       new webpack.IgnorePlugin({
         resourceRegExp: /^(pdf-parse|@langchain\/community|@langchain\/core|langchain)$/,

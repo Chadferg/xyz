@@ -860,6 +860,23 @@ This section provides a **complete reference** of all PostgreSQL tables in the s
   - **Modals**: Supplier details, bulk actions, import wizard
   - **State Management**: Complex state management with React hooks
   - **Documentation**: [1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md](./1300_01900_CONSOLIDATED_SUPPLIER_DIRECTORY_DOCUMENTATION.md)
+- **Procurement Tender Management (01900-tender-management)**:
+  - **Purpose**: Comprehensive tender discovery, processing, and approval system
+  - **URL**: `http://localhost:3060/tender-management`
+  - **Key Features**:
+    - Dashboard with key tender statistics and metrics
+    - Advanced search and filtering for tender discovery
+    - Tender creation and management with approval workflows
+    - Supplier bid management and evaluation system
+    - Document management for tender specifications and addendums
+    - Real-time status tracking and notifications
+    - Integration with supplier directory for bidder management
+    - Responsive design following Template A standards
+  - **Database Integration**: Comprehensive tender management schema with 5 main tables (tenders, tender_items, tender_suppliers, tender_evaluation, tender_approvals)
+  - **Modals**: Tender details, bid management, evaluation criteria, approval workflow
+  - **State Management**: Complex state management with React hooks and context
+  - **Chatbot Integration**: Custom AI assistant for tender-related queries and assistance
+  - **Documentation**: [1300_01900_TENDER_MANAGEMENT_DOCUMENTATION.md](./1300_01900_TENDER_MANAGEMENT_DOCUMENTATION.md)
 - **Complete Page List**: For a comprehensive list of all pages, their sector associations, organization access permissions, and accordion structure, see [Page List Documentation](./1300_0000_PAGE_LIST.md).
 - Common patterns and standards:
   - React component organization

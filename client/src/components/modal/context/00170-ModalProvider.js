@@ -1,4 +1,11 @@
-import React, { useReducer, lazy, Suspense, useMemo, useState, useEffect } from "react"; // Added useMemo
+import React, {
+  useReducer,
+  lazy,
+  Suspense,
+  useMemo,
+  useState,
+  useEffect,
+} from "react"; // Added useMemo
 import { ModalContext } from "@components/modal/context/00170-ModalContext";
 
 // Error boundary for lazy-loaded components
@@ -7,11 +14,11 @@ const ModalErrorBoundary = ({ children }) => {
 
   useEffect(() => {
     const errorHandler = (error) => {
-      console.error('Modal loading error:', error);
+      console.error("Modal loading error:", error);
       setHasError(true);
     };
-    window.addEventListener('error', errorHandler);
-    return () => window.removeEventListener('error', errorHandler);
+    window.addEventListener("error", errorHandler);
+    return () => window.removeEventListener("error", errorHandler);
   }, []);
 
   if (hasError) {
@@ -29,8 +36,10 @@ const safeImport = (importFn, componentName) => {
       return { default: module.default || module[componentName] };
     } catch (error) {
       console.error(`Failed to load ${componentName}:`, error);
-      return { 
-        default: () => <div className="modal-error">Failed to load {componentName}</div> 
+      return {
+        default: () => (
+          <div className="modal-error">Failed to load {componentName}</div>
+        ),
       };
     }
   });
@@ -50,16 +59,30 @@ const DuplicateModal = safeImport(
   "DuplicateModal"
 );
 const ViewModalDetails = safeImport(
-  () => import("@pages/00170-modal-management/components/00170-ViewModalDetails"),
+  () =>
+    import("@pages/00170-modal-management/components/00170-ViewModalDetails"),
   "ViewModalDetails"
 );
 const ContactScraperModal = safeImport(
-  () => import("@pages/01900-procurement/components/modals/01900-ContactScraperModal"),
+  () =>
+    import(
+      "@pages/01900-procurement/components/modals/01900-ContactScraperModal"
+    ),
   "ContactScraperModal"
 );
 const SupplierDirectoryModal = safeImport(
-  () => import("@pages/01900-procurement/components/modals/01900-SupplierDirectoryModal"),
+  () =>
+    import(
+      "@pages/01900-procurement/components/modals/01900-SupplierDirectoryModal"
+    ),
   "SupplierDirectoryModal"
+);
+const PopulateTendersModal = safeImport(
+  () =>
+    import(
+      "@pages/00875-sales/components/modals/00875-PopulateTendersModal"
+    ),
+  "PopulateTendersModal"
 );
 
 // Registry for statically known management modals
@@ -70,6 +93,7 @@ const managementModals = {
   ViewModalDetails: ViewModalDetails, // Add ViewModalDetails to registry
   ContactScraperModal: ContactScraperModal, // Add ContactScraperModal to registry
   SupplierDirectoryModal: SupplierDirectoryModal, // Add SupplierDirectoryModal to registry
+  PopulateTendersModal: PopulateTendersModal, // Add PopulateTendersModal to registry
   // Add other internal/static modals here if needed
 };
 // --- End Static Imports ---
@@ -82,7 +106,6 @@ const initialState = {
 
 // Reducer function to handle modal state changes
 const modalReducer = (state, action) => {
-
   switch (action.type) {
     case "OPEN_MODAL":
       return {
@@ -147,10 +170,11 @@ export const ModalProvider = ({ children }) => {
 
     // 3. Try to find modal with partial matching (fallback for legacy modal keys)
     const modalKeys = Object.keys(generatedModalRegistry);
-    const partialMatch = modalKeys.find(key => 
-      key.includes(modalType) || modalType.includes(key.split('-').pop())
+    const partialMatch = modalKeys.find(
+      (key) =>
+        key.includes(modalType) || modalType.includes(key.split("-").pop())
     );
-    
+
     if (partialMatch) {
       console.log(
         `[ModalProvider] Found partial match for "${modalType}": using "${partialMatch}"`
@@ -159,8 +183,8 @@ export const ModalProvider = ({ children }) => {
     }
 
     // 4. Try to find modal by suffix matching (e.g., "UpsertFileModal" matches "00435-02-UpsertFileModal")
-    const suffixMatch = modalKeys.find(key => key.endsWith(modalType));
-    
+    const suffixMatch = modalKeys.find((key) => key.endsWith(modalType));
+
     if (suffixMatch) {
       console.log(
         `[ModalProvider] Found suffix match for "${modalType}": using "${suffixMatch}"`
@@ -172,7 +196,10 @@ export const ModalProvider = ({ children }) => {
     console.error(
       `[ModalProvider] Modal type "${modalType}" not found in management or generated registry.`
     );
-    console.log('[ModalProvider] Available modal keys:', [...Object.keys(managementModals), ...modalKeys]);
+    console.log("[ModalProvider] Available modal keys:", [
+      ...Object.keys(managementModals),
+      ...modalKeys,
+    ]);
     return null;
   }, [modalState.modalType]); // Recalculate only when modalType changes
   // --- End Combined Modal Rendering Logic ---
@@ -193,7 +220,12 @@ export const ModalProvider = ({ children }) => {
       {ModalToRender && (
         <Suspense fallback={<div>Loading Modal...</div>}>
           <ModalErrorBoundary>
-            <ModalToRender modalProps={modalState.modalProps} />
+            <ModalToRender
+              modalProps={{
+                ...modalState.modalProps,
+                onHide: closeModal  // Inject the closeModal function as onHide
+              }}
+            />
           </ModalErrorBoundary>
         </Suspense>
       )}

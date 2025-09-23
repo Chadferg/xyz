@@ -198,6 +198,19 @@ const ProcurementPageComponent = () => {
             {/* Action Buttons based on state - Procurement specific */}
             {currentState === "agents" && (
               <>
+                {/* --- Populate Tenders via API Button --- */}
+                <button
+                  type="button"
+                  className="modal-trigger-button"
+                  onClick={() =>
+                    handleOpenModal("PopulateTendersModal", {
+                      modalTitle: "Populate Tenders via API",
+                      triggerPage: "01900-procurement",
+                    })
+                  }
+                >
+                  📡 Populate Tenders via API
+                </button>
                 {/* --- Supplier Scraper Button --- */}
                 <button
                   type="button"

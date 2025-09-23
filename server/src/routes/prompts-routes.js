@@ -6,6 +6,9 @@ const router = express.Router();
 // GET /api/prompts - Get all prompts with optional filtering
 router.get('/', PromptsController.getPrompts);
 
+// GET /api/prompts/search?q=query - Search prompts (must come before :id route)
+router.get('/search', PromptsController.searchPrompts);
+
 // GET /api/prompts/:id - Get a specific prompt by ID
 router.get('/:id', PromptsController.getPromptById);
 
@@ -20,8 +23,5 @@ router.delete('/:id', PromptsController.deletePrompt);
 
 // GET /api/prompts/key/:key - Get a specific prompt by key (used by PromptsService)
 router.get('/key/:key', PromptsController.getPromptByKey);
-
-// GET /api/prompts/search?q=query - Search prompts
-router.get('/search', PromptsController.searchPrompts);
 
 export default router;

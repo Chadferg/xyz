@@ -5,6 +5,13 @@ console.log("[SUPABASE] Ultra-minimal single instance client");
 const SUPABASE_KEY = "__construct_ai_final__";
 let client = null;
 
+// Server-side storage mock for Node.js environment
+const serverStorage = {
+  getItem: (key) => null,
+  setItem: (key, value) => {},
+  removeItem: (key) => {}
+};
+
 if (client === null) {
   client = createClient(
     "https://mseizswoiwyewsidknta.supabase.co",
@@ -12,14 +19,14 @@ if (client === null) {
     {
       auth: {
         autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: true,
-        storage: localStorage,
+        persistSession: false, // Disable session persistence on server
+        detectSessionInUrl: false, // Disable URL detection on server
+        storage: typeof localStorage !== 'undefined' ? localStorage : serverStorage,
         storageKey: "construct.ai.single"
       }
     }
   );
-  
+
   if (typeof window !== "undefined") {
     window[SUPABASE_KEY] = client;
   }

@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkclient=self.webpackChunkclient||[]).push([[9671],{6884:(e,s,n)=>{n.r(s),n.d(s,{default:()=>t}),n(6540);var l=n(4848);const t=()=>(0,l.jsxs)("div",{style:{padding:"20px",textAlign:"center"},children:[(0,l.jsx)("h3",{children:"This modal has moved"}),(0,l.jsx)("p",{children:"Please use the Sales page (00875) → Agents → Populate Government Tenders"})]})}}]);
+//# sourceMappingURL=modal_01900PopulateTendersModal.0cde61e91158d4e38cf3.js.map

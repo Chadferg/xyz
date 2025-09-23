@@ -80,6 +80,7 @@ const InspectionsPage = () => {
   }, [currentState]);
 
   const loadMockInspectionData = () => {
+    console.log("[InspectionsPage] Refresh button clicked - reloading data");
     const mockInspections = [
       {
         id: "INS-001",
@@ -162,6 +163,7 @@ const InspectionsPage = () => {
   };
 
   const handleViewDetails = (inspection) => {
+    console.log("[InspectionsPage] View Details clicked for inspection:", inspection.id);
     setSelectedInspection(inspection);
     setIsModalOpen(true);
   };
@@ -177,16 +179,19 @@ const InspectionsPage = () => {
   };
 
   const handleAddNew = () => {
+    console.log("[InspectionsPage] New Inspection button clicked");
     setSelectedInspection(null);
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
+    console.log("[InspectionsPage] Modal close button clicked");
     setIsModalOpen(false);
     setSelectedInspection(null);
   };
 
   const handleSaveInspection = (inspectionData) => {
+    console.log("[InspectionsPage] Save Inspection button clicked", { selectedInspection, inspectionData });
     if (selectedInspection) {
       setInspections((prev) =>
         prev.map((inspection) =>
@@ -247,6 +252,7 @@ const InspectionsPage = () => {
   const facilities = [...new Set(inspections.map((i) => i.facility))];
 
   const handleLogout = () => {
+    console.log("[InspectionsPage] Logout button clicked");
     if (window.handleLogout) {
       window.handleLogout();
     } else {
@@ -436,7 +442,10 @@ const InspectionsPage = () => {
                 type="text"
                 placeholder="Search by ID, facility, or inspector..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  console.log("[InspectionsPage] Search term changed:", e.target.value);
+                  setSearchTerm(e.target.value);
+                }}
               />
             </InputGroup>
           </Col>
@@ -444,7 +453,10 @@ const InspectionsPage = () => {
             <Form.Label>Status:</Form.Label>
             <Form.Select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                console.log("[InspectionsPage] Status filter changed:", e.target.value);
+                setStatusFilter(e.target.value);
+              }}
             >
               <option value="all">All Statuses</option>
               <option value="completed">Completed</option>
@@ -465,6 +477,7 @@ const InspectionsPage = () => {
                 fontSize: "14px"
               }}
               onClick={() => {
+                console.log("[InspectionsPage] Clear Filters button clicked");
                 setSearchTerm("");
                 setStatusFilter("all");
                 setPriorityFilter("all");

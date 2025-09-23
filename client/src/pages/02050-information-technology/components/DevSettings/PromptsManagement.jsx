@@ -356,26 +356,35 @@ const PromptsManagement = () => {
   const fetchPrompts = async (page = 1, size = pageSize, search = searchText, filterParams = filters) => {
     setLoading(true);
     try {
-      let url = `/api/prompts?page=${page}&limit=${size}`;
-      
-      // Add search query
-      if (search) {
-        url += `&search=${encodeURIComponent(search)}`;
-      }
-      
-      // Add filters
-      Object.keys(filterParams).forEach(key => {
-        if (filterParams[key] !== null && filterParams[key] !== undefined) {
-          url += `&${key}=${encodeURIComponent(filterParams[key])}`;
-        }
-      });
+      let url, response, result;
 
-      const response = await fetch(url);
-      const result = await response.json();
-      
+      if (search) {
+        // Use dedicated search endpoint for text search
+        url = `/api/prompts/search?query=${encodeURIComponent(search)}&limit=${size * 5}`; // Search across all, no pagination for search
+      } else {
+        // Use regular endpoint for filtered results
+        url = `/api/prompts?page=${page}&limit=${size}`;
+
+        // Add filters
+        Object.keys(filterParams).forEach(key => {
+          if (filterParams[key] !== null && filterParams[key] !== undefined) {
+            url += `&${key}=${encodeURIComponent(filterParams[key])}`;
+          }
+        });
+      }
+
+      response = await fetch(url);
+      result = await response.json();
+
       if (result.success) {
-        setPrompts(result.data || []);
-        setTotalPrompts(result.count || 0);
+        if (search) {
+          // Apply client-side pagination for search results
+          setPrompts(result.data.slice((page - 1) * size, page * size) || []);
+          setTotalPrompts(result.count || result.data.length);
+        } else {
+          setPrompts(result.data || []);
+          setTotalPrompts(result.count || 0);
+        }
       } else {
         alert('Failed to fetch prompts');
         setPrompts([]);
@@ -881,7 +890,7 @@ const PromptsManagement = () => {
                 placeholder="Search by name, content, description..."
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleSearch(searchText)}
+                onKeyPress={(e) => e.key === 'Enter' && handleSearch(e.target.value)}
               />
             </div>
           </div>

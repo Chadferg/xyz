@@ -16,6 +16,7 @@ import ProcurementPage from "./pages/01900-procurement/components/01900-procurem
 import SupplierDirectoryPage from "./pages/01900-procurement/components/01900-supplier-directory-page.js";
 import ScopeOfWorkPage from "./pages/01900-procurement/components/01900-scope-of-work-page.js";
 
+
 // Import more existing page components
 import EnvironmentalPage from "./pages/01000-environmental/components/01000-environmental-page.js";
 import GovernancePage from "./pages/01300-governance/components/01300-governance-page.js";
@@ -67,7 +68,10 @@ import DirectorProjectsPage from "./pages/00890-director-projects/components/008
 
 // Import other pages
 import DeveloperPage from "./pages/00872-developer/components/00872-developer-page.js";
-import SalesPage from "./pages/00875-sales/components/00875-sales-page.js";
+import { SalesPage } from "./pages/00875-sales/components/00875-sales-page.js";
+import TenderManagementPage from "./pages/00875-sales/components/tender-management/00875-tender-management-page.js";
+import TenderMonitorManagementPage from "./pages/00875-sales/components/tender-management/00875-tender-monitor-management-page.js";
+import { SalesDashboardModal } from "./pages/00875-sales/components/modals/00875-SalesDashboardModal.js";
 import SundryPage from "./pages/00877-sundry/components/00877-sundry-page.js";
 import { ProcessEngineeringPage } from "./pages/00871-process-engineering/00871-index.js";
 
@@ -312,6 +316,8 @@ function App() {
                 element={<ProcessEngineeringPage />}
               />
               <Route path="/sales" element={<SalesPage />} />
+              <Route path="/sales/tender-management" element={<TenderManagementPage />} />
+              <Route path="/sales/tender-monitoring" element={<TenderMonitorManagementPage />} />
               <Route path="/sundry" element={<SundryPage />} />
               <Route
                 path="/board-of-directors"
@@ -452,6 +458,7 @@ function App() {
                 path="/01900-scope-of-work"
                 element={<ScopeOfWorkPage />}
               />
+
               <Route
                 path="*"
                 element={<PlaceholderPage pageName="Page Not Found" />}
