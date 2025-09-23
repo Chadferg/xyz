@@ -1,10 +1,11 @@
 // Procurement Template API Routes
 // Integrates with document control system and provides template management endpoints
 
-const express = require('express');
+import express from 'express';
+import { createClient } from '@supabase/supabase-js';
+import ProcurementTemplateService from '../services/procurementTemplateService.js';
+
 const router = express.Router();
-const { createClient } = require('@supabase/supabase-js');
-const ProcurementTemplateService = require('../services/procurementTemplateService');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
 
@@ -656,4 +657,4 @@ router.get('/analytics/popular', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

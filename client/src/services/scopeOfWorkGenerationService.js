@@ -33,6 +33,7 @@ class ScopeOfWorkGenerationService {
    * @returns {Promise<Object>} Generated SOW with sections and metadata
    */
   async generateScopeOfWork(params) {
+    console.log('🚀 [AI GENERATION] Starting SOW generation - checking API configuration...');
     const startTime = Date.now();
     console.log('🎯 Starting SOW generation with params:', {
       title: params.title,
